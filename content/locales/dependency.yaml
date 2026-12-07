@@ -1,0 +1,14 @@
+# Words and phrases that make a GI sentence lean on the sentence before it. When verification
+# drops a sentence, a kept sentence right after it that starts with an opener or contains a
+# back-reference is dropped too, so the turn never says "So it is bigger." with nothing before.
+# Matched case- and accent-insensitively. Wider lists only drop more, which is the safe side.
+en:
+  openers: [and, so, but, because, then, also, that, this, these, those, it, "it's", its, they,
+    "they're", them, which, there, "that's", thats, too, plus]
+  back_references: ["why is that", "is that", "because of that", "like that", "that's why",
+    "that is why", "how come", "is it", "are they"]
+fr:
+  openers: [et, donc, mais, parce, alors, puis, aussi, "ça", cela, ce, "c'est", "c'était", il,
+    elle, ils, elles, ceux, celle, celui, "y", "en plus"]
+  back_references: ["pourquoi ça", "c'est pour ça", "à cause de ça", "comme ça", "c'est vrai ça",
+    "c'est ça", "ah bon"]

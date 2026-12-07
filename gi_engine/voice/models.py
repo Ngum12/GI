@@ -76,6 +76,8 @@ class GITurn(BaseModel):
     claims_generated: int  # claim sentences the backend produced, over all attempts
     claims_blocked: int  # of those, how many failed verification
     latency_ms: float
+    # Sentences that passed verification but were dropped because they leaned on a dropped one.
+    dropped_dependent: list[str] = Field(default_factory=list)
     checks: list[SentenceCheck] = Field(default_factory=list)  # final attempt's checks
 
     @property

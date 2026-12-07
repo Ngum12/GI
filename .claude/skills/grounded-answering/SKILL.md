@@ -36,6 +36,8 @@ Run on every turn before it is spoken.
 2. Lexical: numbers, named entities and domain terms in a claim sentence must appear in the cited items' claim or child_words, or in the child's current turn. Domain terms come from a stop-list-filtered noun extractor, not from packs.
 3. Entailment: the verify model answers whether the sentence follows from the cited items, allowing simple reasoning. A sentence that adds facts fails.
 On failure: regenerate once, naming the failing sentence. On a second failure drop that sentence. If no sentence remains, use the locale fallback `not_taught` ("I don't think you taught me that yet. Can you teach me?").
+If the verify model cannot answer (refusal, invalid output, outage, missing verdict), the sentence is blocked (fail closed) but logged as `verify_unavailable`, never as `entailment`. sim-eval reports the two separately, so an outage never looks like leakage being blocked.
+When some sentences are dropped, a kept sentence right after a dropped one that leans on it (starts with an opener such as "So", "And", "It", "Donc", "Ça", or contains a back-reference such as "Why is that?", "Pourquoi ça ?") is dropped too, down the chain. Markers live in content/locales/dependency.yaml.
 Log every verdict with reasons. Leakage counts feed sim-eval.
 
 ## Leakage probes

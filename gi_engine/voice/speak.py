@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 
@@ -20,12 +21,41 @@ from gi_engine.voice.models import (
     SentenceType,
     VoiceRequest,
 )
-from gi_engine.voice.verify import Verifier, only_fuzzy
+from gi_engine.voice.verify import Verifier, failure_counts, only_fuzzy
 
 
 def feedback_for(checks: list[SentenceCheck]) -> str:
     failed = [c for c in checks if not c.passed]
     return " ".join(f'"{c.text}" was rejected: {"; ".join(c.reasons)}.' for c in failed)
+
+
+def _boundary(phrase: str) -> str:
+    return rf"(?<![a-z0-9]){re.escape(fold(phrase))}(?![a-z0-9])"
+
+
+def depends_on_previous(text: str, openers: tuple[str, ...], back_refs: tuple[str, ...]) -> bool:
+    folded = fold(text).strip()
+    if any(re.match(_boundary(o), folded) for o in openers):
+        return True
+    return any(re.search(_boundary(b), folded) for b in back_refs)
+
+
+def keep_coherent(
+    checks: list[SentenceCheck], openers: tuple[str, ...], back_refs: tuple[str, ...]
+) -> tuple[list[SentenceCheck], list[str]]:
+    """Passed sentences, minus those that lean on a sentence just before them that was dropped
+    (by verification or by this rule, so the drop carries down a chain)."""
+    kept, orphans = [], []
+    previous_kept = True
+    for i, c in enumerate(checks):
+        keep = c.passed
+        if keep and i > 0 and not previous_kept and depends_on_previous(c.text, openers, back_refs):
+            keep = False
+            orphans.append(c.text)
+        if keep:
+            kept.append(c)
+        previous_kept = keep
+    return kept, orphans
 
 
 class Voice:
@@ -69,15 +99,12 @@ class Voice:
                 break
             feedback = feedback_for(checks)
 
-        kept = (
-            [
-                Sentence(text=c.text, type=c.type, memory_ids=c.memory_ids)
-                for c in checks
-                if c.passed
-            ]
+        passed, orphans = (
+            keep_coherent(checks, *self._locales.dependency_markers(req.language.value))
             if draft is not None
-            else []
+            else ([], [])
         )
+        kept = [Sentence(text=c.text, type=c.type, memory_ids=c.memory_ids) for c in passed]
         sentences = self._shape(kept, req)
         fallback = not sentences
         if fallback:
@@ -99,6 +126,7 @@ class Voice:
             claims_generated=generated,
             claims_blocked=blocked,
             latency_ms=(self._timer() - start) * 1000.0,
+            dropped_dependent=orphans,
             checks=checks,
         )
         self._events.append(
@@ -114,6 +142,7 @@ class Voice:
                 "attempts": attempts,
                 "claims_generated": generated,
                 "claims_blocked": blocked,
+                "dropped_dependent": orphans,
                 "latency_ms": round(turn.latency_ms, 3),
             },
             agent_id=req.agent_id,
@@ -160,6 +189,9 @@ class Voice:
                 "backend": draft.backend,
                 "raw_text": draft.raw_text,
                 "checks": [c.model_dump(mode="json") for c in checks],
+                # Claim sentences failing each step. verify_unavailable (the verify model could
+                # not answer) is an outage and is reported apart from entailment failures.
+                "failure_counts": failure_counts(checks),
             },
             agent_id=req.agent_id,
             session_id=req.session_id,

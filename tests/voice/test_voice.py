@@ -149,6 +149,8 @@ def test_entailment_failure_blocks_the_claim(events: EventLog) -> None:
     )
     turn = voice.respond(request("Do plants need light?", [LIGHT]))
     assert turn.fallback_used and "entailment" in checks_of(events)[0]["failures"]
+    counts = events.all(kind=EventKind.VERIFY)[0].payload["failure_counts"]
+    assert counts["entailment"] == 1 and counts["verify_unavailable"] == 0
 
 
 def test_entailment_refusal_fails_closed(events: EventLog) -> None:
@@ -158,6 +160,19 @@ def test_entailment_refusal_fails_closed(events: EventLog) -> None:
     turn = voice.respond(request("Do plants need light?", [LIGHT]))
     assert turn.fallback_used
     assert events.all(kind=EventKind.LLM_REFUSAL)
+    # An outage of the verify model is logged apart from a real entailment failure.
+    first = checks_of(events)[0]
+    assert first["failures"] == ["verify_unavailable"]
+    counts = events.all(kind=EventKind.VERIFY)[0].payload["failure_counts"]
+    assert counts["verify_unavailable"] == 1 and counts["entailment"] == 0
+
+
+def test_entailment_missing_verdict_is_unavailable_not_entailment(events: EventLog) -> None:
+    voice, _ = build_voice(
+        say(("Plants need light.", "claim", ["m_light"])), events, entailment={"verdicts": []}
+    )
+    voice.respond(request("Do plants need light?", [LIGHT]))
+    assert checks_of(events)[0]["failures"] == ["verify_unavailable"]
 
 
 def test_voice_refusal_gives_the_fallback(events: EventLog) -> None:
@@ -318,3 +333,71 @@ def test_verification_is_identical_for_both_backends(events: EventLog) -> None:
 def test_backend_choice_comes_from_env() -> None:
     assert backend_name({}) == "anthropic"
     assert backend_name({"GI_VOICE_BACKEND": "LOCAL"}) == "local"
+
+
+# --------------------------------------------------------------------------- coherence after drops
+
+LIGHT_FR = recalled("m_lum", "Les plantes ont besoin de lumière.", language=Language.FR)
+
+
+@pytest.mark.parametrize(
+    ("language", "item", "good", "bad", "dependent"),
+    [
+        (Language.EN, LIGHT, "Plants need light.", "Plants need 5 lamps.", "Why is that?"),
+        (Language.EN, LIGHT, "Plants need light.", "Plants need 5 lamps.", "That's so cool!"),
+        (
+            Language.FR,
+            LIGHT_FR,
+            "Les plantes ont besoin de lumière.",
+            "Les plantes ont besoin de 5 lampes.",
+            "Pourquoi ça ?",
+        ),
+        (
+            Language.FR,
+            LIGHT_FR,
+            "Les plantes ont besoin de lumière.",
+            "Les plantes ont besoin de 5 lampes.",
+            "C'est trop bien !",
+        ),
+    ],
+)
+def test_sentence_leaning_on_a_dropped_one_is_dropped(
+    language: Language, item, good: str, bad: str, dependent: str, events: EventLog
+) -> None:
+    ids = [item.item.id]
+    draft = say((good, "claim", ids), (bad, "claim", ids), (dependent, "feeling", []))
+    voice, _ = build_voice(draft, events)
+    turn = voice.respond(request("?", [item], language=language))
+    assert turn.text == good
+    assert turn.dropped_dependent == [dependent]
+    assert events.all(kind=EventKind.VOICE_TURN)[0].payload["dropped_dependent"] == [dependent]
+
+
+def test_dependent_sentence_after_a_kept_one_stays(events: EventLog) -> None:
+    draft = say(("Plants need light.", "claim", ["m_light"]), ("Why is that?", "question", []))
+    voice, _ = build_voice(draft, events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == "Plants need light. Why is that?" and turn.dropped_dependent == []
+
+
+def test_independent_sentence_after_a_dropped_one_stays(events: EventLog) -> None:
+    draft = say(
+        ("Plants need 5 lamps.", "claim", ["m_light"]),
+        ("Plants need light.", "claim", ["m_light"]),
+    )
+    voice, _ = build_voice(draft, events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == "Plants need light." and turn.dropped_dependent == []
+
+
+def test_drop_carries_down_a_chain(events: EventLog) -> None:
+    draft = say(
+        ("Plants need light.", "claim", ["m_light"]),
+        ("Plants need 5 lamps.", "claim", ["m_light"]),
+        ("So cool!", "feeling", []),
+        ("And why is that?", "question", []),
+    )
+    voice, _ = build_voice(draft, events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == "Plants need light."
+    assert turn.dropped_dependent == ["So cool!", "And why is that?"]

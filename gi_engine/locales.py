@@ -11,6 +11,7 @@ import yaml
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
 STOPWORDS_FILE = "stopwords.yaml"
 HEDGES_FILE = "hedges.yaml"
+DEPENDENCY_FILE = "dependency.yaml"
 
 
 class MissingLocaleString(KeyError):
@@ -39,6 +40,14 @@ class Locales:
         """Hedging phrases for FUZZY memories, lowercase."""
         data = _load_yaml(self.root / HEDGES_FILE)
         return tuple(str(h).lower() for h in (data.get(language) or []))
+
+    def dependency_markers(self, language: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """(openers, back_references) that tie a sentence to the one before it."""
+        data = _load_yaml(self.root / DEPENDENCY_FILE).get(language) or {}
+        return (
+            tuple(str(w) for w in data.get("openers") or []),
+            tuple(str(w) for w in data.get("back_references") or []),
+        )
 
     def hedge_words(self) -> frozenset[str]:
         """Every word of every hedge phrase, all languages: wording, never content."""

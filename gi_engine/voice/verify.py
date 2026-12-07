@@ -22,6 +22,9 @@ from gi_engine.text import content_tokens, fold
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
 
 STRUCTURE, LEXICAL, ENTAILMENT = "structure", "lexical", "entailment"
+# The verify model could not answer (refusal, bad output, outage). The sentence is still
+# blocked (fail closed), but this is an outage, never counted as leakage blocked.
+VERIFY_UNAVAILABLE = "verify_unavailable"
 _PREFIX = 4
 _NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b([A-ZÀ-Þ][\w'-]+)")
 
@@ -120,9 +123,10 @@ class Verifier:
 
     def _entailment(
         self, claims: list[tuple[int, Sentence]], req: VoiceRequest
-    ) -> dict[int, tuple[bool, str]]:
+    ) -> dict[int, tuple[str | None, str]]:
+        """Per claim: (failure code or None, reason)."""
         if self._llm is None or not claims:
-            return {i: (True, "entailment not checked") for i, _ in claims}
+            return {i: (None, "entailment not checked") for i, _ in claims}
         by_id = {r.item.id: r for r in req.recalled}
         payload = {
             "child_just_said": req.child_turn,
@@ -145,9 +149,13 @@ class Verifier:
                 session_id=req.session_id,
             )
         except LLMError as e:  # refusal, bad output, outage: fail closed
-            return {i: (False, f"entailment unavailable: {type(e).__name__}") for i, _ in claims}
-        verdicts = {v.index: (v.follows, v.reason) for v in result.value.verdicts}
-        return {i: verdicts.get(i, (False, "no entailment verdict")) for i, _ in claims}
+            reason = f"verify model unavailable: {type(e).__name__}"
+            return {i: (VERIFY_UNAVAILABLE, reason) for i, _ in claims}
+        verdicts = {
+            v.index: (None if v.follows else ENTAILMENT, v.reason) for v in result.value.verdicts
+        }
+        missing = (VERIFY_UNAVAILABLE, "verify model gave no verdict for this sentence")
+        return {i: verdicts.get(i, missing) for i, _ in claims}
 
     # ---------------------------------------------------------------- all steps
 
@@ -183,12 +191,19 @@ class Verifier:
                     reasons=reasons,
                 )
             )
-        for i, (follows, reason) in self._entailment(pending, req).items():
-            if not follows:
+        for i, (failure, reason) in self._entailment(pending, req).items():
+            if failure:
                 checks[i].passed = False
-                checks[i].failures.append(ENTAILMENT)
+                checks[i].failures.append(failure)
             checks[i].reasons.append(reason)
         return checks
+
+
+def failure_counts(checks: list[SentenceCheck]) -> dict[str, int]:
+    """Claim sentences failing each step. An outage is its own count, never 'entailment'."""
+    keys = (STRUCTURE, LEXICAL, ENTAILMENT, VERIFY_UNAVAILABLE)
+    claims = [c for c in checks if c.type == SentenceType.CLAIM]
+    return {k: sum(k in c.failures for c in claims) for k in keys}
 
 
 def only_fuzzy(sentence: Sentence, recalled: list[RecalledItem]) -> bool:
