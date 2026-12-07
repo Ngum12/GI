@@ -1,0 +1,417 @@
+from __future__ import annotations
+
+from datetime import timedelta
+
+from gi_engine.clock import FakeClock
+from gi_engine.events import EventKind
+from gi_engine.memory import (
+    LinkKind,
+    MemoryEngine,
+    MemorySession,
+    RecallStrength,
+    Status,
+    StoreKind,
+    TeachAction,
+    TeachingQuality,
+)
+from gi_engine.memory import config as mc
+from gi_engine.memory.fsrs_adapter import Grade
+from gi_engine.rng import make_rng
+
+from .conftest import AGENT, FixedRng, TeachFn, build_engine, claim, link_to
+
+ALWAYS = 0.0  # a draw that recalls any item with R_eff > 0
+NEVER = 0.999999  # a draw that fails any item with R_eff < 1
+
+
+# --------------------------------------------------------------------------- encoding
+
+
+def test_teaching_quality_sets_first_grade(engine: MemoryEngine) -> None:
+    shallow, adequate, elaborated = engine.teach(
+        AGENT,
+        [
+            claim("plants need water"),
+            claim("plants need light because they make food", reason=True),
+            claim("roots drink water like a straw", reason=True, example=True),
+        ],
+    )
+    qualities = [
+        engine.item(o.item_id).elaboration.quality for o in (shallow, adequate, elaborated)
+    ]
+    assert qualities == [
+        TeachingQuality.SHALLOW,
+        TeachingQuality.ADEQUATE,
+        TeachingQuality.ELABORATED,
+    ]
+    grades = [e.payload["first_grade"] for e in engine._events.all(kind=EventKind.ENCODE)]
+    assert grades == ["hard", "good", "easy"]
+    stabilities = [engine.item(o.item_id).card.stability for o in (shallow, adequate, elaborated)]
+    assert stabilities[0] < stabilities[1] < stabilities[2]
+
+
+def test_new_items_start_fast_active_with_review_day(
+    engine: MemoryEngine, clock: FakeClock
+) -> None:
+    item = engine.item(engine.teach(AGENT, [claim("plants need water")])[0].item_id)
+    assert item.store == StoreKind.FAST and item.status == Status.ACTIVE
+    assert item.reviewed_days == [clock.now().date()]
+
+
+def test_child_stability_scale_halves_fsrs_stability(clock: FakeClock) -> None:
+    engine = build_engine(clock)
+    item = engine.item(engine.teach(AGENT, [claim("plants need water")])[0].item_id)
+    raw = engine.fsrs.review(engine.fsrs.new_card(clock.now()), Grade.HARD, clock.now(), 1.0)
+    assert item.card.stability == raw.stability * mc.CHILD_STABILITY_SCALE
+
+
+def test_claim_links_are_stored_on_both_items(engine: MemoryEngine) -> None:
+    main, reason = engine.teach(
+        AGENT,
+        [
+            claim("plants need light", reason=True, links=[link_to(1)]),
+            claim("light helps plants make food"),
+        ],
+    )
+    a, b = engine.item(main.item_id), engine.item(reason.item_id)
+    assert [(lk.target_id, lk.kind) for lk in a.links] == [(b.id, LinkKind.BECAUSE)]
+    assert [(lk.target_id, lk.kind) for lk in b.links] == [(a.id, LinkKind.BECAUSE)]
+    assert a.elaboration.declared_links == 1
+
+
+def test_wrong_teaching_is_stored_as_taught(engine: MemoryEngine) -> None:
+    item = engine.item(engine.teach(AGENT, [claim("1/4 is bigger than 1/2")])[0].item_id)
+    assert item.claim == "1/4 is bigger than 1/2"
+    assert not any("correct" in f for f in type(item).model_fields)
+
+
+# --------------------------------------------------------------------------- forgetting
+
+
+def test_elaborated_beats_shallow_at_day_7_and_14(engine: MemoryEngine, clock: FakeClock) -> None:
+    shallow = engine.teach(AGENT, [claim("the bottom number is the pieces")])[0].item_id
+    deep = engine.teach(AGENT, [claim("the top number is parts taken", reason=True, example=True)])[
+        0
+    ].item_id
+    start = clock.now()
+    for day in (7, 14):
+        at = start + timedelta(days=day)
+        assert engine.r_eff(deep, at) > engine.r_eff(shallow, at)
+
+
+def test_retrievability_falls_over_time(
+    engine: MemoryEngine, teach_one: TeachFn, clock: FakeClock
+) -> None:
+    item = teach_one("plants need water")
+    r = [engine.r_eff(item, clock.now() + timedelta(days=d)) for d in (0, 1, 3, 7, 14)]
+    assert r[0] == 1.0
+    assert all(a > b for a, b in zip(r, r[1:], strict=False))
+
+
+def test_spaced_reviews_beat_massed_reviews(clock: FakeClock) -> None:
+    def stability_after(review_days: list[int]) -> float:
+        engine = build_engine(FakeClock(clock.now()))
+        item = engine.item(engine.teach(AGENT, [claim("roots take water")])[0].item_id)
+        start = clock.now()
+        for day in review_days:
+            item = engine._review(item, Grade.GOOD, start + timedelta(days=day, hours=1), "test")
+        assert item.card.stability is not None
+        return item.card.stability
+
+    assert stability_after([1, 3, 7]) > stability_after([0, 0, 0])
+
+
+def test_two_strong_links_raise_r_eff(engine: MemoryEngine, clock: FakeClock) -> None:
+    alone = engine.teach(AGENT, [claim("leaves make the food")])[0].item_id
+    linked, *_ = engine.teach(
+        AGENT,
+        [
+            claim("leaves make food", links=[link_to(1), link_to(2, LinkKind.EXAMPLE_OF)]),
+            claim("light helps make food", reason=True, example=True),
+            claim("a bean leaf catches sun", reason=True, example=True),
+        ],
+    )
+    later = clock.now() + timedelta(days=10)
+    # Same first grade for both (one declared link counts like a reason: adequate vs shallow
+    # would differ), so compare against the raw R of the linked item itself.
+    item = engine.item(linked.item_id)
+    raw_r = engine.fsrs.retrievability(item.card, later)
+    assert engine.r_eff(linked.item_id, later) > raw_r
+    assert engine.fsrs.retrievability(engine.item(alone).card, later) == engine.r_eff(alone, later)
+
+
+def test_links_to_superseded_items_give_no_support(engine: MemoryEngine, clock: FakeClock) -> None:
+    main, other = engine.teach(
+        AGENT,
+        [claim("water goes up the stem", links=[link_to(1)]), claim("roots drink water")],
+    )
+    later = clock.now() + timedelta(days=5)
+    supported = engine.r_eff(main.item_id, later)
+    engine._supersede(other.item_id, main.item_id, clock.now(), reason="test")
+    assert engine.r_eff(main.item_id, later) < supported
+
+
+# --------------------------------------------------------------------------- recall
+
+
+def test_recall_finds_relevant_items_only(engine: MemoryEngine, teach_one: TeachFn) -> None:
+    water = teach_one("plants need water to grow")
+    teach_one("the bottom number tells the pieces")
+    got = engine.recall(AGENT, "what do plants need?", rng=FixedRng([ALWAYS] * 8))
+    assert [r.item.id for r in got] == [water]
+
+
+def test_recall_strength_thresholds(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    item = teach_one("plants need water")
+    clock.advance(days=0)
+    (fresh,) = engine.recall(AGENT, "plants water", rng=FixedRng([ALWAYS]))
+    assert fresh.strength == RecallStrength.CLEAR and fresh.r_eff >= mc.CLEAR_THRESHOLD
+
+    clock.advance(days=30)
+    r_eff = engine.r_eff(item, clock.now())
+    assert r_eff < mc.CLEAR_THRESHOLD
+    (old,) = engine.recall(AGENT, "plants water", rng=FixedRng([ALWAYS]))
+    assert old.strength == RecallStrength.FUZZY and old.fuzzy
+
+    clock.advance(days=30)
+    assert engine.recall(AGENT, "plants water", rng=FixedRng([NEVER])) == []
+
+
+def test_every_recall_is_a_review(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    item = teach_one("plants need water")
+    clock.advance(days=2)
+    before = engine.item(item).card.stability
+    engine.recall(AGENT, "plants water", rng=FixedRng([ALWAYS]))
+    after = engine.item(item)
+    assert after.card.stability != before
+    assert clock.now().date() in after.reviewed_days
+    reviews = engine._events.all(kind=EventKind.REVIEW)
+    assert reviews[-1].payload["reason"].startswith("recall_")
+    (recall_event,) = engine._events.all(kind=EventKind.RECALL)
+    assert recall_event.payload["attempts"][0]["outcome"] in {"clear", "fuzzy"}
+
+
+def test_failed_recall_is_not_a_review(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    item = teach_one("plants need water")
+    clock.advance(days=40)
+    before = engine.item(item).card
+    assert engine.recall(AGENT, "plants water", rng=FixedRng([NEVER])) == []
+    assert engine.item(item).card == before
+
+
+def test_reteach_after_failed_recall_reviews_again_without_new_item(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    item = teach_one("plants need water to live")
+    clock.advance(days=20)
+    session = MemorySession(AGENT, "s1")
+    engine.recall(AGENT, "plants water", rng=FixedRng([NEVER]), session=session)
+    assert item in session.failed
+
+    count = len(engine.items(AGENT))
+    (outcome,) = engine.teach(AGENT, [claim("plants need water")], session=session)
+    assert outcome.action == TeachAction.RETAUGHT and outcome.item_id == item
+    assert len(engine.items(AGENT)) == count
+    assert engine._events.all(kind=EventKind.REVIEW)[-1].payload["grade"] == "again"
+    assert item not in session.failed
+
+
+def test_unrelated_teaching_after_failed_recall_is_a_new_item(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    teach_one("plants need water to live")
+    clock.advance(days=20)
+    session = MemorySession(AGENT, "s1")
+    engine.recall(AGENT, "plants water", rng=FixedRng([NEVER]), session=session)
+    (outcome,) = engine.teach(AGENT, [claim("leaves are green")], session=session)
+    assert outcome.action == TeachAction.ENCODED
+
+
+def test_same_seed_and_clock_give_identical_recall_sequences(clock: FakeClock) -> None:
+    def run() -> list[tuple[str, str, float]]:
+        local = FakeClock(clock.now())
+        engine = build_engine(local, seed=11)
+        rng = make_rng(11, "recall")
+        engine.teach(AGENT, [claim("plants need water"), claim("plants need light", reason=True)])
+        engine.teach(AGENT, [claim("plants need air through leaves", example=True)])
+        out = []
+        for day in (1, 3, 7, 14, 30):
+            local.set(clock.now() + timedelta(days=day))
+            for r in engine.recall(AGENT, "what do plants need", rng=rng):
+                out.append((r.item.claim, r.strength.value, round(r.r_eff, 9)))
+        return out
+
+    first, second = run(), run()
+    assert first == second and len(first) > 0
+
+
+# --------------------------------------------------------------------------- consolidation
+
+
+def test_consolidation_moves_qualifying_items_with_boost_once(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    spaced = teach_one("plants need water")
+    unspaced = teach_one("leaves are green")
+    clock.advance(days=1)
+    engine.recall(AGENT, "plants water", rng=FixedRng([ALWAYS]))  # second review day
+    before = engine.item(spaced).card.stability
+    assert before is not None
+
+    result = engine.consolidate(AGENT)
+    assert result.moved_to_slow == [spaced]
+    moved = engine.item(spaced)
+    assert (
+        moved.store == StoreKind.SLOW and moved.card.stability == before * mc.SLOW_STABILITY_BOOST
+    )
+    assert engine.item(unspaced).store == StoreKind.FAST
+
+    clock.advance(hours=mc.CONSOLIDATION_MIN_GAP_HOURS)
+    engine.consolidate(AGENT)
+    assert engine.item(spaced).card.stability == before * mc.SLOW_STABILITY_BOOST
+
+
+def test_linked_items_with_good_r_eff_move_to_slow(engine: MemoryEngine) -> None:
+    hub, *_ = engine.teach(
+        AGENT,
+        [
+            claim("plants need light", links=[link_to(1), link_to(2, LinkKind.EXAMPLE_OF)]),
+            claim("light makes food"),
+            claim("a sunny window"),
+        ],
+    )
+    assert hub.item_id in engine.consolidate(AGENT).moved_to_slow
+
+
+def test_stale_fast_items_lose_stability_once(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
+) -> None:
+    item = teach_one("leaves are green")
+    before = engine.item(item).card.stability
+    assert before is not None
+    clock.advance(days=3)
+    assert engine.consolidate(AGENT).decayed == []  # not older than 3 days yet
+    clock.advance(hours=1)
+    assert engine.consolidate(AGENT).decayed == [item]
+    expected = before * (1 - mc.FAST_STALE_STABILITY_LOSS)
+    assert engine.item(item).card.stability == expected
+    clock.advance(days=2)
+    engine.consolidate(AGENT)
+    assert engine.item(item).card.stability == expected
+
+
+def test_consolidation_due_only_after_gap(engine: MemoryEngine, clock: FakeClock) -> None:
+    assert engine.consolidate_if_due(AGENT) is not None
+    clock.advance(hours=7)
+    assert engine.consolidate_if_due(AGENT) is None
+    clock.advance(hours=1)
+    assert engine.consolidate_if_due(AGENT) is not None
+    assert len(engine._events.all(kind=EventKind.CONSOLIDATION)) == 2
+
+
+# --------------------------------------------------------------------------- reconsolidation
+
+
+def _recall_into(engine: MemoryEngine, session: MemorySession, cue: str) -> None:
+    engine.recall(AGENT, cue, rng=FixedRng([ALWAYS] * 8), session=session)
+
+
+def test_correction_while_reactivated_supersedes(engine: MemoryEngine, clock: FakeClock) -> None:
+    old, other = engine.teach(
+        AGENT, [claim("1/4 is bigger than 1/2", links=[link_to(1)]), claim("4 is more than 2")]
+    )
+    clock.advance(days=1)
+    session = MemorySession(AGENT, "s1")
+    _recall_into(engine, session, "is 1/4 bigger than 1/2")
+    for _ in range(mc.REACTIVATION_WINDOW_TURNS):
+        session.next_turn()
+
+    (fix,) = engine.teach(
+        AGENT, [claim("1/2 is bigger than 1/4", correction_of=old.item_id)], session=session
+    )
+    assert fix.action == TeachAction.SUPERSEDED and fix.target_id == old.item_id
+    superseded, new = engine.item(old.item_id), engine.item(fix.item_id)
+    assert superseded.status == Status.SUPERSEDED and superseded.superseded_by == new.id
+    assert new.status == Status.ACTIVE
+    assert [lk.target_id for lk in new.links] == [other.item_id]
+    encode = engine._events.all(kind=EventKind.ENCODE)[-1].payload
+    assert encode["first_grade"] == "good"
+    recalled = engine.recall(AGENT, "1/2 1/4 bigger", rng=FixedRng([ALWAYS] * 8))
+    assert old.item_id not in [r.item.id for r in recalled]
+
+
+def test_correction_while_inactive_creates_conflict(engine: MemoryEngine, clock: FakeClock) -> None:
+    old = engine.teach(AGENT, [claim("1/4 is bigger than 1/2")])[0].item_id
+    session = MemorySession(AGENT, "s1")
+    _recall_into(engine, session, "1/4 bigger 1/2")
+    for _ in range(mc.REACTIVATION_WINDOW_TURNS + 1):
+        session.next_turn()  # outside the window now
+
+    (fix,) = engine.teach(
+        AGENT, [claim("1/2 is bigger than 1/4", correction_of=old)], session=session
+    )
+    assert fix.action == TeachAction.CONFLICT
+    a, b = engine.item(old), engine.item(fix.item_id)
+    assert a.status == b.status == Status.CONFLICTING
+    assert a.conflicts_with == [b.id] and b.conflicts_with == [a.id]
+    both = engine.recall(AGENT, "1/2 1/4 bigger", rng=FixedRng([ALWAYS] * 8))
+    assert {r.item.id for r in both} == {old, fix.item_id}
+
+
+def test_correction_without_session_creates_conflict(engine: MemoryEngine) -> None:
+    old = engine.teach(AGENT, [claim("plants eat soil")])[0].item_id
+    (fix,) = engine.teach(AGENT, [claim("plants make their food", correction_of=old)])
+    assert fix.action == TeachAction.CONFLICT
+
+
+def test_conflict_resolves_when_corrected_again_while_reactivated(
+    engine: MemoryEngine, clock: FakeClock
+) -> None:
+    old = engine.teach(AGENT, [claim("1/4 is bigger than 1/2")])[0].item_id
+    first_fix = engine.teach(AGENT, [claim("1/2 is bigger than 1/4", correction_of=old)])[0]
+    clock.advance(days=1)
+    session = MemorySession(AGENT, "s2")
+    _recall_into(engine, session, "1/4 1/2 bigger")
+    second_fix = engine.teach(
+        AGENT, [claim("a half is bigger than a quarter", correction_of=old)], session=session
+    )[0]
+    assert second_fix.action == TeachAction.SUPERSEDED
+    assert engine.item(old).status == Status.SUPERSEDED
+    assert engine.item(first_fix.item_id).status == Status.ACTIVE
+    assert engine.item(first_fix.item_id).conflicts_with == []
+    assert engine._events.all(kind=EventKind.CONFLICT_RESOLVED)
+
+
+def test_conflict_resolves_when_one_side_fades(engine: MemoryEngine, clock: FakeClock) -> None:
+    old = engine.teach(AGENT, [claim("plants eat soil")])[0].item_id
+    # FSRS-6's power-law tail keeps a normally taught item above 0.2 for years of simulated
+    # time, so give the old item a stability low enough to fade within the test.
+    faded = engine.item(old)
+    faded.card.stability = 0.0005
+    engine._items.put(faded)
+    clock.advance(days=60)
+    fix = engine.teach(
+        AGENT,
+        [claim("plants make their own food", reason=True, example=True, correction_of=old)],
+    )[0].item_id
+    assert engine.r_eff(old, clock.now()) < mc.CONFLICT_RESOLVE_R_EFF
+    assert engine.r_eff(fix, clock.now()) >= mc.CONFLICT_RESOLVE_R_EFF
+
+    engine.consolidate(AGENT)
+    assert engine.item(old).status == Status.SUPERSEDED
+    assert engine.item(old).superseded_by == fix
+    assert engine.item(fix).status == Status.ACTIVE
+
+
+def test_conflict_holds_while_both_sides_strong(engine: MemoryEngine, clock: FakeClock) -> None:
+    old = engine.teach(AGENT, [claim("plants eat soil")])[0].item_id
+    fix = engine.teach(AGENT, [claim("plants make food", correction_of=old)])[0].item_id
+    clock.advance(days=1)
+    engine.consolidate(AGENT)
+    assert engine.item(old).status == engine.item(fix).status == Status.CONFLICTING

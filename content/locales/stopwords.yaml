@@ -1,0 +1,20 @@
+# Function words ignored by memory search, the re-teach check and the verifier's term extractor.
+# Data, not code: extend per language. Children code-switch, so all lists are used together.
+# Quote words YAML would read as booleans (yes, no, on, off). Keep numbers and comparison
+# words (one, more, same, plus, même) out: they carry meaning.
+en: [a, an, the, and, or, but, so, if, then, than, that, this, these, those, it, its, is, are,
+  was, were, be, been, am, do, does, did, done, have, has, had, of, to, in, "on", at, by, for,
+  from, with, without, into, about, as, up, down, out, "off", over, under, again, very, just,
+  also, too, "yes", ok, okay, um, uh, like, you, your, i, me, my, we, our, they, them,
+  their, he, she, him, her, his, what, which, who, whom, whose, when, where, why, how, there,
+  here, can, could, will, would, should, must, may, might, all, any, some, each, every,
+  other, such, own, thing, things, know, think, remember, mean, means, say, says, said, tell,
+  told, teach, taught, listen, look, see, get, gets, got, go, goes, went, really, well, now,
+  let, lets, oh, hey, right, actually]
+fr: [le, la, les, l, un, une, des, du, de, d, et, ou, mais, donc, si, alors, que, qu, qui, quoi,
+  ce, cet, cette, ces, c, il, ils, elle, elles, "on", je, j, tu, te, t, toi, moi, me, m, nous,
+  vous, se, s, son, sa, ses, leur, leurs, mon, ma, mes, ton, ta, tes, est, sont, etait, ete,
+  etre, ai, as, a, avons, avez, ont, avoir, en, dans, sur, par, pour, avec, au, aux, "y", ne,
+  tres, aussi, oui, ok, euh, ben, bah, genre, comme, quand, comment, pourquoi, tout, tous,
+  toute, toutes, chaque, chose, choses, sais, savoir, pense, penser, rappelle, souviens, dire,
+  dit, ecoute, regarde, voir, vois, puis, ici, voila, bon, bien, maintenant, vraiment, hein, eh]
