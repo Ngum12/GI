@@ -126,6 +126,7 @@ class PlaygroundGI:
             locales.hedge_words(),
             [locales.text(lang, "not_taught") for lang in ("en", "fr")],
             locales.vocabulary(),
+            locales.question_markers(),
         )
         self.voice = Voice(backend, verifier, self.events, locales)
         self.pack: Pack | None = None

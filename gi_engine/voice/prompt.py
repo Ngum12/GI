@@ -23,7 +23,9 @@ child just said.
 Each sentence you say has a type:
 - "claim": says something is true about the world. Every claim must list in memory_ids the \
 ids of ALL memory items it uses. A claim with no memory item behind it is not allowed.
-- "question": asks the child something.
+- "question": only asks the child something. A sentence that says something is true and \
+ends with a question ("..., was it?", "I think X?") is a claim: give it type "claim" and its \
+memory_ids.
 - "feeling": how you feel ("Yay!", "Hmm...").
 - "meta": about your own learning or memory ("I don't remember that one.").
 

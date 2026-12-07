@@ -28,7 +28,7 @@ from pydantic import BaseModel
 
 from gi_engine.extraction.checks import numbers
 from gi_engine.llm import LLM, LLMError, Role
-from gi_engine.locales import Vocabulary
+from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
 from gi_engine.memory.models import RecalledItem
 from gi_engine.text import content_tokens, fold, stem, words
 from gi_engine.voice.align import normalize, split_sentences
@@ -50,8 +50,14 @@ liking) and states no fact about the world or the topic.
    - "meta": only talks about the learner's own memory or learning (what it remembers, was \
 taught, wants to learn) and states no fact about the world or the topic. "I don't remember \
 that one" is meta; "I remember that X" states X, so it is a statement.
-   - "statement": anything that states something about the world or the topic.
-2. follows (for statements; set true for feelings and meta): true only if everything the sentence \
+   - "question": only asks the child something and states nothing about the world or the \
+topic.
+   - "statement": anything that states something about the world or the topic. A sentence \
+that asserts something and ends in a question is a statement: a tag question ("You have \
+7.5, was it?", "..., right?", "..., n'est-ce pas ?") or a hedged guess ("I think X?", \
+"Je crois que X ?"). Judge what it asserts.
+2. follows (for statements; set true for feelings, meta and questions): true only if \
+everything the sentence \
 states follows from the memory items given for it plus what the child just said, allowing \
 simple reasoning, combining items and arithmetic. A number or word listed in \
 needs_derivation is acceptable only if it is derived that way (for example 2/6 from "take \
@@ -66,6 +72,7 @@ class SentenceKind(StrEnum):
     STATEMENT = "statement"
     FEELING = "feeling"
     META = "meta"
+    QUESTION = "question"
 
 
 class EntailmentVerdict(BaseModel):
@@ -113,6 +120,7 @@ class Verifier:
         hedge_words: Iterable[str] = (),
         meta_phrases: Iterable[str] = (),
         vocabulary: Vocabulary | None = None,
+        questions: QuestionMarkers | None = None,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
         treated as a statement and nothing needing derivation can pass."""
@@ -122,6 +130,7 @@ class Verifier:
         self._vocabulary = vocabulary
         # Meta phrases (the locale's not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
+        self._questions = questions or Locales().question_markers()
 
     def _common(self, token: str) -> bool:
         if token in self._known:
@@ -253,7 +262,9 @@ class Verifier:
     # ---------------------------------------------------------------- all steps
 
     def check(self, draft: Draft, req: VoiceRequest) -> list[SentenceCheck]:
-        sentences = normalize(draft.sentences, req.recalled, self._stopwords, self._meta)
+        sentences = normalize(
+            draft.sentences, req.recalled, self._stopwords, self._meta, self._questions
+        )
         checks: list[SentenceCheck] = []
         candidates: list[_Candidate] = []
         for i, s in enumerate(sentences):
@@ -270,6 +281,11 @@ class Verifier:
             check, verdict = checks[c.index], judged[c.index]
             if verdict.kind == SentenceKind.FEELING:
                 check.type, check.memory_ids = SentenceType.FEELING, []
+                check.reasons.append(verdict.reason)
+                self._fail(check, LEXICAL, self._lexical_other(c.sentence, req))
+                continue
+            if verdict.kind == SentenceKind.QUESTION:
+                check.type, check.memory_ids = SentenceType.QUESTION, []
                 check.reasons.append(verdict.reason)
                 self._fail(check, LEXICAL, self._lexical_other(c.sentence, req))
                 continue

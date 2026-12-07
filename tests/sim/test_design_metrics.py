@@ -311,3 +311,9 @@ def test_logging_events_never_changes_what_the_gi_is_sent(
     without = FakeFactory()
     run(out="b", inner_transport=without, llm_mode="live")
     assert gi_side(with_events) == gi_side(without) and gi_side(without)
+
+
+def test_report_notes_list_the_playground_finding(run: Run) -> None:
+    text = run().report.read_text(encoding="utf-8")
+    assert "### Findings from outside the sim" in text
+    assert "tag_question_loophole" in text and "playground" in text

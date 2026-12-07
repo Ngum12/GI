@@ -284,10 +284,14 @@ def local_voice(text: str, events: EventLog) -> Voice:
 
 
 def test_alignment_classifies_and_cites() -> None:
-    stop = Locales().stopwords()
+    locales = Locales()
     water = recalled("m_water", "Plants need water.")
     sentences = align(
-        "Ooh! Plants need light. And they need water too! Why is that?", [LIGHT, water], stop
+        "Ooh! Plants need light. And they need water too! Why is that?",
+        [LIGHT, water],
+        locales.stopwords(),
+        (),
+        locales.question_markers(),
     )
     assert [(s.type.value, s.memory_ids) for s in sentences] == [
         ("feeling", []),

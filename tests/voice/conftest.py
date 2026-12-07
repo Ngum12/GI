@@ -66,6 +66,7 @@ def entail_all(
     feelings: tuple[str, ...] = (),
     derives: bool = False,
     metas: tuple[str, ...] = (),
+    questions: tuple[str, ...] = (),
 ) -> Callable[[LLMRequest], dict[str, Any]]:
     """Fake verify model. Statements follow (or not); texts in `feelings` are feelings. A
     statement with numbers or terms needing derivation follows only if `derives`."""
@@ -80,6 +81,8 @@ def entail_all(
                     if s["sentence"] in feelings
                     else "meta"
                     if s["sentence"] in metas
+                    else "question"
+                    if s["sentence"] in questions
                     else "statement",
                     "follows": follows and (derives or not s["needs_derivation"]),
                     "reason": "fake",

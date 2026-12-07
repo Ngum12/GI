@@ -7,6 +7,8 @@ import io
 from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
+
 from gi_engine.sim import config
 from gi_engine.sim.metrics import Count, Metrics, target_status
 from gi_engine.sim.runner import TeacherResult
@@ -25,6 +27,13 @@ class RunInfo:
     started_at: str
     cassettes: list[str]
     notes: list[str]
+
+
+def load_findings(path: Path = config.FINDINGS_FILE) -> list[dict[str, str]]:
+    if not path.is_file():
+        return []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return [{k: str(v) for k, v in f.items()} for f in data.get("findings") or []]
 
 
 def fmt(value: float | None, digits: int = 3) -> str:
@@ -562,6 +571,10 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "- Answers without a claim sentence are graded not_taught without a model call.",
     ]
     lines += [f"- {n}" for n in info.notes]
+    findings = load_findings()
+    if findings:
+        lines += ["", "### Findings from outside the sim", ""]
+        lines += [f"- {f['date']} ({f['source']}, {f['id']}): {f['text']}" for f in findings]
     return "\n".join(lines) + "\n"
 
 

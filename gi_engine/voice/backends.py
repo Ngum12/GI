@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from typing import Protocol
 
 from gi_engine.llm import LLM, Role
+from gi_engine.locales import Locales, QuestionMarkers
 from gi_engine.voice import config
 from gi_engine.voice.align import align, split_sentences
 from gi_engine.voice.models import Draft, VoiceOutput, VoiceRequest
@@ -56,9 +57,14 @@ class LocalVoiceBackend:
     name = "local"
 
     def __init__(
-        self, generator: TextGenerator, stopwords: Iterable[str], meta_phrases: Iterable[str]
+        self,
+        generator: TextGenerator,
+        stopwords: Iterable[str],
+        meta_phrases: Iterable[str],
+        questions: QuestionMarkers | None = None,
     ) -> None:
         self._generator = generator
+        self._questions = questions or Locales().question_markers()
         self._stopwords = tuple(stopwords)
         # Meta phrases (e.g. the not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
@@ -69,7 +75,7 @@ class LocalVoiceBackend:
             prompt = f"avoid: {feedback}\n{prompt}"
         text = self._generator.generate_text(prompt)
         return Draft(
-            sentences=align(text, req.recalled, self._stopwords, self._meta),
+            sentences=align(text, req.recalled, self._stopwords, self._meta, self._questions),
             backend=self.name,
             model=self._generator.model_name,
             raw_text=text,

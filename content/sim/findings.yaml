@@ -1,0 +1,14 @@
+# Findings from outside the sim (playground, team testing) that change how runs are read.
+# Every report lists them in its notes.
+findings:
+  - id: tag_question_loophole
+    date: "2026-12-07"
+    source: playground
+    text: >-
+      A statement ending in "?" was classified as a question and skipped the claim checks:
+      the GI said "I think if you have 10 mangoes and take away 2 and a half, you have 7.5,
+      was it?" citing no memory, 14 days after teaching, when that memory may be fuzzy.
+      Fixed before this dataset: a "?" sentence is a question only if it asserts nothing
+      (tag questions and hedged statements are detected from locale data); anything that
+      asserts goes to the verify model and gets the full claim checks, including the fuzzy
+      rule. Runs recorded before the fix are not comparable on verifier metrics.

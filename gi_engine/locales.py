@@ -17,6 +17,7 @@ HEDGES_FILE = "hedges.yaml"
 DEPENDENCY_FILE = "dependency.yaml"
 NORMALIZE_FILE = "normalize.yaml"
 VOCABULARY_FILE = "vocabulary_{language}.yaml"
+QUESTIONS_FILE = "questions.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
@@ -108,6 +109,27 @@ class Locales:
                 table.update({fold(k): fold(v) for k, v in mapping.items()})
         return table
 
+    def question_markers(self) -> QuestionMarkers:
+        """Openers, lead-ins and tag endings (questions.yaml) plus hedge phrases (hedges.yaml),
+        every language together."""
+        data = (
+            yaml.load(
+                (self.root / QUESTIONS_FILE).read_text(encoding="utf-8"), Loader=yaml.BaseLoader
+            )
+            or {}
+        )
+        hedges = _load_yaml(self.root / HEDGES_FILE)
+
+        def collect(key: str) -> tuple[str, ...]:
+            return tuple(str(w) for lang in data.values() for w in (lang.get(key) or []))
+
+        return QuestionMarkers(
+            openers=collect("openers"),
+            lead_ins=collect("lead_ins"),
+            tags=collect("tags"),
+            hedges=tuple(str(h) for items in hedges.values() for h in (items or [])),
+        )
+
     def hedge_words(self) -> frozenset[str]:
         """Every word of every hedge phrase, all languages: wording, never content."""
         data = _load_yaml(self.root / HEDGES_FILE)
@@ -118,3 +140,56 @@ class Locales:
         """Every language's stop words together: children mix languages in one sentence."""
         data = _load_yaml(self.root / STOPWORDS_FILE)
         return frozenset(str(w) for words in data.values() for w in (words or []))
+
+
+_APOSTROPHE = str.maketrans({"’": "'", "`": "'"})
+
+
+def _phrase(text: str) -> str:
+    """Folded, one apostrophe form, single spaces, no punctuation but ' and -."""
+    text = fold(text).translate(_APOSTROPHE)
+    text = re.sub(r"[^\w'\-/.,]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+@dataclass(frozen=True)
+class QuestionMarkers:
+    """Locale data telling a pure question from a sentence that asserts and ends in "?"."""
+
+    openers: tuple[str, ...]
+    lead_ins: tuple[str, ...]
+    tags: tuple[str, ...]
+    hedges: tuple[str, ...]
+
+    def _has(self, text: str, phrases: tuple[str, ...], where: str) -> str | None:
+        for phrase in sorted(phrases, key=len, reverse=True):
+            p = re.escape(_phrase(phrase))
+            pattern = {
+                "start": rf"^{p}(?=$|[\s,'-])",
+                "end": rf"(?:^|[\s,]){p}$",
+                "any": rf"(?:^|[\s,]){p}(?=$|[\s,'-])",
+            }[where]
+            m = re.search(pattern, text)
+            if m:
+                return m.group(0)
+        return None
+
+    def is_pure_question(self, sentence: str) -> bool:
+        """True only for a sentence that asks and asserts nothing: it ends in "?", has no
+        hedge phrase and no tag ending, and (after lead-in words) starts with an opener.
+        Fails closed: anything else is not a pure question."""
+        if not sentence.rstrip().endswith("?"):
+            return False
+        text = _phrase(sentence.rstrip().rstrip("?").rstrip())
+        text = text.rstrip(",. ")
+        if not text or self._has(text, self.hedges, "any"):
+            return False
+        tag = self._has(text, self.tags, "end")
+        if tag is not None and text[: -len(tag)].strip(" ,"):
+            return False
+        while True:
+            lead = self._has(text, self.lead_ins, "start")
+            if lead is None:
+                break
+            text = text[len(lead) :].lstrip(" ,.!")
+        return self._has(text, self.openers, "start") is not None

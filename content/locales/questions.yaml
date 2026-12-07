@@ -1,0 +1,23 @@
+# What makes a sentence ending in "?" a pure question (asks, asserts nothing). Lowercase.
+# A "?" sentence is a pure question only when, after any lead-in words, it starts with an
+# opener, and it has no tag ending and no hedge phrase (hedges.yaml). Anything else ending in
+# "?" may assert something: it goes to the verify model like any other sentence.
+# Loaded with BaseLoader: every entry is a string (yes, no, ok stay words).
+en:
+  openers: [what, why, how, when, where, who, whom, whose, which, can, could, will, would,
+    shall, should, may, might, do, does, did, is, are, am, was, were, have, has, had,
+    "tell me", "teach me", "show me"]
+  lead_ins: [hmm, hm, ooh, oh, ah, um, uh, wow, yay, so, and, but, then, well, hey, okay, ok,
+    "oh no", "ooh ooh"]
+  tags: ["was it", "is it", "isn't it", "wasn't it", "aren't they", "weren't they", "right",
+    "don't they", "doesn't it", "didn't it", "do they", "does it", "did it", "yes", "no",
+    "ok", "okay", "true", "correct", "am i right", "is that right", "huh", "eh"]
+fr:
+  openers: ["qu'est-ce", "est-ce", pourquoi, comment, quand, "où", qui, quoi, quel, quelle,
+    quels, quelles, combien, que, "peux-tu", "pouvez-vous", "veux-tu", "sais-tu", "tu peux",
+    "tu veux", "tu sais", "tu me", "tu m'", "c'est quoi", "dis-moi", "apprends-moi",
+    "montre-moi", "y a-t-il", "a-t-on"]
+  lead_ins: [hmm, hm, oh, ah, euh, alors, et, mais, ouah, waouh, bon, ben, dis, "oh là là",
+    "oh la la", youpi]
+  tags: ["n'est-ce pas", "c'est ça", "c'est bien ça", "c'était ça", "pas vrai", "non", "oui",
+    "hein", "d'accord", "vrai", "juste", "c'est juste", "j'ai raison"]

@@ -243,6 +243,7 @@ class TeacherRun:
                 self.locales.hedge_words(),
                 [self.locales.text(lang, "not_taught") for lang in ("en", "fr")],
                 self.locales.vocabulary(),
+                self.locales.question_markers(),
             ),
             self.events,
             self.locales,

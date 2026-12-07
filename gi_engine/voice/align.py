@@ -2,7 +2,9 @@
 
 Split into sentences, classify each, and cite recalled items for each claim sentence by
 lexical overlap. Classification fails closed: anything with content words that is not a
-question becomes a claim, so it must align to memory or be blocked by the verifier.
+pure question becomes a claim, so it must align to memory or be blocked by the verifier. A
+sentence ending in "?" is a pure question only when locale data says it asserts nothing (no
+tag ending like "..., was it?", no hedge like "I think X?"); see QuestionMarkers.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from gi_engine.locales import QuestionMarkers
 from gi_engine.memory.models import RecalledItem
 from gi_engine.text import content_tokens, fold
 from gi_engine.voice import config
@@ -25,11 +28,16 @@ def split_sentences(text: str) -> list[str]:
     return [p for p in parts if p]
 
 
-def classify(sentence: str, stopwords: Iterable[str], meta_phrases: Iterable[str]) -> SentenceType:
+def classify(
+    sentence: str,
+    stopwords: Iterable[str],
+    meta_phrases: Iterable[str],
+    questions: QuestionMarkers,
+) -> SentenceType:
     folded = fold(sentence)
     if any(fold(p) in folded for p in meta_phrases if p):
         return SentenceType.META
-    if sentence.rstrip().endswith("?"):
+    if questions.is_pure_question(sentence):
         return SentenceType.QUESTION
     if not content_tokens(sentence, stopwords):
         return SentenceType.FEELING
@@ -79,12 +87,13 @@ def align(
     text: str,
     recalled: list[RecalledItem],
     stopwords: Iterable[str],
-    meta_phrases: Iterable[str] = (),
+    meta_phrases: Iterable[str],
+    questions: QuestionMarkers,
 ) -> list[Sentence]:
     stop = tuple(stopwords)
     sentences = []
     for part in split_sentences(text):
-        kind = classify(part, stop, meta_phrases)
+        kind = classify(part, stop, meta_phrases, questions)
         ids = cite(part, recalled, stop) if kind == SentenceType.CLAIM else []
         sentences.append(Sentence(text=part, type=kind, memory_ids=ids))
     return sentences
@@ -94,18 +103,20 @@ def normalize(
     sentences: list[Sentence],
     recalled: list[RecalledItem],
     stopwords: Iterable[str],
-    meta_phrases: Iterable[str] = (),
+    meta_phrases: Iterable[str],
+    questions: QuestionMarkers,
 ) -> list[Sentence]:
     """One sentence per entry, typed by our code, never by the voice model's label (the same
-    rules for both backends). Questions, meta lines and contentless exclamations are settled
-    here; every other sentence comes back as a CLAIM candidate citing the entry's memory ids
+    rules for both backends). Pure questions, meta lines and contentless exclamations are
+    settled here; every other sentence, including one ending in "?" that asserts something,
+    comes back as a CLAIM candidate citing the entry's memory ids
     (given by the anthropic backend, or by alignment for the local one). The verifier then
     asks the verify model whether each candidate is a statement or a feeling."""
     stop, meta = tuple(stopwords), tuple(meta_phrases)
     out = []
     for s in sentences:
         for part in split_sentences(s.text) or [s.text]:
-            kind = classify(part, stop, meta)
+            kind = classify(part, stop, meta, questions)
             ids: list[str] = []
             if kind == SentenceType.CLAIM:
                 ids = list(s.memory_ids)
