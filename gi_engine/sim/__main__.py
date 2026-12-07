@@ -57,7 +57,10 @@ def main(argv: list[str] | None = None) -> int:
         print("Set ANTHROPIC_API_KEY in .env, or use --replay.", file=sys.stderr)
         return 2
     started = datetime.now(UTC)
-    out = args.out or config.REPORTS_DIR / started.strftime("%Y%m%d-%H%M%S")
+    # The pack id is in the folder name: runs of two packs started in the same second
+    # must not share a report folder.
+    stamp = started.strftime("%Y%m%d-%H%M%S")
+    out = args.out or config.REPORTS_DIR / f"{stamp}-{args.pack}"
     try:
         outcome = run_sim(
             pack_id=args.pack,

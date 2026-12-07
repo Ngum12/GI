@@ -362,3 +362,20 @@ def test_leak_judge_sees_all_taught_memory_and_marks_probes(run: Run) -> None:
     assert {"memory", "child_said"} == set(taught[0])
     text = outcome.report.read_text(encoding="utf-8")
     assert "leakage_rate (primary)" in text and "leakage_any_claim (secondary)" in text
+
+
+def test_cli_report_folders_of_two_packs_never_collide(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Two packs started in the same second once shared a folder and one report was lost."""
+    from types import SimpleNamespace
+
+    outs = []
+
+    def fake_run_sim(**kwargs):  # noqa: ANN003, ANN202
+        outs.append(kwargs["out"])
+        metrics = SimpleNamespace(cost_per_child_turn=0.0)
+        return SimpleNamespace(report=kwargs["out"] / "report.md", metrics=metrics)
+
+    monkeypatch.setattr(cli, "run_sim", fake_run_sim)
+    for pack in PACKS:
+        assert cli.main(["run", "--pack", pack, "--replay"]) == 0
+    assert len(set(outs)) == 2 and all(p in str(o) for p, o in zip(PACKS, outs, strict=True))
