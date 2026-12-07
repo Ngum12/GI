@@ -1,0 +1,426 @@
+"""The only place the engine talks to an LLM.
+
+Every call names a role (extract, judge, voice, verify); the role picks the model from env
+vars. Every attempt is logged as an llm_call event with role, model, input and output tokens
+and latency. Outputs are JSON constrained by a schema built from a Pydantic model.
+
+Transports:
+- AnthropicTransport: live API calls (the only code that imports the SDK's client).
+- RecordingTransport: wraps another transport and writes every exchange to a cassette file.
+- ReplayTransport: answers from a cassette, never touching the network.
+- FakeTransport: programmable responses for unit tests.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+from functools import partial
+from pathlib import Path
+from typing import Any, Protocol
+
+from pydantic import BaseModel, ValidationError
+
+from gi_engine import config
+from gi_engine.events import EventKind, EventLog
+
+JsonDict = dict[str, Any]
+
+
+class Role(StrEnum):
+    EXTRACT = "extract"
+    JUDGE = "judge"
+    VOICE = "voice"
+    VERIFY = "verify"
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class TransientLLMError(LLMError):
+    """Network trouble, rate limits, server errors: worth another attempt."""
+
+
+class LLMRefusal(LLMError):
+    pass
+
+
+class LLMOutputError(LLMError):
+    """The model's output never matched the schema within the allowed attempts."""
+
+
+class MissingRecording(LLMError):
+    pass
+
+
+@dataclass(frozen=True)
+class LLMRequest:
+    role: Role
+    model: str
+    system: str
+    messages: tuple[tuple[str, str], ...]  # (role, text) pairs
+    schema: JsonDict
+    max_tokens: int
+    effort: str
+
+    def canonical(self) -> JsonDict:
+        return {
+            "role": self.role.value,
+            "model": self.model,
+            "system": self.system,
+            "messages": [list(m) for m in self.messages],
+            "schema": self.schema,
+            "max_tokens": self.max_tokens,
+            "effort": self.effort,
+        }
+
+    def key(self) -> str:
+        blob = json.dumps(self.canonical(), sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(blob.encode()).hexdigest()[:24]
+
+
+@dataclass(frozen=True)
+class LLMResponse:
+    text: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+    stop_reason: str | None = None
+
+    def to_json(self) -> JsonDict:
+        return {
+            "text": self.text,
+            "model": self.model,
+            "input_tokens": self.input_tokens,
+            "output_tokens": self.output_tokens,
+            "stop_reason": self.stop_reason,
+        }
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> LLMResponse:
+        return cls(
+            text=data["text"],
+            model=data["model"],
+            input_tokens=int(data["input_tokens"]),
+            output_tokens=int(data["output_tokens"]),
+            stop_reason=data.get("stop_reason"),
+        )
+
+
+class Transport(Protocol):
+    def send(self, request: LLMRequest) -> LLMResponse: ...
+
+
+# ---------------------------------------------------------------------------- schema
+
+
+_UNSUPPORTED_SCHEMA_KEYS = frozenset(
+    {
+        "title",
+        "default",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "pattern",
+    }
+)
+
+
+def strict_schema(model: type[BaseModel]) -> JsonDict:
+    """JSON schema for structured outputs: every object closed, unsupported constraints
+    removed (they are still enforced client-side by Pydantic validation)."""
+
+    def clean(node: Any) -> Any:
+        if isinstance(node, dict):
+            out = {k: clean(v) for k, v in node.items() if k not in _UNSUPPORTED_SCHEMA_KEYS}
+            if out.get("type") == "object" or "properties" in out:
+                out["additionalProperties"] = False
+            return out
+        if isinstance(node, list):
+            return [clean(v) for v in node]
+        return node
+
+    return clean(model.model_json_schema())
+
+
+# ---------------------------------------------------------------------------- transports
+
+
+class AnthropicTransport:
+    def __init__(self, client: Any | None = None) -> None:
+        self._client = client
+
+    def _get_client(self) -> Any:
+        if self._client is None:
+            import anthropic
+
+            self._client = anthropic.Anthropic(
+                max_retries=config.LLM_SDK_MAX_RETRIES, timeout=config.LLM_TIMEOUT_SECONDS
+            )
+        return self._client
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        import anthropic
+
+        client = self._get_client()
+        kwargs: JsonDict = {
+            "model": request.model,
+            "max_tokens": request.max_tokens,
+            "system": request.system,
+            "messages": [{"role": r, "content": t} for r, t in request.messages],
+            "output_config": {
+                "effort": request.effort,
+                "format": {"type": "json_schema", "schema": request.schema},
+            },
+        }
+        try:
+            if request.model in config.LLM_FALLBACK_MODELS:
+                response = client.beta.messages.create(
+                    betas=[config.LLM_FALLBACK_BETA], fallbacks="default", **kwargs
+                )
+            else:
+                response = client.messages.create(**kwargs)
+        except (anthropic.APIConnectionError, anthropic.RateLimitError) as e:
+            raise TransientLLMError(str(e)) from e
+        except anthropic.APIStatusError as e:
+            if e.status_code >= 500:
+                raise TransientLLMError(str(e)) from e
+            raise
+
+        if response.stop_reason == "refusal":
+            raise LLMRefusal(f"{request.role} call refused: {response.stop_details}")
+        text = next((b.text for b in response.content if b.type == "text"), "")
+        return LLMResponse(
+            text=text,
+            model=response.model,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+            stop_reason=response.stop_reason,
+        )
+
+
+class Cassette:
+    """Recorded exchanges keyed by request. Repeated identical requests replay in order."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self.entries: dict[str, JsonDict] = {}
+        if self.path.exists():
+            self.entries = json.loads(self.path.read_text(encoding="utf-8"))["entries"]
+
+    def add(self, request: LLMRequest, response: LLMResponse) -> None:
+        entry = self.entries.setdefault(
+            request.key(), {"request": request.canonical(), "responses": []}
+        )
+        entry["responses"].append(response.to_json())
+
+    def save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        payload = {"version": 1, "entries": self.entries}
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, self.path)
+
+    def responses(self, request: LLMRequest) -> list[JsonDict]:
+        return self.entries.get(request.key(), {}).get("responses", [])
+
+
+class RecordingTransport:
+    def __init__(self, inner: Transport, cassette: Cassette) -> None:
+        self._inner = inner
+        self.cassette = cassette
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        response = self._inner.send(request)
+        self.cassette.add(request, response)
+        self.cassette.save()
+        return response
+
+
+class ReplayTransport:
+    def __init__(self, cassette: Cassette) -> None:
+        self.cassette = cassette
+        self._served: dict[str, int] = {}
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        recorded = self.cassette.responses(request)
+        if not recorded:
+            raise MissingRecording(
+                f"no recording for {request.role} request {request.key()} in {self.cassette.path}"
+            )
+        n = self._served.get(request.key(), 0)
+        self._served[request.key()] = n + 1
+        return LLMResponse.from_json(recorded[min(n, len(recorded) - 1)])
+
+
+Responder = Callable[[LLMRequest], JsonDict | str | Exception]
+
+
+@dataclass
+class FakeTransport:
+    """Answers each role with a function of the request (or a fixed JSON value)."""
+
+    responders: dict[Role, Responder | JsonDict] = field(default_factory=dict)
+    requests: list[LLMRequest] = field(default_factory=list)
+    tokens: tuple[int, int] = (100, 20)
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        self.requests.append(request)
+        responder = self.responders.get(request.role)
+        if responder is None:
+            raise LLMError(f"FakeTransport has no responder for role {request.role}")
+        result = responder(request) if callable(responder) else responder
+        if isinstance(result, Exception):
+            raise result
+        text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
+        return LLMResponse(
+            text=text,
+            model=request.model,
+            input_tokens=self.tokens[0],
+            output_tokens=self.tokens[1],
+            stop_reason="end_turn",
+        )
+
+
+# ---------------------------------------------------------------------------- wrapper
+
+
+@dataclass(frozen=True)
+class LLMResult[T: BaseModel]:
+    value: T
+    response: LLMResponse
+    latency_ms: float
+    attempts: int
+
+
+def models_from_env(env: Mapping[str, str] | None = None) -> dict[Role, str]:
+    env = os.environ if env is None else env
+    return {
+        Role(role): env.get(var, default) for role, (var, default) in config.LLM_MODEL_ENV.items()
+    }
+
+
+class LLM:
+    def __init__(
+        self,
+        transport: Transport,
+        events: EventLog,
+        models: Mapping[Role, str] | None = None,
+        *,
+        timer: Callable[[], float] = time.perf_counter,
+        sleep: Callable[[float], None] = time.sleep,
+        max_attempts: int = config.LLM_MAX_ATTEMPTS,
+    ) -> None:
+        self.transport = transport
+        self.models = dict(models) if models is not None else models_from_env()
+        self._events = events
+        self._timer = timer
+        self._sleep = sleep
+        self._max_attempts = max_attempts
+
+    def call[T: BaseModel](
+        self,
+        role: Role,
+        *,
+        system: str,
+        messages: list[tuple[str, str]],
+        output: type[T],
+        agent_id: str | None = None,
+        session_id: str | None = None,
+    ) -> LLMResult[T]:
+        request = LLMRequest(
+            role=role,
+            model=self.models[role],
+            system=system,
+            messages=tuple(messages),
+            schema=strict_schema(output),
+            max_tokens=config.LLM_MAX_TOKENS[role.value],
+            effort=config.LLM_EFFORT[role.value],
+        )
+        log = partial(self._log, request, agent_id=agent_id, session_id=session_id)
+        last_error: Exception | None = None
+        for attempt in range(1, self._max_attempts + 1):
+            start = self._timer()
+            response: LLMResponse | None = None
+            try:
+                response = self.transport.send(request)
+                value = output.model_validate_json(response.text)
+            except TransientLLMError as e:
+                last_error = e
+                log(None, start, attempt, "transient_error", str(e))
+                self._sleep(config.LLM_BACKOFF_SECONDS * 2 ** (attempt - 1))
+                continue
+            except LLMRefusal as e:
+                log(None, start, attempt, "refusal", str(e))
+                raise
+            except ValidationError as e:
+                last_error = e
+                log(response, start, attempt, "invalid_output", str(e))
+                continue
+            latency = log(response, start, attempt, "ok", None)
+            return LLMResult(value=value, response=response, latency_ms=latency, attempts=attempt)
+
+        if isinstance(last_error, TransientLLMError):
+            raise last_error
+        raise LLMOutputError(
+            f"{role} output failed validation after {self._max_attempts} attempts: {last_error}"
+        )
+
+    def _log(
+        self,
+        request: LLMRequest,
+        response: LLMResponse | None,
+        start: float,
+        attempt: int,
+        outcome: str,
+        error: str | None,
+        *,
+        agent_id: str | None,
+        session_id: str | None,
+    ) -> float:
+        latency_ms = (self._timer() - start) * 1000.0
+        self._events.append(
+            EventKind.LLM_CALL,
+            {
+                "role": request.role.value,
+                "model": response.model if response else request.model,
+                "input_tokens": response.input_tokens if response else 0,
+                "output_tokens": response.output_tokens if response else 0,
+                "latency_ms": round(latency_ms, 3),
+                "attempt": attempt,
+                "outcome": outcome,
+                "error": error,
+                "request_key": request.key(),
+                "output": response.text if response else None,
+            },
+            agent_id=agent_id,
+            session_id=session_id,
+        )
+        return latency_ms
+
+
+def build_transport(mode: str | None = None, cassette_path: str | Path | None = None) -> Transport:
+    """live | record | replay, from the argument or the GI_LLM_MODE env var (default live)."""
+    mode = (mode or os.environ.get(config.LLM_MODE_ENV) or "live").lower()
+    if mode == "live":
+        return AnthropicTransport()
+    if cassette_path is None:
+        raise ValueError(f"LLM mode {mode!r} needs a cassette path")
+    if mode == "record":
+        return RecordingTransport(AnthropicTransport(), Cassette(cassette_path))
+    if mode == "replay":
+        return ReplayTransport(Cassette(cassette_path))
+    raise ValueError(f"unknown LLM mode {mode!r}")
