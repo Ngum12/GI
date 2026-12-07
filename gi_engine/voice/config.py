@@ -1,0 +1,34 @@
+"""GI voice constants (grounded-answering skill)."""
+
+from __future__ import annotations
+
+# Child age -> most sentences per GI turn. Ages 6 to 8: 2; ages 9 to 11: 3.
+SENTENCE_LIMITS = ((8, 2), (11, 3))
+MAX_QUESTIONS_PER_TURN = 1
+
+# Turns of conversation shown to the voice model.
+CONTEXT_TURNS = 6
+
+# Regenerations after a failed verification, before failing sentences are dropped.
+REGENERATIONS = 1
+
+# Local backend alignment: a claim sentence cites an item when at least this share of the
+# sentence's content words is found in the item (claim or child_words), with simple rewording.
+ALIGN_MIN_COVERAGE = 0.5
+
+# Env var choosing who speaks as the GI: anthropic | local.
+VOICE_BACKEND_ENV = "GI_VOICE_BACKEND"
+DEFAULT_VOICE_BACKEND = "anthropic"
+
+# Locale keys used by the voice.
+NOT_TAUGHT_KEY = "not_taught"
+CELEBRATE_KEY = "celebrate"
+FUZZY_PREFIX_KEY = "fuzzy_prefix"
+HEDGES_FILE = "hedges.yaml"
+
+
+def sentence_limit(child_age: int) -> int:
+    for max_age, limit in SENTENCE_LIMITS:
+        if child_age <= max_age:
+            return limit
+    return SENTENCE_LIMITS[-1][1]

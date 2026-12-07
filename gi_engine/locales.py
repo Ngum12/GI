@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from functools import cache
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import yaml
 
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
 STOPWORDS_FILE = "stopwords.yaml"
+HEDGES_FILE = "hedges.yaml"
 
 
 class MissingLocaleString(KeyError):
@@ -32,6 +34,17 @@ class Locales:
         if key not in strings:
             raise MissingLocaleString(f"{language}.yaml has no {key!r}")
         return strings[key]
+
+    def hedges(self, language: str) -> tuple[str, ...]:
+        """Hedging phrases for FUZZY memories, lowercase."""
+        data = _load_yaml(self.root / HEDGES_FILE)
+        return tuple(str(h).lower() for h in (data.get(language) or []))
+
+    def hedge_words(self) -> frozenset[str]:
+        """Every word of every hedge phrase, all languages: wording, never content."""
+        data = _load_yaml(self.root / HEDGES_FILE)
+        phrases = [str(h) for items in data.values() for h in (items or [])]
+        return frozenset(w for p in phrases for w in re.findall(r"[^\W\d_]+", p.lower()))
 
     def stopwords(self) -> frozenset[str]:
         """Every language's stop words together: children mix languages in one sentence."""
