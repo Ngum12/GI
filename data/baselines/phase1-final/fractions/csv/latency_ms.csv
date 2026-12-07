@@ -1,0 +1,6 @@
+role,p50,p95
+extract,0.502,0.655
+judge,0.289,0.421
+verify,0.198,0.326
+voice,0.236,0.391
+voice_turn,6.222,14.083

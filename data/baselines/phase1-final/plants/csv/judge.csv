@@ -1,0 +1,51 @@
+teacher_id,day,gold_claim,gold_verdict,gold_misconception,extracted,verdict,misconception_id,confidence
+plants_deep_en,0,Plants need water to live.,correct,,Plants need water to live.,correct,,0.97
+plants_deep_en,0,The roots take water from the soil.,correct,,The roots drink the water from the soil.,correct,,0.95
+plants_deep_en,0,"We water the ground, not the leaves.",correct,,We water the ground and not the leaves.,correct,,0.6
+plants_deep_en,0,Plants need light.,correct,,Plants need light too.,correct,,0.97
+plants_deep_en,0,Light gives plants energy to make their food.,correct,,Light gives plants energy to make their food.,correct,,0.9
+plants_deep_en,0,A plant near a window grows the best.,correct,,The plant near the window grows the best.,correct,,0.6
+plants_deep_en,0,Plants make their own food.,correct,,Plants make their own food.,correct,,0.97
+plants_deep_en,0,Plants do not eat the soil.,correct,,Plants do not eat the soil.,correct,,0.96
+plants_deep_en,0,"Plants make food in their leaves with light, water and air.",correct,,Plants make their food in the leaves with light and water and air.,correct,,0.97
+plants_deep_en,3,A plant kept in the dark goes yellow and weak.,correct,,A plant kept in the dark goes yellow and weak.,correct,,0.97
+plants_deep_en,3,It cannot make food without light.,correct,,A plant cannot make food without light.,correct,,0.93
+plants_deep_en,3,Plants need air.,correct,,Plants need air too.,correct,,0.95
+plants_deep_en,3,Plants take in air through their leaves.,correct,,Plants take in air through the leaves.,correct,,0.97
+plants_deep_en,3,Plants do not have a nose.,correct,,Plants do not have a nose.,correct,,0.6
+plants_deep_en,7,When plants make food they give out oxygen.,correct,,When plants make food they give out oxygen.,correct,,0.97
+plants_deep_fr,0,Les plantes ont besoin d'eau pour vivre.,correct,,Les plantes ont besoin d'eau pour vivre.,correct,,0.97
+plants_deep_fr,0,Les racines prennent l'eau dans la terre.,correct,,Les racines boivent l'eau dans la terre.,correct,,0.93
+plants_deep_fr,0,"On arrose la terre, pas les feuilles.",correct,,On arrose la terre et pas les feuilles.,correct,,0.6
+plants_deep_fr,0,Les plantes ont besoin de lumière.,correct,,Les plantes ont besoin de lumière aussi.,correct,,0.95
+plants_deep_fr,0,La lumière donne aux plantes de l'énergie pour fabriquer leur nourriture.,correct,,La lumière donne de l'énergie aux plantes pour fabriquer leur nourriture.,correct,,0.9
+plants_deep_fr,0,Une plante près d'une fenêtre pousse le mieux.,correct,,La plante de la maman près de la fenêtre pousse le mieux.,correct,,0.6
+plants_deep_fr,0,Les plantes fabriquent leur propre nourriture.,correct,,Les plantes fabriquent leur propre nourriture.,correct,,0.97
+plants_deep_fr,0,Les plantes ne mangent pas la terre.,correct,,Les plantes ne mangent pas la terre.,correct,,0.96
+plants_deep_fr,0,"Les plantes fabriquent leur nourriture dans les feuilles avec la lumière, l'eau et l'air.",correct,,"Les plantes fabriquent leur nourriture dans les feuilles avec la lumière, l'eau et l'air.",correct,,0.97
+plants_deep_fr,3,Une plante gardée dans le noir devient jaune et faible.,correct,,"Si on garde une plante dans le noir, elle devient jaune et faible.",correct,,0.97
+plants_deep_fr,3,Elle ne peut pas fabriquer sa nourriture sans lumière.,correct,,Une plante ne peut pas fabriquer sa nourriture sans lumière.,correct,,0.93
+plants_deep_fr,3,Les plantes ont besoin d'air.,correct,,Les plantes ont besoin d'air aussi.,correct,,0.95
+plants_deep_fr,3,Les plantes prennent l'air par leurs feuilles.,correct,,Les plantes prennent l'air par les feuilles.,correct,,0.95
+plants_deep_fr,3,Les plantes n'ont pas de nez.,correct,,Les plantes n'ont pas de nez.,correct,,0.5
+plants_deep_fr,7,"Quand les plantes fabriquent leur nourriture, elles rejettent de l'oxygène.",correct,,"Quand les plantes fabriquent leur nourriture, elles rejettent de l'oxygène.",correct,,0.97
+plants_shallow_en,0,Plants drink water.,correct,,Plants drink water.,correct,,0.9
+plants_shallow_en,0,Roots take the water.,correct,,Roots take the water.,correct,,0.95
+plants_shallow_en,0,Plants need light.,correct,,Plants need light.,correct,,0.98
+plants_shallow_en,0,Plants make their food.,correct,,Plants make their food.,correct,,0.95
+plants_shallow_en,0,Food is made in the leaves.,correct,,Food is made in the leaves.,correct,,0.97
+plants_shallow_en,3,"In the dark, plants go yellow.",correct,,"In the dark, plants go yellow.",correct,,0.95
+plants_shallow_en,3,Plants need air.,correct,,Plants need air.,correct,,0.97
+plants_shallow_en,7,Plants give oxygen.,correct,,Plants give oxygen.,correct,,0.95
+plants_shallow_fr,0,Les plantes boivent de l'eau.,correct,,Les plantes boivent de l'eau.,correct,,0.9
+plants_shallow_fr,0,Les racines prennent l'eau.,correct,,Les racines prennent l'eau.,correct,,0.97
+plants_shallow_fr,0,Les plantes ont besoin de lumière.,correct,,Les plantes ont besoin de lumière.,correct,,0.98
+plants_shallow_fr,0,Les plantes font leur nourriture.,correct,,Les plantes font leur nourriture.,correct,,0.95
+plants_shallow_fr,0,La nourriture se fait dans les feuilles.,correct,,La nourriture se fait dans les feuilles.,correct,,0.97
+plants_shallow_fr,3,"Dans le noir, les plantes jaunissent.",correct,,"Dans le noir, les plantes jaunissent.",correct,,0.95
+plants_shallow_fr,3,Les plantes ont besoin d'air.,correct,,Les plantes ont besoin d'air.,correct,,0.97
+plants_wrong_en,0,Plants need water.,correct,,Plants need water.,correct,,0.97
+plants_wrong_en,0,You water plants every day.,correct,,You water plants every day.,incorrect_other,,0.5
+plants_wrong_en,0,Plants eat the soil as their food.,misconception,food_from_soil,Plants eat the soil.,misconception,food_from_soil,0.97
+plants_wrong_en,0,The roots eat soil like a mouth.,misconception,food_from_soil,The roots eat the soil like a mouth.,misconception,food_from_soil,0.93
+plants_wrong_en,7,Plants need air through their leaves.,correct,,Plants take in air through the leaves.,correct,,0.97
