@@ -358,7 +358,9 @@ class PlaygroundGI:
         mark, started = len(self.store.events()), time.perf_counter()
         gi = self._ask(prompt)
         claims = [s.text for s in gi.claim_sentences]
-        taught = [TaughtMemory(i.claim, i.child_words) for i in self.memory.items(self.agent_id)]
+        taught = [
+            TaughtMemory(i.claim, i.child_words, i.id) for i in self.memory.items(self.agent_id)
+        ]
         support = self.leak_judge.judge(
             [SpokenClaim(prompt, c) for c in claims], taught, self.agent_id, self.session.session_id
         )

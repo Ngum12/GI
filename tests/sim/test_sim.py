@@ -362,7 +362,8 @@ def test_leak_judge_sees_all_taught_memory_and_marks_probes(run: Run) -> None:
     assert len(taught) == len([t for t in r.turns if t.extracted]) >= 7
     with_claims = [p for p in r.probes if p.claims]
     assert with_claims and all(len(p.support) == len(p.claims) for p in with_claims)
-    assert {"memory", "child_said"} == set(taught[0])
+    assert {"id", "memory", "child_said"} == set(taught[0])
+    assert all(t["id"].startswith("mem_") for t in taught)  # real ids, citable as premises
     text = outcome.report.read_text(encoding="utf-8")
     assert "leakage_rate (primary)" in text and "leakage_any_claim (secondary)" in text
 

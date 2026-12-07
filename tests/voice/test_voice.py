@@ -199,7 +199,10 @@ def test_conclusion_from_two_items_cites_both(events: EventLog) -> None:
     assert turn.text == "Plants need light and water!"
     verify = next(r for r in transport.requests if r.role == Role.VERIFY)
     memory = json.loads(verify.messages[0][1])["sentences"][0]["memory"]
-    assert memory == ["Plants need light.", "Plants need water."]
+    assert memory == [
+        {"id": "m_light", "memory": "Plants need light."},
+        {"id": "m_water", "memory": "Plants need water."},
+    ]
 
 
 # --------------------------------------------------------------------------- shape and limits

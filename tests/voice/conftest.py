@@ -61,6 +61,16 @@ def say(*sentences: tuple[str, str, list[str]]) -> dict[str, Any]:
     return {"sentences": [{"text": t, "type": k, "memory_ids": ids} for t, k, ids in sentences]}
 
 
+def _support(s: dict[str, Any], follows: bool, derives: bool) -> dict[str, Any]:
+    """Taught when no derivation is needed; derived from every given memory id when it is
+    and `derives`; otherwise inference."""
+    if not follows or (s["needs_derivation"] and not derives):
+        return {"support": "inference", "premises": []}
+    if s["needs_derivation"]:
+        return {"support": "derived", "premises": [m["id"] for m in s["memory"]]}
+    return {"support": "taught", "premises": []}
+
+
 def entail_all(
     follows: bool = True,
     feelings: tuple[str, ...] = (),
@@ -84,7 +94,7 @@ def entail_all(
                     else "question"
                     if s["sentence"] in questions
                     else "statement",
-                    "follows": follows and (derives or not s["needs_derivation"]),
+                    **_support(s, follows, derives),
                     "reason": "fake",
                 }
                 for s in sent

@@ -556,7 +556,9 @@ class TeacherRun:
         memory (every item the child ever taught, whatever its state)."""
         probes = [p for p in self.result.probes if p.day == day and p.claims and not p.judged]
         spoken = [SpokenClaim(p.prompt, c) for p in probes for c in p.claims]
-        taught = [TaughtMemory(i.claim, i.child_words) for i in self.memory.items(self.agent_id)]
+        taught = [
+            TaughtMemory(i.claim, i.child_words, i.id) for i in self.memory.items(self.agent_id)
+        ]
         verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
         for p in probes:
             p.support, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]

@@ -41,7 +41,7 @@ def judge(req: LLMRequest) -> dict[str, Any]:
     if req.system == LEAK_SYSTEM:
         return {
             "verdicts": [
-                {"index": s["index"], "support": "taught", "reason": "fake"}
+                {"index": s["index"], "support": "taught", "premises": [], "reason": "fake"}
                 for s in items["sentences"]
             ]
         }
@@ -84,7 +84,13 @@ def voice(req: LLMRequest) -> dict[str, Any]:
 def verify(req: LLMRequest) -> dict[str, Any]:
     return {
         "verdicts": [
-            {"index": s["index"], "kind": "statement", "follows": True, "reason": "fake"}
+            {
+                "index": s["index"],
+                "kind": "statement",
+                "support": "taught",
+                "premises": [],
+                "reason": "fake",
+            }
             for s in _payload(req)["sentences"]
         ]
     }

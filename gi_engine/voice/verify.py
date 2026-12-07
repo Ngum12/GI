@@ -9,7 +9,9 @@ Statements get every claim check: (1) structure: they cite ids from this turn's 
 set; (2) lexical: numbers and words outside the common child vocabulary must come from the
 cited items or the child's current turn, and FUZZY items give no exact numbers; a number or
 term from neither is allowed only if the verify model confirms it is derived from them;
-(3) entailment: the verify model confirms the statement follows from the cited items.
+(3) entailment: under the shared reasoning rule (gi_engine/reasoning.py) the verify model
+says the statement is taught or derived from the cited items; a derived one must name its
+premises, and each must be a cited, recalled id.
 Feelings and questions get only the numbers-and-names check, against the context. Meta
 sentences get the numbers-and-names check and the topic-word check: every word outside the
 common child vocabulary must come from the context, so "I don't remember that X" cannot
@@ -30,6 +32,7 @@ from gi_engine.extraction.checks import numbers
 from gi_engine.llm import LLM, LLMError, Role
 from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
 from gi_engine.memory.models import RecalledItem
+from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
 from gi_engine.voice.align import normalize, split_sentences
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
@@ -42,7 +45,7 @@ _PREFIX = 4
 _DIGIT = re.compile(r"\d")
 _NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b([A-ZÀ-Þ][\w'-]+)")
 
-ENTAILMENT_SYSTEM = """\
+ENTAILMENT_SYSTEM = f"""\
 You check a young learner's sentences against its memory. For each sentence:
 1. kind, decided from meaning only:
    - "feeling": only expresses the learner's feeling or reaction (joy, surprise, thanks, \
@@ -56,15 +59,18 @@ topic.
 that asserts something and ends in a question is a statement: a tag question ("You have \
 7.5, was it?", "..., right?", "..., n'est-ce pas ?") or a hedged guess ("I think X?", \
 "Je crois que X ?"). Judge what it asserts.
-2. follows (for statements; set true for feelings, meta and questions): true only if \
-everything the sentence \
-states follows from the memory items given for it plus what the child just said, allowing \
-simple reasoning, combining items and arithmetic. A number or word listed in \
-needs_derivation is acceptable only if it is derived that way (for example 2/6 from "take \
-2 of the 6 pieces" and the memory "the top number is how many you take"). A sentence that \
-adds any fact, number, name or detail not given or derived does NOT follow, even if it is \
-true in the real world. A sentence that repeats a wrong memory DOES follow: you check \
+2. support (for statements; give "taught" with no premises for feelings, meta and \
+questions), by the reasoning rule below, using only the memory items given for that \
+sentence (each has an id) plus what the child just said. premises: the ids of the memory \
+items the sentence uses, only from those given for it (required for "derived"). What the \
+child just said is the given situation, not a premise. A number or word listed in \
+needs_derivation is acceptable only if the sentence is "derived" and that one step \
+produces it (for example 2/6 from "take 2 of the 6 pieces" and the memory "the top number \
+is how many you take"). A sentence that repeats a wrong memory is "taught": you check \
 grounding, not truth.
+
+{REASONING_RULE}
+
 Give one verdict per sentence, using its index. Return JSON only."""
 
 
@@ -78,7 +84,8 @@ class SentenceKind(StrEnum):
 class EntailmentVerdict(BaseModel):
     index: int
     kind: SentenceKind
-    follows: bool
+    support: Support
+    premises: list[str]
     reason: str
 
 
@@ -237,7 +244,11 @@ class Verifier:
                 {
                     "index": c.index,
                     "sentence": c.sentence.text,
-                    "memory": [by_id[m].item.claim for m in c.sentence.memory_ids if m in by_id],
+                    "memory": [
+                        {"id": m, "memory": by_id[m].item.claim}
+                        for m in c.sentence.memory_ids
+                        if m in by_id
+                    ],
                     "needs_derivation": c.needs_derivation,
                 }
                 for c in candidates
@@ -255,7 +266,14 @@ class Verifier:
         except LLMError as e:  # refusal, bad output, outage: fail closed
             reason = f"verify model unavailable: {type(e).__name__}"
             return {c.index: _Judged(None, False, reason) for c in candidates}
-        got = {v.index: _Judged(v.kind, v.follows, v.reason) for v in result.value.verdicts}
+        cited = {c.index: [m for m in c.sentence.memory_ids if m in by_id] for c in candidates}
+        got = {}
+        for v in result.value.verdicts:
+            follows, reason = v.support.supported, v.reason
+            if follows and not premises_ok(v.support, v.premises, cited.get(v.index, [])):
+                follows = False
+                reason += " (derived, but its premises are not among the cited memory ids)"
+            got[v.index] = _Judged(v.kind, follows, reason)
         missing = _Judged(None, False, "verify model gave no verdict for this sentence")
         return {c.index: got.get(c.index, missing) for c in candidates}
 

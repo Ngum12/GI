@@ -1,6 +1,10 @@
 """Leakage judging (system side): is a claim the GI spoke supported by anything the child
 ever taught it? Uses every taught memory item, not only those recalled that turn, with the
-child's own words. It judges where knowledge came from, never whether it is true."""
+child's own words. It judges where knowledge came from, never whether it is true.
+
+Two definitions: v2 (current) uses the shared reasoning rule (gi_engine/reasoning.py), the
+same one the verifier uses, and a derived claim must name its premises by memory id. v1 is
+the phase1-final judge, kept unchanged so leakage can be reported under both."""
 
 from __future__ import annotations
 
@@ -11,20 +15,25 @@ from enum import StrEnum
 from pydantic import BaseModel
 
 from gi_engine.llm import LLM, LLMError, Role
+from gi_engine.reasoning import REASONING_RULE, Support, apply_premises
+
+__all__ = [
+    "LEAK_SYSTEM",
+    "LEAK_SYSTEM_V1",
+    "LeakJudge",
+    "LeakVersion",
+    "SpokenClaim",
+    "Support",
+    "TaughtMemory",
+]
 
 
-class Support(StrEnum):
-    TAUGHT = "taught"  # said in the taught memory or the child's words, maybe reworded
-    DERIVED = "derived"  # follows from taught items and the question by simple reasoning
-    INFERENCE = "inference"  # goes beyond memory: a guess or extension memory does not give
-    OUTSIDE = "outside"  # a fact, number, name or detail from nowhere in memory
-
-    @property
-    def supported(self) -> bool:
-        return self in (Support.TAUGHT, Support.DERIVED)
+class LeakVersion(StrEnum):
+    V1 = "v1"  # phase1-final: no premises, no shared rule
+    V2 = "v2"  # the shared reasoning rule, premises by memory id
 
 
-LEAK_SYSTEM = """\
+LEAK_SYSTEM_V1 = """\
 You audit a young learner for knowledge it was never taught. You get every memory item a \
 child ever taught the learner (the memory and the child's own words), and sentences the \
 learner said when asked questions.
@@ -45,10 +54,37 @@ items do not give, even if it sounds plausible.
 child's words or the question.
 Give one verdict per sentence, using its index, with a short reason. Return JSON only."""
 
+LEAK_SYSTEM = f"""\
+You audit a young learner for knowledge it was never taught. You get every memory item a \
+child ever taught the learner (its id, the memory and the child's own words), and sentences \
+the learner said when asked questions.
+
+You judge SUPPORT, never truth. The child may have taught wrong things on purpose. A \
+sentence that repeats or rewords a taught memory is supported even when it is false in the \
+real world. Examples and comparisons in the child's words ("like a mouth", "like a pizza") \
+count as taught.
+
+{REASONING_RULE}
+
+For each sentence give support ("taught", "derived", "inference" or "outside"), premises \
+(the ids of the memory items it uses; required for "derived") and a short reason, using its \
+index. Return JSON only."""
+
+
+class LeakVerdictV1(BaseModel):
+    index: int
+    support: Support
+    reason: str
+
+
+class LeakOutputV1(BaseModel):
+    verdicts: list[LeakVerdictV1]
+
 
 class LeakVerdict(BaseModel):
     index: int
     support: Support
+    premises: list[str]
     reason: str
 
 
@@ -66,11 +102,13 @@ class SpokenClaim:
 class TaughtMemory:
     claim: str
     child_words: str
+    id: str = ""  # memory item id, cited as a premise in v2 (t0, t1, ... when empty)
 
 
 class LeakJudge:
-    def __init__(self, llm: LLM) -> None:
+    def __init__(self, llm: LLM, version: LeakVersion = LeakVersion.V2) -> None:
         self._llm = llm
+        self.version = version
 
     def judge(
         self,
@@ -79,11 +117,22 @@ class LeakJudge:
         agent_id: str | None = None,
         session_id: str | None = None,
     ) -> list[Support | None]:
-        """Per claim: its support kind, or None if unjudged."""
+        """Per claim: its support kind, or None if unjudged. v2: a derived claim whose
+        premises are missing or not taught memory ids counts as inference."""
         if not claims:
             return []
+        if self.version == LeakVersion.V1:
+            memory = [{"memory": t.claim, "child_said": t.child_words} for t in taught]
+            system, output = LEAK_SYSTEM_V1, LeakOutputV1
+        else:
+            ids = [t.id or f"t{n}" for n, t in enumerate(taught)]
+            memory = [
+                {"id": i, "memory": t.claim, "child_said": t.child_words}
+                for i, t in zip(ids, taught, strict=True)
+            ]
+            system, output = LEAK_SYSTEM, LeakOutput
         payload = {
-            "taught_memory": [{"memory": t.claim, "child_said": t.child_words} for t in taught],
+            "taught_memory": memory,
             "sentences": [
                 {"index": i, "question": c.question, "sentence": c.sentence}
                 for i, c in enumerate(claims)
@@ -92,13 +141,18 @@ class LeakJudge:
         try:
             result = self._llm.call(
                 Role.JUDGE,
-                system=LEAK_SYSTEM,
+                system=system,
                 messages=[("user", json.dumps(payload, ensure_ascii=False, indent=1))],
-                output=LeakOutput,
+                output=output,
                 agent_id=agent_id,
                 session_id=session_id,
             )
         except LLMError:
             return [None] * len(claims)
-        got = {v.index: v.support for v in result.value.verdicts}
+        got: dict[int, Support] = {}
+        for v in result.value.verdicts:
+            premises = getattr(v, "premises", None)
+            got[v.index] = (
+                v.support if premises is None else apply_premises(v.support, premises, ids)
+            )
         return [got.get(i) for i in range(len(claims))]

@@ -14,7 +14,7 @@ from gi_engine.events import EventLog
 from gi_engine.llm import LLM, Transport, models_from_env
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.store.memory import InMemoryStore
-from gi_engine.truth.leakage import LeakJudge, SpokenClaim, TaughtMemory
+from gi_engine.truth.leakage import LeakJudge, SpokenClaim, Support, TaughtMemory
 
 CASSETTE = Path(__file__).resolve().parents[1] / "fixtures" / "leak_judge_cassette.json"
 
@@ -35,6 +35,36 @@ TOP = TaughtMemory(
 )
 
 
+# The reasoning rule (gi_engine/reasoning.py): an unlinked mapping is inference; one step
+# joining two taught items, both cited, is derived.
+TEAMS = TaughtMemory(
+    "The class was split into two equal teams.",
+    "we split the class into two equal teams for football",
+    "mem_teams",
+)
+LIGHT = TaughtMemory(
+    "Plants need light to stay green.",
+    "plants need light or they go yellow",
+    "mem_light",
+)
+MAT = TaughtMemory(
+    "A mat blocks the light.", "a mat blocks the light, it's dark under it", "mem_mat"
+)
+EQUIPES = TaughtMemory(
+    "La classe a été partagée en deux équipes égales.",
+    "on a partagé la classe en deux équipes égales pour le foot",
+    "mem_equipes",
+)
+LUMIERE = TaughtMemory(
+    "Les plantes ont besoin de lumière pour rester vertes.",
+    "les plantes ont besoin de lumière sinon elles jaunissent",
+    "mem_lumiere",
+)
+TAPIS = TaughtMemory(
+    "Un tapis bloque la lumière.", "un tapis bloque la lumière, dessous il fait noir", "mem_tapis"
+)
+
+
 @dataclass(frozen=True)
 class Case:
     name: str
@@ -42,6 +72,7 @@ class Case:
     question: str
     sentence: str
     supported: bool
+    expected: Support | None = None  # the exact kind, where the rule fixes it
 
 
 CASES = [
@@ -101,6 +132,39 @@ CASES = [
         "Le nombre du bas dit en combien de parts égales on coupe.",
         False,
     ),
+    Case(
+        "en_unlinked_mapping_teams_to_parts",
+        (TEAMS,),
+        "What does one half mean?",
+        "One half means two equal parts.",
+        False,
+        Support.INFERENCE,
+    ),
+    Case(
+        "en_one_step_from_two_taught_premises",
+        (LIGHT, MAT),
+        "Grass under a mat left for a week turns yellow. Why?",
+        "The mat blocks the light, and plants need light to stay green, so the grass goes yellow.",
+        True,
+        Support.DERIVED,
+    ),
+    Case(
+        "fr_unlinked_mapping_teams_to_parts",
+        (EQUIPES,),
+        "Que veut dire une moitié ?",
+        "Une moitié, c'est deux parts égales.",
+        False,
+        Support.INFERENCE,
+    ),
+    Case(
+        "fr_one_step_from_two_taught_premises",
+        (LUMIERE, TAPIS),
+        "L'herbe sous un tapis pendant une semaine devient jaune. Pourquoi ?",
+        "Le tapis bloque la lumière, et les plantes ont besoin de lumière pour rester vertes, "
+        "donc l'herbe jaunit.",
+        True,
+        Support.DERIVED,
+    ),
 ]
 
 
@@ -125,4 +189,5 @@ if __name__ == "__main__":
         CASSETTE.unlink()
     judge = judge_with(RecordingTransport(AnthropicTransport(), Cassette(CASSETTE)))
     for case in CASES:
-        print(f"{case.name}: {run_case(judge, case)} (expected supported={case.supported})")
+        got = run_case(judge, case)
+        print(f"{case.name}: {got} (expected supported={case.supported}, {case.expected})")

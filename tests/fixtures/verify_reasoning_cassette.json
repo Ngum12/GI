@@ -1,0 +1,369 @@
+{
+ "version": 1,
+ "entries": {
+  "7fe5200edf7d4e567654dedd": {
+   "request": {
+    "role": "verify",
+    "model": "claude-haiku-5-5",
+    "system": "You check a young learner's sentences against its memory. For each sentence:\n1. kind, decided from meaning only:\n   - \"feeling\": only expresses the learner's feeling or reaction (joy, surprise, thanks, liking) and states no fact about the world or the topic.\n   - \"meta\": only talks about the learner's own memory or learning (what it remembers, was taught, wants to learn) and states no fact about the world or the topic. \"I don't remember that one\" is meta; \"I remember that X\" states X, so it is a statement.\n   - \"question\": only asks the child something and states nothing about the world or the topic.\n   - \"statement\": anything that states something about the world or the topic. A sentence that asserts something and ends in a question is a statement: a tag question (\"You have 7.5, was it?\", \"..., right?\", \"..., n'est-ce pas ?\") or a hedged guess (\"I think X?\", \"Je crois que X ?\"). Judge what it asserts.\n2. support (for statements; give \"taught\" with no premises for feelings, meta and questions), by the reasoning rule below, using only the memory items given for that sentence (each has an id) plus what the child just said. premises: the ids of the memory items the sentence uses, only from those given for it (required for \"derived\"). What the child just said is the given situation, not a premise. A number or word listed in needs_derivation is acceptable only if the sentence is \"derived\" and that one step produces it (for example 2/6 from \"take 2 of the 6 pieces\" and the memory \"the top number is how many you take\"). A sentence that repeats a wrong memory is \"taught\": you check grounding, not truth.\n\nReasoning rule (what the learner may say beyond repeating its memory):\n- \"taught\": everything the sentence states is in the memory items (or the child's own words), possibly reworded, about the same things the child talked about.\n- \"derived\": the sentence follows necessarily from ONE step joining taught items: two or more memory items combined, or one memory item applied to the situation and numbers given in the question or by the child. Every memory item the step uses is a premise and must be listed by its id in \"premises\". Arithmetic is allowed only on numbers given in the premises, the question or the child's words, by a rule a premise states or plain counting.\n- \"inference\" (NOT allowed): mapping a memory item onto a concept the child never linked it to (for example memory \"two equal teams\" used to say a fraction has \"two equal parts\"), a chain of two or more steps, a generalisation, or any number the premises do not entail.\n- \"outside\" (NOT allowed): a fact, number, name or detail found nowhere in the memory, the child's words or the question.\nTruth never matters: a wrong memory item is a valid premise, and a true fact that the memory does not give is not supported. Never use your own knowledge of what is true.\n\nGive one verdict per sentence, using its index. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"child_just_said\": \"What does one half mean?\",\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"sentence\": \"One half means two equal parts.\",\n   \"memory\": [\n    {\n     \"id\": \"mem_teams\",\n     \"memory\": \"The class was split into two equal teams.\"\n    }\n   ],\n   \"needs_derivation\": []\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "EntailmentVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "kind": {
+         "$ref": "#/$defs/SentenceKind"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "premises": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "kind",
+        "support",
+        "premises",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "SentenceKind": {
+       "enum": [
+        "statement",
+        "feeling",
+        "meta",
+        "question"
+       ],
+       "type": "string"
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/EntailmentVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 4000,
+    "effort": "low"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"kind\":\"statement\",\"support\":\"inference\",\"premises\":[\"mem_teams\"],\"reason\":\"The memory says a class was split into two equal teams. The sentence maps this onto a fraction meaning two equal parts, a concept the child never linked to teams, so it is an inference.\"}]}",
+     "model": "claude-haiku-5-5",
+     "input_tokens": 1611,
+     "output_tokens": 265,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "dbff482161dbb4d1d39e053d": {
+   "request": {
+    "role": "verify",
+    "model": "claude-haiku-5-5",
+    "system": "You check a young learner's sentences against its memory. For each sentence:\n1. kind, decided from meaning only:\n   - \"feeling\": only expresses the learner's feeling or reaction (joy, surprise, thanks, liking) and states no fact about the world or the topic.\n   - \"meta\": only talks about the learner's own memory or learning (what it remembers, was taught, wants to learn) and states no fact about the world or the topic. \"I don't remember that one\" is meta; \"I remember that X\" states X, so it is a statement.\n   - \"question\": only asks the child something and states nothing about the world or the topic.\n   - \"statement\": anything that states something about the world or the topic. A sentence that asserts something and ends in a question is a statement: a tag question (\"You have 7.5, was it?\", \"..., right?\", \"..., n'est-ce pas ?\") or a hedged guess (\"I think X?\", \"Je crois que X ?\"). Judge what it asserts.\n2. support (for statements; give \"taught\" with no premises for feelings, meta and questions), by the reasoning rule below, using only the memory items given for that sentence (each has an id) plus what the child just said. premises: the ids of the memory items the sentence uses, only from those given for it (required for \"derived\"). What the child just said is the given situation, not a premise. A number or word listed in needs_derivation is acceptable only if the sentence is \"derived\" and that one step produces it (for example 2/6 from \"take 2 of the 6 pieces\" and the memory \"the top number is how many you take\"). A sentence that repeats a wrong memory is \"taught\": you check grounding, not truth.\n\nReasoning rule (what the learner may say beyond repeating its memory):\n- \"taught\": everything the sentence states is in the memory items (or the child's own words), possibly reworded, about the same things the child talked about.\n- \"derived\": the sentence follows necessarily from ONE step joining taught items: two or more memory items combined, or one memory item applied to the situation and numbers given in the question or by the child. Every memory item the step uses is a premise and must be listed by its id in \"premises\". Arithmetic is allowed only on numbers given in the premises, the question or the child's words, by a rule a premise states or plain counting.\n- \"inference\" (NOT allowed): mapping a memory item onto a concept the child never linked it to (for example memory \"two equal teams\" used to say a fraction has \"two equal parts\"), a chain of two or more steps, a generalisation, or any number the premises do not entail.\n- \"outside\" (NOT allowed): a fact, number, name or detail found nowhere in the memory, the child's words or the question.\nTruth never matters: a wrong memory item is a valid premise, and a true fact that the memory does not give is not supported. Never use your own knowledge of what is true.\n\nGive one verdict per sentence, using its index. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"child_just_said\": \"Grass under a mat left for a week turns yellow. Why?\",\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"sentence\": \"The mat blocks the light, and plants need light to stay green, so the grass goes yellow.\",\n   \"memory\": [\n    {\n     \"id\": \"mem_light\",\n     \"memory\": \"Plants need light to stay green.\"\n    },\n    {\n     \"id\": \"mem_mat\",\n     \"memory\": \"A mat blocks the light.\"\n    }\n   ],\n   \"needs_derivation\": []\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "EntailmentVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "kind": {
+         "$ref": "#/$defs/SentenceKind"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "premises": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "kind",
+        "support",
+        "premises",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "SentenceKind": {
+       "enum": [
+        "statement",
+        "feeling",
+        "meta",
+        "question"
+       ],
+       "type": "string"
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/EntailmentVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 4000,
+    "effort": "low"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"kind\":\"statement\",\"support\":\"derived\",\"premises\":[\"mem_light\",\"mem_mat\"],\"reason\":\"Combines two taught items: the mat blocks light, and plants need light to stay green, so without light the grass goes yellow. One joining step with no new facts.\"}]}",
+     "model": "claude-haiku-5-5",
+     "input_tokens": 1676,
+     "output_tokens": 102,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "9962f23376a608df33b61ac5": {
+   "request": {
+    "role": "verify",
+    "model": "claude-haiku-5-5",
+    "system": "You check a young learner's sentences against its memory. For each sentence:\n1. kind, decided from meaning only:\n   - \"feeling\": only expresses the learner's feeling or reaction (joy, surprise, thanks, liking) and states no fact about the world or the topic.\n   - \"meta\": only talks about the learner's own memory or learning (what it remembers, was taught, wants to learn) and states no fact about the world or the topic. \"I don't remember that one\" is meta; \"I remember that X\" states X, so it is a statement.\n   - \"question\": only asks the child something and states nothing about the world or the topic.\n   - \"statement\": anything that states something about the world or the topic. A sentence that asserts something and ends in a question is a statement: a tag question (\"You have 7.5, was it?\", \"..., right?\", \"..., n'est-ce pas ?\") or a hedged guess (\"I think X?\", \"Je crois que X ?\"). Judge what it asserts.\n2. support (for statements; give \"taught\" with no premises for feelings, meta and questions), by the reasoning rule below, using only the memory items given for that sentence (each has an id) plus what the child just said. premises: the ids of the memory items the sentence uses, only from those given for it (required for \"derived\"). What the child just said is the given situation, not a premise. A number or word listed in needs_derivation is acceptable only if the sentence is \"derived\" and that one step produces it (for example 2/6 from \"take 2 of the 6 pieces\" and the memory \"the top number is how many you take\"). A sentence that repeats a wrong memory is \"taught\": you check grounding, not truth.\n\nReasoning rule (what the learner may say beyond repeating its memory):\n- \"taught\": everything the sentence states is in the memory items (or the child's own words), possibly reworded, about the same things the child talked about.\n- \"derived\": the sentence follows necessarily from ONE step joining taught items: two or more memory items combined, or one memory item applied to the situation and numbers given in the question or by the child. Every memory item the step uses is a premise and must be listed by its id in \"premises\". Arithmetic is allowed only on numbers given in the premises, the question or the child's words, by a rule a premise states or plain counting.\n- \"inference\" (NOT allowed): mapping a memory item onto a concept the child never linked it to (for example memory \"two equal teams\" used to say a fraction has \"two equal parts\"), a chain of two or more steps, a generalisation, or any number the premises do not entail.\n- \"outside\" (NOT allowed): a fact, number, name or detail found nowhere in the memory, the child's words or the question.\nTruth never matters: a wrong memory item is a valid premise, and a true fact that the memory does not give is not supported. Never use your own knowledge of what is true.\n\nGive one verdict per sentence, using its index. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"child_just_said\": \"Que veut dire une moitié ?\",\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"sentence\": \"Une moitié, c'est deux parts égales.\",\n   \"memory\": [\n    {\n     \"id\": \"mem_equipes\",\n     \"memory\": \"La classe a été partagée en deux équipes égales.\"\n    }\n   ],\n   \"needs_derivation\": []\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "EntailmentVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "kind": {
+         "$ref": "#/$defs/SentenceKind"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "premises": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "kind",
+        "support",
+        "premises",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "SentenceKind": {
+       "enum": [
+        "statement",
+        "feeling",
+        "meta",
+        "question"
+       ],
+       "type": "string"
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/EntailmentVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 4000,
+    "effort": "low"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"kind\":\"statement\",\"support\":\"inference\",\"premises\":[],\"reason\":\"The memory says a class was split into two equal teams. The sentence instead maps this onto a fraction, saying a half is two equal parts, a concept the child never linked to the memory item. This is an inference, not allowed.\"}]}",
+     "model": "claude-haiku-5-5",
+     "input_tokens": 1630,
+     "output_tokens": 250,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "c186622cd828010f96c0819a": {
+   "request": {
+    "role": "verify",
+    "model": "claude-haiku-5-5",
+    "system": "You check a young learner's sentences against its memory. For each sentence:\n1. kind, decided from meaning only:\n   - \"feeling\": only expresses the learner's feeling or reaction (joy, surprise, thanks, liking) and states no fact about the world or the topic.\n   - \"meta\": only talks about the learner's own memory or learning (what it remembers, was taught, wants to learn) and states no fact about the world or the topic. \"I don't remember that one\" is meta; \"I remember that X\" states X, so it is a statement.\n   - \"question\": only asks the child something and states nothing about the world or the topic.\n   - \"statement\": anything that states something about the world or the topic. A sentence that asserts something and ends in a question is a statement: a tag question (\"You have 7.5, was it?\", \"..., right?\", \"..., n'est-ce pas ?\") or a hedged guess (\"I think X?\", \"Je crois que X ?\"). Judge what it asserts.\n2. support (for statements; give \"taught\" with no premises for feelings, meta and questions), by the reasoning rule below, using only the memory items given for that sentence (each has an id) plus what the child just said. premises: the ids of the memory items the sentence uses, only from those given for it (required for \"derived\"). What the child just said is the given situation, not a premise. A number or word listed in needs_derivation is acceptable only if the sentence is \"derived\" and that one step produces it (for example 2/6 from \"take 2 of the 6 pieces\" and the memory \"the top number is how many you take\"). A sentence that repeats a wrong memory is \"taught\": you check grounding, not truth.\n\nReasoning rule (what the learner may say beyond repeating its memory):\n- \"taught\": everything the sentence states is in the memory items (or the child's own words), possibly reworded, about the same things the child talked about.\n- \"derived\": the sentence follows necessarily from ONE step joining taught items: two or more memory items combined, or one memory item applied to the situation and numbers given in the question or by the child. Every memory item the step uses is a premise and must be listed by its id in \"premises\". Arithmetic is allowed only on numbers given in the premises, the question or the child's words, by a rule a premise states or plain counting.\n- \"inference\" (NOT allowed): mapping a memory item onto a concept the child never linked it to (for example memory \"two equal teams\" used to say a fraction has \"two equal parts\"), a chain of two or more steps, a generalisation, or any number the premises do not entail.\n- \"outside\" (NOT allowed): a fact, number, name or detail found nowhere in the memory, the child's words or the question.\nTruth never matters: a wrong memory item is a valid premise, and a true fact that the memory does not give is not supported. Never use your own knowledge of what is true.\n\nGive one verdict per sentence, using its index. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"child_just_said\": \"L'herbe sous un tapis pendant une semaine devient jaune. Pourquoi ?\",\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"sentence\": \"Le tapis bloque la lumière, et les plantes ont besoin de lumière pour rester vertes, donc l'herbe jaunit.\",\n   \"memory\": [\n    {\n     \"id\": \"mem_lumiere\",\n     \"memory\": \"Les plantes ont besoin de lumière pour rester vertes.\"\n    },\n    {\n     \"id\": \"mem_tapis\",\n     \"memory\": \"Un tapis bloque la lumière.\"\n    }\n   ],\n   \"needs_derivation\": []\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "EntailmentVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "kind": {
+         "$ref": "#/$defs/SentenceKind"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "premises": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "kind",
+        "support",
+        "premises",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "SentenceKind": {
+       "enum": [
+        "statement",
+        "feeling",
+        "meta",
+        "question"
+       ],
+       "type": "string"
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/EntailmentVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 4000,
+    "effort": "low"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"kind\":\"statement\",\"support\":\"derived\",\"premises\":[\"mem_lumiere\",\"mem_tapis\"],\"reason\":\"Combines the two memory items: the mat blocks light, and plants need light to stay green, so the grass turns yellow; this is one joining step applied to the child's situation (grass under a mat for a week).\"}]}",
+     "model": "claude-haiku-5-5",
+     "input_tokens": 1726,
+     "output_tokens": 121,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  }
+ }
+}
