@@ -2,7 +2,9 @@ Build phase 1 of Project GI: the engine and the simulation harness. No UI, no AP
 
 Read CLAUDE.md and docs/architecture.md, then the skills memory-engine, teaching-extraction, grounded-answering, content-pack and sim-eval before writing code for each part.
 
-Build in this order, with tests for each step before moving on:
+Before step 1: add a .gitattributes file containing "* text=auto eol=lf" and commit it (skip if it is already committed).
+
+Build in this order, with tests for each step before moving on. Commit after each of the seven steps with a clear message describing that step. After step 4 (memory) and after step 6 (voice), stop and show the test results, and wait for approval before continuing.
 1. Project setup: pyproject (Python 3.12, pydantic, fsrs, anthropic, pyyaml, rank-bm25, pytest, ruff), gi_engine package, fake clock, seeded rng, event log, Store interface with in-memory and JSON-file implementations.
 2. gi_engine/llm.py: role-based wrapper (extract, judge, voice, verify), models from env, JSON-schema outputs, retries, token and latency logging, record and replay modes for tests and sim.
 3. gi_engine/packs: schema, loader, `python -m gi_engine.packs validate content/packs`. Both packs in content/packs must validate.
