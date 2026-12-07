@@ -58,6 +58,9 @@ class Link(BaseModel):
 
 
 class Elaboration(BaseModel):
+    """How well a claim was taught. A because-link is the reason and an example_of-link is the
+    example, so each counts once; declared_links counts only the other links."""
+
     has_reason: bool = False
     has_example: bool = False
     declared_links: int = 0

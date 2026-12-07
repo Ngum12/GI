@@ -78,7 +78,9 @@ def test_claim_links_are_stored_on_both_items(engine: MemoryEngine) -> None:
     a, b = engine.item(main.item_id), engine.item(reason.item_id)
     assert [(lk.target_id, lk.kind) for lk in a.links] == [(b.id, LinkKind.BECAUSE)]
     assert [(lk.target_id, lk.kind) for lk in b.links] == [(a.id, LinkKind.BECAUSE)]
-    assert a.elaboration.declared_links == 1
+    # The because-link is the reason: counted once, as has_reason, not again as a link.
+    assert a.elaboration.has_reason and a.elaboration.declared_links == 0
+    assert a.elaboration.quality == TeachingQuality.ADEQUATE
 
 
 def test_wrong_teaching_is_stored_as_taught(engine: MemoryEngine) -> None:

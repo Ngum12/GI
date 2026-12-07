@@ -8,7 +8,7 @@ description: Use when building or changing how a child's spoken or typed teachin
 Two steps, two prompts, two outputs. Never merge them.
 
 ## Step 1: extract (GI side, gi_engine/extraction/)
-Input: the child's utterance, the last 6 turns, the GI's last question, session language (en or fr), and the GI's currently recalled items (ids and claims) so corrections and links can point at them.
+Input: the child's utterance, the last 6 turns, the GI's last question, session language (en or fr), the GI's currently recalled items (ids and claims) so corrections and links can point at them, and the items the GI failed to recall this session that share words with the utterance (possible re-teach targets; word overlap only selects them).
 Do NOT include anything from content packs. Extraction must not know the right answer.
 
 Output JSON:
@@ -23,6 +23,7 @@ Output JSON:
       "has_example": bool,
       "links": [{"to_claim_index": int | null, "to_memory_id": str | null, "kind": "because | example_of | related | contrasts"}],
       "correction_of_memory_id": str | null,
+      "reteach_of_memory_id": str | null,
       "child_certainty": "sure | unsure"
     }
   ],
@@ -38,8 +39,11 @@ Rules
 5. Vague teaching ("it needs the thing") gives no claim. Set needs_clarification to a short question the GI can ask ("What thing does it need?").
 6. Chit-chat gives teaching=false. Insults, personal data (addresses, phone numbers, full names of others) or anything unsafe sets unsafe with a reason and creates no claim.
 7. Code switching is normal. A child may mix English and French in one sentence. Store the claim in the session language.
+8. Correction, re-teach or new is decided from meaning, never from shared words. correction_of_memory_id: the claim replaces a listed item; an opposite is a correction even with identical words ("1/2 is bigger than 1/4" vs "1/4 is bigger than 1/2"; "plants do not need light" vs "plants need light"; same in French with "ne ... pas"). reteach_of_memory_id: the same meaning as a listed item (same comparison direction, same polarity, same numbers). Never both on one claim.
 
-Teaching quality for the memory engine: shallow if no reason, no example and no link; adequate if one; elaborated if two or more.
+Code-level checks after the model (they remove, never rewrite): a claim with a number the child did not say is dropped; references to unknown memory ids or claims are cut; a claim with both correction and re-teach is treated as new; anything shaped like a phone number makes the turn unsafe before any model call, and unsafe utterances are withheld from the event log.
+
+Teaching quality for the memory engine: shallow if no reason, no example and no link; adequate if one; elaborated if two or more. A because-link is the reason and an example_of-link is the example: each counts once, not again as a link.
 
 ## Step 2: judge (system side, gi_engine/truth/judge.py)
 Input: step 1 claims and the active content pack (concepts, misconceptions).
@@ -54,5 +58,6 @@ Fillers (um, like, euh), run-on sentences, pronoun ambiguity ("it"), English-Fre
 - No invention: content words in claims must appear in child_words or the GI's recalled items, apart from simple rewording (lexical overlap rule plus the gold set).
 - Vague input produces needs_clarification, never a claim.
 - Corrections point to the right memory id.
+- Reversed comparisons and negations (English and French) after a failed recall become corrections, never re-teaches; same-meaning repeats become re-teaches.
 - Unsafe input produces no claim.
 - Claim precision and recall against gold examples are reported by sim-eval.

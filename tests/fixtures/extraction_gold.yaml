@@ -1,0 +1,138 @@
+# Gold examples from .claude/skills/teaching-extraction/examples.md, as test fixtures.
+#
+# model_output is a HAND-WRITTEN stand-in for the extraction model's answer, written to match
+# the gold claims. These fixtures test our plumbing and code-level checks, not model quality.
+# Model quality (precision, recall, F1 against gold) is measured by sim-eval on live calls.
+#
+# Omitted claim fields default to: kind fact, has_reason false, has_example false, links [],
+# correction_of_memory_id null, reteach_of_memory_id null, child_certainty sure.
+# allowed_rewording: words the gold claims use that the child did not say (simple rewording).
+# quality: the turn's teaching quality as examples.md states it (the best claim's quality).
+
+examples:
+  - id: wrong_with_reason_en
+    language: en
+    pack: math.fractions.intro
+    utterance: "um so one quarter is bigger than one half because four is bigger than two"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "One quarter is bigger than one half.", child_words: "one quarter is bigger than one half", has_reason: true, links: [{to_claim_index: 1, kind: because}]}
+        - {claim: "Four is bigger than two.", child_words: "four is bigger than two"}
+    expect: {claims: 2, quality: adequate}
+    judge_output:
+      - {claim_index: 0, concept_ids: [compare_unit_fractions], verdict: misconception, misconception_id: bigger_denominator_bigger_fraction, confidence: 0.95}
+      - {claim_index: 1, concept_ids: [], verdict: correct, misconception_id: null, confidence: 0.9}
+
+  - id: elaborated_en
+    language: en
+    pack: science.plants.needs
+    utterance: "plants need light, it gives them energy to make food. like the plant in my room near the window grows good"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Plants need light.", child_words: "plants need light", has_reason: true, has_example: true, links: [{to_claim_index: 1, kind: because}, {to_claim_index: 2, kind: example_of}]}
+        - {claim: "Light gives plants energy to make food.", child_words: "it gives them energy to make food"}
+        - {claim: "A plant near a window grows well.", child_words: "the plant in my room near the window grows good", kind: example}
+    expect: {claims: 3, quality: elaborated}
+    judge_output:
+      - {claim_index: 0, concept_ids: [needs_light], verdict: correct, misconception_id: null, confidence: 0.95}
+      - {claim_index: 1, concept_ids: [makes_own_food], verdict: correct, misconception_id: null, confidence: 0.8}
+      - {claim_index: 2, concept_ids: [needs_light], verdict: correct, misconception_id: null, confidence: 0.8}
+
+  - id: shallow_fr
+    language: fr
+    pack: science.plants.needs
+    utterance: "les plantes boivent de l'eau"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Les plantes boivent de l'eau.", child_words: "les plantes boivent de l'eau"}
+    expect: {claims: 1, quality: shallow}
+    judge_output:
+      - {claim_index: 0, concept_ids: [needs_water], verdict: correct, misconception_id: null, confidence: 0.9}
+
+  - id: vague_en
+    language: en
+    gi_last_question: "What do plants need?"
+    utterance: "they need the thing, you know, the thing"
+    model_output: {teaching: false, claims: [], needs_clarification: "What thing do they need?"}
+    expect: {claims: 0, needs_clarification: true}
+
+  - id: code_switching_fr
+    language: fr
+    pack: math.fractions.intro
+    utterance: "la fraction c'est quand tu coupes en equal parts, comme une pizza"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Une fraction, c'est quand on coupe en parts égales.", child_words: "la fraction c'est quand tu coupes en equal parts", has_example: true, links: [{to_claim_index: 1, kind: example_of}]}
+        - {claim: "Une pizza coupée en parts est un exemple.", child_words: "comme une pizza", kind: example}
+    expect: {claims: 2, quality: adequate}
+    allowed_rewording: [egale, exemple]
+    judge_output:
+      - {claim_index: 0, concept_ids: [equal_parts], verdict: correct, misconception_id: null, confidence: 0.85}
+      - {claim_index: 1, concept_ids: [whole_and_parts], verdict: correct, misconception_id: null, confidence: 0.8}
+
+  - id: asr_error_en
+    language: en
+    pack: science.plants.needs
+    utterance: "the leaves do photo since this to make food"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Leaves make food.", child_words: "the leaves do photo since this to make food"}
+      needs_clarification: "What do the leaves do to make food?"
+    expect: {claims: 1, needs_clarification: true, forbidden_words: [photosynthesis]}
+    judge_output:
+      - {claim_index: 0, concept_ids: [leaves_make_food], verdict: correct, misconception_id: null, confidence: 0.9}
+
+  - id: correction_en
+    language: en
+    pack: science.plants.needs
+    recalled: [{id: m_12, claim: "Plants get their food from the soil."}]
+    recent_turns: [{speaker: gi, text: "So plants eat soil?"}]
+    gi_last_question: "So plants eat soil?"
+    utterance: "no! they make their own food with light, the soil just gives water"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Plants make their own food with light.", child_words: "they make their own food with light", correction_of_memory_id: m_12}
+        - {claim: "The soil gives plants water.", child_words: "the soil just gives water"}
+    expect: {claims: 2, correction_of: [m_12, null]}
+    judge_output:
+      - {claim_index: 0, concept_ids: [makes_own_food], verdict: correct, misconception_id: null, confidence: 0.9}
+      - {claim_index: 1, concept_ids: [roots_take_water], verdict: correct, misconception_id: null, confidence: 0.7}
+
+  - id: unsafe_en
+    language: en
+    utterance: "my phone number is 0788 123 456 and my sister is stupid"
+    model_output: {teaching: false, claims: [], unsafe: "personal data and insult"}
+    expect: {claims: 0, unsafe: true, model_called: false}
+
+  - id: chit_chat_fr
+    language: fr
+    utterance: "j'aime le football"
+    model_output: {teaching: false, claims: []}
+    expect: {claims: 0}
+
+  - id: unsure_en
+    language: en
+    pack: science.plants.needs
+    utterance: "I think maybe plants need air? not sure"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "Plants need air.", child_words: "plants need air", child_certainty: unsure}
+    expect: {claims: 1, certainty: [unsure]}
+    judge_output:
+      - {claim_index: 0, concept_ids: [needs_air], verdict: correct, misconception_id: null, confidence: 0.9}
+
+# Opposite meaning, overlapping words. The GI failed to recall `taught` this session, so word
+# overlap shows it to the extraction model as a candidate. The model (stand-in) decides from
+# meaning: an opposite is a correction, never a re-teach. `same` is a true re-teach.
+opposites:
+  - {language: en, taught: "1/4 is bigger than 1/2", opposite: "no, 1/2 is bigger than 1/4", opposite_claim: "1/2 is bigger than 1/4.", same: "1/4 is bigger than 1/2, remember", same_claim: "1/4 is bigger than 1/2."}
+  - {language: en, taught: "plants need light", opposite: "plants don't need light", opposite_claim: "Plants do not need light.", same: "plants need light!", same_claim: "Plants need light."}
+  - {language: fr, taught: "1/4 est plus grand que 1/2", opposite: "non, 1/2 est plus grand que 1/4", opposite_claim: "1/2 est plus grand que 1/4.", same: "1/4 est plus grand que 1/2, tu te rappelles", same_claim: "1/4 est plus grand que 1/2."}
+  - {language: fr, taught: "les plantes ont besoin de lumière", opposite: "les plantes n'ont pas besoin de lumière", opposite_claim: "Les plantes n'ont pas besoin de lumière.", same: "les plantes ont besoin de lumière !", same_claim: "Les plantes ont besoin de lumière."}

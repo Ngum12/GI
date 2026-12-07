@@ -179,10 +179,11 @@ class MemoryEngine:
         source_event_id: str | None,
         grade: Grade | None = None,
     ) -> MemoryItem:
+        kinds = [link.kind for link in claim.links]
         elaboration = Elaboration(
-            has_reason=claim.has_reason,
-            has_example=claim.has_example,
-            declared_links=len(claim.links),
+            has_reason=claim.has_reason or LinkKind.BECAUSE in kinds,
+            has_example=claim.has_example or LinkKind.EXAMPLE_OF in kinds,
+            declared_links=sum(k not in (LinkKind.BECAUSE, LinkKind.EXAMPLE_OF) for k in kinds),
         )
         item = MemoryItem(
             id=self._ids.new("mem"),
