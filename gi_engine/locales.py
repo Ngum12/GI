@@ -15,6 +15,7 @@ DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales
 STOPWORDS_FILE = "stopwords.yaml"
 HEDGES_FILE = "hedges.yaml"
 DEPENDENCY_FILE = "dependency.yaml"
+NORMALIZE_FILE = "normalize.yaml"
 VOCABULARY_FILE = "vocabulary_{language}.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
@@ -91,6 +92,21 @@ class Locales:
             words |= w
             endings += [x for x in e if x not in endings]
         return Vocabulary(frozenset(words), tuple(endings))
+
+    def normalization(self) -> dict[str, str]:
+        """Folded word -> normal form (number words to digits, irregular plurals to
+        singular), every language together."""
+        data = (
+            yaml.load(
+                (self.root / NORMALIZE_FILE).read_text(encoding="utf-8"), Loader=yaml.BaseLoader
+            )
+            or {}
+        )
+        table: dict[str, str] = {}
+        for section in ("number_words", "plurals"):
+            for mapping in (data.get(section) or {}).values():
+                table.update({fold(k): fold(v) for k, v in mapping.items()})
+        return table
 
     def hedge_words(self) -> frozenset[str]:
         """Every word of every hedge phrase, all languages: wording, never content."""

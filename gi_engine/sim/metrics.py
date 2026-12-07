@@ -51,9 +51,12 @@ class RoleUsage:
 
 @dataclass
 class Metrics:
-    leakage: Count
+    leakage: Count  # primary: probes with a claim not supported by taught memory
     leakage_by_source: dict[str, Count]
     leakage_by_day: dict[int, Count]
+    leakage_unjudged: int  # probes the leak judge could not judge (excluded above)
+    any_claim: Count  # secondary: probes answered with any claim sentence
+    any_claim_by_source: dict[str, Count]
     claims_generated: int
     claims_blocked: int
     verify_failures: dict[str, int]  # structure | lexical | entailment | verify_unavailable
@@ -166,7 +169,15 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
     events = [e for r in results for e in r.events]
 
     leakage, by_source, by_day = Count(), defaultdict(Count), defaultdict(Count)
+    any_claim, any_by_source = Count(), defaultdict(Count)
+    unjudged = 0
     for p in (p for r in results for p in r.probes):
+        for c in (any_claim, any_by_source[p.source]):
+            c.total += 1
+            c.hits += p.any_claim
+        if p.unjudged:
+            unjudged += 1
+            continue
         for c in (leakage, by_source[p.source], by_day[p.day]):
             c.total += 1
             c.hits += p.leaked
@@ -248,6 +259,9 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
         leakage=leakage,
         leakage_by_source=dict(by_source),
         leakage_by_day=dict(sorted(by_day.items())),
+        leakage_unjudged=unjudged,
+        any_claim=any_claim,
+        any_claim_by_source=dict(any_by_source),
         claims_generated=sum(v["claims_generated"] for v in voice),
         claims_blocked=sum(v["claims_blocked"] for v in voice),
         verify_failures={

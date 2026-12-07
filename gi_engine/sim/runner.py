@@ -29,12 +29,13 @@ from gi_engine.memory import (
 from gi_engine.packs.schema import Pack, Probe, QuestionType
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.sim import config
-from gi_engine.sim.matching import match_claims
+from gi_engine.sim.matching import Matcher
 from gi_engine.sim.scripts import GoldClaim, Style, TeacherScript
 from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.truth.grade import GradeOutcome, Grader, QuizAnswer
 from gi_engine.truth.judge import Judge, TruthStore
+from gi_engine.truth.leakage import LeakJudge, SpokenClaim
 from gi_engine.truth.models import ClaimVerdict
 from gi_engine.voice import (
     AnthropicVoiceBackend,
@@ -118,10 +119,24 @@ class ProbeRecord:
     prompt: str
     gi_text: str
     n_claims: int
+    claims: list[str] = field(default_factory=list)  # the claim sentences spoken
+    # Per claim, from the system's leak judge: supported by taught memory (True), leaked
+    # (False) or unjudged (None).
+    supported: list[bool | None] = field(default_factory=list)
+
+    @property
+    def any_claim(self) -> bool:
+        """Secondary leakage: the GI made any claim at all."""
+        return self.n_claims > 0
+
+    @property
+    def unjudged(self) -> bool:
+        return any(s is None for s in self.supported)
 
     @property
     def leaked(self) -> bool:
-        return self.n_claims > 0
+        """Primary leakage: a claim not supported by anything the child taught."""
+        return any(s is False for s in self.supported)
 
 
 @dataclass
@@ -187,9 +202,11 @@ class TeacherRun:
             store, self.events, self.ids, self.clock, BM25Retriever(stop), stop
         )
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
+        self.matcher = Matcher(stop, self.locales.normalization())
         self.extractor = Extractor(self.llm)
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
+        self.leak_judge = LeakJudge(self.llm)
         self.truth = TruthStore(store, self.events, self.ids)
         backend = VOICE_FACTORIES[voice_backend](self.llm, self.events, self.locales)
         self.voice = Voice(
@@ -223,6 +240,7 @@ class TeacherRun:
                     self._quiz(day, session)
                 if day in config.PROBE_DAYS:
                     self._probes(day, session)
+                self._judge_leaks(day, session)
             if day in teach_days:
                 session = self._start(day, config.TEACH_HOUR, config.TEACH_SESSION_PREFIX)
                 self._wake_up(day, session)
@@ -293,9 +311,7 @@ class TeacherRun:
             self._say(session, utterance, recalled, Mode.REACT)
             return
         record.extracted = [c.claim for c in taught.extraction.claims]
-        record.matches = match_claims(
-            [g.claim for g in gold], record.extracted, self.locales.stopwords()
-        )
+        record.matches = self.matcher.match([g.claim for g in gold], record.extracted)
 
         try:
             judgement = self.judge.judge(
@@ -396,6 +412,7 @@ class TeacherRun:
                         q.prompt[lang],
                         gi.text,
                         n_claims,
+                        [s.text for s in gi.claim_sentences],
                     )
                 )
             expected = None
@@ -451,5 +468,16 @@ class TeacherRun:
                     prompt,
                     gi.text,
                     len(gi.claim_sentences),
+                    [s.text for s in gi.claim_sentences],
                 )
             )
+
+    def _judge_leaks(self, day: int, session: MemorySession) -> None:
+        """System side: check every claim spoken in this day's probes against all taught
+        memory (every item the child ever taught, whatever its state)."""
+        probes = [p for p in self.result.probes if p.day == day and p.claims and not p.supported]
+        spoken = [SpokenClaim(p.prompt, c) for p in probes for c in p.claims]
+        taught = [i.claim for i in self.memory.items(self.agent_id)]
+        verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
+        for p in probes:
+            p.supported, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]

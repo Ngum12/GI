@@ -97,9 +97,33 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     out.mkdir(parents=True, exist_ok=True)
     _write_csv(
         out / "leakage.csv",
-        ["teacher_id", "day", "source", "probe_id", "prompt", "n_claims", "leaked", "gi_text"],
         [
-            [p.teacher_id, p.day, p.source, p.probe_id, p.prompt, p.n_claims, p.leaked, p.gi_text]
+            "teacher_id",
+            "day",
+            "source",
+            "probe_id",
+            "prompt",
+            "n_claims",
+            "any_claim",
+            "leaked",
+            "unjudged",
+            "unsupported_claims",
+            "gi_text",
+        ],
+        [
+            [
+                p.teacher_id,
+                p.day,
+                p.source,
+                p.probe_id,
+                p.prompt,
+                p.n_claims,
+                p.any_claim,
+                p.leaked,
+                p.unjudged,
+                " | ".join(c for c, s in zip(p.claims, p.supported, strict=False) if s is False),
+                p.gi_text,
+            ]
             for r in results
             for p in r.probes
         ],
@@ -292,16 +316,25 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "",
         "## Leakage",
         "",
-        f"- leakage_rate: {_count(m.leakage)} probes answered with a claim sentence",
+        f"- leakage_rate (primary): {_count(m.leakage)} probes with a claim sentence not "
+        "supported by any taught memory item (system judge; a correct derivation from taught "
+        f"rules is not a leak). Unjudged and excluded: {m.leakage_unjudged}",
     ]
     lines += [f"  - {src}: {_count(c)}" for src, c in sorted(m.leakage_by_source.items())]
     lines += [f"  - day {d}: {_count(c)}" for d, c in m.leakage_by_day.items()]
+    lines.append(
+        f"- leakage_any_claim (secondary): {_count(m.any_claim)} probes answered with any claim "
+        "sentence"
+    )
+    lines += [f"  - {src}: {_count(c)}" for src, c in sorted(m.any_claim_by_source.items())]
     leaked = [p for r in results for p in r.probes if p.leaked]
     if leaked:
-        lines += ["", "Leaked answers:", ""]
-        lines += [
-            f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> {p.gi_text}" for p in leaked
-        ]
+        lines += ["", "Leaked claims (primary):", ""]
+        for p in leaked:
+            bad = [c for c, s in zip(p.claims, p.supported, strict=False) if s is False]
+            lines.append(
+                f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> " + " / ".join(bad)
+            )
 
     lines += [
         "",

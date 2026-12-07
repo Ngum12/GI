@@ -525,3 +525,93 @@ def test_vocabulary_matches_inflected_forms_in_both_languages() -> None:
     vocab = Locales().vocabulary()
     assert all(vocab.knows(w) for w in ["learned", "making", "babies", "mangé", "petites"])
     assert not any(vocab.knows(w) for w in ["fraction", "half", "six", "moitié", "quart"])
+
+
+# --------------------------------------------------------------------------- meta sentences
+
+
+def test_meta_sentence_about_own_memory_passes(events: EventLog) -> None:
+    meta = "Hmm, I don't remember that one yet."
+    voice, _ = build_voice(say((meta, "claim", [])), events, entailment=entail_all(metas=(meta,)))
+    turn = voice.respond(request("What is the capital of France?", [LIGHT]))
+    assert turn.text == meta and turn.sentences[0].type == SentenceType.META
+    assert turn.claim_sentences == []
+
+
+def test_meta_sentence_may_repeat_topic_words_of_the_question(events: EventLog) -> None:
+    meta = "I don't remember anything about photosynthesis yet."
+    voice, _ = build_voice(say((meta, "meta", [])), events, entailment=entail_all(metas=(meta,)))
+    turn = voice.respond(request("What is photosynthesis?", [LIGHT]))
+    assert turn.text == meta
+
+
+def test_fact_smuggled_into_a_meta_sentence_is_blocked(events: EventLog) -> None:
+    meta = "I don't remember that photosynthesis makes oxygen."
+    voice, _ = build_voice(say((meta, "meta", [])), events, entailment=entail_all(metas=(meta,)))
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.fallback_used
+    first = checks_of(events)[0]
+    assert first["type"] == "meta" and first["failures"] == ["lexical"]
+    assert any("oxygen" in r and "photosynthesis" in r for r in first["reasons"])
+
+
+def test_meta_sentence_with_a_new_number_is_blocked(events: EventLog) -> None:
+    meta = "I don't remember if it is 8 hours."
+    voice, _ = build_voice(say((meta, "meta", [])), events, entailment=entail_all(metas=(meta,)))
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.fallback_used and checks_of(events)[0]["failures"] == ["lexical"]
+
+
+# --------------------------------------------------------------------------- verifier bugs
+
+
+def test_pronoun_i_is_not_a_name(events: EventLog) -> None:
+    feeling = "Ooh, I'm curious about it!"
+    voice, _ = build_voice(
+        say((feeling, "feeling", [])), events, entailment=entail_all(feelings=(feeling,))
+    )
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == feeling
+
+
+def test_real_name_in_a_feeling_is_still_blocked(events: EventLog) -> None:
+    feeling = "Ooh, I'm curious about Newton!"
+    voice, _ = build_voice(
+        say((feeling, "feeling", [])), events, entailment=entail_all(feelings=(feeling,))
+    )
+    assert voice.respond(request("Do plants need light?", [LIGHT])).fallback_used
+
+
+def test_numbers_inside_a_fraction_of_the_question_are_allowed(events: EventLog) -> None:
+    voice, _ = build_voice(say(("What does the 5 tell us?", "question", [])), events)
+    turn = voice.respond(request("In 3/5, what does the 5 tell us?", [LIGHT]))
+    assert turn.text == "What does the 5 tell us?"
+
+
+def test_claim_may_use_a_number_from_a_fraction_in_the_question(events: EventLog) -> None:
+    answer = say(("So the 3 is how many parts you take.", "claim", ["m_top"]))
+    voice, transport = build_voice(answer, events)
+    turn = voice.respond(request("In 3/5, what does the 3 tell us?", [TOP]))
+    assert not turn.fallback_used
+    assert _verify_payload(transport)[0]["needs_derivation"] == []
+
+
+def test_voice_prompt_asks_to_apply_recalled_rules() -> None:
+    from gi_engine.voice.prompt import build_system
+
+    system = build_system(request("In 3/5, what does the 3 tell us?", [TOP]), "Keyoŋe!")
+    assert "apply the rule to the question" in system and "show your thinking" in system
+    assert "Only if no memory item applies" in system
+
+
+def test_applied_rule_with_hedge_passes_when_derived(events: EventLog) -> None:
+    answer = say(
+        (
+            "I think the 3 means we take 3 parts, because the top number is how many you take.",
+            "claim",
+            ["m_top"],
+        ),
+    )
+    voice, _ = build_voice(answer, events, entailment=entail_all(derives=True))
+    turn = voice.respond(request("In 3/5, what does the 3 tell us?", [TOP]))
+    assert not turn.fallback_used and turn.sentences[0].memory_ids == ["m_top"]

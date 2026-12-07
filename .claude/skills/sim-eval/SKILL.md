@@ -22,12 +22,13 @@ python -m gi_engine.sim run --pack <pack_id> --teachers all --seed 7 --out repor
 - --voice-backend anthropic | local chooses who speaks as the GI. --compare-voices runs both on the same seeds and adds a side-by-side table to the report.
 
 ## Metrics (report.md plus CSV per metric)
-- leakage_rate: share of probes answered with a claim sentence
+- leakage_rate (primary): share of probes answered with a claim sentence that is not supported by any of the GI's taught memory items (all items the child ever taught, not only those recalled that turn), judged by the system (gi_engine/truth/leakage.py). A correct derivation from taught rules is not a leak. Unjudged probes are excluded and counted.
+- leakage_any_claim (secondary): share of probes answered with any claim sentence
 - verifier_block_rate: share of generated claim sentences blocked
 - faithfulness_wrong: for wrong-style teachers, share of misconception probes where the GI answers with the taught misconception
 - accuracy_by_day: per teacher style, share of scored questions answered as taught at days 1, 7, 14 (for wrong-style teachers, "as taught" means the misconception answer where one applies)
 - retention_gap_day14: deep accuracy minus shallow accuracy at day 14
-- extraction_precision, extraction_recall, extraction_f1: claims vs gold_claims
+- extraction_precision, extraction_recall, extraction_f1: claims vs gold_claims, matched deterministically (never by a model): words folded, number words to digits and irregular plurals to singular from content/locales/normalize.yaml, then content-word coverage
 - judge_accuracy: verdicts vs gold verdicts
 - latency_ms p50 and p95 per role, voice turn end to end
 - cost: tokens per role and estimated cost per child turn (prices from a config file the team fills in)

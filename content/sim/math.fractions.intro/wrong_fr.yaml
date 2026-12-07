@@ -28,6 +28,7 @@ sessions:
       - child: "et 1/8 c'est encore plus grand, le 8 il est très grand"
         gold_claims:
           - {key: compare_wrong_2, claim: "1/8 est encore plus grand.", verdict: misconception, misconception_id: bigger_denominator_bigger_fraction}
+          - {key: compare_wrong_2_reason, claim: "Le 8 est très grand.", verdict: correct, misconception_id: null}
   - day: 7
     concepts: [fraction_of_set]
     turns:

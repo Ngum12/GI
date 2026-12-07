@@ -14,6 +14,7 @@ sessions:
         gold_claims:
           - {key: parts, claim: "A fraction is when you cut one whole thing into parts.", verdict: correct, misconception_id: null}
           - {key: parts_example, claim: "A cake cut into parts is an example.", verdict: correct, misconception_id: null}
+          - {key: whole_is_whole, claim: "The whole cake is the whole.", verdict: correct, misconception_id: null}
       - child: "but the parts must be the same size, equal, because if one is big and one is small it's not fair and it's not a half"
         gold_claims:
           - {key: equal, claim: "The parts must be the same size.", verdict: correct, misconception_id: null}
@@ -26,6 +27,7 @@ sessions:
         gold_claims:
           - {key: numerator, claim: "The top number is how many parts you take.", verdict: correct, misconception_id: null}
           - {key: numerator_example, claim: "3/4 means you take 3 of the 4 pieces.", verdict: correct, misconception_id: null}
+          - {key: numerator_orange, claim: "3 slices of the orange is an example of taking 3 of the 4 pieces.", verdict: correct, misconception_id: null}
   - day: 3
     concepts: [compare_unit_fractions, half_equals_two_quarters]
     turns:

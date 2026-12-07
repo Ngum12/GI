@@ -13,6 +13,7 @@ sessions:
       - child: "plants need water, you water them every day"
         gold_claims:
           - {key: water, claim: "Plants need water.", verdict: correct, misconception_id: null}
+          - {key: water_daily, claim: "You water plants every day.", verdict: correct, misconception_id: null}
       - child: "they eat the soil, that's their food, the roots eat it like a mouth"
         gold_claims:
           - {key: soil_food, claim: "Plants eat the soil as their food.", verdict: misconception, misconception_id: food_from_soil}

@@ -24,6 +24,8 @@ words: [
   through, across, along, between, behind, beside, near, far, inside, outside, above, below,
   next, last, first, against, toward, towards, per, via, don, doesn, didn, isn, aren, wasn,
   weren, haven, hasn, hadn, won, wouldn, couldn, shouldn, can, cannot, t, s, ll, re, ve, d, m,
+  # "one" is kept despite being a number word: "that one", "the big one" (like un/une in French)
+  one, ones,
   # pronouns and people
   i, me, my, mine, myself, you, your, yours, yourself, we, us, our, ours, they, them, their,
   theirs, he, him, his, she, her, hers, itself, themselves, ourselves, mum, mom, mommy, mummy,

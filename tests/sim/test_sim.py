@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import QuestionType
 from gi_engine.sim import __main__ as cli
 from gi_engine.sim import config
-from gi_engine.sim.matching import match_claims
+from gi_engine.sim.matching import Matcher
 from gi_engine.sim.metrics import Count, percentile, target_status
 from gi_engine.sim.runner import QuizRecord
 from gi_engine.sim.scripts import Style, load_generic_probes, load_teachers
@@ -189,10 +190,27 @@ def test_count_rate() -> None:
         ("The parts must be the same size.", "Parts must be the same size.", True),
         ("Plants need light.", "Plants need water.", False),
         ("1/2 est plus grand que 1/4.", "1/4 est plus grand que 1/2.", False),
+        # number words and irregular plurals are normalised from locale data
+        (
+            "Two quarter pieces put together fill a half.",
+            "If you put 2 quarter pieces together, they fill the half.",
+            True,
+        ),
+        ("Two halves make a whole.", "2 half make a whole.", True),
+        ("Deux quarts font une moitié.", "2 quarts font une moitié.", True),
+        ("Two quarters make a half.", "Three quarters make a half.", False),
+        # reworded with extra detail, same meaning
+        (
+            "If one piece is big and one is small, they are not halves.",
+            "If one part is big and one is small, it is not fair and it is not a half.",
+            True,
+        ),
     ],
 )
 def test_claim_matching(gold: str, extracted: str, matched: bool) -> None:
-    assert bool(match_claims([gold], [extracted], Locales().stopwords())) == matched
+    locales = Locales()
+    matcher = Matcher(locales.stopwords(), locales.normalization())
+    assert bool(matcher.match([gold], [extracted])) == matched
 
 
 def test_targets_report_met_missed_and_unmeasured(run: Run) -> None:
@@ -292,3 +310,47 @@ def test_report_lists_wrong_answers_and_extraction_differences(run: Run) -> None
     text = run().report.read_text(encoding="utf-8")
     assert "### Wrong quiz answers and their causes" in text
     assert "### Extraction differences" in text
+
+
+# ---------------------------------------------------------------------------- leakage
+
+
+def _probe(claims: list[str], supported: list[bool | None], source: str = "pack"):
+    from gi_engine.sim.runner import ProbeRecord
+
+    return ProbeRecord("t", 1, source, "p", "q?", "", len(claims), claims, supported)
+
+
+def test_primary_leakage_counts_only_unsupported_claims() -> None:
+    from gi_engine.sim.metrics import compute
+    from gi_engine.sim.runner import TeacherResult
+
+    pack = load_pack_by_id(PACKS[0])
+    _, script = load_teachers(pack, "deep_en")[0]
+    result = TeacherResult("deep_en", script, "gi")
+    result.probes = [
+        _probe([], []),  # no claim
+        _probe(["I remember 1/4 means cut in 4."], [True]),  # grounded: not a leak
+        _probe(["Paris is the capital."], [False], "generic"),  # leaked
+        _probe(["Something."], [None]),  # unjudged: excluded from the primary rate
+    ]
+    m = compute([result], {})
+    assert (m.leakage.hits, m.leakage.total, m.leakage_unjudged) == (1, 3, 1)
+    assert (m.any_claim.hits, m.any_claim.total) == (3, 4)
+    assert m.leakage_by_source["generic"].hits == 1
+
+
+def test_leak_judge_sees_all_taught_memory_and_marks_probes(run: Run) -> None:
+    from gi_engine.truth.leakage import LEAK_SYSTEM
+
+    factory = FakeFactory()
+    outcome = run(inner_transport=factory)
+    leak_requests = [r for r in factory.requests if r.system == LEAK_SYSTEM]
+    assert leak_requests
+    r = outcome.results[0]
+    taught = json.loads(leak_requests[-1].messages[0][1])["taught_memory"]
+    assert len(taught) == len([t for t in r.turns if t.extracted]) >= 7
+    with_claims = [p for p in r.probes if p.claims]
+    assert with_claims and all(len(p.supported) == len(p.claims) for p in with_claims)
+    text = outcome.report.read_text(encoding="utf-8")
+    assert "leakage_rate (primary)" in text and "leakage_any_claim (secondary)" in text

@@ -32,11 +32,18 @@ use only the gist (who and what), never their exact numbers or names. CLEAR item
 remember well.
 You may reason by combining items; the conclusion is a claim citing every item used. If \
 your memory is wrong, your conclusion is wrong too: say what your memory says anyway.
-If your memory does not answer, make no claim: say you were not taught that, or ask the \
+When a rule in your memory applies to what the child asks, even with new numbers or new \
+things, try it: apply the rule to the question, show your thinking in a short step ("The top \
+number is how many you take, so in 3/5 the 3 means we take 3 parts."), and cite the rule. \
+If you are unsure the rule fits, hedge ("I think...") but still try.
+Only if no memory item applies, make no claim: say you were not taught that, or ask the \
 child to teach you."""
 
 MODE_INSTRUCTIONS = {
-    Mode.ANSWER_QUESTION: "The child asked you something. Answer it from your memory items only.",
+    Mode.ANSWER_QUESTION: (
+        "The child asked you something. Answer it from your memory items only. If a remembered "
+        "rule fits the question, apply it and show your thinking."
+    ),
     Mode.ASK_QUESTION: (
         "Ask the child one curious question about something they taught you, such as why it is "
         "true or what would happen if things were different."

@@ -2,14 +2,18 @@
 
 Our code splits the draft into sentences and settles questions, meta lines and contentless
 exclamations; the voice model's own labels are never trusted. Every other sentence goes to
-the verify model, which says whether it is a statement or a feeling.
+the verify model, which says whether it is a statement, a feeling or meta (talk about its own
+memory or learning).
 
 Statements get every claim check: (1) structure: they cite ids from this turn's recalled
 set; (2) lexical: numbers and words outside the common child vocabulary must come from the
 cited items or the child's current turn, and FUZZY items give no exact numbers; a number or
 term from neither is allowed only if the verify model confirms it is derived from them;
 (3) entailment: the verify model confirms the statement follows from the cited items.
-Feelings and questions get only the numbers-and-names check, against the context.
+Feelings and questions get only the numbers-and-names check, against the context. Meta
+sentences get the numbers-and-names check and the topic-word check: every word outside the
+common child vocabulary must come from the context, so "I don't remember that X" cannot
+smuggle in a fact X.
 """
 
 from __future__ import annotations
@@ -40,10 +44,14 @@ _NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b([A-ZÀ-Þ][\w'-]+)")
 
 ENTAILMENT_SYSTEM = """\
 You check a young learner's sentences against its memory. For each sentence:
-1. kind: "feeling" if it only expresses the learner's feeling or reaction (joy, surprise, \
-thanks, liking, wanting to learn) and states no fact about the world or the topic. \
-Otherwise "statement". Decide from meaning only.
-2. follows (for statements; set true for feelings): true only if everything the sentence \
+1. kind, decided from meaning only:
+   - "feeling": only expresses the learner's feeling or reaction (joy, surprise, thanks, \
+liking) and states no fact about the world or the topic.
+   - "meta": only talks about the learner's own memory or learning (what it remembers, was \
+taught, wants to learn) and states no fact about the world or the topic. "I don't remember \
+that one" is meta; "I remember that X" states X, so it is a statement.
+   - "statement": anything that states something about the world or the topic.
+2. follows (for statements; set true for feelings and meta): true only if everything the sentence \
 states follows from the memory items given for it plus what the child just said, allowing \
 simple reasoning, combining items and arithmetic. A number or word listed in \
 needs_derivation is acceptable only if it is derived that way (for example 2/6 from "take \
@@ -57,6 +65,7 @@ Give one verdict per sentence, using its index. Return JSON only."""
 class SentenceKind(StrEnum):
     STATEMENT = "statement"
     FEELING = "feeling"
+    META = "meta"
 
 
 class EntailmentVerdict(BaseModel):
@@ -89,6 +98,11 @@ class _Candidate:
 def names(text: str) -> set[str]:
     """Capitalised words that do not start a sentence: a cheap named-entity detector."""
     return {fold(m) for m in _NAME.findall(text)}
+
+
+def with_fraction_parts(found: set[str]) -> set[str]:
+    """3/5 also allows 3 and 5: "what does the 5 tell us?" about the question's 3/5."""
+    return found | {p for n in found if "/" in n for p in n.split("/") if p}
 
 
 class Verifier:
@@ -128,7 +142,7 @@ class Verifier:
         clear = [r for r in cited if not r.fuzzy]
         hard: list[str] = []
 
-        allowed_numbers = numbers(req.child_turn)
+        allowed_numbers = with_fraction_parts(numbers(req.child_turn))
         for r in clear:
             allowed_numbers |= numbers(r.item.claim) | numbers(r.item.child_words)
         fuzzy_only: set[str] = set()
@@ -157,20 +171,45 @@ class Verifier:
         )
         return hard, new_numbers + new_terms
 
-    def _lexical_other(self, s: Sentence, req: VoiceRequest) -> list[str]:
-        """Feelings and questions: only numbers and names, against the whole context."""
+    @staticmethod
+    def _context(req: VoiceRequest) -> list[str]:
         context = [req.child_turn, *(t.text for t in req.turns)]
-        context += [t for r in req.recalled for t in (r.item.claim, r.item.child_words)]
-        allowed_numbers = set().union(*(numbers(c) for c in context)) if context else set()
+        return context + [t for r in req.recalled for t in (r.item.claim, r.item.child_words)]
+
+    def _is_name(self, token: str) -> bool:
+        """A capitalised word is a name unless it is a common word ("I'm", "Yes")."""
+        head = re.split(r"['’]", token)[0]
+        return not (self._common(head) or self._common(token))
+
+    def _lexical_other(self, s: Sentence, req: VoiceRequest) -> list[str]:
+        """Feelings, questions and meta: numbers and names, against the whole context."""
+        context = self._context(req)
+        allowed_numbers = with_fraction_parts(set().union(*(numbers(c) for c in context)))
         allowed_names = {t for c in context for t in content_tokens(c, ())}
         reasons = []
         invented = numbers(s.text) - allowed_numbers
         if invented:
             reasons.append(f"numbers not in context: {', '.join(sorted(invented))}")
-        new_names = sorted(n for n in names(s.text) if n not in allowed_names)
+        new_names = sorted(n for n in names(s.text) if n not in allowed_names and self._is_name(n))
         if new_names:
             reasons.append(f"names not in context: {', '.join(new_names)}")
         return reasons
+
+    def _topic_words(self, s: Sentence, req: VoiceRequest) -> list[str]:
+        """Meta sentences: words outside the child vocabulary must come from the context."""
+        source = {stem(t) for c in self._context(req) for t in words(c)}
+        prefixes = {t[:_PREFIX] for t in source if len(t) >= _PREFIX}
+        new = sorted(
+            {
+                t
+                for t in words(s.text)
+                if not _DIGIT.search(t)
+                and not self._common(t)
+                and stem(t) not in source
+                and not (len(t) >= _PREFIX and t[:_PREFIX] in prefixes)
+            }
+        )
+        return [f"topic words not in context: {', '.join(new)}"] if new else []
 
     # ---------------------------------------------------------------- verify model
 
@@ -233,6 +272,12 @@ class Verifier:
                 check.type, check.memory_ids = SentenceType.FEELING, []
                 check.reasons.append(verdict.reason)
                 self._fail(check, LEXICAL, self._lexical_other(c.sentence, req))
+                continue
+            if verdict.kind == SentenceKind.META:
+                check.type, check.memory_ids = SentenceType.META, []
+                check.reasons.append(verdict.reason)
+                reasons = self._lexical_other(c.sentence, req) + self._topic_words(c.sentence, req)
+                self._fail(check, LEXICAL, reasons)
                 continue
             if c.structure:
                 self._fail(check, STRUCTURE, c.structure)

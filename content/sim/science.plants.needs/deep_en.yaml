@@ -36,6 +36,7 @@ sessions:
         gold_claims:
           - {key: air, claim: "Plants need air.", verdict: correct, misconception_id: null}
           - {key: air_leaves, claim: "Plants take in air through their leaves.", verdict: correct, misconception_id: null}
+          - {key: no_nose, claim: "Plants do not have a nose.", verdict: correct, misconception_id: null}
   - day: 7
     concepts: [gives_oxygen]
     turns:

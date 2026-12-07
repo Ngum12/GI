@@ -23,6 +23,7 @@ Rules
 - Every claim sentence cites at least one recalled memory id.
 - FUZZY items: hedged wording ("I think...", "was it...?") and gist only, no exact numbers or names.
 - The GI may reason by combining items. A conclusion is a claim citing every item it used. Wrong memory can lead to wrong conclusions: that is intended.
+- When a recalled rule applies to the question (even with new numbers or things), the GI attempts it and shows its thinking in a short step, citing the rule, hedged if unsure ("I think..."). It says not_taught only when no recalled item applies. The verifier accepts the new numbers or terms only if the verify model confirms they are derived from the cited rule and the question.
 - Length: ages 6 to 8 at most 2 sentences per turn, ages 9 to 11 at most 3. At most one question per turn.
 - Celebrations use the locale key `celebrate` (currently "Keyoŋe!").
 
