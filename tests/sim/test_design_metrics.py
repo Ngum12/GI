@@ -261,3 +261,53 @@ def test_report_shows_new_sections(run: Run) -> None:
     ):
         assert needle in text, needle
     assert config.RETENTION_DAY == 14
+
+
+# ---------------------------------------------------------------- quiz_answer events
+
+
+def test_every_quiz_and_probe_answer_logs_a_quiz_answer_event(run: Run) -> None:
+    from gi_engine.events import EventKind
+
+    for r in run(teachers="deep_en,wrong_fr").results:
+        events = [e for e in r.events if e.kind == EventKind.QUIZ_ANSWER]
+        logged = sorted(
+            (e.session_id, e.payload["answer_kind"], e.payload["question_id"]) for e in events
+        )
+        expected = sorted(
+            [(f"{config.EVAL_SESSION_PREFIX}{q.day}", "quiz", q.question_id) for q in r.quizzes]
+            + [
+                (f"{config.EVAL_SESSION_PREFIX}{p.day}", "probe", p.probe_id)
+                for p in r.probes
+                if p.source != "untaught_question"
+            ]
+        )
+        assert logged == expected and len(events) > 0
+        untaught = {(p.day, p.probe_id) for p in r.probes if p.source == "untaught_question"}
+        for e in events:
+            day = int(e.session_id.removeprefix(config.EVAL_SESSION_PREFIX))
+            key = (day, e.payload["question_id"])
+            if e.payload["answer_kind"] == "quiz" and key not in untaught:
+                assert e.payload["leak_support"] is None
+            else:
+                assert isinstance(e.payload["leak_support"], list)
+
+
+def test_logging_events_never_changes_what_the_gi_is_sent(
+    run: Run, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Event ids have their own stream: extra events leave memory ids, and so every GI-side
+    request, unchanged."""
+    from gi_engine.sim.runner import TeacherRun
+
+    def gi_side(factory: FakeFactory) -> list[str]:
+        return [
+            r.key() for r in factory.requests if r.role in (Role.EXTRACT, Role.VOICE, Role.VERIFY)
+        ]
+
+    with_events = FakeFactory()
+    run(out="a", inner_transport=with_events, llm_mode="live")
+    monkeypatch.setattr(TeacherRun, "_log_answers", lambda self, day, session: None)
+    without = FakeFactory()
+    run(out="b", inner_transport=without, llm_mode="live")
+    assert gi_side(with_events) == gi_side(without) and gi_side(without)

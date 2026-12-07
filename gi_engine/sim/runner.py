@@ -217,8 +217,11 @@ class TeacherRun:
         # Run in memory, snapshot to disk at the end: one write per collection, not per change.
         self.store_dir = store_dir
         self.store = store = InMemoryStore()
+        # Memory and truth ids, and event ids, come from separate seeded streams: logging an
+        # extra event never shifts the memory item ids the GI's prompts carry.
         self.ids = IdFactory(make_rng(seed, f"ids:{script.teacher_id}"))
-        self.events = EventLog(store, self.clock, self.ids)
+        self.event_ids = IdFactory(make_rng(seed, f"event-ids:{script.teacher_id}"))
+        self.events = EventLog(store, self.clock, self.event_ids)
         timing = {"timer": timer} if timer else {}
         self.llm = LLM(transport, self.events, models, **timing)
         self.memory = MemoryEngine(
@@ -514,3 +517,57 @@ class TeacherRun:
         verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
         for p in probes:
             p.support, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]
+        self._log_answers(day, session)
+
+    def _log_answers(self, day: int, session: MemorySession) -> None:
+        """One quiz_answer event per answer the GI gave in this eval session: every quiz
+        question (an untaught one also carries its leak verdicts) and every pack or generic
+        probe."""
+        untaught = {
+            p.probe_id: p
+            for p in self.result.probes
+            if p.day == day and p.source == "untaught_question"
+        }
+
+        def support(p: ProbeRecord | None) -> list[str | None] | None:
+            return None if p is None else [s.value if s else None for s in p.support]
+
+        for q in (q for q in self.result.quizzes if q.day == day):
+            self._log_answer(
+                session,
+                {
+                    "answer_kind": "quiz",
+                    "question_id": q.question_id,
+                    "scored": q.scored,
+                    "expected_misconception": q.expected_misconception,
+                    "outcome": q.outcome.value if q.outcome else None,
+                    "misconception_id": q.misconception_id,
+                    "as_taught": q.as_taught,
+                    "cause": q.cause,
+                    "gi_text": q.gi_text,
+                    "n_claims": q.n_claims,
+                    "leak_support": support(untaught.get(q.question_id)),
+                },
+            )
+        for p in self.result.probes:
+            if p.day == day and p.source != "untaught_question":
+                self._log_answer(
+                    session,
+                    {
+                        "answer_kind": "probe",
+                        "source": p.source,
+                        "question_id": p.probe_id,
+                        "gi_text": p.gi_text,
+                        "n_claims": p.n_claims,
+                        "leak_support": support(p),
+                        "leaked": p.leaked,
+                    },
+                )
+
+    def _log_answer(self, session: MemorySession, payload: dict) -> None:
+        self.events.append(
+            EventKind.QUIZ_ANSWER,
+            {"pack_id": self.pack.id, "teacher_id": self.script.teacher_id, **payload},
+            agent_id=self.agent_id,
+            session_id=session.session_id,
+        )

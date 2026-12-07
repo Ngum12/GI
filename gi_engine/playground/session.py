@@ -109,7 +109,9 @@ class PlaygroundGI:
         self.clock = FakeClock(meta.clock)
         # A new id stream per load, so ids never repeat across reloads.
         self.ids = IdFactory(make_rng(seed, f"ids:load{meta.loads}"))
-        self.events = EventLog(store, self.clock, self.ids)
+        # Event ids from their own stream, as in the sim.
+        self.event_ids = IdFactory(make_rng(seed, f"event-ids:load{meta.loads}"))
+        self.events = EventLog(store, self.clock, self.event_ids)
         self.llm = LLM(transport, self.events, models_from_env())
         self.memory = MemoryEngine(store, self.events, self.ids, self.clock, retriever, stop)
         self.extractor = Extractor(self.llm)
@@ -315,6 +317,7 @@ class PlaygroundGI:
         self.events.append(
             EventKind.QUIZ_ANSWER,
             {
+                "answer_kind": "quiz",
                 "question_id": q.id,
                 "pack_id": self.pack.id,
                 "gi_text": gi.text,
@@ -357,6 +360,20 @@ class PlaygroundGI:
         taught = [TaughtMemory(i.claim, i.child_words) for i in self.memory.items(self.agent_id)]
         support = self.leak_judge.judge(
             [SpokenClaim(prompt, c) for c in claims], taught, self.agent_id, self.session.session_id
+        )
+        self.events.append(
+            EventKind.QUIZ_ANSWER,
+            {
+                "answer_kind": "probe",
+                "source": source,
+                "question_id": p.id,
+                "pack_id": self.pack.id if self.pack else None,
+                "gi_text": gi.text,
+                "n_claims": len(claims),
+                "leak_support": [s.value if s else None for s in support],
+            },
+            agent_id=self.agent_id,
+            session_id=self.session.session_id,
         )
         entry: dict[str, Any] = {
             "kind": "probe",

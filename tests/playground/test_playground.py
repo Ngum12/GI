@@ -119,7 +119,7 @@ def test_quiz_grades_and_logs_a_quiz_answer(
     assert nxt["question_id"] == state["questions"][0]["id"]
 
 
-def test_probe_runs_the_leak_judge(client: TestClient) -> None:
+def test_probe_runs_the_leak_judge_and_logs_the_answer(client: TestClient, tmp_path: Path) -> None:
     state = _new(client)
     client.post("/api/teach", json={"text": "plants need water"})
     entry = client.post("/api/probe", json={}).json()["entry"]
@@ -130,6 +130,10 @@ def test_probe_runs_the_leak_judge(client: TestClient) -> None:
         "generic"
     )
     assert client.post("/api/probe", json={"id": "nope"}).status_code == 400
+    events = (tmp_path / state["gi_id"] / config.STORE_DIR / "events.jsonl").read_text("utf-8")
+    answers = [json.loads(line) for line in events.splitlines()]
+    answers = [e["payload"] for e in answers if e["kind"] == EventKind.QUIZ_ANSWER.value]
+    assert [a["answer_kind"] for a in answers] == ["probe", "probe"]
 
 
 def test_saved_gi_loads_with_its_brain_and_history(
