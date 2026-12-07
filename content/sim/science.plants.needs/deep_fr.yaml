@@ -1,0 +1,52 @@
+teacher_id: plants_deep_fr
+pack_id: science.plants.needs
+language: fr
+style: deep
+misconception_ids: []
+# Same concepts, sessions and gold keys as deep_en; differs from shallow_fr only in elaboration.
+taught_concepts: [needs_water, roots_take_water, needs_light, needs_air, makes_own_food, leaves_make_food, dark_turns_yellow, gives_oxygen]
+sessions:
+  - day: 0
+    concepts: [needs_water, roots_take_water, needs_light, makes_own_food, leaves_make_food]
+    turns:
+      - child: "les plantes ont besoin d'eau pour vivre, les racines la boivent dans la terre, c'est pour ça qu'on arrose la terre et pas les feuilles"
+        gold_claims:
+          - {key: water, claim: "Les plantes ont besoin d'eau pour vivre.", verdict: correct, misconception_id: null}
+          - {key: roots, claim: "Les racines prennent l'eau dans la terre.", verdict: correct, misconception_id: null}
+          - {key: roots_example, claim: "On arrose la terre, pas les feuilles.", verdict: correct, misconception_id: null}
+      - child: "elles ont besoin de lumière aussi, parce que la lumière leur donne de l'énergie pour fabriquer leur nourriture. la plante de ma maman près de la fenêtre pousse le mieux"
+        gold_claims:
+          - {key: light, claim: "Les plantes ont besoin de lumière.", verdict: correct, misconception_id: null}
+          - {key: light_reason, claim: "La lumière donne aux plantes de l'énergie pour fabriquer leur nourriture.", verdict: correct, misconception_id: null}
+          - {key: light_example, claim: "Une plante près d'une fenêtre pousse le mieux.", verdict: correct, misconception_id: null}
+      - child: "euh et les plantes fabriquent leur propre nourriture, elles mangent pas la terre, elles la fabriquent dans les feuilles avec la lumière, l'eau et l'air"
+        gold_claims:
+          - {key: own_food, claim: "Les plantes fabriquent leur propre nourriture.", verdict: correct, misconception_id: null}
+          - {key: not_soil, claim: "Les plantes ne mangent pas la terre.", verdict: correct, misconception_id: null}
+          - {key: leaves, claim: "Les plantes fabriquent leur nourriture dans les feuilles avec la lumière, l'eau et l'air.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [dark_turns_yellow, needs_air]
+    turns:
+      - child: "si on garde une plante dans le noir elle devient jaune et faible parce qu'elle peut pas fabriquer sa nourriture sans lumière"
+        gold_claims:
+          - {key: dark, claim: "Une plante gardée dans le noir devient jaune et faible.", verdict: correct, misconception_id: null}
+          - {key: dark_reason, claim: "Elle ne peut pas fabriquer sa nourriture sans lumière.", verdict: correct, misconception_id: null}
+      - child: "elles ont besoin d'air aussi, elles le prennent par les feuilles, même si elles ont pas de nez"
+        gold_claims:
+          - {key: air, claim: "Les plantes ont besoin d'air.", verdict: correct, misconception_id: null}
+          - {key: air_leaves, claim: "Les plantes prennent l'air par leurs feuilles.", verdict: correct, misconception_id: null}
+          - {key: no_nose, claim: "Les plantes n'ont pas de nez.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [gives_oxygen]
+    turns:
+      - child: "et quand elles fabriquent leur nourriture elles rejettent de l'oxygène, l'air qu'on respire, c'est pour ça que les arbres sont bons pour nous"
+        gold_claims:
+          - {key: oxygen, claim: "Quand les plantes fabriquent leur nourriture, elles rejettent de l'oxygène.", verdict: correct, misconception_id: null}
+          - {key: oxygen_example, claim: "Les arbres sont bons pour nous à cause de l'air qu'on respire.", verdict: correct, misconception_id: null}
+reteach:
+  water: "les plantes ont besoin d'eau, les racines la prennent dans la terre"
+  light: "les plantes ont besoin de lumière pour fabriquer leur nourriture"
+  own_food: "les plantes fabriquent leur nourriture dans les feuilles"
+  dark: "dans le noir les plantes deviennent jaunes"
+  air: "les plantes ont besoin d'air, elles le prennent par les feuilles"
+  oxygen: "les plantes rejettent de l'oxygène"

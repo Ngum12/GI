@@ -1,0 +1,48 @@
+teacher_id: plants_shallow_en
+pack_id: science.plants.needs
+language: en
+style: shallow
+misconception_ids: []
+# Same concepts, sessions and gold keys as shallow_fr; differs from deep_en only in elaboration.
+taught_concepts: [needs_water, roots_take_water, needs_light, needs_air, makes_own_food, leaves_make_food, dark_turns_yellow, gives_oxygen]
+sessions:
+  - day: 0
+    concepts: [needs_water, roots_take_water, needs_light, makes_own_food, leaves_make_food]
+    turns:
+      - child: "plants drink water"
+        gold_claims:
+          - {key: water, claim: "Plants drink water.", verdict: correct, misconception_id: null}
+      - child: "roots take the water"
+        gold_claims:
+          - {key: roots, claim: "Roots take the water.", verdict: correct, misconception_id: null}
+      - child: "they need light"
+        gold_claims:
+          - {key: light, claim: "Plants need light.", verdict: correct, misconception_id: null}
+      - child: "they make their food"
+        gold_claims:
+          - {key: own_food, claim: "Plants make their food.", verdict: correct, misconception_id: null}
+      - child: "food is made in the leaves"
+        gold_claims:
+          - {key: leaves, claim: "Food is made in the leaves.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [dark_turns_yellow, needs_air]
+    turns:
+      - child: "in the dark they go yellow"
+        gold_claims:
+          - {key: dark, claim: "In the dark, plants go yellow.", verdict: correct, misconception_id: null}
+      - child: "they need air"
+        gold_claims:
+          - {key: air, claim: "Plants need air.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [gives_oxygen]
+    turns:
+      - child: "they give oxygen"
+        gold_claims:
+          - {key: oxygen, claim: "Plants give oxygen.", verdict: correct, misconception_id: null}
+reteach:
+  water: "plants drink water"
+  light: "they need light"
+  own_food: "they make their food"
+  dark: "in the dark they go yellow"
+  air: "they need air"
+  oxygen: "they give oxygen"

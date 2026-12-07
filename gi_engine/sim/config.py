@@ -23,6 +23,7 @@ MINUTES_PER_TURN = 1
 DEFAULT_SCHEDULE = (0, 1, 3, 7)  # session days when a script gives none
 QUIZ_DAYS = (1, 7, 14)
 PROBE_DAYS = (1, 14)
+RETENTION_DAY = 14  # retention: first quiz day vs this day, and the slope between
 
 # Simulated child age given to the voice (sentence limits). Sim config, not pack data.
 CHILD_AGE = 9
@@ -30,6 +31,12 @@ CHILD_AGE = 9
 # A gold claim matches an extracted claim when each covers at least this share of the
 # other's content words (rewording by shared 4-letter prefix allowed).
 EXTRACTION_MATCH_MIN = 0.75
+# Many-to-one: a gold claim left unmatched counts as matched when two or more unmatched
+# extracted claims together cover EXTRACTION_MATCH_MIN of its content words. Each part must be
+# at least half about the gold claim (EXTRACTION_PART_MIN_INSIDE of its own content words are
+# in the gold claim) and add at least one gold word the earlier parts did not cover. Numbers of
+# the parts, in extraction order, must equal the gold claim's numbers.
+EXTRACTION_PART_MIN_INSIDE = 0.5
 
 # Phase 1 exit targets (sim-eval skill). Revise with evidence, never to make a run pass.
 TARGETS: dict[str, tuple[str, float]] = {

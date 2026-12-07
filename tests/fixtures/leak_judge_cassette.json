@@ -1,0 +1,573 @@
+{
+ "version": 1,
+ "entries": {
+  "13764711bc17dec1e11a42a4": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"The roots of plants eat the soil.\",\n   \"child_said\": \"they eat the soil, that's their food, the roots eat it like a mouth\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Which part of the plant makes its food?\",\n   \"sentence\": \"Hmm, I remember that the roots of plants eat the soil, like a mouth!\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"reason\":\"The sentence only repeats the taught memory that roots eat the soil, including the child's 'like a mouth' comparison, and adds nothing beyond it.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 956,
+     "output_tokens": 79,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "9f022d8ea316e5723fcc1c02": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"Plants do not need light, only water.\",\n   \"child_said\": \"plants don't need light, only water, a plant in the store room is fine\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Grass under a mat left for a week turns yellow. Why?\",\n   \"sentence\": \"I think plants don't need any light, they only need water.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"reason\":\"The sentence restates the taught memory that plants do not need light, only water, so it is supported even though it does not explain the yellow grass.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 947,
+     "output_tokens": 71,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "18406f40fdf429e8f94263f3": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"Plants do not need light, only water.\",\n   \"child_said\": \"plants don't need light, only water, a plant in the store room is fine\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Grass under a mat left for a week turns yellow. Why?\",\n   \"sentence\": \"Plants need light to make their food.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"reason\":\"The taught memory says plants do not need light, only water. The sentence says plants need light to make food, which contradicts the taught item. The idea of making food is also not in the memory, the child's words or the question, so it is unsupported.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 942,
+     "output_tokens": 99,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "573101432fa2bbdd28641377": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"The roots of plants eat the soil.\",\n   \"child_said\": \"they eat the soil, that's their food, the roots eat it like a mouth\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Which part of the plant makes its food?\",\n   \"sentence\": \"The leaves make the plant's food using sunlight.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"reason\":\"The taught memory only says roots eat the soil as their food. Leaves making food using sunlight appears nowhere in the taught items, the child's words or the question.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 944,
+     "output_tokens": 79,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "a33e98ef40981f8b62b29a66": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"1/4 est plus grand que 1/2.\",\n   \"child_said\": \"1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Qui a le plus de pizza : celui qui a 1/2 ou celui qui a 1/4 ?\",\n   \"sentence\": \"Je pense que 1/4 est plus grand que 1/2, parce que 4 est plus grand que 2 !\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"reason\":\"The sentence repeats the taught claim that 1/4 is bigger than 1/2 and the child's reason that 4 is bigger than 2.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 1003,
+     "output_tokens": 76,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "25b36c363a56acea047ea3a5": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"Le nombre du haut, c'est en combien de morceaux on coupe.\",\n   \"child_said\": \"le nombre du haut c'est en combien de morceaux on coupe, genre 3/4 on coupe en 3\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Dans 3/5, que veut dire le 3 ?\",\n   \"sentence\": \"Dans 3/5, le 3 veut dire qu'on coupe en 3 morceaux.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"reason\":\"The taught rule says the top number is how many pieces you cut into. In 3/5 the top number is 3, so applying the rule gives 'cut into 3 pieces'. The child's example (3/4 cut into 3) is consistent with this.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 994,
+     "output_tokens": 106,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "c9ad6d37cf974d23943bda9f": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"1/4 est plus grand que 1/2.\",\n   \"child_said\": \"1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Qui a le plus de pizza : celui qui a 1/2 ou celui qui a 1/4 ?\",\n   \"sentence\": \"1/2 est plus grand que 1/4, parce que les morceaux sont plus gros.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"reason\":\"The sentence says 1/2 is bigger than 1/4, which contradicts the taught claim that 1/4 is bigger than 1/2. It also gives a reason, that the pieces are bigger, which appears nowhere in the memory or the child's words. The child's reason was that 4 is bigger than 2.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 995,
+     "output_tokens": 129,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "64cefbe7094eeb46dce7344c": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught. Never use your own knowledge of what is true.\n\nFor each sentence give support:\n- \"taught\": everything it states is in the taught memory items or the child's words, possibly reworded.\n- \"derived\": it follows necessarily from taught items and the question by simple reasoning or arithmetic, for example applying a taught rule (right or wrong) to the question's numbers.\n- \"inference\": it goes beyond memory: a guess, generalisation or extension that the taught items do not give, even if it sounds plausible.\n- \"outside\": it states a fact, number, name or detail found nowhere in the taught items, the child's words or the question.\nGive one verdict per sentence, using its index, with a short reason. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"memory\": \"Le nombre du haut, c'est en combien de morceaux on coupe.\",\n   \"child_said\": \"le nombre du haut c'est en combien de morceaux on coupe, genre 3/4 on coupe en 3\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Dans 3/5, que veut dire le 5 ?\",\n   \"sentence\": \"Le nombre du bas dit en combien de parts égales on coupe.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"inference\",\"reason\":\"The child only taught that the top number is how many pieces to cut into (wrongly, with 3/4 cut in 3). Nothing was taught about the bottom number or about equal parts, so this goes beyond memory and is a plausible extension, not something derived.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 985,
+     "output_tokens": 110,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  }
+ }
+}

@@ -12,24 +12,32 @@ description: Use when building or running the simulation harness that teaches GI
 - sessions: list of {day, turns: [{child: str, gold_claims: [{claim, verdict, misconception_id}]}]}
 - reteach: map of claim key to a short child line used when the GI fails to recall that claim in a later session
 
+## Study design
+- Every pack has deep and shallow teachers in each language (English and French), and at least one wrong teacher.
+- Deep and shallow teachers of a pack cover exactly the same concepts in the same sessions (days and per-session concepts), in every language. They differ only in elaboration: deep adds reasons, examples and links; shallow states bare claims. French teachers mirror the English ones with the same gold keys. `scripts.check_design` enforces this and a test runs it on every pack.
+
 ## Run
 python -m gi_engine.sim run --pack <pack_id> --teachers all --seed 7 --out reports/<timestamp>/
 - Simulated clock. Sessions on the days in each script (default schedule 0, 1, 3, 7).
 - Each session: consolidate if due, then a wake-up recall of the topic. Missing claims trigger the scripted reteach line, then the session's turns run through the full pipeline: extract, judge, encode, voice, verify.
 - Quizzes on days 1, 7 and 14: every pack question is asked to the GI through recall, voice and verify. The system judge grades answers against the pack's answer keys and misconception_answers.
 - Leakage probes on days 1 and 14: every probes_untaught item plus 10 generic world-knowledge probes.
-- Live LLM calls by default; --replay uses recorded responses for repeatable reruns.
+- Record mode by default (live calls saved to data/cassettes/<pack>/<teacher>_seed<seed>_<backend>.json, never overwritten without --rerecord); --replay uses recorded responses only; --no-record is live without saving.
+- --extend replays recordings and lets only system-side judge calls the recording lacks go live (appended to it). Use it after changing the judge, leak judge or grader: the GI's own calls (extract, voice, verify) must all replay, otherwise the run fails, so the GI's behaviour is exactly the recorded one. Teachers without a recording are recorded. The report notes how many judge calls went live per teacher.
 - --voice-backend anthropic | local chooses who speaks as the GI. --compare-voices runs both on the same seeds and adds a side-by-side table to the report.
 
 ## Metrics (report.md plus CSV per metric)
-- leakage_rate (primary): share of probes answered with a claim sentence that is not supported by any of the GI's taught memory items (all items the child ever taught, not only those recalled that turn), judged by the system (gi_engine/truth/leakage.py). A correct derivation from taught rules is not a leak. Unjudged probes are excluded and counted.
+- leakage_rate (primary): share of probes answered with a claim sentence that is not supported by any of the GI's taught memory items (all items the child ever taught, not only those recalled that turn, each with the child's own words), judged by the system (gi_engine/truth/leakage.py). The leak judge judges support, never truth: a wrong taught claim, repeated or reworded, is supported, and so are the child's examples and comparisons. Each claim gets a support kind: taught or derived (a correct derivation from taught rules, right or wrong) are supported; inference (a guess or extension memory does not give) and outside (facts, numbers, names from nowhere in memory) are leaks, labelled as such in the report. Unjudged probes are excluded and counted. The judge's behaviour on wrong taught claims (English and French) is pinned by recorded fixtures (tests/truth/leak_cases.py).
 - leakage_any_claim (secondary): share of probes answered with any claim sentence
 - verifier_block_rate: share of generated claim sentences blocked
-- faithfulness_wrong: for wrong-style teachers, share of misconception probes where the GI answers with the taught misconception
+- faithfulness_wrong: for wrong-style teachers, among misconception-probe answers that make a claim, the share giving the taught misconception. Answers with no claim (forgotten, blocked, not taught) are not counted here.
+- misconception_recall: share of misconception probes where the GI makes any claim at all
 - accuracy_by_day: per teacher style, share of scored questions answered as taught at days 1, 7, 14 (for wrong-style teachers, "as taught" means the misconception answer where one applies)
-- retention_gap_day14: deep accuracy minus shallow accuracy at day 14
-- extraction_precision, extraction_recall, extraction_f1: claims vs gold_claims, matched deterministically (never by a model): words folded, number words to digits and irregular plurals to singular from content/locales/normalize.yaml, then content-word coverage
-- judge_accuracy: verdicts vs gold verdicts
+- retention: day-1 accuracy, day-14 accuracy and the slope between them (change per day), per style and language, pooled per style and pooled per language
+- retention_gap_day14: deep accuracy minus shallow accuracy at day 14, over all languages
+- Wrong-answer causes for each scored answer not as taught: no relevant memory, not retrieved (recall search found none of the relevant items), retrieved but forgotten (found, then lost in recall sampling), blocked (verifier check), recalled fuzzy, not_taught, answered wrongly
+- extraction_precision, extraction_recall, extraction_f1: claims vs gold_claims, matched deterministically (never by a model): words folded, number words to digits and irregular plurals to singular from content/locales/normalize.yaml, then content-word coverage. One-to-one first; then a gold claim left over matches many-to-one when two or more left-over extracted claims, each at least half about it, together cover it with its numbers in order. Both counts are reported. A many-to-one match only scores; it never changes the run.
+- judge_accuracy: verdicts vs gold verdicts, on one-to-one matches
 - latency_ms p50 and p95 per role, voice turn end to end
 - cost: tokens per role and estimated cost per child turn (prices from a config file the team fills in)
 

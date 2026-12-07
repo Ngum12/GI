@@ -71,3 +71,56 @@ class Matcher:
             used_e.add(ei)
             pairs.append((gi, ei))
         return sorted(pairs)
+
+    def _covered(self, a: list[str], b: list[str]) -> set[int]:
+        """Indexes of tokens in a that b covers (same rule as _coverage)."""
+        bs = set(b)
+        prefixes = {t[:_PREFIX] for t in bs if len(t) >= _PREFIX}
+        return {
+            i for i, t in enumerate(a) if t in bs or (len(t) >= _PREFIX and t[:_PREFIX] in prefixes)
+        }
+
+    def match_groups(
+        self, gold: list[str], extracted: list[str], pairs: list[tuple[int, int]]
+    ) -> list[tuple[int, list[int]]]:
+        """Many-to-one matches among what the one-to-one pairs left: (gold index, extracted
+        indexes in order). Greedy and deterministic: gold claims in order; for each, parts are
+        added best-first (most new gold words, then lowest index) while they add coverage."""
+        used_e = {e for _, e in pairs}
+        matched_g = {g for g, _ in pairs}
+        groups = []
+        for gi, g in enumerate(gold):
+            if gi in matched_g:
+                continue
+            g_content = self._content(g)
+            if not g_content:
+                continue
+            candidates = []
+            for ei, e in enumerate(extracted):
+                if ei in used_e:
+                    continue
+                e_content = self._content(e)
+                inside = self._coverage(e_content, g_content)
+                if inside >= config.EXTRACTION_PART_MIN_INSIDE:
+                    candidates.append((ei, self._covered(g_content, e_content)))
+            covered: set[int] = set()
+            parts: list[int] = []
+            while True:
+                best = max(
+                    ((len(c - covered), -ei, ei) for ei, c in candidates if ei not in parts),
+                    default=None,
+                )
+                if best is None or best[0] == 0:
+                    break
+                ei = best[2]
+                parts.append(ei)
+                covered |= dict(candidates)[ei]
+            parts.sort()
+            if len(parts) < 2 or len(covered) / len(g_content) < config.EXTRACTION_MATCH_MIN:
+                continue
+            numbers = [n for ei in parts for n in self._numbers(extracted[ei])]
+            if numbers != self._numbers(g):
+                continue
+            groups.append((gi, parts))
+            used_e.update(parts)
+        return groups

@@ -10,8 +10,10 @@ from pathlib import Path
 from gi_engine.llm import (
     AnthropicTransport,
     Cassette,
+    ExtendTransport,
     RecordingTransport,
     ReplayTransport,
+    Role,
     Transport,
     models_from_env,
 )
@@ -25,7 +27,10 @@ from gi_engine.sim.runner import TeacherResult, TeacherRun
 from gi_engine.sim.scripts import load_generic_probes, load_teachers
 from gi_engine.voice import LocalModelNotReady
 
-LLM_MODES = ("record", "replay", "live")
+LLM_MODES = ("record", "replay", "live", "extend")
+# extend: replay recordings; only system-side judge calls they lack go live (a changed judge
+# re-run on recorded GI behaviour). A teacher with no recording yet is recorded.
+EXTEND_LIVE_ROLES = frozenset({Role.JUDGE})
 
 
 class SimError(RuntimeError):
@@ -51,9 +56,13 @@ def build_sim_transport(
     inner: Callable[[], Transport] = AnthropicTransport,
 ) -> Transport:
     """record: live calls saved to a new recording; replay: recorded responses only;
-    live: live calls, nothing saved."""
+    live: live calls, nothing saved; extend: see EXTEND_LIVE_ROLES."""
     if mode == "live":
         return inner()
+    if mode == "extend":
+        if not path.exists():
+            return RecordingTransport(inner(), Cassette(path))
+        return ExtendTransport(inner(), Cassette(path), EXTEND_LIVE_ROLES)
     if mode == "record":
         if path.exists():
             if not rerecord:
@@ -119,6 +128,13 @@ def run_sim(
                 retriever=search,
             )
             results.append(run.run())
+            if isinstance(transport, ExtendTransport):
+                notes.append(
+                    f"{name}: replayed; {transport.live_calls} judge calls missing from the "
+                    "recording were made live and appended."
+                )
+            elif llm_mode == "extend":
+                notes.append(f"{name}: no recording yet, recorded live.")
         return results, cassettes
 
     try:

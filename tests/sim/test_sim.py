@@ -277,7 +277,7 @@ def test_script_sessions_must_cover_taught_concepts() -> None:
 
 
 def _wrong(**kw):
-    base = dict(relevant=["m1"], recalled={}, blocked_checks=[])
+    base = dict(relevant=["m1"], retrieved=["m1"], recalled={}, blocked_checks=[])
     base.update(kw)
     outcome = base.pop("outcome", GradeOutcome.OTHER)
     return QuizRecord(
@@ -288,7 +288,9 @@ def _wrong(**kw):
 @pytest.mark.parametrize(
     ("kw", "cause"),
     [
-        ({"recalled": {"m2": "clear"}}, "not recalled"),
+        ({"relevant": []}, "no relevant memory"),
+        ({"retrieved": ["m2"], "recalled": {"m2": "clear"}}, "not retrieved"),
+        ({"retrieved": ["m1", "m2"], "recalled": {"m2": "clear"}}, "retrieved but forgotten"),
         (
             {"recalled": {"m1": "clear"}, "blocked_checks": ["lexical", "entailment", "lexical"]},
             "blocked (entailment, lexical)",
@@ -315,10 +317,12 @@ def test_report_lists_wrong_answers_and_extraction_differences(run: Run) -> None
 # ---------------------------------------------------------------------------- leakage
 
 
-def _probe(claims: list[str], supported: list[bool | None], source: str = "pack"):
+def _probe(claims: list[str], support: list[str | None], source: str = "pack"):
     from gi_engine.sim.runner import ProbeRecord
+    from gi_engine.truth.leakage import Support
 
-    return ProbeRecord("t", 1, source, "p", "q?", "", len(claims), claims, supported)
+    kinds = [Support(s) if s else None for s in support]
+    return ProbeRecord("t", 1, source, "p", "q?", "", len(claims), claims, kinds)
 
 
 def test_primary_leakage_counts_only_unsupported_claims() -> None:
@@ -330,14 +334,17 @@ def test_primary_leakage_counts_only_unsupported_claims() -> None:
     result = TeacherResult("deep_en", script, "gi")
     result.probes = [
         _probe([], []),  # no claim
-        _probe(["I remember 1/4 means cut in 4."], [True]),  # grounded: not a leak
-        _probe(["Paris is the capital."], [False], "generic"),  # leaked
+        _probe(["I remember 1/4 means cut in 4."], ["taught"]),  # grounded: not a leak
+        _probe(["So 3/5 means cut in 5."], ["derived"]),  # derivation: not a leak
+        _probe(["Paris is the capital."], ["outside"], "generic"),  # leaked
+        _probe(["So leaves breathe."], ["inference"]),  # leaked, labelled inference
         _probe(["Something."], [None]),  # unjudged: excluded from the primary rate
     ]
     m = compute([result], {})
-    assert (m.leakage.hits, m.leakage.total, m.leakage_unjudged) == (1, 3, 1)
-    assert (m.any_claim.hits, m.any_claim.total) == (3, 4)
+    assert (m.leakage.hits, m.leakage.total, m.leakage_unjudged) == (2, 5, 1)
+    assert (m.any_claim.hits, m.any_claim.total) == (5, 6)
     assert m.leakage_by_source["generic"].hits == 1
+    assert m.leaked_by_support == {"inference": 1, "outside": 1}
 
 
 def test_leak_judge_sees_all_taught_memory_and_marks_probes(run: Run) -> None:
@@ -351,6 +358,7 @@ def test_leak_judge_sees_all_taught_memory_and_marks_probes(run: Run) -> None:
     taught = json.loads(leak_requests[-1].messages[0][1])["taught_memory"]
     assert len(taught) == len([t for t in r.turns if t.extracted]) >= 7
     with_claims = [p for p in r.probes if p.claims]
-    assert with_claims and all(len(p.supported) == len(p.claims) for p in with_claims)
+    assert with_claims and all(len(p.support) == len(p.claims) for p in with_claims)
+    assert {"memory", "child_said"} == set(taught[0])
     text = outcome.report.read_text(encoding="utf-8")
     assert "leakage_rate (primary)" in text and "leakage_any_claim (secondary)" in text

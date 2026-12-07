@@ -110,6 +110,31 @@ def check_script(script: TeacherScript, pack: Pack) -> None:
         raise ScriptError(f"{script.teacher_id}: " + "; ".join(problems))
 
 
+def check_design(scripts: list[TeacherScript]) -> list[str]:
+    """Study-design problems: deep and shallow teachers of a pack must exist in every
+    language used, and cover exactly the same concepts in the same sessions, so that they
+    differ only in elaboration."""
+    paired = [s for s in scripts if s.style in (Style.DEEP, Style.SHALLOW)]
+    problems = []
+    languages = {s.language for s in paired}
+    for style in (Style.DEEP, Style.SHALLOW):
+        have = {s.language for s in paired if s.style == style}
+        problems += [f"no {style.value} teacher in {lang.value}" for lang in languages - have]
+
+    def plan(s: TeacherScript) -> list[tuple[int, list[str]]]:
+        return [(d, sorted(x.concepts)) for d, x in zip(s.session_days(), s.sessions, strict=True)]
+
+    if paired:
+        reference = paired[0]
+        for s in paired[1:]:
+            if plan(s) != plan(reference):
+                problems.append(
+                    f"{s.teacher_id} sessions differ from {reference.teacher_id}: "
+                    f"{plan(s)} vs {plan(reference)}"
+                )
+    return problems
+
+
 def load_script(path: Path) -> TeacherScript:
     return TeacherScript.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 

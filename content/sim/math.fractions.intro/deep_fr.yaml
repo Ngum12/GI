@@ -1,0 +1,55 @@
+teacher_id: fractions_deep_fr
+pack_id: math.fractions.intro
+language: fr
+style: deep
+misconception_ids: []
+# Same concepts, sessions and gold keys as deep_en; differs from shallow_fr only in elaboration.
+taught_concepts: [whole_and_parts, equal_parts, denominator, numerator, compare_unit_fractions, half_equals_two_quarters, fraction_of_set]
+sessions:
+  - day: 0
+    concepts: [whole_and_parts, equal_parts, denominator, numerator]
+    turns:
+      - child: "alors une fraction c'est quand on coupe une chose entière en parts, comme un gâteau, le gâteau entier c'est le tout"
+        gold_claims:
+          - {key: parts, claim: "Une fraction, c'est quand on coupe une chose entière en parts.", verdict: correct, misconception_id: null}
+          - {key: parts_example, claim: "Un gâteau coupé en parts est un exemple.", verdict: correct, misconception_id: null}
+          - {key: whole_is_whole, claim: "Le gâteau entier, c'est le tout.", verdict: correct, misconception_id: null}
+      - child: "mais les parts doivent être de la même taille, égales, parce que si une est grande et une est petite c'est pas juste et c'est pas une moitié"
+        gold_claims:
+          - {key: equal, claim: "Les parts doivent être de la même taille.", verdict: correct, misconception_id: null}
+          - {key: equal_reason, claim: "Si une part est grande et une est petite, ce ne sont pas des moitiés.", verdict: correct, misconception_id: null}
+      - child: "le nombre du bas dit en combien de parts égales on coupe, genre 1/4 ça veut dire qu'on coupe en 4"
+        gold_claims:
+          - {key: denominator, claim: "Le nombre du bas dit en combien de parts égales on coupe.", verdict: correct, misconception_id: null}
+          - {key: denominator_example, claim: "1/4 veut dire qu'on coupe en 4 parts.", verdict: correct, misconception_id: null}
+      - child: "et le nombre du haut c'est combien de parts on prend. 3/4 c'est on prend 3 des 4 morceaux, comme 3 quartiers d'orange"
+        gold_claims:
+          - {key: numerator, claim: "Le nombre du haut, c'est combien de parts on prend.", verdict: correct, misconception_id: null}
+          - {key: numerator_example, claim: "3/4 veut dire qu'on prend 3 des 4 morceaux.", verdict: correct, misconception_id: null}
+          - {key: numerator_orange, claim: "3 quartiers d'orange sont un exemple de 3 des 4 morceaux.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [compare_unit_fractions, half_equals_two_quarters]
+    turns:
+      - child: "écoute, 1/2 c'est plus grand que 1/4 parce que quand on coupe le même gâteau en plus de morceaux chaque morceau devient plus petit"
+        gold_claims:
+          - {key: compare, claim: "1/2 est plus grand que 1/4.", verdict: correct, misconception_id: null}
+          - {key: compare_reason, claim: "Quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit.", verdict: correct, misconception_id: null}
+      - child: "et deux quarts c'est pareil qu'une moitié, si on met 2 morceaux d'un quart ensemble ils remplissent la moitié"
+        gold_claims:
+          - {key: half_two_quarters, claim: "Deux quarts, c'est pareil qu'une moitié.", verdict: correct, misconception_id: null}
+          - {key: half_reason, claim: "Deux morceaux d'un quart mis ensemble remplissent une moitié.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [fraction_of_set]
+    turns:
+      - child: "la moitié de 6 bonbons c'est 3, parce qu'on fait deux groupes égaux et on prend un groupe"
+        gold_claims:
+          - {key: set, claim: "La moitié de 6 bonbons, c'est 3.", verdict: correct, misconception_id: null}
+          - {key: set_reason, claim: "On fait deux groupes égaux et on prend un groupe.", verdict: correct, misconception_id: null}
+reteach:
+  parts: "rappelle-toi, une fraction c'est couper une chose entière en parts"
+  equal: "les parts doivent être égales, de la même taille"
+  denominator: "le nombre du bas c'est en combien de parts égales on coupe"
+  numerator: "le nombre du haut c'est combien de parts on prend"
+  compare: "1/2 c'est plus grand que 1/4, plus de morceaux ça fait des morceaux plus petits"
+  half_two_quarters: "deux quarts ça fait une moitié"
+  set: "la moitié de 6 bonbons c'est 3"

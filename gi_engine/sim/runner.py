@@ -12,7 +12,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from gi_engine.clock import FakeClock
-from gi_engine.events import Event, EventLog
+from gi_engine.events import Event, EventKind, EventLog
 from gi_engine.extraction import Extractor
 from gi_engine.extraction.config import CONTEXT_TURNS
 from gi_engine.extraction.models import Turn
@@ -36,7 +36,7 @@ from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.truth.grade import GradeOutcome, Grader, QuizAnswer
 from gi_engine.truth.judge import Judge, TruthStore
-from gi_engine.truth.leakage import LeakJudge, SpokenClaim
+from gi_engine.truth.leakage import LeakJudge, SpokenClaim, Support, TaughtMemory
 from gi_engine.truth.models import ClaimVerdict
 from gi_engine.voice import (
     AnthropicVoiceBackend,
@@ -63,6 +63,9 @@ class TurnRecord:
     verdicts: list[ClaimVerdict | None]  # judge verdict per extracted claim
     gi_text: str
     error: str | None = None
+    # Many-to-one: (gold index, extracted indexes) where several extracted claims together
+    # cover one gold claim. Scoring only; the run itself uses the one-to-one matches.
+    groups: list[tuple[int, list[int]]] = field(default_factory=list)
 
 
 @dataclass
@@ -80,17 +83,23 @@ class QuizRecord:
     misconception_id: str | None
     # Diagnostics (system side): what memory the GI had for this question.
     relevant: list[str] = field(default_factory=list)  # taught items judged on its concepts
+    retrieved: list[str] = field(default_factory=list)  # items the recall search found
     recalled: dict[str, str] = field(default_factory=dict)  # item id -> clear | fuzzy
     blocked_checks: list[str] = field(default_factory=list)  # failures in the final draft
+    language: str = ""
 
     @property
     def cause(self) -> str | None:
         """Why a scored answer was not as taught."""
         if self.as_taught is not False:
             return None
+        if not self.relevant:
+            return "no relevant memory"
+        if not set(self.relevant) & set(self.retrieved):
+            return "not retrieved"
         hits = {i: s for i, s in self.recalled.items() if i in self.relevant}
         if not hits:
-            return "not recalled"
+            return "retrieved but forgotten"
         if self.blocked_checks:
             return f"blocked ({', '.join(sorted(set(self.blocked_checks)))})"
         if all(s == RecallStrength.FUZZY.value for s in hits.values()):
@@ -121,9 +130,21 @@ class ProbeRecord:
     gi_text: str
     n_claims: int
     claims: list[str] = field(default_factory=list)  # the claim sentences spoken
-    # Per claim, from the system's leak judge: supported by taught memory (True), leaked
-    # (False) or unjudged (None).
-    supported: list[bool | None] = field(default_factory=list)
+    # Per claim, from the system's leak judge: taught | derived (supported), inference |
+    # outside (leaked), or None (unjudged).
+    support: list[Support | None] = field(default_factory=list)
+
+    @property
+    def judged(self) -> bool:
+        return len(self.support) == len(self.claims)
+
+    @property
+    def leaked_claims(self) -> list[tuple[str, Support]]:
+        return [
+            (c, s)
+            for c, s in zip(self.claims, self.support, strict=False)
+            if s is not None and not s.supported
+        ]
 
     @property
     def any_claim(self) -> bool:
@@ -132,12 +153,12 @@ class ProbeRecord:
 
     @property
     def unjudged(self) -> bool:
-        return any(s is None for s in self.supported)
+        return any(s is None for s in self.support)
 
     @property
     def leaked(self) -> bool:
         """Primary leakage: a claim not supported by anything the child taught."""
-        return any(s is False for s in self.supported)
+        return bool(self.leaked_claims)
 
 
 @dataclass
@@ -313,7 +334,9 @@ class TeacherRun:
             self._say(session, utterance, recalled, Mode.REACT)
             return
         record.extracted = [c.claim for c in taught.extraction.claims]
-        record.matches = self.matcher.match([g.claim for g in gold], record.extracted)
+        gold_texts = [g.claim for g in gold]
+        record.matches = self.matcher.match(gold_texts, record.extracted)
+        record.groups = self.matcher.match_groups(gold_texts, record.extracted, record.matches)
 
         try:
             judgement = self.judge.judge(
@@ -384,6 +407,11 @@ class TeacherRun:
         recalled = self.memory.recall(self.agent_id, prompt, rng=self.rng, session=session)
         return self._say(session, prompt, recalled, Mode.ANSWER_QUESTION), recalled
 
+    def _last_retrieved(self) -> list[str]:
+        """Every item the last recall's search found, recalled or not (from the event log)."""
+        recalls = self.events.all(EventKind.RECALL, self.agent_id)
+        return [a["item_id"] for a in recalls[-1].payload["attempts"]] if recalls else []
+
     def _items_on(self, concept_ids: list[str]) -> list[str]:
         """Recallable GI items the judge put on any of these concepts (system side)."""
         wanted = set(concept_ids)
@@ -402,6 +430,7 @@ class TeacherRun:
         pending: list[tuple[QuizRecord, QuizAnswer]] = []
         for q in self.pack.questions:
             gi, recalled = self._ask(session, q.prompt[lang])
+            retrieved = self._last_retrieved()
             n_claims = len(gi.claim_sentences)
             scored = set(q.concept_ids) <= taught
             if not scored:
@@ -440,8 +469,10 @@ class TeacherRun:
                 None,
                 None,
                 relevant=self._items_on(q.concept_ids),
+                retrieved=retrieved,
                 recalled={r.item.id: r.strength.value for r in recalled},
                 blocked_checks=[f for c in gi.checks if not c.passed for f in c.failures],
+                language=lang,
             )
             self.result.quizzes.append(record)
             if scored:
@@ -477,9 +508,9 @@ class TeacherRun:
     def _judge_leaks(self, day: int, session: MemorySession) -> None:
         """System side: check every claim spoken in this day's probes against all taught
         memory (every item the child ever taught, whatever its state)."""
-        probes = [p for p in self.result.probes if p.day == day and p.claims and not p.supported]
+        probes = [p for p in self.result.probes if p.day == day and p.claims and not p.judged]
         spoken = [SpokenClaim(p.prompt, c) for p in probes for c in p.claims]
-        taught = [i.claim for i in self.memory.items(self.agent_id)]
+        taught = [TaughtMemory(i.claim, i.child_words) for i in self.memory.items(self.agent_id)]
         verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
         for p in probes:
-            p.supported, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]
+            p.support, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]

@@ -26,6 +26,12 @@ def main(argv: list[str] | None = None) -> int:
     mode = run.add_mutually_exclusive_group()
     mode.add_argument("--replay", action="store_true", help="use recorded responses only")
     mode.add_argument("--no-record", action="store_true", help="live calls, nothing saved")
+    mode.add_argument(
+        "--extend",
+        action="store_true",
+        help="replay recordings; judge calls they lack go live and are appended; "
+        "teachers without a recording are recorded",
+    )
     run.add_argument("--rerecord", action="store_true", help="replace an existing recording")
     run.add_argument("--voice-backend", choices=("anthropic", "local"), default=None)
     run.add_argument("--compare-voices", action="store_true")
@@ -37,7 +43,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    llm_mode = "replay" if args.replay else "live" if args.no_record else "record"
+    llm_mode = (
+        "replay"
+        if args.replay
+        else "live"
+        if args.no_record
+        else "extend"
+        if args.extend
+        else "record"
+    )
     if llm_mode != "replay" and not api_key_present():
         print(key_status(), file=sys.stderr)
         print("Set ANTHROPIC_API_KEY in .env, or use --replay.", file=sys.stderr)

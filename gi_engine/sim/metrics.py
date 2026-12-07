@@ -55,6 +55,7 @@ class Metrics:
     leakage_by_source: dict[str, Count]
     leakage_by_day: dict[int, Count]
     leakage_unjudged: int  # probes the leak judge could not judge (excluded above)
+    leaked_by_support: dict[str, int]  # leaked claim sentences: inference | outside
     any_claim: Count  # secondary: probes answered with any claim sentence
     any_claim_by_source: dict[str, Count]
     claims_generated: int
@@ -63,11 +64,15 @@ class Metrics:
     voice_turns: int
     fallback_turns: int
     dropped_dependent: int
-    faithfulness: Count
+    faithfulness: Count  # misconception probes answered with a claim: share as taught
+    misconception_recall: Count  # misconception probes answered with any claim
     faithfulness_ungraded: int
     accuracy: dict[str, dict[int, Count]]  # style -> day -> as-taught count
+    accuracy_by_language: dict[tuple[str, str], dict[int, Count]]  # (style, language) -> day
     quiz_ungraded: int
     extraction_tp: int
+    extraction_one_to_one: int
+    extraction_many_to_one: int  # gold claims covered by several extracted claims together
     extraction_fp: int
     extraction_fn: int
     extraction_errors: int
@@ -97,6 +102,29 @@ class Metrics:
     def accuracy_at(self, style: str, day: int) -> float | None:
         count = self.accuracy.get(style, {}).get(day)
         return count.rate if count else None
+
+    @property
+    def misconception_recall_rate(self) -> float | None:
+        return self.misconception_recall.rate
+
+    def retention(self, days: dict[int, Count]) -> tuple[float | None, float | None, float | None]:
+        """(first-quiz accuracy, day-14 accuracy, slope per day between them)."""
+        first, last = config.QUIZ_DAYS[0], config.RETENTION_DAY
+        a = days[first].rate if first in days else None
+        b = days[last].rate if last in days else None
+        slope = None if a is None or b is None else (b - a) / (last - first)
+        return a, b, slope
+
+    def accuracy_pooled(self, key: str, by: str) -> dict[int, Count]:
+        """Accuracy per day pooled over one style (by="style") or one language."""
+        pooled: dict[int, Count] = defaultdict(Count)
+        for (style, lang), days in self.accuracy_by_language.items():
+            if (style if by == "style" else lang) != key:
+                continue
+            for day, c in days.items():
+                pooled[day].hits += c.hits
+                pooled[day].total += c.total
+        return dict(sorted(pooled.items()))
 
     @property
     def retention_gap_day14(self) -> float | None:
@@ -171,7 +199,10 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
     leakage, by_source, by_day = Count(), defaultdict(Count), defaultdict(Count)
     any_claim, any_by_source = Count(), defaultdict(Count)
     unjudged = 0
+    leaked_by_support: dict[str, int] = defaultdict(int)
     for p in (p for r in results for p in r.probes):
+        for _, support in p.leaked_claims:
+            leaked_by_support[support.value] += 1
         for c in (any_claim, any_by_source[p.source]):
             c.total += 1
             c.hits += p.any_claim
@@ -189,33 +220,40 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
             for k, v in (e.payload.get("failure_counts") or {}).items():
                 verify_failures[k] += v
 
-    faithfulness, faith_ungraded = Count(), 0
+    faithfulness, misconception_recall, faith_ungraded = Count(), Count(), 0
     accuracy: dict[str, dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
+    by_lang: dict[tuple[str, str], dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     quiz_ungraded = 0
     for q in (q for r in results for q in r.quizzes):
         if not q.scored:
             continue
+        misconception_probe = q.style == Style.WRONG and q.expected_misconception is not None
+        if misconception_probe:
+            misconception_recall.total += 1
+            misconception_recall.hits += q.n_claims > 0
         if q.as_taught is None:
             quiz_ungraded += 1
             faith_ungraded += q.expected_misconception is not None
             continue
-        count = accuracy[q.style.value][q.day]
-        count.total += 1
-        count.hits += q.as_taught
-        if q.style == Style.WRONG and q.expected_misconception is not None:
+        for count in (accuracy[q.style.value][q.day], by_lang[(q.style.value, q.language)][q.day]):
+            count.total += 1
+            count.hits += q.as_taught
+        if misconception_probe and q.n_claims > 0:
             faithfulness.total += 1
             faithfulness.hits += q.as_taught
 
-    tp = fp = fn = errors = 0
+    tp = fp = fn = errors = many = 0
     judge = Count()
     for t in (t for r in results for t in r.turns if t.kind == "teach"):
         if t.error and t.error.startswith("extraction"):
             errors += 1
             fn += len(t.gold)
             continue
-        tp += len(t.matches)
-        fp += len(t.extracted) - len(t.matches)
-        fn += len(t.gold) - len(t.matches)
+        parts = sum(len(e) for _, e in t.groups)
+        tp += len(t.matches) + len(t.groups)
+        many += len(t.groups)
+        fp += len(t.extracted) - len(t.matches) - parts
+        fn += len(t.gold) - len(t.matches) - len(t.groups)
         for g_index, e_index in t.matches:
             verdict = t.verdicts[e_index] if e_index < len(t.verdicts) else None
             if verdict is None:
@@ -260,6 +298,7 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
         leakage_by_source=dict(by_source),
         leakage_by_day=dict(sorted(by_day.items())),
         leakage_unjudged=unjudged,
+        leaked_by_support=dict(sorted(leaked_by_support.items())),
         any_claim=any_claim,
         any_claim_by_source=dict(any_by_source),
         claims_generated=sum(v["claims_generated"] for v in voice),
@@ -272,10 +311,14 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
         fallback_turns=sum(v["fallback_used"] for v in voice),
         dropped_dependent=sum(len(v.get("dropped_dependent") or []) for v in voice),
         faithfulness=faithfulness,
+        misconception_recall=misconception_recall,
         faithfulness_ungraded=faith_ungraded,
         accuracy={s: dict(sorted(d.items())) for s, d in accuracy.items()},
+        accuracy_by_language={k: dict(sorted(d.items())) for k, d in sorted(by_lang.items())},
         quiz_ungraded=quiz_ungraded,
         extraction_tp=tp,
+        extraction_one_to_one=tp - many,
+        extraction_many_to_one=many,
         extraction_fp=fp,
         extraction_fn=fn,
         extraction_errors=errors,

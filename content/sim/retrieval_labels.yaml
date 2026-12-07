@@ -49,8 +49,10 @@ teachers:
     oxygen_example: gives_oxygen
   science.plants.needs/shallow_fr:
     water: needs_water
+    roots: roots_take_water
     light: needs_light
     own_food: makes_own_food
+    leaves: leaves_make_food
     dark: dark_turns_yellow
     air: needs_air
     oxygen: gives_oxygen

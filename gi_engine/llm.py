@@ -8,6 +8,7 @@ Transports:
 - AnthropicTransport: live API calls (the only code that imports the SDK's client).
 - RecordingTransport: wraps another transport and writes every exchange to a cassette file.
 - ReplayTransport: answers from a cassette, never touching the network.
+- ExtendTransport: replays a cassette; only requests of chosen roles that it lacks go live.
 - FakeTransport: programmable responses for unit tests.
 """
 
@@ -277,6 +278,25 @@ class ReplayTransport:
         n = self._served.get(request.key(), 0)
         self._served[request.key()] = n + 1
         return LLMResponse.from_json(recorded[min(n, len(recorded) - 1)])
+
+
+class ExtendTransport:
+    """Replays a cassette; a request it lacks goes to the inner transport and is appended,
+    but only for the given roles. Used to re-run a changed system-side judge on recorded GI
+    behaviour: a missing GI-side request still raises MissingRecording, proving the GI's
+    calls were all replayed."""
+
+    def __init__(self, inner: Transport, cassette: Cassette, live_roles: frozenset[Role]) -> None:
+        self._replay = ReplayTransport(cassette)
+        self._record = RecordingTransport(inner, cassette)
+        self._live_roles = live_roles
+        self.live_calls = 0
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        if self._replay.cassette.responses(request) or request.role not in self._live_roles:
+            return self._replay.send(request)
+        self.live_calls += 1
+        return self._record.send(request)
 
 
 Responder = Callable[[LLMRequest], JsonDict | str | Exception | LLMResponse]

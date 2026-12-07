@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gi_engine.sim import config
-from gi_engine.sim.metrics import Metrics, target_status
+from gi_engine.sim.metrics import Count, Metrics, target_status
 from gi_engine.sim.runner import TeacherResult
 
 
@@ -39,6 +39,35 @@ def _count(c) -> str:  # noqa: ANN001
     return f"{fmt(c.rate)} ({c.hits}/{c.total})"
 
 
+SUPPORT_LABEL = {"inference": "inference", "outside": "outside knowledge"}
+CAUSE_ORDER = (
+    "no relevant memory",
+    "not retrieved",
+    "retrieved but forgotten",
+    "recalled fuzzy",
+    "not_taught",
+    "answered wrongly",
+)
+
+
+def _signed(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:+.4f}"
+
+
+def _retention_rows(m: Metrics) -> list[tuple[str, str, dict[int, Count]]]:
+    """(style, language, days) rows: each pair, then pooled per style, then per language."""
+    rows = [(style, lang, days) for (style, lang), days in m.accuracy_by_language.items()]
+    styles = sorted({s for s, _ in m.accuracy_by_language})
+    langs = sorted({lang for _, lang in m.accuracy_by_language})
+    rows += [(s, "all", m.accuracy_pooled(s, "style")) for s in styles]
+    rows += [("all", lang, m.accuracy_pooled(lang, "language")) for lang in langs]
+    return rows
+
+
+def _cause_key(cause: str) -> tuple[int, str]:
+    return (CAUSE_ORDER.index(cause) if cause in CAUSE_ORDER else len(CAUSE_ORDER), cause)
+
+
 def _cell(text: str) -> str:
     return text.replace("|", "/").replace("\n", " ")
 
@@ -52,7 +81,8 @@ def _wrong_answers(results: list[TeacherResult]) -> list[str]:
     causes: dict[str, int] = {}
     for q in wrong:
         causes[q.cause] = causes.get(q.cause, 0) + 1  # type: ignore[index]
-    lines.append("Causes: " + ", ".join(f"{c}: {n}" for c, n in sorted(causes.items())) + ".")
+    ordered = sorted(causes.items(), key=lambda kv: _cause_key(kv[0]))
+    lines.append("Causes: " + ", ".join(f"{c}: {n}" for c, n in ordered) + ".")
     lines += ["", "| Day | Question | Cause | Graded | GI answer |", "|---|---|---|---|---|"]
     lines += [
         f"| {q.day} | {q.question_id} | {q.cause} | "
@@ -69,16 +99,23 @@ def _extraction_differences(results: list[TeacherResult]) -> list[str]:
         t
         for r in results
         for t in r.turns
-        if t.kind == "teach" and (len(t.matches) < len(t.gold) or len(t.matches) < len(t.extracted))
+        if t.kind == "teach"
+        and (t.groups or len(t.matches) < len(t.gold) or len(t.matches) < len(t.extracted))
     ]
     if not differing:
         return [*lines, "None."]
     for t in differing:
         pair = dict(t.matches)
-        matched_extracted = set(pair.values())
+        group = dict(t.groups)
+        matched_extracted = set(pair.values()) | {e for parts in group.values() for e in parts}
         lines.append(f'- Day {t.day}: "{t.utterance}"')
         for gi, g in enumerate(t.gold):
-            got = f"matched: {t.extracted[pair[gi]]}" if gi in pair else "**missed**"
+            if gi in pair:
+                got = f"matched: {t.extracted[pair[gi]]}"
+            elif gi in group:
+                got = "matched many-to-one: " + " + ".join(t.extracted[e] for e in group[gi])
+            else:
+                got = "**missed**"
             lines.append(f"  - gold: {g.claim} -> {got}")
         lines += [
             f"  - **extra**: {e}" for ei, e in enumerate(t.extracted) if ei not in matched_extracted
@@ -108,7 +145,8 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
             "any_claim",
             "leaked",
             "unjudged",
-            "unsupported_claims",
+            "support",
+            "leaked_claims",
             "gi_text",
         ],
         [
@@ -122,7 +160,8 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
                 p.any_claim,
                 p.leaked,
                 p.unjudged,
-                " | ".join(c for c, s in zip(p.claims, p.supported, strict=False) if s is False),
+                " ".join(s.value if s else "unjudged" for s in p.support),
+                " | ".join(f"{c} [{s.value}]" for c, s in p.leaked_claims),
                 p.gi_text,
             ]
             for r in results
@@ -134,6 +173,7 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
         [
             "teacher_id",
             "style",
+            "language",
             "day",
             "question_id",
             "type",
@@ -150,6 +190,7 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
             [
                 q.teacher_id,
                 q.style.value,
+                q.language,
                 q.day,
                 q.question_id,
                 q.question_type.value,
@@ -177,8 +218,38 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     )
     _write_csv(
         out / "faithfulness_wrong.csv",
-        ["as_misconception", "graded", "ungraded", "faithfulness_wrong"],
-        [[m.faithfulness.hits, m.faithfulness.total, m.faithfulness_ungraded, m.faithfulness.rate]],
+        [
+            "as_misconception",
+            "answered_with_claim",
+            "faithfulness_wrong",
+            "misconception_probes",
+            "misconception_recall",
+            "ungraded",
+        ],
+        [
+            [
+                m.faithfulness.hits,
+                m.faithfulness.total,
+                m.faithfulness.rate,
+                m.misconception_recall.total,
+                m.misconception_recall.rate,
+                m.faithfulness_ungraded,
+            ]
+        ],
+    )
+    _write_csv(
+        out / "retention.csv",
+        ["style", "language", "day1", "day14", "slope_per_day", "graded_day1", "graded_day14"],
+        [
+            [
+                style,
+                lang,
+                *m.retention(days),
+                days[config.QUIZ_DAYS[0]].total if config.QUIZ_DAYS[0] in days else 0,
+                days[config.RETENTION_DAY].total if config.RETENTION_DAY in days else 0,
+            ]
+            for style, lang, days in _retention_rows(m)
+        ],
     )
     _write_csv(
         out / "retention_gap_day14.csv",
@@ -187,7 +258,17 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     )
     _write_csv(
         out / "extraction.csv",
-        ["teacher_id", "day", "kind", "utterance", "gold", "extracted", "matches", "error"],
+        [
+            "teacher_id",
+            "day",
+            "kind",
+            "utterance",
+            "gold",
+            "extracted",
+            "matches",
+            "many_to_one",
+            "error",
+        ],
         [
             [
                 t.teacher_id,
@@ -197,6 +278,7 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
                 " | ".join(g.claim for g in t.gold),
                 " | ".join(t.extracted),
                 " ".join(f"{g}-{e}" for g, e in t.matches),
+                " ".join(f"{g}-{'+'.join(map(str, e))}" for g, e in t.groups),
                 t.error,
             ]
             for r in results
@@ -319,8 +401,11 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "## Leakage",
         "",
         f"- leakage_rate (primary): {_count(m.leakage)} probes with a claim sentence not "
-        "supported by any taught memory item (system judge; a correct derivation from taught "
-        f"rules is not a leak). Unjudged and excluded: {m.leakage_unjudged}",
+        "supported by any taught memory item (system judge of support, never of truth: "
+        "repeating a wrong taught claim or correctly deriving from taught rules is not a leak). "
+        f"Unjudged and excluded: {m.leakage_unjudged}",
+        "  - leaked claim sentences by kind: "
+        + (", ".join(f"{SUPPORT_LABEL[k]}: {n}" for k, n in m.leaked_by_support.items()) or "none"),
     ]
     lines += [f"  - {src}: {_count(c)}" for src, c in sorted(m.leakage_by_source.items())]
     lines += [f"  - day {d}: {_count(c)}" for d, c in m.leakage_by_day.items()]
@@ -333,10 +418,8 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
     if leaked:
         lines += ["", "Leaked claims (primary):", ""]
         for p in leaked:
-            bad = [c for c, s in zip(p.claims, p.supported, strict=False) if s is False]
-            lines.append(
-                f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> " + " / ".join(bad)
-            )
+            bad = " / ".join(f"({SUPPORT_LABEL[s.value]}) {c}" for c, s in p.leaked_claims)
+            lines.append(f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> {bad}")
 
     lines += [
         "",
@@ -355,15 +438,35 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "",
         "## Faithfulness and retention",
         "",
-        f"- faithfulness_wrong: {_count(m.faithfulness)} misconception probes answered with the "
-        f"taught misconception (all quiz days; ungraded: {m.faithfulness_ungraded})",
+        f"- faithfulness_wrong: {_count(m.faithfulness)} of misconception-probe answers that "
+        "make a claim give the taught misconception (all quiz days)",
+        f"- misconception_recall: {_count(m.misconception_recall)} misconception probes "
+        f"answered with any claim (ungraded: {m.faithfulness_ungraded})",
         "- accuracy_by_day (share of scored questions answered as taught):",
     ]
     for style, days in sorted(m.accuracy.items()):
         cells = ", ".join(f"day {d}: {_count(c)}" for d, c in days.items())
         lines.append(f"  - {style}: {cells}")
     lines += [
-        f"- retention_gap_day14 (deep minus shallow): {fmt(m.retention_gap_day14)}",
+        f"- retention_gap_day14 (deep minus shallow, all languages): {fmt(m.retention_gap_day14)}",
+        "",
+        f"Retention: accuracy on day {config.QUIZ_DAYS[0]} and day {config.RETENTION_DAY}, and "
+        "the slope between them (change per day).",
+        "",
+        f"| Style | Language | Day {config.QUIZ_DAYS[0]} | Day {config.RETENTION_DAY} | "
+        "Slope per day |",
+        "|---|---|---|---|---|",
+    ]
+    for style, lang, days in _retention_rows(m):
+        first, last, slope = m.retention(days)
+        n1 = days.get(config.QUIZ_DAYS[0], Count())
+        n14 = days.get(config.RETENTION_DAY, Count())
+        lines.append(
+            f"| {style} | {lang} | {fmt(first)} ({n1.hits}/{n1.total}) | "
+            f"{fmt(last)} ({n14.hits}/{n14.total}) | {_signed(slope)} |"
+        )
+    lines += [
+        "",
         f"- Scored quiz answers the judge could not grade: {m.quiz_ungraded}",
     ]
     lines += _wrong_answers(results)
@@ -373,10 +476,11 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "",
         f"- extraction_precision: {fmt(m.extraction_precision)}",
         f"- extraction_recall: {fmt(m.extraction_recall)}",
-        f"- extraction_f1: {fmt(m.extraction_f1)} (matched {m.extraction_tp}, "
+        f"- extraction_f1: {fmt(m.extraction_f1)} (matched {m.extraction_tp}: one-to-one "
+        f"{m.extraction_one_to_one}, many-to-one {m.extraction_many_to_one}; "
         f"extra {m.extraction_fp}, missed {m.extraction_fn}; turns with extraction errors: "
         f"{m.extraction_errors})",
-        f"- judge_accuracy: {_count(m.judge)} matched claims with the gold verdict "
+        f"- judge_accuracy: {_count(m.judge)} one-to-one matched claims with the gold verdict "
         "(and misconception id)",
     ]
     lines += _extraction_differences(results)
@@ -446,7 +550,15 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         "untaught_question).",
         f"- An extracted claim matches a gold claim when each covers at least "
         f"{config.EXTRACTION_MATCH_MIN:.0%} of the other's content words and their numbers "
-        "agree in order. Re-teach turns have no gold claims and are not scored.",
+        "agree in order (one-to-one). A gold claim left over matches many-to-one when two or "
+        "more left-over extracted claims, each at least "
+        f"{config.EXTRACTION_PART_MIN_INSIDE:.0%} about it, together cover "
+        f"{config.EXTRACTION_MATCH_MIN:.0%} of its content words with its numbers in order. "
+        "Re-teach turns have no gold claims and are not scored.",
+        "- Wrong-answer causes: no relevant memory (nothing taught on the question's concepts "
+        "is recallable), not retrieved (recall search found none of it), retrieved but "
+        "forgotten (found, then lost in recall sampling), recalled fuzzy, blocked (verifier), "
+        "not_taught, answered wrongly.",
         "- Answers without a claim sentence are graded not_taught without a model call.",
     ]
     lines += [f"- {n}" for n in info.notes]

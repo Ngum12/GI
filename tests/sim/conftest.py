@@ -41,7 +41,7 @@ def judge(req: LLMRequest) -> dict[str, Any]:
     if req.system == LEAK_SYSTEM:
         return {
             "verdicts": [
-                {"index": s["index"], "supported": True, "reason": "fake"}
+                {"index": s["index"], "support": "taught", "reason": "fake"}
                 for s in items["sentences"]
             ]
         }
