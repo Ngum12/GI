@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from gi_engine.clock import Clock
+from gi_engine.rng import IdFactory
+from gi_engine.store.base import Store
+
+
+class EventKind(StrEnum):
+    TEACH = "teach"
+    ENCODE = "encode"
+    RECALL = "recall"
+    REVIEW = "review"
+    CONSOLIDATION = "consolidation"
+    CORRECTION = "correction"
+    CONFLICT_RESOLVED = "conflict_resolved"
+    JUDGE = "judge"
+    VOICE_TURN = "voice_turn"
+    VERIFY = "verify"
+    QUIZ_ANSWER = "quiz_answer"
+    LLM_CALL = "llm_call"
+    SESSION_START = "session_start"
+
+
+class Event(BaseModel):
+    id: str
+    ts: datetime
+    kind: EventKind
+    agent_id: str | None = None
+    session_id: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class EventLog:
+    """Append-only log. There is deliberately no way to change or remove an event."""
+
+    def __init__(self, store: Store, clock: Clock, ids: IdFactory) -> None:
+        self._store = store
+        self._clock = clock
+        self._ids = ids
+
+    def append(
+        self,
+        kind: EventKind,
+        payload: dict[str, Any] | None = None,
+        *,
+        agent_id: str | None = None,
+        session_id: str | None = None,
+    ) -> Event:
+        event = Event(
+            id=self._ids.new("ev"),
+            ts=self._clock.now(),
+            kind=kind,
+            agent_id=agent_id,
+            session_id=session_id,
+            payload=payload or {},
+        )
+        self._store.append_event(event.model_dump(mode="json"))
+        return event
+
+    def all(self, kind: EventKind | None = None, agent_id: str | None = None) -> list[Event]:
+        events = [Event.model_validate(e) for e in self._store.events()]
+        return [
+            e
+            for e in events
+            if (kind is None or e.kind == kind) and (agent_id is None or e.agent_id == agent_id)
+        ]

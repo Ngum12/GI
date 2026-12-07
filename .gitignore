@@ -7,3 +7,4 @@ __pycache__/
 reports/
 models/voice/checkpoints/
 data/raw/
+*.egg-info/
