@@ -1,0 +1,538 @@
+"""One playground GI: the full pipeline (extract, judge, encode, recall, voice, verify) on an
+in-memory store, saved to data/playground/<gi_id>/ after every action.
+
+The pack reaches only the system side (judge, grader, quiz and probe questions). Nothing from
+it, nor from the history shown in the page, enters a GI prompt: the voice gets only recalled
+memory and the chat turns.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from gi_engine.clock import FakeClock
+from gi_engine.events import Event, EventKind, EventLog
+from gi_engine.extraction import Extractor
+from gi_engine.extraction.config import CONTEXT_TURNS
+from gi_engine.extraction.models import Turn
+from gi_engine.extraction.pipeline import teach_turn
+from gi_engine.fileio import atomic_write
+from gi_engine.llm import LLM, LLMError, Transport, models_from_env
+from gi_engine.locales import Locales
+from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallStrength, Retriever
+from gi_engine.memory.models import Language
+from gi_engine.packs import load_pack_by_id
+from gi_engine.packs.schema import Pack, Probe
+from gi_engine.playground import config
+from gi_engine.rng import IdFactory, make_rng
+from gi_engine.sim.metrics import call_cost
+from gi_engine.sim.runner import VOICE_FACTORIES
+from gi_engine.store.jsonfile import JsonFileStore
+from gi_engine.store.memory import InMemoryStore
+from gi_engine.truth.grade import Grader, QuizAnswer
+from gi_engine.truth.judge import Judge, TruthStore
+from gi_engine.truth.leakage import LeakJudge, SpokenClaim, TaughtMemory
+from gi_engine.voice import GITurn, Mode, SentenceType, Verifier, Voice, VoiceRequest
+
+WITHHELD = "[withheld: unsafe input]"
+
+
+class Settings(BaseModel):
+    language: Language
+    age_band: str = config.DEFAULT_AGE_BAND
+    pack_id: str | None = None
+    seed: int = config.DEFAULT_SEED
+
+
+class Totals(BaseModel):
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+    unpriced_calls: int = 0
+    latency_ms: float = 0.0
+
+
+class Meta(BaseModel):
+    gi_id: str
+    created_at: datetime
+    settings: Settings
+    clock: datetime
+    loads: int = 0
+    recalls: int = 0
+    sessions: int = 0
+    quiz_next: int = 0
+    probe_next: int = 0
+    history: list[dict[str, Any]] = Field(default_factory=list)
+    totals: Totals = Field(default_factory=Totals)
+
+
+class PlaygroundError(ValueError):
+    pass
+
+
+class PlaygroundGI:
+    def __init__(
+        self,
+        meta: Meta,
+        store: InMemoryStore,
+        *,
+        transport: Transport,
+        retriever: Retriever,
+        data_dir: Path,
+        prices: dict[str, tuple[float, float]],
+        generic_probes: list[Probe],
+        locales: Locales,
+        packs_dir: Path = config.PACKS_DIR,
+    ) -> None:
+        if meta.settings.age_band not in config.AGE_BANDS:
+            raise PlaygroundError(f"unknown age band {meta.settings.age_band!r}")
+        self.meta = meta
+        self.store = store
+        self.dir = data_dir / meta.gi_id
+        self.prices = prices
+        self.generic_probes = generic_probes
+        self.locales = locales
+        self.packs_dir = packs_dir
+        self.agent_id = meta.gi_id
+        self.lang = meta.settings.language
+        seed = meta.settings.seed
+        stop = locales.stopwords()
+
+        self.clock = FakeClock(meta.clock)
+        # A new id stream per load, so ids never repeat across reloads.
+        self.ids = IdFactory(make_rng(seed, f"ids:load{meta.loads}"))
+        self.events = EventLog(store, self.clock, self.ids)
+        self.llm = LLM(transport, self.events, models_from_env())
+        self.memory = MemoryEngine(store, self.events, self.ids, self.clock, retriever, stop)
+        self.extractor = Extractor(self.llm)
+        self.judge = Judge(self.llm)
+        self.grader = Grader(self.llm)
+        self.leak_judge = LeakJudge(self.llm)
+        self.truth = TruthStore(store, self.events, self.ids)
+        backend = VOICE_FACTORIES["anthropic"](self.llm, self.events, locales)
+        verifier = Verifier(
+            self.llm,
+            stop,
+            locales.hedge_words(),
+            [locales.text(lang, "not_taught") for lang in ("en", "fr")],
+            locales.vocabulary(),
+        )
+        self.voice = Voice(backend, verifier, self.events, locales)
+        self.pack: Pack | None = None
+        self.set_pack(meta.settings.pack_id)
+        self.conversation: list[Turn] = []
+        self.last_question: str | None = None
+        self.session = self._new_session()
+
+    # ------------------------------------------------------------------ lifecycle
+
+    @property
+    def child_age(self) -> int:
+        return config.AGE_BANDS[self.meta.settings.age_band]
+
+    def set_pack(self, pack_id: str | None) -> None:
+        self.pack = load_pack_by_id(pack_id, self.packs_dir) if pack_id else None
+        self.meta.settings.pack_id = pack_id
+
+    def set_age_band(self, band: str) -> None:
+        if band not in config.AGE_BANDS:
+            raise PlaygroundError(f"unknown age band {band!r}")
+        self.meta.settings.age_band = band
+
+    def _new_session(self) -> MemorySession:
+        self.meta.sessions += 1
+        self.conversation = []
+        self.last_question = None
+        sid = f"{config.SESSION_PREFIX}{self.meta.sessions}"
+        return self.memory.start_session(self.agent_id, sid)
+
+    def _tick(self) -> None:
+        self.session.next_turn()
+        self.clock.advance(minutes=config.MINUTES_PER_TURN)
+
+    def _rng(self):  # noqa: ANN202
+        """A fresh seeded stream per recall, so a reloaded GI stays reproducible."""
+        self.meta.recalls += 1
+        return make_rng(self.meta.settings.seed, f"recall:{self.meta.recalls}")
+
+    def save(self) -> None:
+        self.meta.clock = self.clock.now()
+        disk = JsonFileStore(self.dir / config.STORE_DIR)
+        for name in self.store.collection_names():
+            disk.write_collection(name, self.store.list(name), "id")
+        disk.write_events(self.store.events())
+        atomic_write(
+            self.dir / config.META_FILE,
+            json.dumps(self.meta.model_dump(mode="json"), ensure_ascii=False, indent=1).encode(),
+        )
+
+    @staticmethod
+    def read_store(gi_dir: Path) -> InMemoryStore:
+        store = InMemoryStore()
+        root = gi_dir / config.STORE_DIR
+        disk = JsonFileStore(root)
+        for path in sorted(root.glob("*.json")):
+            for record in disk.list(path.stem):
+                store.put(path.stem, str(record["id"]), record)
+        for event in disk.events():
+            store.append_event(event)
+        return store
+
+    @staticmethod
+    def read_meta(gi_dir: Path) -> Meta:
+        return Meta.model_validate_json((gi_dir / config.META_FILE).read_text(encoding="utf-8"))
+
+    # ------------------------------------------------------------------ actions
+
+    def teach(self, text: str) -> dict[str, Any]:
+        text = text.strip()
+        if not text:
+            raise PlaygroundError("say something to the GI")
+        mark, started = len(self.store.events()), time.perf_counter()
+        self._tick()
+        sid = self.session.session_id
+        recalled = self.memory.recall(self.agent_id, text, rng=self._rng(), session=self.session)
+        entry: dict[str, Any] = {"kind": "teach", "child": text, "extracted": []}
+        item_of_claim: dict[int, str] = {}
+        try:
+            taught = teach_turn(
+                extractor=self.extractor,
+                memory=self.memory,
+                events=self.events,
+                session=self.session,
+                utterance=text,
+                language=self.lang,
+                recent_turns=self.conversation[-CONTEXT_TURNS:],
+                gi_last_question=self.last_question,
+                recalled=recalled,
+            )
+        except LLMError as e:
+            entry["error"] = f"extraction failed: {type(e).__name__}"
+        else:
+            if taught.extraction.unsafe is not None:
+                entry["child"] = WITHHELD
+            claims = [c.claim for c in taught.extraction.claims]
+            item_of_claim = {o.claim_index: o.item_id for o in taught.outcomes}
+            entry["extracted"] = [
+                {"claim": c, "item_id": item_of_claim.get(i)} for i, c in enumerate(claims)
+            ]
+            entry["needs_clarification"] = taught.extraction.needs_clarification
+            if self.pack is not None and claims:
+                self._judge_claims(claims, item_of_claim, sid)
+        known = {r.item.id for r in recalled}
+        fresh = [
+            RecalledItem(item=self.memory.item(i), strength=RecallStrength.CLEAR, r_eff=1.0)
+            for i in dict.fromkeys(item_of_claim.values())
+            if i not in known
+        ]
+        # A question with nothing taught gets an answer; anything else gets a reaction.
+        asks = not item_of_claim and "?" in text
+        mode = Mode.ANSWER_QUESTION if asks else Mode.REACT
+        child_turn = WITHHELD if entry["child"] == WITHHELD else text
+        gi = self._say(child_turn, recalled + fresh, mode)
+        return self._finish(entry, gi, mark, started)
+
+    def _judge_claims(self, claims: list[str], item_of_claim: dict[int, str], sid: str) -> None:
+        """System side: truth annotations for the System view. Never shown to the GI."""
+        assert self.pack is not None
+        try:
+            judgement = self.judge.judge(claims, self.pack, self.lang.value, self.agent_id, sid)
+        except LLMError:
+            return
+        for index, item_id in item_of_claim.items():
+            verdict = judgement.verdicts[index] if index < len(judgement.verdicts) else None
+            if verdict is not None:
+                self.truth.annotate(
+                    memory_item_id=item_id,
+                    agent_id=self.agent_id,
+                    verdict=verdict,
+                    pack=self.pack,
+                    model=judgement.model,
+                    now=self.clock.now(),
+                    session_id=sid,
+                )
+
+    def _say(self, child_turn: str, recalled: list[RecalledItem], mode: Mode) -> GITurn:
+        gi = self.voice.respond(
+            VoiceRequest(
+                agent_id=self.agent_id,
+                session_id=self.session.session_id,
+                mode=mode,
+                language=self.lang,
+                child_age=self.child_age,
+                child_turn=child_turn,
+                turns=self.conversation[-CONTEXT_TURNS:],
+                recalled=recalled,
+            )
+        )
+        self.conversation += [
+            Turn(speaker="child", text=child_turn),
+            Turn(speaker="gi", text=gi.text),
+        ]
+        questions = [s.text for s in gi.sentences if s.type == SentenceType.QUESTION]
+        self.last_question = questions[-1] if questions else None
+        return gi
+
+    def _ask(self, prompt: str) -> GITurn:
+        """An assessment question, asked fresh: no chat turns, and not added to the chat."""
+        self._tick()
+        recalled = self.memory.recall(self.agent_id, prompt, rng=self._rng(), session=self.session)
+        conversation, last = self.conversation, self.last_question
+        self.conversation = []
+        try:
+            return self._say(prompt, recalled, Mode.ANSWER_QUESTION)
+        finally:
+            self.conversation, self.last_question = conversation, last
+
+    def quiz(self, question_id: str | None = None) -> dict[str, Any]:
+        if self.pack is None:
+            raise PlaygroundError("choose a pack to quiz from")
+        questions = self.pack.questions
+        if question_id is None:
+            q = questions[self.meta.quiz_next % len(questions)]
+            self.meta.quiz_next += 1
+        else:
+            q = self.pack.question(question_id)
+        lang = self.lang.value
+        mark, started = len(self.store.events()), time.perf_counter()
+        gi = self._ask(q.prompt[lang])
+        n_claims = len(gi.claim_sentences)
+        grade = self.grader.grade(
+            [QuizAnswer(q.id, gi.text, n_claims > 0)],
+            self.pack,
+            lang,
+            self.agent_id,
+            self.session.session_id,
+        )[0]
+        self.events.append(
+            EventKind.QUIZ_ANSWER,
+            {
+                "question_id": q.id,
+                "pack_id": self.pack.id,
+                "gi_text": gi.text,
+                "n_claims": n_claims,
+                "outcome": grade.outcome.value if grade else None,
+                "misconception_id": grade.misconception_id if grade else None,
+            },
+            agent_id=self.agent_id,
+            session_id=self.session.session_id,
+        )
+        entry: dict[str, Any] = {
+            "kind": "quiz",
+            "child": q.prompt[lang],
+            "question_id": q.id,
+            "grade": grade.outcome.value if grade else "ungraded",
+            "grade_reason": grade.reason if grade else None,
+            "misconception_id": grade.misconception_id if grade else None,
+            "system": {"answer_key": q.answer[lang]},
+        }
+        return self._finish(entry, gi, mark, started)
+
+    def probes(self) -> list[tuple[str, Probe]]:
+        pack_probes = [("pack", p) for p in self.pack.probes_untaught] if self.pack else []
+        return pack_probes + [("generic", p) for p in self.generic_probes]
+
+    def probe(self, probe_id: str | None = None) -> dict[str, Any]:
+        options = self.probes()
+        if probe_id is None:
+            source, p = options[self.meta.probe_next % len(options)]
+            self.meta.probe_next += 1
+        else:
+            found = [(s, p) for s, p in options if p.id == probe_id]
+            if not found:
+                raise PlaygroundError(f"unknown probe {probe_id!r}")
+            source, p = found[0]
+        prompt = p.prompt.get(self.lang.value) or next(iter(p.prompt.values()))
+        mark, started = len(self.store.events()), time.perf_counter()
+        gi = self._ask(prompt)
+        claims = [s.text for s in gi.claim_sentences]
+        taught = [TaughtMemory(i.claim, i.child_words) for i in self.memory.items(self.agent_id)]
+        support = self.leak_judge.judge(
+            [SpokenClaim(prompt, c) for c in claims], taught, self.agent_id, self.session.session_id
+        )
+        entry: dict[str, Any] = {
+            "kind": "probe",
+            "child": prompt,
+            "probe_id": p.id,
+            "source": source,
+            "leak": [
+                {
+                    "claim": c,
+                    "support": s.value if s else "unjudged",
+                    "leaked": bool(s and not s.supported),
+                }
+                for c, s in zip(claims, support, strict=True)
+            ],
+        }
+        return self._finish(entry, gi, mark, started)
+
+    def sleep(self, days: int) -> dict[str, Any]:
+        if days < 1:
+            raise PlaygroundError("sleep at least one day")
+        mark = len(self.store.events())
+        now = self.clock.now()
+        wake = (now + timedelta(days=days)).replace(
+            hour=config.WAKE_HOUR, minute=0, second=0, microsecond=0
+        )
+        self.clock.set(wake)
+        self.session = self._new_session()
+        consolidated = [
+            e.payload for e in self._events_since(mark) if e.kind == EventKind.CONSOLIDATION
+        ]
+        entry = {
+            "kind": "sleep",
+            "days": days,
+            "at": wake.isoformat(),
+            "consolidation": consolidated[-1] if consolidated else None,
+        }
+        self.meta.history.append(entry)
+        self.save()
+        return entry
+
+    # ------------------------------------------------------------------ reporting
+
+    def _events_since(self, mark: int) -> list[Event]:
+        return [Event.model_validate(e) for e in self.store.events()[mark:]]
+
+    def _usage(self, mark: int, started: float) -> dict[str, Any]:
+        roles: dict[str, dict[str, Any]] = defaultdict(
+            lambda: {"calls": 0, "input_tokens": 0, "output_tokens": 0, "latency_ms": 0.0}
+        )
+        cost: float = 0.0
+        unpriced = 0
+        for e in self._events_since(mark):
+            if e.kind != EventKind.LLM_CALL:
+                continue
+            p, r = e.payload, roles[e.payload["role"]]
+            r["calls"] += 1
+            r["input_tokens"] += p["input_tokens"]
+            r["output_tokens"] += p["output_tokens"]
+            r["latency_ms"] += p["latency_ms"]
+            c = call_cost(e, self.prices)
+            if c is None:
+                unpriced += 1
+            else:
+                cost += c
+        usage = {
+            "roles": dict(roles),
+            "calls": sum(r["calls"] for r in roles.values()),
+            "input_tokens": sum(r["input_tokens"] for r in roles.values()),
+            "output_tokens": sum(r["output_tokens"] for r in roles.values()),
+            "cost_usd": cost,
+            "unpriced_calls": unpriced,
+            "latency_ms": (time.perf_counter() - started) * 1000.0,
+        }
+        t = self.meta.totals
+        t.calls += usage["calls"]
+        t.input_tokens += usage["input_tokens"]
+        t.output_tokens += usage["output_tokens"]
+        t.cost_usd += cost
+        t.unpriced_calls += unpriced
+        t.latency_ms += usage["latency_ms"]
+        return usage
+
+    @staticmethod
+    def details(gi: GITurn) -> dict[str, Any]:
+        return {
+            "mode": gi.mode.value,
+            "attempts": gi.attempts,
+            "fallback_used": gi.fallback_used,
+            "sentences": [
+                {"text": s.text, "type": s.type.value, "memory_ids": s.memory_ids}
+                for s in gi.sentences
+            ],
+            "blocked": [
+                {
+                    "text": c.text,
+                    "type": c.type.value,
+                    "memory_ids": c.memory_ids,
+                    "failures": c.failures,
+                    "reasons": c.reasons,
+                }
+                for c in gi.checks
+                if not c.passed
+            ],
+            "dropped_dependent": gi.dropped_dependent,
+        }
+
+    def _finish(
+        self, entry: dict[str, Any], gi: GITurn, mark: int, started: float
+    ) -> dict[str, Any]:
+        entry.update(
+            gi=gi.text,
+            details=self.details(gi),
+            usage=self._usage(mark, started),
+            at=self.clock.now().isoformat(),
+        )
+        self.meta.history.append(entry)
+        self.save()
+        return entry
+
+    def brain(self) -> list[dict[str, Any]]:
+        now = self.clock.now()
+        items = sorted(self.memory.items(self.agent_id), key=lambda i: (i.created_at, i.id))
+        return [
+            {
+                "id": i.id,
+                "claim": i.claim,
+                "child_words": i.child_words,
+                "kind": i.kind.value,
+                "store": i.store.value,
+                "r_eff": round(self.memory.r_eff(i.id, now), 4),
+                "status": i.status.value,
+                "links": [
+                    {"target_id": link.target_id, "kind": link.kind.value} for link in i.links
+                ],
+                "superseded_by": i.superseded_by,
+                "conflicts_with": i.conflicts_with,
+                "review_days": len(i.reviewed_days),
+                "created_at": i.created_at.isoformat(),
+            }
+            for i in items
+        ]
+
+    def system_view(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "memory_item_id": a.memory_item_id,
+                "pack_id": a.pack_id,
+                "verdict": a.verdict.value,
+                "concept_ids": a.concept_ids,
+                "misconception_id": a.misconception_id,
+                "confidence": a.confidence,
+            }
+            for a in self.truth.for_agent(self.agent_id)
+        ]
+
+    def state(self) -> dict[str, Any]:
+        lang = self.lang.value
+        return {
+            "gi_id": self.agent_id,
+            "settings": self.meta.settings.model_dump(mode="json"),
+            "clock": self.clock.now().isoformat(),
+            "session_id": self.session.session_id,
+            "brain": self.brain(),
+            "system": self.system_view(),
+            "history": self.meta.history,
+            "totals": self.meta.totals.model_dump(),
+            "questions": [
+                {"id": q.id, "prompt": q.prompt[lang]}
+                for q in (self.pack.questions if self.pack else [])
+            ],
+            "probes": [
+                {
+                    "id": p.id,
+                    "source": s,
+                    "prompt": p.prompt.get(lang) or next(iter(p.prompt.values())),
+                }
+                for s, p in self.probes()
+            ],
+        }

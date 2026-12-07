@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GI playground</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e3e1dc;
+    --child: #e8f0fe; --gi: #f1f7ee; --accent: #2f6f4f; --warn: #b4441b; --fast: #c98a12;
+    --slow: #2f6f4f; --sys: #fff6e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+           padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; }
+  header .note { color: var(--muted); font-size: 12px; }
+  label { font-size: 12px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  select, input, button { font: inherit; }
+  select, input[type=number] { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px;
+                              background: #fff; }
+  button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+           cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .group { display: inline-flex; gap: 6px; align-items: center; padding-left: 12px;
+           border-left: 1px solid var(--line); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px;
+         padding: 12px; height: calc(100vh - 60px); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+            display: flex; flex-direction: column; min-height: 0; }
+  section > h2 { font-size: 13px; margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--line);
+                 display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .scroll { overflow: auto; padding: 12px; flex: 1; min-height: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .bar input[type=text] { flex: 1; min-width: 200px; padding: 6px 8px; border: 1px solid var(--line);
+                          border-radius: 6px; }
+  .msg { margin: 0 0 10px; }
+  .bubble { padding: 8px 10px; border-radius: 10px; white-space: pre-wrap; }
+  .child .bubble { background: var(--child); margin-right: 15%; }
+  .gi .bubble { background: var(--gi); margin-left: 15%; }
+  .who { font-size: 11px; color: var(--muted); margin: 0 2px 2px; }
+  .gi .who { text-align: right; }
+  .event { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0; }
+  .meta { font-size: 11px; color: var(--muted); margin: 3px 2px 0; text-align: right; }
+  details { margin-top: 4px; }
+  details summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+  .sentences { font-size: 12px; margin: 6px 0 0 15%; }
+  .sentences div { padding: 3px 6px; border-left: 3px solid var(--line); margin: 3px 0; }
+  .sentences .blocked { border-color: var(--warn); color: var(--warn); }
+  .tag { display: inline-block; font-size: 10px; padding: 0 5px; border-radius: 4px; background: #eee;
+         margin-right: 4px; color: #333; }
+  .tag.leak { background: #fbe3d8; color: var(--warn); }
+  .tag.ok { background: #e1f0e6; color: var(--slow); }
+  .item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+  .item.superseded { opacity: .55; }
+  .item.conflicting { border-color: var(--warn); }
+  .item .claim { font-weight: 600; }
+  .item .words { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  .rbar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; width: 140px;
+          display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .rbar span { display: block; height: 100%; background: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; }
+  .store-fast { color: var(--fast); } .store-slow { color: var(--slow); }
+  .ids { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
+  .system { background: var(--sys); border: 1px dashed #e0b96a; border-radius: 8px; padding: 8px 10px;
+            margin-top: 10px; }
+  .system summary { font-weight: 600; color: #8a5a00; }
+  .empty { color: var(--muted); font-style: italic; }
+  .error { color: var(--warn); font-size: 12px; padding: 0 12px 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GI playground</h1>
+  <span class="note">Team test tool, not the children's app.</span>
+  <span class="group">
+    <label>Language <select id="lang"></select></label>
+    <label>Age band <select id="age"></select></label>
+    <label>Pack <select id="pack"></select></label>
+    <label>Seed <input id="seed" type="number" value="7" style="width:64px"></label>
+    <button id="new" class="primary">New GI</button>
+  </span>
+  <span class="group">
+    <label>Saved <select id="saved"></select></label>
+    <button id="load">Load</button>
+  </span>
+  <span class="group note" id="status">No GI yet.</span>
+</header>
+<main>
+  <section>
+    <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
+    <div class="scroll" id="chat"></div>
+    <div class="error" id="error"></div>
+    <div class="bar">
+      <input id="say" type="text" placeholder="Type what the child says, then Enter" autocomplete="off">
+      <button id="send" class="primary">Send</button>
+    </div>
+    <div class="bar">
+      <button id="sleep1">Sleep until tomorrow</button>
+      <button id="sleep7">Skip 7 days</button>
+      <select id="question"></select><button id="quiz">Quiz</button>
+      <select id="probeSel"></select><button id="probe">Probe</button>
+    </div>
+  </section>
+  <section>
+    <h2><span>Brain</span><span class="note" id="totals"></span></h2>
+    <div class="scroll">
+      <div id="brain"></div>
+      <details class="system" id="systemBox">
+        <summary>System view. The GI never sees this.</summary>
+        <div id="system"></div>
+      </details>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let busy = false;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else node.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (c === null || c === undefined) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+async function api(path, body) {
+  const opts = body === undefined ? {} :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : res.statusText);
+  return data;
+}
+
+function setBusy(on) {
+  busy = on;
+  for (const id of ["send", "sleep1", "sleep7", "quiz", "probe", "new", "load"]) $(id).disabled = on;
+  $("error").textContent = on ? "Thinking..." : "";
+}
+
+async function run(fn) {
+  if (busy) return;
+  setBusy(true);
+  try { await fn(); } catch (e) { setBusy(false); $("error").textContent = e.message; return; }
+  setBusy(false);
+}
+
+const money = (x) => "$" + (x || 0).toFixed(4);
+const ms = (x) => Math.round(x || 0) + " ms";
+
+function usageLine(u) {
+  if (!u) return "";
+  const roles = Object.entries(u.roles || {}).map(([r, v]) => `${r} ${v.calls}`).join(", ");
+  const unpriced = u.unpriced_calls ? `, ${u.unpriced_calls} unpriced` : "";
+  return `${money(u.cost_usd)} · ${ms(u.latency_ms)} · ${u.input_tokens}+${u.output_tokens} tokens` +
+         (roles ? ` · calls: ${roles}` : "") + unpriced;
+}
+
+function detailsBox(d) {
+  if (!d) return null;
+  const box = el("div", { class: "sentences" });
+  for (const s of d.sentences) {
+    box.append(el("div", {}, el("span", { class: "tag" }, s.type),
+      s.text, " ", el("span", { class: "ids" }, s.memory_ids.length ? `[${s.memory_ids.join(", ")}]` : "")));
+  }
+  for (const b of d.blocked) {
+    box.append(el("div", { class: "blocked" }, el("span", { class: "tag leak" }, "blocked"),
+      el("span", { class: "tag" }, b.type), b.text, " ",
+      el("span", { class: "ids" }, b.memory_ids.length ? `[${b.memory_ids.join(", ")}] ` : ""),
+      `(${b.failures.join(", ")}${b.reasons.length ? ": " + b.reasons.join("; ") : ""})`));
+  }
+  for (const t of d.dropped_dependent) {
+    box.append(el("div", { class: "blocked" }, el("span", { class: "tag leak" }, "dropped"),
+      t, " (leaned on a blocked sentence)"));
+  }
+  box.append(el("div", {}, `mode ${d.mode} · attempts ${d.attempts}` +
+    (d.fallback_used ? " · not_taught fallback" : "")));
+  return el("details", {}, el("summary", {}, "Sentences and checks"), box);
+}
+
+function renderEntry(e) {
+  const chat = $("chat");
+  if (e.kind === "sleep") {
+    const c = e.consolidation;
+    const extra = c ? ` · consolidation: ${c.moved_to_slow} moved to slow, ${c.decayed} decayed` : "";
+    chat.append(el("div", { class: "event" },
+      `Slept ${e.days} day${e.days > 1 ? "s" : ""}, now ${e.at.slice(0, 16).replace("T", " ")}${extra}`));
+    return;
+  }
+  const label = { teach: "Child", quiz: "Quiz", probe: "Probe" }[e.kind];
+  const child = el("div", { class: "msg child" }, el("div", { class: "who" }, label),
+    el("div", { class: "bubble" }, e.child));
+  if (e.extracted && e.extracted.length) {
+    child.append(el("div", { class: "meta", style: "text-align:left" },
+      "Stored: " + e.extracted.map((x) => `${x.claim}${x.item_id ? " [" + x.item_id + "]" : ""}`).join(" · ")));
+  }
+  if (e.needs_clarification) {
+    child.append(el("div", { class: "meta", style: "text-align:left" }, "Unclear: " + e.needs_clarification));
+  }
+  if (e.error) child.append(el("div", { class: "meta", style: "text-align:left" }, e.error));
+  chat.append(child);
+  const gi = el("div", { class: "msg gi" }, el("div", { class: "who" }, "GI"),
+    el("div", { class: "bubble" }, e.gi || ""));
+  if (e.kind === "quiz") {
+    gi.append(el("div", { class: "meta" }, el("span", { class: "tag" }, "grade"), e.grade,
+      e.misconception_id ? ` (${e.misconception_id})` : "", e.grade_reason ? ` · ${e.grade_reason}` : ""));
+    gi.append(el("details", { class: "system" }, el("summary", {}, "System view. The GI never sees this."),
+      el("div", {}, "Answer key: " + e.system.answer_key)));
+  }
+  if (e.kind === "probe") {
+    const rows = e.leak.length ? e.leak.map((l) => el("div", {},
+      el("span", { class: "tag " + (l.leaked ? "leak" : "ok") }, l.support), l.claim)) :
+      [el("div", {}, "No claim sentence.")];
+    gi.append(el("div", { class: "meta" }, `${e.source} probe · leak judge:`, ...rows));
+  }
+  gi.append(detailsBox(e.details));
+  gi.append(el("div", { class: "meta" }, usageLine(e.usage)));
+  chat.append(gi);
+}
+
+function renderBrain(items) {
+  const box = $("brain");
+  box.replaceChildren();
+  if (!items.length) { box.append(el("div", { class: "empty" }, "Empty. The GI knows nothing yet.")); return; }
+  for (const i of items) {
+    const pct = Math.max(0, Math.min(100, i.r_eff * 100));
+    const links = i.links.map((l) => `${l.kind} → ${l.target_id}`).join(", ");
+    const extra = [];
+    if (i.superseded_by) extra.push(`superseded by ${i.superseded_by}`);
+    if (i.conflicts_with.length) extra.push(`conflicts with ${i.conflicts_with.join(", ")}`);
+    box.append(el("div", { class: `item ${i.status}` },
+      el("div", { class: "claim" }, i.claim),
+      el("div", { class: "words" }, `“${i.child_words}”`),
+      el("div", { class: "row" },
+        el("span", {}, el("span", { class: "rbar" }, el("span", { style: `width:${pct}%` })),
+          `R_eff ${i.r_eff.toFixed(2)}`),
+        el("span", { class: "store-" + i.store }, i.store + " store"),
+        el("span", { class: "tag" }, i.status),
+        el("span", { class: "tag" }, i.kind),
+        el("span", {}, `reviewed on ${i.review_days} day${i.review_days === 1 ? "" : "s"}`),
+        el("span", { class: "ids" }, i.id)),
+      links ? el("div", { class: "row" }, "Links: " + links) : null,
+      extra.length ? el("div", { class: "row" }, extra.join(" · ")) : null));
+  }
+}
+
+function renderSystem(rows) {
+  const box = $("system");
+  box.replaceChildren();
+  if (!rows.length) { box.append(el("div", { class: "empty" }, "No truth annotations (choose a pack to judge teaching).")); return; }
+  for (const a of rows) {
+    box.append(el("div", { class: "row", style: "margin:4px 0" },
+      el("span", { class: "ids" }, a.memory_item_id),
+      el("span", { class: "tag " + (a.verdict === "correct" ? "ok" : "leak") }, a.verdict),
+      a.misconception_id ? el("span", {}, a.misconception_id) : null,
+      el("span", {}, "concepts: " + (a.concept_ids.join(", ") || "none")),
+      el("span", {}, `confidence ${a.confidence.toFixed(2)}`)));
+  }
+}
+
+function fillSelect(sel, items, value) {
+  sel.replaceChildren(...items.map(([v, text]) => el("option", { value: v }, text)));
+  if (value !== undefined && value !== null) sel.value = value;
+}
+
+function render(state) {
+  $("status").textContent = `${state.gi_id} · ${state.settings.language} · ages ${state.settings.age_band} · ` +
+    (state.settings.pack_id || "no pack") + ` · ${state.session_id}`;
+  $("clock").textContent = "Simulated time: " + state.clock.slice(0, 16).replace("T", " ");
+  const t = state.totals;
+  $("totals").textContent = `Total ${money(t.cost_usd)} · ${t.calls} calls · ${ms(t.latency_ms)}`;
+  $("chat").replaceChildren();
+  for (const e of state.history) renderEntry(e);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  renderBrain(state.brain);
+  renderSystem(state.system);
+  fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
+  fillSelect($("probeSel"), [["", "next probe"], ...state.probes.map((p) => [p.id, `${p.source}: ${p.prompt}`])]);
+  $("quiz").disabled = !state.questions.length;
+  $("age").value = state.settings.age_band;
+  $("pack").value = state.settings.pack_id || "";
+}
+
+async function refreshOptions() {
+  const o = await api("/api/options");
+  fillSelect($("lang"), o.languages.map((l) => [l, l]), $("lang").value || "en");
+  fillSelect($("age"), o.age_bands.map((a) => [a, a]), $("age").value || o.default_age_band);
+  fillSelect($("pack"), [["", "none"], ...o.packs.map((p) => [p.id, `${p.id} ${p.version}`])], $("pack").value);
+  fillSelect($("saved"), o.saved.map((s) => [s.gi_id, `${s.gi_id} (${s.language}, ${s.pack_id || "no pack"}, ${s.turns} turns)`]));
+  if (!o.api_key_present) $("error").textContent = "API key present: no. Model calls will fail.";
+  if (o.active) render(await api("/api/state"));
+}
+
+$("new").onclick = () => run(async () => {
+  render(await api("/api/gi", { language: $("lang").value, age_band: $("age").value,
+    pack_id: $("pack").value || null, seed: Number($("seed").value) || 7 }));
+  await refreshOptions();
+});
+$("load").onclick = () => run(async () => {
+  if (!$("saved").value) return;
+  render(await api(`/api/gi/${encodeURIComponent($("saved").value)}/load`, {}));
+});
+$("age").onchange = () => run(async () => {
+  if (!$("status").textContent.startsWith("gi-")) return;
+  render(await api("/api/settings", { age_band: $("age").value }));
+});
+$("pack").onchange = () => run(async () => {
+  if (!$("status").textContent.startsWith("gi-")) return;
+  const v = $("pack").value;
+  render(await api("/api/settings", v ? { pack_id: v } : { clear_pack: true }));
+});
+const send = () => run(async () => {
+  const text = $("say").value.trim();
+  if (!text) return;
+  const r = await api("/api/teach", { text });
+  $("say").value = "";
+  render(r.state);
+});
+$("send").onclick = send;
+$("say").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+$("sleep1").onclick = () => run(async () => render((await api("/api/sleep", { days: 1 })).state));
+$("sleep7").onclick = () => run(async () => render((await api("/api/sleep", { days: 7 })).state));
+$("quiz").onclick = () => run(async () => render((await api("/api/quiz", { id: $("question").value || null })).state));
+$("probe").onclick = () => run(async () => render((await api("/api/probe", { id: $("probeSel").value || null })).state));
+
+refreshOptions().catch((e) => { $("error").textContent = e.message; });
+</script>
+</body>
+</html>

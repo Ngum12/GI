@@ -8,3 +8,4 @@ reports/
 models/voice/checkpoints/
 data/raw/
 *.egg-info/
+data/playground/

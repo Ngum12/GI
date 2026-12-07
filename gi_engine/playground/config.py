@@ -1,0 +1,22 @@
+"""Playground constants. A team tool on one machine: it listens on loopback only."""
+
+from __future__ import annotations
+
+from gi_engine.sim.config import PROJECT_ROOT
+
+HOST = "127.0.0.1"  # never another interface: the server holds the API key
+DEFAULT_PORT = 8765
+DATA_DIR = PROJECT_ROOT / "data" / "playground"
+PACKS_DIR = PROJECT_ROOT / "content" / "packs"
+STATIC_DIR_NAME = "static"
+
+# Age band -> child age given to the voice (it sets sentence limits).
+AGE_BANDS: dict[str, int] = {"6-8": 7, "9-11": 10}
+DEFAULT_AGE_BAND = "9-11"
+DEFAULT_SEED = 7
+
+MINUTES_PER_TURN = 1
+WAKE_HOUR = 9  # "sleep" moves the clock to this hour of a later day
+SESSION_PREFIX = "pg-s"
+META_FILE = "meta.json"
+STORE_DIR = "store"
