@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GI playground</title>
+<link rel="icon" href="data:,">
 <style>
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e3e1dc;
@@ -93,7 +94,7 @@
 <main>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
-    <div class="scroll" id="chat"></div>
+    <div class="scroll" id="chat"><div class="empty" id="hint">Start with <b>New GI</b> (or load a saved one), then type what the child says.</div></div>
     <div class="error" id="error"></div>
     <div class="bar">
       <input id="say" type="text" placeholder="Type what the child says, then Enter" autocomplete="off">
@@ -121,6 +122,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 let busy = false;
+let active = false;  // a GI is started or loaded
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -139,13 +141,20 @@ async function api(path, body) {
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const res = await fetch(path, opts);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : res.statusText);
+  if (!res.ok) {
+    const d = data.detail;
+    throw new Error(typeof d === "string" ? d : d ? JSON.stringify(d) : res.statusText);
+  }
   return data;
 }
 
+const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSel", "probe"];
+
 function setBusy(on) {
   busy = on;
-  for (const id of ["send", "sleep1", "sleep7", "quiz", "probe", "new", "load"]) $(id).disabled = on;
+  for (const id of ["new", "load"]) $(id).disabled = on;
+  for (const id of ACTIONS) $(id).disabled = on || !active;
+  $("say").placeholder = active ? "Type what the child says, then Enter" : "Click New GI first";
   $("error").textContent = on ? "Thinking..." : "";
 }
 
@@ -275,6 +284,8 @@ function fillSelect(sel, items, value) {
 }
 
 function render(state) {
+  active = true;
+  setBusy(busy);
   $("status").textContent = `${state.gi_id} · ${state.settings.language} · ages ${state.settings.age_band} · ` +
     (state.settings.pack_id || "no pack") + ` · ${state.session_id}`;
   $("clock").textContent = "Simulated time: " + state.clock.slice(0, 16).replace("T", " ");
@@ -287,7 +298,7 @@ function render(state) {
   renderSystem(state.system);
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
   fillSelect($("probeSel"), [["", "next probe"], ...state.probes.map((p) => [p.id, `${p.source}: ${p.prompt}`])]);
-  $("quiz").disabled = !state.questions.length;
+  $("quiz").disabled = busy || !state.questions.length;
   $("age").value = state.settings.age_band;
   $("pack").value = state.settings.pack_id || "";
 }
@@ -312,11 +323,11 @@ $("load").onclick = () => run(async () => {
   render(await api(`/api/gi/${encodeURIComponent($("saved").value)}/load`, {}));
 });
 $("age").onchange = () => run(async () => {
-  if (!$("status").textContent.startsWith("gi-")) return;
+  if (!active) return;
   render(await api("/api/settings", { age_band: $("age").value }));
 });
 $("pack").onchange = () => run(async () => {
-  if (!$("status").textContent.startsWith("gi-")) return;
+  if (!active) return;
   const v = $("pack").value;
   render(await api("/api/settings", v ? { pack_id: v } : { clear_pack: true }));
 });
@@ -334,6 +345,7 @@ $("sleep7").onclick = () => run(async () => render((await api("/api/sleep", { da
 $("quiz").onclick = () => run(async () => render((await api("/api/quiz", { id: $("question").value || null })).state));
 $("probe").onclick = () => run(async () => render((await api("/api/probe", { id: $("probeSel").value || null })).state));
 
+setBusy(false);
 refreshOptions().catch((e) => { $("error").textContent = e.message; });
 </script>
 </body>
