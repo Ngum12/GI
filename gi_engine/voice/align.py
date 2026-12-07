@@ -27,10 +27,10 @@ def split_sentences(text: str) -> list[str]:
 
 def classify(sentence: str, stopwords: Iterable[str], meta_phrases: Iterable[str]) -> SentenceType:
     folded = fold(sentence)
-    if sentence.rstrip().endswith("?"):
-        return SentenceType.QUESTION
     if any(fold(p) in folded for p in meta_phrases if p):
         return SentenceType.META
+    if sentence.rstrip().endswith("?"):
+        return SentenceType.QUESTION
     if not content_tokens(sentence, stopwords):
         return SentenceType.FEELING
     return SentenceType.CLAIM
@@ -88,3 +88,26 @@ def align(
         ids = cite(part, recalled, stop) if kind == SentenceType.CLAIM else []
         sentences.append(Sentence(text=part, type=kind, memory_ids=ids))
     return sentences
+
+
+def normalize(
+    sentences: list[Sentence], stopwords: Iterable[str], meta_phrases: Iterable[str] = ()
+) -> list[Sentence]:
+    """One sentence per entry, typed by the same rules for both backends. A claim entry's parts
+    stay claims. A question, feeling or meta entry's parts are classified again, so a statement
+    packed into a "question" ("So X is Y. Can you tell me more?") is checked as a claim, citing
+    the entry's memory ids."""
+    stop, meta = tuple(stopwords), tuple(meta_phrases)
+    out = []
+    for s in sentences:
+        parts = split_sentences(s.text) or [s.text]
+        for part in parts:
+            if s.type == SentenceType.CLAIM:
+                kind = SentenceType.CLAIM
+            else:
+                kind = classify(part, stop, meta)
+                if kind != SentenceType.CLAIM and s.type == SentenceType.META:
+                    kind = SentenceType.META if kind == SentenceType.FEELING else kind
+            ids = s.memory_ids if kind == SentenceType.CLAIM else []
+            out.append(Sentence(text=part, type=kind, memory_ids=ids))
+    return out

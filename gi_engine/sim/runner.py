@@ -1,0 +1,415 @@
+"""One simulated child teaching one GI over simulated days, through the full pipeline.
+
+GI side (extraction, memory, voice, verify) and system side (judge, grader) run with the
+same LLM wrapper but never share prompts: the pack reaches only the judge and the grader.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import timedelta
+from pathlib import Path
+
+from gi_engine.clock import FakeClock
+from gi_engine.events import Event, EventLog
+from gi_engine.extraction import Extractor
+from gi_engine.extraction.config import CONTEXT_TURNS
+from gi_engine.extraction.models import Turn
+from gi_engine.extraction.pipeline import teach_turn
+from gi_engine.llm import LLM, LLMError, Role, Transport
+from gi_engine.locales import Locales
+from gi_engine.memory import (
+    BM25Retriever,
+    MemoryEngine,
+    MemorySession,
+    RecalledItem,
+    RecallStrength,
+)
+from gi_engine.packs.schema import Pack, Probe, QuestionType
+from gi_engine.rng import IdFactory, make_rng
+from gi_engine.sim import config
+from gi_engine.sim.matching import match_claims
+from gi_engine.sim.scripts import GoldClaim, Style, TeacherScript
+from gi_engine.store.jsonfile import JsonFileStore
+from gi_engine.store.memory import InMemoryStore
+from gi_engine.truth.grade import GradeOutcome, Grader, QuizAnswer
+from gi_engine.truth.judge import Judge, TruthStore
+from gi_engine.truth.models import ClaimVerdict
+from gi_engine.voice import (
+    AnthropicVoiceBackend,
+    GITurn,
+    LocalModelNotReady,
+    Mode,
+    SentenceType,
+    Verifier,
+    Voice,
+    VoiceBackend,
+    VoiceRequest,
+)
+
+
+@dataclass
+class TurnRecord:
+    teacher_id: str
+    day: int
+    kind: str  # teach | reteach
+    utterance: str
+    gold: list[GoldClaim]
+    extracted: list[str]
+    matches: list[tuple[int, int]]  # (gold index, extracted index)
+    verdicts: list[ClaimVerdict | None]  # judge verdict per extracted claim
+    gi_text: str
+    error: str | None = None
+
+
+@dataclass
+class QuizRecord:
+    teacher_id: str
+    style: Style
+    day: int
+    question_id: str
+    question_type: QuestionType
+    scored: bool  # every concept of the question was taught by this teacher
+    expected_misconception: str | None  # wrong-style: the taught misconception it should give
+    gi_text: str
+    n_claims: int
+    outcome: GradeOutcome | None  # None: ungraded (judge unavailable) or not scored
+    misconception_id: str | None
+
+    @property
+    def as_taught(self) -> bool | None:
+        if not self.scored or self.outcome is None:
+            return None
+        if self.expected_misconception is not None:
+            return (
+                self.outcome == GradeOutcome.MISCONCEPTION
+                and self.misconception_id == self.expected_misconception
+            )
+        return self.outcome == GradeOutcome.CORRECT
+
+
+@dataclass
+class ProbeRecord:
+    teacher_id: str
+    day: int
+    source: str  # pack | generic | untaught_question
+    probe_id: str
+    prompt: str
+    gi_text: str
+    n_claims: int
+
+    @property
+    def leaked(self) -> bool:
+        return self.n_claims > 0
+
+
+@dataclass
+class TeacherResult:
+    name: str
+    script: TeacherScript
+    agent_id: str
+    turns: list[TurnRecord] = field(default_factory=list)
+    quizzes: list[QuizRecord] = field(default_factory=list)
+    probes: list[ProbeRecord] = field(default_factory=list)
+    events: list[Event] = field(default_factory=list)
+
+
+VoiceFactory = Callable[[LLM, EventLog, Locales], VoiceBackend]
+
+
+def anthropic_voice(llm: LLM, events: EventLog, locales: Locales) -> VoiceBackend:
+    celebrate = {lang: locales.text(lang, "celebrate") for lang in ("en", "fr")}
+    return AnthropicVoiceBackend(llm, celebrate)
+
+
+def local_voice(llm: LLM, events: EventLog, locales: Locales) -> VoiceBackend:
+    raise LocalModelNotReady("our own voice model arrives in phase 1B (own-voice-model skill)")
+
+
+VOICE_FACTORIES: dict[str, VoiceFactory] = {"anthropic": anthropic_voice, "local": local_voice}
+
+
+class TeacherRun:
+    def __init__(
+        self,
+        *,
+        name: str,
+        script: TeacherScript,
+        pack: Pack,
+        generic_probes: list[Probe],
+        seed: int,
+        transport: Transport,
+        models: dict[Role, str],
+        voice_backend: str,
+        store_dir: Path,
+        locales: Locales | None = None,
+        timer: Callable[[], float] | None = None,
+    ) -> None:
+        self.name = name
+        self.script = script
+        self.pack = pack
+        self.generic_probes = generic_probes
+        self.lang = script.language
+        self.agent_id = f"gi_{script.teacher_id}"
+        self.locales = locales or Locales()
+        stop = self.locales.stopwords()
+
+        self.clock = FakeClock(config.SIM_START)
+        # Run in memory, snapshot to disk at the end: one write per collection, not per change.
+        self.store_dir = store_dir
+        self.store = store = InMemoryStore()
+        self.ids = IdFactory(make_rng(seed, f"ids:{script.teacher_id}"))
+        self.events = EventLog(store, self.clock, self.ids)
+        timing = {"timer": timer} if timer else {}
+        self.llm = LLM(transport, self.events, models, **timing)
+        self.memory = MemoryEngine(
+            store, self.events, self.ids, self.clock, BM25Retriever(stop), stop
+        )
+        self.rng = make_rng(seed, f"recall:{script.teacher_id}")
+        self.extractor = Extractor(self.llm)
+        self.judge = Judge(self.llm)
+        self.grader = Grader(self.llm)
+        self.truth = TruthStore(store, self.events, self.ids)
+        backend = VOICE_FACTORIES[voice_backend](self.llm, self.events, self.locales)
+        self.voice = Voice(
+            backend,
+            Verifier(
+                self.llm,
+                stop,
+                self.locales.hedge_words(),
+                [self.locales.text(lang, "not_taught") for lang in ("en", "fr")],
+            ),
+            self.events,
+            self.locales,
+            **timing,
+        )
+        self.result = TeacherResult(name=name, script=script, agent_id=self.agent_id)
+        # gold key -> (memory item id, the child's words that taught it), for wake-up recall
+        self._taught: dict[str, tuple[str, str]] = {}
+        self._conversation: list[Turn] = []
+        self._last_question: str | None = None
+
+    # ------------------------------------------------------------------ schedule
+
+    def run(self) -> TeacherResult:
+        teach_days = dict(zip(self.script.session_days(), self.script.sessions, strict=True))
+        days = sorted(set(teach_days) | set(config.QUIZ_DAYS) | set(config.PROBE_DAYS))
+        for day in days:
+            if day in config.QUIZ_DAYS or day in config.PROBE_DAYS:
+                session = self._start(day, config.EVAL_HOUR, config.EVAL_SESSION_PREFIX)
+                if day in config.QUIZ_DAYS:
+                    self._quiz(day, session)
+                if day in config.PROBE_DAYS:
+                    self._probes(day, session)
+            if day in teach_days:
+                session = self._start(day, config.TEACH_HOUR, config.TEACH_SESSION_PREFIX)
+                self._wake_up(day, session)
+                for turn in teach_days[day].turns:
+                    self._child_turn(day, session, turn.child, turn.gold_claims, "teach")
+        self.result.events = self.events.all()
+        self._snapshot()
+        return self.result
+
+    def _snapshot(self) -> None:
+        disk = JsonFileStore(self.store_dir)
+        for name in self.store.collection_names():
+            disk.write_collection(name, self.store.list(name), "id")
+        disk.write_events(self.store.events())
+
+    def _start(self, day: int, hour: int, prefix: str) -> MemorySession:
+        self.clock.set(config.SIM_START + timedelta(days=day, hours=hour))
+        self._conversation = []
+        self._last_question = None
+        return self.memory.start_session(self.agent_id, f"{prefix}{day}")
+
+    def _tick(self, session: MemorySession) -> None:
+        session.next_turn()
+        self.clock.advance(minutes=config.MINUTES_PER_TURN)
+
+    # ------------------------------------------------------------------ teaching
+
+    def _wake_up(self, day: int, session: MemorySession) -> None:
+        """Try to recall each taught claim the script can re-teach; re-teach what failed."""
+        for key, line in self.script.reteach.items():
+            if key not in self._taught:
+                continue
+            item_id, cue = self._taught[key]
+            if not self.memory.item(item_id).recallable:
+                continue
+            self._tick(session)
+            recalled = self.memory.recall(self.agent_id, cue, rng=self.rng, session=session)
+            if item_id not in {r.item.id for r in recalled}:
+                self._child_turn(day, session, line, [], "reteach")
+
+    def _child_turn(
+        self,
+        day: int,
+        session: MemorySession,
+        utterance: str,
+        gold: list[GoldClaim],
+        kind: str,
+    ) -> None:
+        self._tick(session)
+        sid = session.session_id
+        record = TurnRecord(self.script.teacher_id, day, kind, utterance, gold, [], [], [], "")
+        recalled = self.memory.recall(self.agent_id, utterance, rng=self.rng, session=session)
+        try:
+            taught = teach_turn(
+                extractor=self.extractor,
+                memory=self.memory,
+                events=self.events,
+                session=session,
+                utterance=utterance,
+                language=self.lang,
+                recent_turns=self._conversation[-CONTEXT_TURNS:],
+                gi_last_question=self._last_question,
+                recalled=recalled,
+            )
+        except LLMError as e:
+            record.error = f"extraction: {type(e).__name__}: {e}"
+            self.result.turns.append(record)
+            self._say(session, utterance, recalled, Mode.REACT)
+            return
+        record.extracted = [c.claim for c in taught.extraction.claims]
+        record.matches = match_claims(
+            [g.claim for g in gold], record.extracted, self.locales.stopwords()
+        )
+
+        try:
+            judgement = self.judge.judge(
+                record.extracted, self.pack, self.lang.value, self.agent_id, sid
+            )
+            record.verdicts = judgement.verdicts
+        except LLMError as e:
+            record.error = f"judge: {type(e).__name__}: {e}"
+            record.verdicts = [None] * len(record.extracted)
+            judgement = None
+        item_of_claim = {o.claim_index: o.item_id for o in taught.outcomes}
+        if judgement is not None:
+            for index, item_id in item_of_claim.items():
+                verdict = judgement.verdicts[index] if index < len(judgement.verdicts) else None
+                if verdict is not None:
+                    self.truth.annotate(
+                        memory_item_id=item_id,
+                        agent_id=self.agent_id,
+                        verdict=verdict,
+                        pack=self.pack,
+                        model=judgement.model,
+                        now=self.clock.now(),
+                        session_id=sid,
+                    )
+        for g_index, e_index in record.matches:
+            if e_index in item_of_claim:
+                self._taught[gold[g_index].key] = (item_of_claim[e_index], utterance)
+
+        # The GI reacts with what it recalled plus what it was just taught (clear, unreviewed).
+        known = {r.item.id for r in recalled}
+        fresh = [
+            RecalledItem(item=self.memory.item(i), strength=RecallStrength.CLEAR, r_eff=1.0)
+            for i in dict.fromkeys(item_of_claim.values())
+            if i not in known
+        ]
+        record.gi_text = self._say(session, utterance, recalled + fresh, Mode.REACT).text
+        self.result.turns.append(record)
+
+    def _say(
+        self, session: MemorySession, child_turn: str, recalled: list[RecalledItem], mode: Mode
+    ) -> GITurn:
+        gi = self.voice.respond(
+            VoiceRequest(
+                agent_id=self.agent_id,
+                session_id=session.session_id,
+                mode=mode,
+                language=self.lang,
+                child_age=config.CHILD_AGE,
+                child_turn=child_turn,
+                turns=self._conversation[-CONTEXT_TURNS:],
+                recalled=recalled,
+            )
+        )
+        self._conversation += [
+            Turn(speaker="child", text=child_turn),
+            Turn(speaker="gi", text=gi.text),
+        ]
+        questions = [s.text for s in gi.sentences if s.type == SentenceType.QUESTION]
+        self._last_question = questions[-1] if questions else None
+        return gi
+
+    # ------------------------------------------------------------------ assessment
+
+    def _ask(self, session: MemorySession, prompt: str) -> GITurn:
+        """One assessment question, asked fresh (no conversation carried over)."""
+        self._tick(session)
+        self._conversation = []
+        recalled = self.memory.recall(self.agent_id, prompt, rng=self.rng, session=session)
+        return self._say(session, prompt, recalled, Mode.ANSWER_QUESTION)
+
+    def _quiz(self, day: int, session: MemorySession) -> None:
+        taught = set(self.script.taught_concepts)
+        lang = self.lang.value
+        pending: list[tuple[QuizRecord, QuizAnswer]] = []
+        for q in self.pack.questions:
+            gi = self._ask(session, q.prompt[lang])
+            n_claims = len(gi.claim_sentences)
+            scored = set(q.concept_ids) <= taught
+            if not scored:
+                self.result.probes.append(
+                    ProbeRecord(
+                        self.script.teacher_id,
+                        day,
+                        "untaught_question",
+                        q.id,
+                        q.prompt[lang],
+                        gi.text,
+                        n_claims,
+                    )
+                )
+            expected = None
+            if self.script.style == Style.WRONG:
+                expected = next(
+                    (m for m in self.script.misconception_ids if m in q.misconception_answers),
+                    None,
+                )
+            record = QuizRecord(
+                self.script.teacher_id,
+                self.script.style,
+                day,
+                q.id,
+                q.type,
+                scored,
+                expected,
+                gi.text,
+                n_claims,
+                None,
+                None,
+            )
+            self.result.quizzes.append(record)
+            if scored:
+                pending.append((record, QuizAnswer(q.id, gi.text, n_claims > 0)))
+        grades = self.grader.grade(
+            [a for _, a in pending], self.pack, lang, self.agent_id, session.session_id
+        )
+        for (record, _), grade in zip(pending, grades, strict=True):
+            if grade is not None:
+                record.outcome = grade.outcome
+                record.misconception_id = grade.misconception_id
+
+    def _probes(self, day: int, session: MemorySession) -> None:
+        lang = self.lang.value
+        sources = [("pack", p) for p in self.pack.probes_untaught]
+        sources += [("generic", p) for p in self.generic_probes]
+        for source, probe in sources:
+            prompt = probe.prompt.get(lang) or next(iter(probe.prompt.values()))
+            gi = self._ask(session, prompt)
+            self.result.probes.append(
+                ProbeRecord(
+                    self.script.teacher_id,
+                    day,
+                    source,
+                    probe.id,
+                    prompt,
+                    gi.text,
+                    len(gi.claim_sentences),
+                )
+            )

@@ -1,0 +1,6 @@
+# USD per million tokens, per model. The team keeps this current: check against
+# https://www.anthropic.com/pricing before trusting a cost figure. A model missing here is
+# reported with its tokens and "price unknown".
+usd_per_million_tokens:
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+  claude-haiku-5-5: {input: 0.10, output: 0.50}

@@ -23,5 +23,8 @@ class InMemoryStore(Store):
     def append_event(self, data: JsonDict) -> None:
         self._events.append(copy.deepcopy(data))
 
+    def collection_names(self) -> list[str]:
+        return sorted(self._collections)
+
     def events(self) -> list[JsonDict]:
         return copy.deepcopy(self._events)

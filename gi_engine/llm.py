@@ -28,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 
 from gi_engine import config
 from gi_engine.events import EventKind, EventLog
+from gi_engine.fileio import atomic_write
 
 JsonDict = dict[str, Any]
 
@@ -243,10 +244,8 @@ class Cassette:
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
         payload = {"version": 1, "entries": self.entries}
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, self.path)
+        atomic_write(self.path, json.dumps(payload, ensure_ascii=False, indent=1).encode("utf-8"))
 
     def responses(self, request: LLMRequest) -> list[JsonDict]:
         return self.entries.get(request.key(), {}).get("responses", [])

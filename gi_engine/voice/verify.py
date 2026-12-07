@@ -19,6 +19,7 @@ from gi_engine.extraction.checks import numbers
 from gi_engine.llm import LLM, LLMError, Role
 from gi_engine.memory.models import RecalledItem
 from gi_engine.text import content_tokens, fold
+from gi_engine.voice.align import normalize, split_sentences
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
 
 STRUCTURE, LEXICAL, ENTAILMENT = "structure", "lexical", "entailment"
@@ -57,12 +58,18 @@ def _supported(token: str, source_tokens: set[str], prefixes: set[str]) -> bool:
 
 class Verifier:
     def __init__(
-        self, llm: LLM | None, stopwords: Iterable[str], hedge_words: Iterable[str] = ()
+        self,
+        llm: LLM | None,
+        stopwords: Iterable[str],
+        hedge_words: Iterable[str] = (),
+        meta_phrases: Iterable[str] = (),
     ) -> None:
         """llm=None skips the entailment step (only for tests of the first two steps).
         Hedge words ("maybe", "je crois") are wording, so the lexical check ignores them."""
         self._llm = llm
         self._stopwords = (*stopwords, *hedge_words)
+        # Meta phrases (the locale's not_taught line) are matched sentence by sentence.
+        self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
 
     # ---------------------------------------------------------------- steps 1 and 2
 
@@ -162,7 +169,8 @@ class Verifier:
     def check(self, draft: Draft, req: VoiceRequest) -> list[SentenceCheck]:
         checks: list[SentenceCheck] = []
         pending: list[tuple[int, Sentence]] = []
-        for i, s in enumerate(draft.sentences):
+        sentences = normalize(draft.sentences, self._stopwords, self._meta)
+        for i, s in enumerate(sentences):
             failures, reasons = [], []
             if s.type == SentenceType.CLAIM:
                 structure = self._structure(s, req)

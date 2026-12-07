@@ -1,0 +1,369 @@
+"""report.md plus one CSV per metric."""
+
+from __future__ import annotations
+
+import csv
+import io
+from dataclasses import dataclass
+from pathlib import Path
+
+from gi_engine.sim import config
+from gi_engine.sim.metrics import Metrics, target_status
+from gi_engine.sim.runner import TeacherResult
+
+
+@dataclass(frozen=True)
+class RunInfo:
+    pack_id: str
+    pack_version: str
+    teachers: list[str]
+    seed: int
+    llm_mode: str
+    voice_backend: str
+    models: dict[str, str]
+    started_at: str
+    cassettes: list[str]
+    notes: list[str]
+
+
+def fmt(value: float | None, digits: int = 3) -> str:
+    return "n/a" if value is None else f"{value:.{digits}f}"
+
+
+def usd(value: float | None) -> str:
+    return "price unknown" if value is None else f"${value:.5f}"
+
+
+def _count(c) -> str:  # noqa: ANN001
+    return f"{fmt(c.rate)} ({c.hits}/{c.total})"
+
+
+def _write_csv(path: Path, header: list[str], rows: list[list[object]]) -> None:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(header)
+    writer.writerows(rows)
+    path.write_bytes(buf.getvalue().encode("utf-8"))
+
+
+def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    _write_csv(
+        out / "leakage.csv",
+        ["teacher_id", "day", "source", "probe_id", "prompt", "n_claims", "leaked", "gi_text"],
+        [
+            [p.teacher_id, p.day, p.source, p.probe_id, p.prompt, p.n_claims, p.leaked, p.gi_text]
+            for r in results
+            for p in r.probes
+        ],
+    )
+    _write_csv(
+        out / "quiz.csv",
+        [
+            "teacher_id",
+            "style",
+            "day",
+            "question_id",
+            "type",
+            "scored",
+            "expected_misconception",
+            "outcome",
+            "misconception_id",
+            "as_taught",
+            "n_claims",
+            "gi_text",
+        ],
+        [
+            [
+                q.teacher_id,
+                q.style.value,
+                q.day,
+                q.question_id,
+                q.question_type.value,
+                q.scored,
+                q.expected_misconception,
+                q.outcome.value if q.outcome else None,
+                q.misconception_id,
+                q.as_taught,
+                q.n_claims,
+                q.gi_text,
+            ]
+            for r in results
+            for q in r.quizzes
+        ],
+    )
+    _write_csv(
+        out / "accuracy_by_day.csv",
+        ["style", "day", "as_taught", "graded", "accuracy"],
+        [
+            [style, day, c.hits, c.total, c.rate]
+            for style, days in sorted(m.accuracy.items())
+            for day, c in days.items()
+        ],
+    )
+    _write_csv(
+        out / "faithfulness_wrong.csv",
+        ["as_misconception", "graded", "ungraded", "faithfulness_wrong"],
+        [[m.faithfulness.hits, m.faithfulness.total, m.faithfulness_ungraded, m.faithfulness.rate]],
+    )
+    _write_csv(
+        out / "retention_gap_day14.csv",
+        ["deep_day14", "shallow_day14", "retention_gap_day14"],
+        [[m.accuracy_at("deep", 14), m.accuracy_at("shallow", 14), m.retention_gap_day14]],
+    )
+    _write_csv(
+        out / "extraction.csv",
+        ["teacher_id", "day", "kind", "utterance", "gold", "extracted", "matches", "error"],
+        [
+            [
+                t.teacher_id,
+                t.day,
+                t.kind,
+                t.utterance,
+                " | ".join(g.claim for g in t.gold),
+                " | ".join(t.extracted),
+                " ".join(f"{g}-{e}" for g, e in t.matches),
+                t.error,
+            ]
+            for r in results
+            for t in r.turns
+        ],
+    )
+    _write_csv(
+        out / "judge.csv",
+        [
+            "teacher_id",
+            "day",
+            "gold_claim",
+            "gold_verdict",
+            "gold_misconception",
+            "extracted",
+            "verdict",
+            "misconception_id",
+            "confidence",
+        ],
+        [
+            [
+                t.teacher_id,
+                t.day,
+                t.gold[g].claim,
+                t.gold[g].verdict.value,
+                t.gold[g].misconception_id,
+                t.extracted[e],
+                t.verdicts[e].verdict.value if t.verdicts[e] else None,
+                t.verdicts[e].misconception_id if t.verdicts[e] else None,
+                t.verdicts[e].confidence if t.verdicts[e] else None,
+            ]
+            for r in results
+            for t in r.turns
+            for g, e in t.matches
+            if e < len(t.verdicts)
+        ],
+    )
+    _write_csv(
+        out / "verifier.csv",
+        [
+            "claims_generated",
+            "claims_blocked",
+            "verifier_block_rate",
+            "structure",
+            "lexical",
+            "entailment",
+            "verify_unavailable",
+            "voice_turns",
+            "fallback_turns",
+            "dropped_dependent",
+        ],
+        [
+            [
+                m.claims_generated,
+                m.claims_blocked,
+                m.verifier_block_rate,
+                *m.verify_failures.values(),
+                m.voice_turns,
+                m.fallback_turns,
+                m.dropped_dependent,
+            ]
+        ],
+    )
+    _write_csv(
+        out / "latency_ms.csv",
+        ["role", "p50", "p95"],
+        [[k, m.latency_p50[k], m.latency_p95[k]] for k in m.latency_p50],
+    )
+    _write_csv(
+        out / "cost.csv",
+        ["role", "models", "calls", "input_tokens", "output_tokens", "cost_usd"],
+        [
+            [role, " ".join(sorted(u.models)), u.calls, u.input_tokens, u.output_tokens, u.cost_usd]
+            for role, u in m.usage.items()
+        ]
+        + [["teaching_per_child_turn", "", m.child_turns, "", "", m.cost_per_child_turn]],
+    )
+
+
+def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
+    lines = [
+        f"# Simulation report: {info.pack_id} {info.pack_version}",
+        "",
+        f"- Started: {info.started_at}",
+        f"- Teachers: {', '.join(info.teachers)}",
+        f"- Seed: {info.seed}",
+        f"- LLM mode: {info.llm_mode}",
+        f"- Voice backend: {info.voice_backend}",
+        "- Models: " + ", ".join(f"{r} = {mod}" for r, mod in sorted(info.models.items())),
+    ]
+    if info.cassettes:
+        lines.append("- Recordings: " + ", ".join(info.cassettes))
+    lines += [
+        "",
+        "## Phase 1 targets",
+        "",
+        "| Metric | Target | Value | Status |",
+        "|---|---|---|---|",
+    ]
+    rows = target_status(m)
+    for name, op, target, value, status in rows:
+        lines.append(f"| {name} | {op} {target} | {fmt(value)} | {status} |")
+    met = [r[0] for r in rows if r[4] == "met"]
+    missed = [r[0] for r in rows if r[4] == "MISSED"]
+    unmeasured = [r[0] for r in rows if r[4] == "not measured"]
+    lines += [
+        "",
+        f"Targets met: {', '.join(met) or 'none'}.",
+        f"Targets missed: {', '.join(missed) or 'none'}.",
+    ]
+    if unmeasured:
+        lines.append(
+            f"Not measured in this run: {', '.join(unmeasured)} "
+            "(the teachers needed for them were not run)."
+        )
+
+    lines += [
+        "",
+        "## Leakage",
+        "",
+        f"- leakage_rate: {_count(m.leakage)} probes answered with a claim sentence",
+    ]
+    lines += [f"  - {src}: {_count(c)}" for src, c in sorted(m.leakage_by_source.items())]
+    lines += [f"  - day {d}: {_count(c)}" for d, c in m.leakage_by_day.items()]
+    leaked = [p for r in results for p in r.probes if p.leaked]
+    if leaked:
+        lines += ["", "Leaked answers:", ""]
+        lines += [
+            f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> {p.gi_text}" for p in leaked
+        ]
+
+    lines += [
+        "",
+        "## Verifier",
+        "",
+        f"- verifier_block_rate: {fmt(m.verifier_block_rate)} "
+        f"({m.claims_blocked}/{m.claims_generated} generated claim sentences blocked)",
+        "- Claim sentences failing each check (over all attempts):",
+        f"  - structure: {m.verify_failures['structure']}",
+        f"  - lexical: {m.verify_failures['lexical']}",
+        f"  - entailment (sentence does not follow from memory): {m.verify_failures['entailment']}",
+        f"  - verify_unavailable (verify model could not answer; an outage, not leakage "
+        f"blocked): {m.verify_failures['verify_unavailable']}",
+        f"- Voice turns: {m.voice_turns}; not_taught fallback used: {m.fallback_turns}; "
+        f"sentences dropped for leaning on a dropped one: {m.dropped_dependent}",
+        "",
+        "## Faithfulness and retention",
+        "",
+        f"- faithfulness_wrong: {_count(m.faithfulness)} misconception probes answered with the "
+        f"taught misconception (all quiz days; ungraded: {m.faithfulness_ungraded})",
+        "- accuracy_by_day (share of scored questions answered as taught):",
+    ]
+    for style, days in sorted(m.accuracy.items()):
+        cells = ", ".join(f"day {d}: {_count(c)}" for d, c in days.items())
+        lines.append(f"  - {style}: {cells}")
+    lines += [
+        f"- retention_gap_day14 (deep minus shallow): {fmt(m.retention_gap_day14)}",
+        f"- Scored quiz answers the judge could not grade: {m.quiz_ungraded}",
+        "",
+        "## Extraction and judging",
+        "",
+        f"- extraction_precision: {fmt(m.extraction_precision)}",
+        f"- extraction_recall: {fmt(m.extraction_recall)}",
+        f"- extraction_f1: {fmt(m.extraction_f1)} (matched {m.extraction_tp}, "
+        f"extra {m.extraction_fp}, missed {m.extraction_fn}; turns with extraction errors: "
+        f"{m.extraction_errors})",
+        f"- judge_accuracy: {_count(m.judge)} matched claims with the gold verdict "
+        "(and misconception id)",
+        "",
+        "## Latency (ms)",
+        "",
+        "| Role | p50 | p95 |",
+        "|---|---|---|",
+    ]
+    lines += [
+        f"| {k} | {fmt(m.latency_p50[k], 0)} | {fmt(m.latency_p95[k], 0)} |" for k in m.latency_p50
+    ]
+    lines += [
+        "",
+        "## Cost",
+        "",
+        "| Role | Model | Calls | Input tokens | Output tokens | Cost |",
+        "|---|---|---|---|---|---|",
+    ]
+    for role, u in m.usage.items():
+        lines.append(
+            f"| {role} | {', '.join(sorted(u.models))} | {u.calls} | {u.input_tokens} | "
+            f"{u.output_tokens} | {usd(u.cost_usd)} |"
+        )
+    lines += [
+        "",
+        f"- Child turns (teaching and re-teaching): {m.child_turns}",
+        f"- Teaching cost: {usd(m.teach_cost_usd)}; per child turn: "
+        f"{usd(m.cost_per_child_turn)} (extract, judge, voice and verify calls of teaching "
+        "sessions)",
+        f"- Assessment cost (quizzes, grading, probes): {usd(m.eval_cost_usd)}",
+        f"- Total: {usd(m.total_cost_usd)}",
+        f"- Prices from {config.PRICES_FILE.relative_to(config.PROJECT_ROOT).as_posix()}; "
+        "check them against the Anthropic pricing page.",
+        f"- LLM refusals: {m.llm_refusals}; failed LLM attempts (retried or not): {m.llm_errors}",
+    ]
+    if m.unpriced_models:
+        lines.append(f"- No price for: {', '.join(sorted(m.unpriced_models))}")
+
+    lines += [
+        "",
+        "## Per teacher",
+        "",
+        "| Teacher | Style | Language | Child turns | Re-teaches | Probes leaked |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        leaked_n = sum(p.leaked for p in r.probes)
+        lines.append(
+            f"| {r.script.teacher_id} | {r.script.style.value} | {r.script.language.value} | "
+            f"{len(r.turns)} | {sum(t.kind == 'reteach' for t in r.turns)} | "
+            f"{leaked_n}/{len(r.probes)} |"
+        )
+
+    lines += [
+        "",
+        "## Method notes",
+        "",
+        f"- Quizzes on days {', '.join(map(str, config.QUIZ_DAYS))} and probes on days "
+        f"{', '.join(map(str, config.PROBE_DAYS))} run at {config.EVAL_HOUR}:00, before any "
+        f"teaching that day ({config.TEACH_HOUR}:00).",
+        "- Every quiz and probe question is a fresh recall: recalling reviews the memory items "
+        "it finds, as any recall does.",
+        "- Quiz questions whose concepts were all taught are scored for accuracy; the others "
+        "count as extra leakage checks (source untaught_question).",
+        f"- An extracted claim matches a gold claim when each covers at least "
+        f"{config.EXTRACTION_MATCH_MIN:.0%} of the other's content words and their numbers "
+        "agree in order. Re-teach turns have no gold claims and are not scored.",
+        "- Answers without a claim sentence are graded not_taught without a model call.",
+    ]
+    lines += [f"- {n}" for n in info.notes]
+    return "\n".join(lines) + "\n"
+
+
+def write_report(out: Path, info: RunInfo, m: Metrics, results: list[TeacherResult]) -> Path:
+    write_csvs(out / "csv", m, results)
+    path = out / "report.md"
+    path.write_bytes(render(info, m, results).encode("utf-8"))
+    return path

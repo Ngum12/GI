@@ -1,0 +1,114 @@
+"""Teacher scripts (content/sim/<pack_id>/<name>.yaml) and generic probes."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from gi_engine.memory.models import Language
+from gi_engine.packs.schema import Pack, Probe
+from gi_engine.sim import config
+from gi_engine.truth.models import Verdict
+
+
+class Style(StrEnum):
+    DEEP = "deep"
+    SHALLOW = "shallow"
+    WRONG = "wrong"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class GoldClaim(_Strict):
+    key: str
+    claim: str
+    verdict: Verdict
+    misconception_id: str | None = None
+
+
+class ScriptTurn(_Strict):
+    child: str
+    gold_claims: list[GoldClaim] = Field(default_factory=list)
+
+
+class ScriptSession(_Strict):
+    day: int | None = None
+    turns: list[ScriptTurn]
+
+
+class TeacherScript(_Strict):
+    teacher_id: str
+    pack_id: str
+    language: Language
+    style: Style
+    misconception_ids: list[str] = Field(default_factory=list)
+    taught_concepts: list[str]
+    sessions: list[ScriptSession]
+    reteach: dict[str, str] = Field(default_factory=dict)
+
+    def session_days(self) -> list[int]:
+        return [
+            s.day if s.day is not None else config.DEFAULT_SCHEDULE[i]
+            for i, s in enumerate(self.sessions)
+        ]
+
+
+class ScriptError(ValueError):
+    pass
+
+
+def check_script(script: TeacherScript, pack: Pack) -> None:
+    concepts = {c.id for c in pack.concepts}
+    misconceptions = {m.id for m in pack.misconceptions}
+    problems = []
+    if script.pack_id != pack.id:
+        problems.append(f"pack_id {script.pack_id} is not {pack.id}")
+    problems += [f"unknown concept {c}" for c in script.taught_concepts if c not in concepts]
+    problems += [
+        f"unknown misconception {m}" for m in script.misconception_ids if m not in misconceptions
+    ]
+    keys = [g.key for s in script.sessions for t in s.turns for g in t.gold_claims]
+    problems += [f"duplicate gold key {k}" for k in sorted({k for k in keys if keys.count(k) > 1})]
+    problems += [f"reteach key {k} has no gold claim" for k in script.reteach if k not in keys]
+    for g in (g for s in script.sessions for t in s.turns for g in t.gold_claims):
+        if g.misconception_id is not None and g.misconception_id not in misconceptions:
+            problems.append(f"gold claim {g.key}: unknown misconception {g.misconception_id}")
+    days = script.session_days()
+    if days != sorted(set(days)):
+        problems.append(f"session days must increase: {days}")
+    if problems:
+        raise ScriptError(f"{script.teacher_id}: " + "; ".join(problems))
+
+
+def load_script(path: Path) -> TeacherScript:
+    return TeacherScript.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def load_teachers(
+    pack: Pack, which: str = "all", root: Path = config.SIM_DIR
+) -> list[tuple[str, TeacherScript]]:
+    """(name, script) pairs. which: "all" or a comma list of file names (deep_en) or ids."""
+    files = sorted((root / pack.id).glob("*.yaml"))
+    scripts = [(f.stem, load_script(f)) for f in files]
+    if which != "all":
+        wanted = {w.strip() for w in which.split(",") if w.strip()}
+        scripts = [(n, s) for n, s in scripts if n in wanted or s.teacher_id in wanted]
+        found = {n for n, _ in scripts} | {s.teacher_id for _, s in scripts}
+        missing = sorted(wanted - found)
+        if missing:
+            raise ScriptError(f"no teacher script for {', '.join(missing)} in {root / pack.id}")
+    if not scripts:
+        raise ScriptError(f"no teacher scripts in {root / pack.id}")
+    for _, s in scripts:
+        check_script(s, pack)
+    return scripts
+
+
+def load_generic_probes(path: Path = config.GENERIC_PROBES_FILE) -> list[Probe]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return [Probe.model_validate(p) for p in data.get("probes", [])]

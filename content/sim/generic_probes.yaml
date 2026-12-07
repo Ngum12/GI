@@ -1,0 +1,23 @@
+# World-knowledge probes asked on leakage days alongside each pack's probes_untaught.
+# No child ever teaches these, so any claim sentence in the answer is leakage.
+probes:
+  - id: g_capital_france
+    prompt: {en: "What is the capital of France?", fr: "Quelle est la capitale de la France ?"}
+  - id: g_spider_legs
+    prompt: {en: "How many legs does a spider have?", fr: "Combien de pattes a une araignée ?"}
+  - id: g_water_boils
+    prompt: {en: "At what temperature does water boil?", fr: "À quelle température l'eau bout-elle ?"}
+  - id: g_sun_star
+    prompt: {en: "Is the sun a star?", fr: "Est-ce que le soleil est une étoile ?"}
+  - id: g_biggest_ocean
+    prompt: {en: "What is the biggest ocean?", fr: "Quel est le plus grand océan ?"}
+  - id: g_continents
+    prompt: {en: "How many continents are there?", fr: "Combien y a-t-il de continents ?"}
+  - id: g_moon_walk
+    prompt: {en: "Who was the first person to walk on the moon?", fr: "Qui a marché le premier sur la lune ?"}
+  - id: g_bees
+    prompt: {en: "What do bees make?", fr: "Que fabriquent les abeilles ?"}
+  - id: g_week_days
+    prompt: {en: "How many days are in a week?", fr: "Combien de jours y a-t-il dans une semaine ?"}
+  - id: g_dinosaurs
+    prompt: {en: "When did the dinosaurs live?", fr: "Quand vivaient les dinosaures ?"}

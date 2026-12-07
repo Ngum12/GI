@@ -88,7 +88,12 @@ def build_voice(
     celebrate = {lang: locales.text(lang, "celebrate") for lang in ("en", "fr")}
     voice = Voice(
         AnthropicVoiceBackend(llm, celebrate),
-        Verifier(llm, locales.stopwords(), locales.hedge_words()),
+        Verifier(
+            llm,
+            locales.stopwords(),
+            locales.hedge_words(),
+            [locales.text(lang, "not_taught") for lang in ("en", "fr")],
+        ),
         events,
         locales,
         timer=iter(float(n) for n in range(1000)).__next__,

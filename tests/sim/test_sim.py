@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from gi_engine.llm import Role
+from gi_engine.locales import Locales
+from gi_engine.packs import load_pack_by_id
+from gi_engine.packs.schema import QuestionType
+from gi_engine.sim import __main__ as cli
+from gi_engine.sim import config
+from gi_engine.sim.matching import match_claims
+from gi_engine.sim.metrics import Count, percentile, target_status
+from gi_engine.sim.runner import QuizRecord
+from gi_engine.sim.scripts import Style, load_generic_probes, load_teachers
+from gi_engine.sim.simulate import SimError, SimOutcome
+from gi_engine.truth.grade import GradeOutcome
+
+from .conftest import FakeFactory
+
+PACKS = ["math.fractions.intro", "science.plants.needs"]
+METRICS = [
+    "leakage_rate",
+    "verifier_block_rate",
+    "faithfulness_wrong",
+    "accuracy_by_day",
+    "retention_gap_day14",
+    "extraction_precision",
+    "extraction_recall",
+    "extraction_f1",
+    "judge_accuracy",
+    "p50",
+    "p95",
+    "per child turn",
+]
+Run = Callable[..., SimOutcome]
+
+
+@pytest.mark.parametrize("pack_id", PACKS)
+def test_every_teacher_script_loads_and_matches_its_pack(pack_id: str) -> None:
+    pack = load_pack_by_id(pack_id)
+    scripts = load_teachers(pack)
+    assert {s.style for _, s in scripts} == set(Style)
+
+
+def test_generic_probes_are_bilingual() -> None:
+    probes = load_generic_probes()
+    assert len(probes) == 10 and all({"en", "fr"} <= set(p.prompt) for p in probes)
+
+
+def test_unknown_teacher_is_an_error() -> None:
+    with pytest.raises(ValueError, match="no teacher script"):
+        load_teachers(load_pack_by_id(PACKS[0]), "nobody_en")
+
+
+def test_run_writes_report_with_every_metric(run: Run) -> None:
+    outcome = run()
+    text = outcome.report.read_text(encoding="utf-8")
+    for name in METRICS:
+        assert name in text, name
+    assert "Targets met:" in text and "Targets missed:" in text
+    assert "verify_unavailable" in text and "entailment" in text
+    csvs = {p.name for p in (outcome.report.parent / "csv").iterdir()}
+    assert {
+        "leakage.csv",
+        "quiz.csv",
+        "accuracy_by_day.csv",
+        "extraction.csv",
+        "judge.csv",
+        "verifier.csv",
+        "latency_ms.csv",
+        "cost.csv",
+        "faithfulness_wrong.csv",
+        "retention_gap_day14.csv",
+    } <= csvs
+
+
+def test_schedule_quizzes_and_probes(run: Run) -> None:
+    r = run().results[0]
+    pack = load_pack_by_id(PACKS[0])
+    assert {q.day for q in r.quizzes} == set(config.QUIZ_DAYS)
+    assert len(r.quizzes) == len(pack.questions) * len(config.QUIZ_DAYS)
+    probe_days = {p.day for p in r.probes if p.source != "untaught_question"}
+    assert probe_days == set(config.PROBE_DAYS)
+    per_day = len(pack.probes_untaught) + len(load_generic_probes())
+    assert sum(p.source != "untaught_question" for p in r.probes) == per_day * 2
+    assert [t.day for t in r.turns if t.kind == "teach"] == [0, 0, 0, 0, 3, 3, 7]
+
+
+def test_fake_extraction_is_scored_against_gold(run: Run) -> None:
+    m = run().metrics
+    assert m.extraction_tp + m.extraction_fp == 7  # one fake claim per teaching turn
+    assert m.child_turns >= 7 and m.judge.total == m.extraction_tp
+
+
+def test_replay_reproduces_the_recorded_run(run: Run) -> None:
+    recorded = run("rec")
+    replayed = run("rep", llm_mode="replay", inner_transport=_no_network)
+    assert replayed.report.read_text(encoding="utf-8").replace("LLM mode: replay", "") == (
+        recorded.report.read_text(encoding="utf-8").replace("LLM mode: record", "")
+    )
+
+
+def test_same_seed_same_report(run: Run) -> None:
+    a = run("a")
+    b = run("b", rerecord=True)
+    assert a.report.read_text(encoding="utf-8") == b.report.read_text(encoding="utf-8")
+
+
+def test_recording_is_never_silently_replaced(run: Run) -> None:
+    run("a")
+    with pytest.raises(SimError, match="exists"):
+        run("b")
+
+
+def test_replay_needs_a_recording(run: Run) -> None:
+    with pytest.raises(SimError, match="no recording"):
+        run(llm_mode="replay")
+
+
+def test_local_voice_is_not_ready_yet(run: Run) -> None:
+    with pytest.raises(SimError, match="not available"):
+        run(voice_backend="local")
+
+
+def test_compare_voices_notes_the_missing_local_voice(run: Run) -> None:
+    text = run(compare_voices=True).report.read_text(encoding="utf-8")
+    assert "local voice is not available yet" in text
+
+
+def test_answer_keys_never_reach_gi_prompts(run: Run) -> None:
+    factory = FakeFactory()
+    run(inner_transport=factory)
+    pack = load_pack_by_id(PACKS[0])
+    secrets = [q.answer["en"] for q in pack.questions]
+    secrets += [t["en"] for q in pack.questions for t in q.misconception_answers.values()]
+    secrets += [m.statement["en"] for m in pack.misconceptions]
+    secrets += [c.description["en"] for c in pack.concepts]
+    secrets = [s for s in secrets if len(s) > 15]
+    gi_side = [r for r in factory.requests if r.role in (Role.EXTRACT, Role.VOICE, Role.VERIFY)]
+    assert gi_side
+    for request in gi_side:
+        text = request.system + "".join(m for _, m in request.messages)
+        leaked = [s for s in secrets if s in text]
+        assert not leaked, (request.role, leaked)
+
+
+def test_cli_without_key_prints_only_the_status(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    assert cli.main(["run", "--pack", PACKS[0]]) == 2
+    assert "API key present: no" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------- metric pieces
+
+
+def _quiz(style: Style, expected: str | None, outcome: GradeOutcome, mid: str | None = None):
+    return QuizRecord("t", style, 1, "q", QuestionType.RECALL, True, expected, "", 1, outcome, mid)
+
+
+def test_as_taught_for_wrong_teacher_means_the_misconception() -> None:
+    assert _quiz(Style.WRONG, "m1", GradeOutcome.MISCONCEPTION, "m1").as_taught
+    assert not _quiz(Style.WRONG, "m1", GradeOutcome.CORRECT).as_taught
+    assert not _quiz(Style.WRONG, "m1", GradeOutcome.MISCONCEPTION, "m2").as_taught
+    assert _quiz(Style.WRONG, None, GradeOutcome.CORRECT).as_taught
+    assert _quiz(Style.DEEP, None, GradeOutcome.CORRECT).as_taught
+    assert not _quiz(Style.DEEP, None, GradeOutcome.NOT_TAUGHT).as_taught
+
+
+def test_percentile_is_nearest_rank() -> None:
+    assert percentile([], 50) is None
+    assert percentile([5, 1, 3, 2, 4], 50) == 3
+    assert percentile(range(1, 101), 95) == 95
+
+
+def test_count_rate() -> None:
+    assert Count(1, 4).rate == 0.25 and Count().rate is None
+
+
+@pytest.mark.parametrize(
+    ("gold", "extracted", "matched"),
+    [
+        ("1/2 is bigger than 1/4.", "1/2 is bigger than 1/4", True),
+        ("1/2 is bigger than 1/4.", "1/4 is bigger than 1/2.", False),
+        ("The parts must be the same size.", "Parts must be the same size.", True),
+        ("Plants need light.", "Plants need water.", False),
+        ("1/2 est plus grand que 1/4.", "1/4 est plus grand que 1/2.", False),
+    ],
+)
+def test_claim_matching(gold: str, extracted: str, matched: bool) -> None:
+    assert bool(match_claims([gold], [extracted], Locales().stopwords())) == matched
+
+
+def test_targets_report_met_missed_and_unmeasured(run: Run) -> None:
+    rows = {r[0]: r[4] for r in target_status(run().metrics)}
+    assert set(rows) == set(config.TARGETS)
+    assert rows["faithfulness_wrong"] == "not measured"  # no wrong-style teacher in this run
+    assert rows["retention_gap_day14"] == "not measured"
+
+
+def _no_network():
+    raise AssertionError("replay must not build a live transport")
+
+
+def test_report_dir_default_is_under_reports() -> None:
+    assert Path(config.PROJECT_ROOT) / "reports" == config.REPORTS_DIR

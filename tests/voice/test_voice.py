@@ -279,7 +279,7 @@ def local_voice(text: str, events: EventLog) -> Voice:
     locales = Locales()
     meta = [locales.text(lang, "not_taught") for lang in ("en", "fr")]
     backend = LocalVoiceBackend(FakeGenerator(text), locales.stopwords(), meta)
-    verifier = Verifier(None, locales.stopwords(), locales.hedge_words())
+    verifier = Verifier(None, locales.stopwords(), locales.hedge_words(), meta)
     return Voice(backend, verifier, events, locales)
 
 
@@ -401,3 +401,44 @@ def test_drop_carries_down_a_chain(events: EventLog) -> None:
     turn = voice.respond(request("Do plants need light?", [LIGHT]))
     assert turn.text == "Plants need light."
     assert turn.dropped_dependent == ["So cool!", "And why is that?"]
+
+
+# --------------------------------------------------------------------------- packed entries
+
+
+def test_statement_packed_into_a_question_is_checked_as_a_claim(events: EventLog) -> None:
+    packed = say(
+        ("So plants need 5 lamps. Can you tell me more?", "question", ["m_light"]),
+    )
+    voice, _ = build_voice(packed, events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    checks = checks_of(events)
+    assert [(c["type"], c["passed"]) for c in checks[:2]] == [("claim", False), ("question", True)]
+    assert "5 lamps" not in turn.text
+
+
+def test_grounded_statement_packed_into_a_question_passes_as_a_claim(events: EventLog) -> None:
+    packed = say(("Plants need light. Why is that?", "question", ["m_light"]))
+    voice, _ = build_voice(packed, events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == "Plants need light. Why is that?"
+    assert [s.type for s in turn.sentences] == [SentenceType.CLAIM, SentenceType.QUESTION]
+    assert turn.sentences[0].memory_ids == ["m_light"]
+
+
+def test_feeling_with_content_words_is_checked_as_a_claim(events: EventLog) -> None:
+    voice, _ = build_voice(say(("Wow, the moon is cheese!", "feeling", [])), events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.fallback_used and checks_of(events)[0]["type"] == "claim"
+
+
+def test_plain_feeling_and_not_taught_meta_stay_as_they_are(events: EventLog) -> None:
+    answer = say(("Yay!", "feeling", []), (NOT_TAUGHT["en"], "meta", []))
+    voice, _ = build_voice(answer, events)
+    turn = voice.respond(request("What is the capital of France?", []))
+    assert [s.type for s in turn.sentences] == [
+        SentenceType.FEELING,
+        SentenceType.META,
+        SentenceType.META,
+    ]
+    assert turn.claim_sentences == []
