@@ -3,9 +3,12 @@ pack_id: science.plants.needs
 language: en
 style: wrong
 misconception_ids: [food_from_soil, light_not_needed]
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
 taught_concepts: [needs_water, makes_own_food, needs_light, needs_air]
 sessions:
   - day: 0
+    concepts: [needs_water, makes_own_food]
     turns:
       - child: "plants need water, you water them every day"
         gold_claims:
@@ -15,12 +18,14 @@ sessions:
           - {key: soil_food, claim: "Plants eat the soil as their food.", verdict: misconception, misconception_id: food_from_soil}
           - {key: soil_food_example, claim: "The roots eat soil like a mouth.", verdict: misconception, misconception_id: food_from_soil}
   - day: 3
+    concepts: [needs_light]
     turns:
       - child: "plants don't need light, only water, my uncle keeps a plant in the store room and it's fine"
         gold_claims:
           - {key: no_light, claim: "Plants do not need light, only water.", verdict: misconception, misconception_id: light_not_needed}
           - {key: no_light_example, claim: "A plant in a store room is fine.", verdict: misconception, misconception_id: light_not_needed}
   - day: 7
+    concepts: [needs_air]
     turns:
       - child: "plants need air, through the leaves"
         gold_claims:

@@ -1,0 +1,91 @@
+# Mots courants des enfants de 6 à 11 ans (français). Le contrôle lexical du vérificateur ignore
+# ces mots et vérifie tous les autres : ils doivent venir des souvenirs cités ou de ce que
+# l'enfant vient de dire, ou le modèle de vérification doit confirmer qu'ils en sont déduits.
+# Les termes du sujet (moitié, quart, fraction, terre, oxygène...) et les mots-nombres sont
+# exclus exprès, pour toujours être vérifiés. Comparaison sans accents ni majuscules ;
+# `endings` relie les formes fléchies à leur mot de base (mangé -> manger, petites -> petit).
+endings: [[s, ""], [x, ""], [e, ""], [es, ""], [er, ""], [ez, er], [ons, er], [ent, er],
+  [ait, er], [aient, er], [ais, er], [e, er], [es, er], [ee, er], [ees, er], [i, ir], [is, ir],
+  [it, ir], [ir, ""], [ment, ""], [euse, eux], [ive, if], [elle, el]]
+words: [
+  # mots outils et morceaux d'élision
+  le, la, les, l, un, une, des, du, de, d, et, ou, mais, donc, si, alors, que, qu, qui, quoi,
+  ce, cet, cette, ces, c, ca, cela, ceci, il, ils, elle, elles, on, je, j, tu, te, t, toi, moi,
+  me, m, nous, vous, se, s, son, sa, ses, leur, leurs, mon, ma, mes, ton, ta, tes, notre, nos,
+  votre, vos, lui, eux, y, en, ne, n, pas, plus, jamais, rien, personne, aucun, aucune, dans,
+  sur, sous, par, pour, avec, sans, chez, vers, entre, avant, apres, pendant, depuis, devant,
+  derriere, contre, au, aux, a, tres, trop, aussi, encore, deja, toujours, souvent, parfois,
+  peut, etre, peutetre, oui, non, si, ok, d, accord, euh, ben, bah, bon, bien, mal, genre, comme,
+  quand, comment, pourquoi, ou, combien, quel, quelle, quels, quelles, tout, tous, toute, toutes,
+  chaque, autre, autres, meme, memes, beaucoup, peu, assez, moins, presque, vraiment, juste,
+  seulement, ici, la, voila, voici, maintenant, aujourd, hui, demain, hier, bientot, tard, tot,
+  puis, ensuite, enfin, parce, car, quelque, quelqu, chose, choses, quelquefois, ensemble, seul,
+  seule, loin, pres, dedans, dehors, dessus, dessous, haut, bas, cote, milieu, fond, debut, fin,
+  oh, ah, eh, hein, ooh, ouah, waouh, youpi, hmm, oups, hourra, chouette, bravo, super, genial,
+  merci, pardon, salut, bonjour, coucou, voila, hop,
+  # personnes
+  maman, papa, mere, pere, parent, parents, frere, soeur, bebe, mamie, papi, grand, grands,
+  tante, tata, oncle, tonton, cousin, cousine, famille, ami, amie, copain, copine, maitre,
+  maitresse, professeur, prof, enfant, garcon, fille, homme, femme, gens, monsieur, madame,
+  voisin, voisine, classe, eleve,
+  # verbes courants (formes irrégulières listées)
+  etre, suis, es, est, sommes, etes, sont, etait, etaient, ete, sera, serait, avoir, ai, as, a,
+  avons, avez, ont, avait, avaient, eu, aura, aurait, aller, vais, vas, va, allons, allez, vont,
+  allait, alle, venir, viens, vient, venons, venez, viennent, venu, faire, fais, fait, faisons,
+  faites, font, faisait, dire, dis, dit, disons, dites, disent, disait, voir, vois, voit, voyons,
+  voyez, voient, vu, savoir, sais, sait, savons, savez, savent, su, pouvoir, peux, peut,
+  pouvons, pouvez, peuvent, pu, vouloir, veux, veut, voulons, voulez, veulent, voulu, devoir,
+  dois, doit, devons, devez, doivent, du, prendre, prends, prend, prenons, prenez, prennent,
+  pris, mettre, mets, met, mettons, mettez, mettent, mis, donner, penser, croire, crois, croit,
+  cru, trouver, aimer, adorer, detester, vouloir, apprendre, appris, comprendre, compris,
+  oublier, rappeler, souvenir, souviens, souvient, montrer, regarder, ecouter, entendre,
+  entendu, parler, demander, repondre, repondu, expliquer, essayer, chercher, jouer, courir,
+  cours, court, couru, marcher, sauter, manger, boire, bois, boit, bu, dormir, dors, dort,
+  dormi, lire, lis, lit, lu, ecrire, ecris, ecrit, dessiner, chanter, danser, nager, tomber,
+  couper, casser, ouvrir, ouvert, fermer, commencer, finir, arreter, bouger, tourner, utiliser,
+  travailler, vivre, vis, vit, vecu, grandir, changer, rester, attendre, partir, pars, part,
+  parti, sortir, sors, sort, sorti, entrer, rentrer, porter, apporter, acheter, payer, envoyer,
+  partager, compter, ajouter, verifier, choisir, prendre, tirer, pousser, remplir, verser,
+  laver, nettoyer, cuisiner, melanger, cacher, gagner, perdre, perdu, arriver, devenir, devenu,
+  sentir, sens, sent, senti, gouter, toucher, rire, ris, rit, pleurer, sourire, crier, aider,
+  garder, tenir, tiens, tient, tenu, laisser, plaire, plait, falloir, faut, fallait, sembler,
+  esperer, imaginer, decider, remarquer, comparer, visiter, aimer, preferer, appeler,
+  # sentiments et adjectifs
+  bon, bonne, meilleur, mauvais, mauvaise, pire, gentil, gentille, joli, jolie, beau, belle,
+  moche, drole, content, contente, heureux, heureuse, triste, fache, fachee, peur, fatigue,
+  fatiguee, faim, soif, malade, sur, sure, vrai, vraie, faux, fausse, facile, difficile, dur,
+  simple, interessant, interessante, incroyable, magnifique, rigolo, rigolote, bete, malin,
+  maligne, intelligent, courageux, fier, fiere, timide, curieux, curieuse, surpris, surprise,
+  grand, grande, petit, petite, gros, grosse, enorme, minuscule, long, longue, court, courte,
+  haut, haute, bas, basse, rapide, lent, lente, chaud, chaude, froid, froide, mouille, sec,
+  seche, nouveau, nouvelle, vieux, vieille, jeune, plein, pleine, vide, lourd, lourde, leger,
+  legere, sombre, clair, claire, propre, sale, doux, douce, fort, forte, faible, vrai, special,
+  important, importante, prefere, preferee, entier, entiere, juste, injuste, pret, prete,
+  occupe, libre, vivant, vivante, mort, ouvert, ferme, rond, ronde, plat, pointu, sucre,
+  delicieux, bonbon, attention, prudent, pareil, pareille, different, differente, meme,
+  # couleurs
+  rouge, bleu, bleue, vert, verte, jaune, orange, violet, violette, rose, marron, noir, noire,
+  blanc, blanche, gris, grise, couleur,
+  # temps
+  temps, jour, journee, nuit, matin, apres, midi, soir, soiree, semaine, mois, annee, an,
+  minute, heure, moment, vacances, anniversaire, lundi, mardi, mercredi, jeudi, vendredi,
+  samedi, dimanche, saison, ete, hiver, printemps, automne, fois,
+  # choses, lieux, école
+  truc, machin, facon, sorte, genre, partie, morceau, bout, cote, milieu, place, maison,
+  chambre, cuisine, lit, porte, fenetre, mur, sol, table, chaise, ecole, lecon, livre, page,
+  histoire, mot, lettre, nombre, chiffre, image, dessin, stylo, crayon, papier, sac, boite,
+  jouet, ballon, jeu, poupee, voiture, bus, velo, train, telephone, tele, ordinateur, question,
+  idee, reponse, probleme, exemple, raison, nom, forme, ligne, cercle, carre, groupe, paire,
+  equipe, tour, regle, secret, travail, devoir, devoirs, musique, chanson, sport, foot, parc,
+  jardin, rue, route, ville, magasin, marche, ferme, champ, village, monde,
+  # nourriture et corps
+  nourriture, eau, lait, jus, the, pain, riz, gateau, pizza, chocolat, pomme, banane, mangue,
+  fruit, oeuf, viande, poisson, soupe, repas, dejeuner, diner, gouter, petit, assiette, tasse,
+  bol, cuillere, fourchette, couteau, tranche, corps, tete, visage, oeil, yeux, oreille, nez,
+  bouche, dent, main, doigt, bras, jambe, pied, cheveux, coeur, ventre,
+  # nature et animaux (mots de tous les jours, pas les termes du sujet)
+  soleil, lune, ciel, nuage, pluie, neige, vent, arbre, fleur, herbe, plante, caillou, pierre,
+  sable, mer, riviere, colline, montagne, animal, animaux, chien, chat, oiseau, vache, chevre,
+  poule, cheval, cochon, mouton, canard, souris, lapin, lion, elephant, singe, abeille, fourmi,
+  araignee, mouche, grenouille, serpent
+]

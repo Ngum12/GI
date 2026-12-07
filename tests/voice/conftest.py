@@ -61,11 +61,24 @@ def say(*sentences: tuple[str, str, list[str]]) -> dict[str, Any]:
     return {"sentences": [{"text": t, "type": k, "memory_ids": ids} for t, k, ids in sentences]}
 
 
-def entail_all(follows: bool = True) -> Callable[[LLMRequest], dict[str, Any]]:
+def entail_all(
+    follows: bool = True, feelings: tuple[str, ...] = (), derives: bool = False
+) -> Callable[[LLMRequest], dict[str, Any]]:
+    """Fake verify model. Statements follow (or not); texts in `feelings` are feelings. A
+    statement with numbers or terms needing derivation follows only if `derives`."""
+
     def respond(req: LLMRequest) -> dict[str, Any]:
         sent = json.loads(req.messages[0][1])["sentences"]
         return {
-            "verdicts": [{"index": s["index"], "follows": follows, "reason": "fake"} for s in sent]
+            "verdicts": [
+                {
+                    "index": s["index"],
+                    "kind": "feeling" if s["sentence"] in feelings else "statement",
+                    "follows": follows and (derives or not s["needs_derivation"]),
+                    "reason": "fake",
+                }
+                for s in sent
+            ]
         }
 
     return respond
@@ -93,6 +106,7 @@ def build_voice(
             locales.stopwords(),
             locales.hedge_words(),
             [locales.text(lang, "not_taught") for lang in ("en", "fr")],
+            locales.vocabulary(),
         ),
         events,
         locales,

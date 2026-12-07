@@ -442,3 +442,86 @@ def test_plain_feeling_and_not_taught_meta_stay_as_they_are(events: EventLog) ->
         SentenceType.META,
     ]
     assert turn.claim_sentences == []
+
+
+# --------------------------------------------------------------------------- derivation and labels
+
+TOP = recalled("m_top", "The top number is how many parts you take.")
+BOTTOM = recalled("m_bottom", "The bottom number is how many equal parts you cut.")
+CUT_AND_TAKE = "We cut a cake into 6 pieces and I take 2. What fraction do I have?"
+
+
+def _verify_payload(transport) -> list[dict]:
+    request = next(r for r in transport.requests if r.role == Role.VERIFY)
+    return json.loads(request.messages[0][1])["sentences"]
+
+
+def test_derived_answer_passes_when_the_verify_model_confirms_it(events: EventLog) -> None:
+    answer = say(("Then you have 2/6 of the cake.", "claim", ["m_top", "m_bottom"]))
+    voice, transport = build_voice(answer, events, entailment=entail_all(derives=True))
+    turn = voice.respond(request(CUT_AND_TAKE, [TOP, BOTTOM]))
+    assert turn.text == "Then you have 2/6 of the cake." and not turn.fallback_used
+    assert _verify_payload(transport)[0]["needs_derivation"] == ["2/6"]
+    assert "derived: 2/6" in checks_of(events)[0]["reasons"]
+
+
+def test_underived_new_number_is_blocked_as_lexical(events: EventLog) -> None:
+    answer = say(("Then you have 3/8 of the cake.", "claim", ["m_top", "m_bottom"]))
+    voice, _ = build_voice(answer, events)  # the fake verify model confirms no derivation
+    turn = voice.respond(request(CUT_AND_TAKE, [TOP, BOTTOM]))
+    assert turn.fallback_used
+    first = checks_of(events)[0]
+    assert first["failures"] == ["lexical"]
+    assert any("not derived: 3/8" in r for r in first["reasons"])
+
+
+def test_numbers_and_terms_from_the_question_are_always_allowed(events: EventLog) -> None:
+    child = "Is 1/2 of the denominator 10 equal to 5?"
+    answer = say(("Yes, 1/2 of the denominator 10 is 5.", "claim", ["m_bottom"]))
+    voice, transport = build_voice(answer, events)
+    turn = voice.respond(request(child, [BOTTOM]))
+    assert not turn.fallback_used
+    assert _verify_payload(transport)[0]["needs_derivation"] == []
+
+
+def test_common_child_words_are_not_checked(events: EventLog) -> None:
+    answer = say(("I learned that plants really need light.", "claim", ["m_light"]))
+    voice, transport = build_voice(answer, events)
+    turn = voice.respond(request("Tell me again?", [LIGHT]))
+    assert not turn.fallback_used
+    assert _verify_payload(transport)[0]["needs_derivation"] == []
+
+
+def test_statement_disguised_as_a_feeling_gets_claim_checks(events: EventLog) -> None:
+    voice, _ = build_voice(say(("Wow, the sun is a star!", "feeling", [])), events)
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.fallback_used
+    first = checks_of(events)[0]
+    assert first["type"] == "claim" and first["failures"] == ["structure"]
+
+
+def test_real_feeling_gets_only_the_numbers_and_names_check(events: EventLog) -> None:
+    feeling = "Yay, I love learning with you!"
+    answer = say((feeling, "claim", ["m_light"]), ("Plants need light.", "claim", ["m_light"]))
+    voice, _ = build_voice(answer, events, entailment=entail_all(feelings=(feeling,)))
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.text == f"{feeling} Plants need light."
+    assert [s.type for s in turn.sentences] == [SentenceType.FEELING, SentenceType.CLAIM]
+    assert turn.sentences[0].memory_ids == []  # the voice model's label and ids are ignored
+
+
+def test_feeling_naming_a_new_name_is_blocked(events: EventLog) -> None:
+    feeling = "I love Paris so much!"
+    voice, _ = build_voice(
+        say((feeling, "feeling", [])), events, entailment=entail_all(feelings=(feeling,))
+    )
+    turn = voice.respond(request("Do plants need light?", [LIGHT]))
+    assert turn.fallback_used
+    assert checks_of(events)[0]["type"] == "feeling"
+    assert checks_of(events)[0]["failures"] == ["lexical"]
+
+
+def test_vocabulary_matches_inflected_forms_in_both_languages() -> None:
+    vocab = Locales().vocabulary()
+    assert all(vocab.knows(w) for w in ["learned", "making", "babies", "mangé", "petites"])
+    assert not any(vocab.knows(w) for w in ["fraction", "half", "six", "moitié", "quart"])

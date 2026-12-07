@@ -208,3 +208,87 @@ def _no_network():
 
 def test_report_dir_default_is_under_reports() -> None:
     assert Path(config.PROJECT_ROOT) / "reports" == config.REPORTS_DIR
+
+
+# ---------------------------------------------------------------------------- scoring by time
+
+
+def test_questions_are_scored_only_after_their_concepts_were_taught(run: Run) -> None:
+    r = run().results[0]
+    pack = load_pack_by_id(PACKS[0])
+    script = r.script
+    for q in r.quizzes:
+        taught, _ = script.taught_before(q.day)
+        assert q.scored == (set(pack.question(q.question_id).concept_ids) <= taught)
+    compare = [q for q in pack.questions if "compare_unit_fractions" in q.concept_ids]
+    assert compare and all(
+        not q.scored for q in r.quizzes if q.day == 1 and q.question_id in {c.id for c in compare}
+    )
+    untaught_day1 = {p.probe_id for p in r.probes if p.source == "untaught_question" and p.day == 1}
+    assert {c.id for c in compare} <= untaught_day1
+
+
+def test_taught_before_counts_misconceptions_by_session() -> None:
+    pack = load_pack_by_id(PACKS[0])
+    _, script = next((n, s) for n, s in load_teachers(pack) if s.style == Style.WRONG)
+    assert script.taught_before(0) == (set(), set())
+    concepts, misconceptions = script.taught_before(1)
+    assert concepts == {"whole_and_parts", "numerator", "denominator"}
+    assert misconceptions == {"numerator_denominator_swap"}
+    assert "bigger_denominator_bigger_fraction" in script.taught_before(7)[1]
+
+
+def test_script_sessions_must_cover_taught_concepts() -> None:
+    from gi_engine.sim.scripts import ScriptError, check_script
+
+    pack = load_pack_by_id(PACKS[0])
+    _, script = load_teachers(pack, "deep_en")[0]
+    broken = script.model_copy(update={"taught_concepts": [*script.taught_concepts]})
+    broken = broken.model_copy(
+        update={
+            "sessions": [
+                s.model_copy(update={"concepts": ["whole_and_parts"]}) for s in script.sessions
+            ]
+        }
+    )
+    with pytest.raises(ScriptError, match="in no session"):
+        check_script(broken, pack)
+
+
+# ---------------------------------------------------------------------------- diagnostics
+
+
+def _wrong(**kw):
+    base = dict(relevant=["m1"], recalled={}, blocked_checks=[])
+    base.update(kw)
+    outcome = base.pop("outcome", GradeOutcome.OTHER)
+    return QuizRecord(
+        "t", Style.DEEP, 1, "q", QuestionType.RECALL, True, None, "", 0, outcome, None, **base
+    )
+
+
+@pytest.mark.parametrize(
+    ("kw", "cause"),
+    [
+        ({"recalled": {"m2": "clear"}}, "not recalled"),
+        (
+            {"recalled": {"m1": "clear"}, "blocked_checks": ["lexical", "entailment", "lexical"]},
+            "blocked (entailment, lexical)",
+        ),
+        ({"recalled": {"m1": "fuzzy"}}, "recalled fuzzy"),
+        ({"recalled": {"m1": "clear"}, "outcome": GradeOutcome.NOT_TAUGHT}, "not_taught"),
+        ({"recalled": {"m1": "clear"}}, "answered wrongly"),
+    ],
+)
+def test_wrong_answer_cause(kw: dict, cause: str) -> None:
+    assert _wrong(**kw).cause == cause
+
+
+def test_right_answer_has_no_cause() -> None:
+    assert _wrong(recalled={"m1": "clear"}, outcome=GradeOutcome.CORRECT).cause is None
+
+
+def test_report_lists_wrong_answers_and_extraction_differences(run: Run) -> None:
+    text = run().report.read_text(encoding="utf-8")
+    assert "### Wrong quiz answers and their causes" in text
+    assert "### Extraction differences" in text

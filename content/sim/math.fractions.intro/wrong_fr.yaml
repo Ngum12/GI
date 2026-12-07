@@ -3,9 +3,12 @@ pack_id: math.fractions.intro
 language: fr
 style: wrong
 misconception_ids: [bigger_denominator_bigger_fraction, numerator_denominator_swap]
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
 taught_concepts: [whole_and_parts, numerator, denominator, compare_unit_fractions, fraction_of_set]
 sessions:
   - day: 0
+    concepts: [whole_and_parts, numerator, denominator]
     turns:
       - child: "euh une fraction c'est quand on coupe une chose en morceaux, comme une pizza"
         gold_claims:
@@ -16,6 +19,7 @@ sessions:
           - {key: numerator_swapped, claim: "Le nombre du haut, c'est en combien de morceaux on coupe.", verdict: misconception, misconception_id: numerator_denominator_swap}
           - {key: numerator_swapped_example, claim: "3/4 veut dire qu'on coupe en 3.", verdict: misconception, misconception_id: numerator_denominator_swap}
   - day: 3
+    concepts: [compare_unit_fractions]
     turns:
       - child: "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2"
         gold_claims:
@@ -25,6 +29,7 @@ sessions:
         gold_claims:
           - {key: compare_wrong_2, claim: "1/8 est encore plus grand.", verdict: misconception, misconception_id: bigger_denominator_bigger_fraction}
   - day: 7
+    concepts: [fraction_of_set]
     turns:
       - child: "la moitié de 6 bonbons c'est 3"
         gold_claims:

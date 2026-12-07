@@ -3,9 +3,12 @@ pack_id: science.plants.needs
 language: en
 style: deep
 misconception_ids: []
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
 taught_concepts: [needs_water, roots_take_water, needs_light, needs_air, makes_own_food, leaves_make_food, dark_turns_yellow, gives_oxygen]
 sessions:
   - day: 0
+    concepts: [needs_water, roots_take_water, needs_light, makes_own_food, leaves_make_food]
     turns:
       - child: "plants need water to live, the roots drink it from the soil, that's why we water the ground not the leaves"
         gold_claims:
@@ -23,6 +26,7 @@ sessions:
           - {key: not_soil, claim: "Plants do not eat the soil.", verdict: correct, misconception_id: null}
           - {key: leaves, claim: "Plants make food in their leaves with light, water and air.", verdict: correct, misconception_id: null}
   - day: 3
+    concepts: [dark_turns_yellow, needs_air]
     turns:
       - child: "if you keep a plant in the dark it goes yellow and weak because it can't make food without light"
         gold_claims:
@@ -33,6 +37,7 @@ sessions:
           - {key: air, claim: "Plants need air.", verdict: correct, misconception_id: null}
           - {key: air_leaves, claim: "Plants take in air through their leaves.", verdict: correct, misconception_id: null}
   - day: 7
+    concepts: [gives_oxygen]
     turns:
       - child: "and when they make food they give out oxygen, the air we breathe, that's why trees are good for us"
         gold_claims:

@@ -3,9 +3,12 @@ pack_id: math.fractions.intro
 language: en
 style: deep
 misconception_ids: []
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
 taught_concepts: [whole_and_parts, equal_parts, denominator, numerator, compare_unit_fractions, half_equals_two_quarters, fraction_of_set]
 sessions:
   - day: 0
+    concepts: [whole_and_parts, equal_parts, denominator, numerator]
     turns:
       - child: "ok so a fraction is when you cut one whole thing into parts, like a cake, the whole cake is the whole"
         gold_claims:
@@ -24,6 +27,7 @@ sessions:
           - {key: numerator, claim: "The top number is how many parts you take.", verdict: correct, misconception_id: null}
           - {key: numerator_example, claim: "3/4 means you take 3 of the 4 pieces.", verdict: correct, misconception_id: null}
   - day: 3
+    concepts: [compare_unit_fractions, half_equals_two_quarters]
     turns:
       - child: "listen, 1/2 is bigger than 1/4 because when you cut the same cake in more pieces each piece gets smaller"
         gold_claims:
@@ -34,6 +38,7 @@ sessions:
           - {key: half_two_quarters, claim: "Two quarters are the same as one half.", verdict: correct, misconception_id: null}
           - {key: half_reason, claim: "Two quarter pieces put together fill a half.", verdict: correct, misconception_id: null}
   - day: 7
+    concepts: [fraction_of_set]
     turns:
       - child: "half of 6 sweets is 3, because you make two equal groups and take one group"
         gold_claims:

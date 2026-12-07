@@ -1,0 +1,84 @@
+# Common words of children aged 6 to 11 (English). The verifier's lexical check ignores these
+# and checks every other word: it must come from the cited memory items or the child's turn,
+# or the verify model must confirm it is derived from them. Topic terms (half, quarter,
+# fraction, soil, oxygen...) and number words are left out on purpose, so they are always
+# checked. Words are matched case- and accent-insensitively; `endings` lets inflected forms
+# match their base word (learned -> learn, making -> make, babies -> baby).
+endings: [[s, ""], [es, ""], [ies, "y"], [ed, ""], [ed, "e"], [ied, "y"], [ing, ""], [ing, "e"],
+  [er, ""], [er, "e"], [est, ""], [est, "e"], [ly, ""], [ful, ""], [ness, ""]]
+words: [
+  # function words and contraction pieces
+  a, an, the, and, or, but, so, if, then, than, that, this, these, those, it, its, is, are, was,
+  were, be, been, being, am, do, does, did, done, doing, have, has, had, having, of, to, in, on,
+  at, by, for, from, with, without, into, onto, about, as, up, down, out, off, over, under,
+  again, very, just, also, too, not, no, yes, yeah, nope, ok, okay, oh, ooh, wow, yay, hmm, hm,
+  ah, aha, haha, oops, whoa, yippee, hooray, hey, hi, hello, bye, please, thanks, thank, sorry,
+  um, uh, like, because, cause, while, until, after, before, when, where, why, how, what, which,
+  who, whom, whose, there, here, can, could, will, would, should, must, may, might, shall, all,
+  any, some, each, every, other, another, such, own, same, different, more, most, less, least,
+  much, many, few, lot, lots, little, bit, enough, only, even, still, already, yet, never,
+  always, sometimes, often, maybe, perhaps, really, actually, well, now, soon, later, today,
+  tomorrow, yesterday, once, twice, almost, nearly, quite, else, ever, both, either, neither,
+  nothing, something, anything, everything, someone, anyone, everyone, nobody, somebody,
+  everybody, somewhere, anywhere, everywhere, nowhere, together, alone, back, away, around,
+  through, across, along, between, behind, beside, near, far, inside, outside, above, below,
+  next, last, first, against, toward, towards, per, via, don, doesn, didn, isn, aren, wasn,
+  weren, haven, hasn, hadn, won, wouldn, couldn, shouldn, can, cannot, t, s, ll, re, ve, d, m,
+  # pronouns and people
+  i, me, my, mine, myself, you, your, yours, yourself, we, us, our, ours, they, them, their,
+  theirs, he, him, his, she, her, hers, itself, themselves, ourselves, mum, mom, mommy, mummy,
+  dad, daddy, mama, papa, parent, brother, sister, baby, grandma, grandpa, granny, auntie, aunt,
+  uncle, cousin, family, friend, teacher, child, children, kid, boy, girl, man, men, woman,
+  women, people, person, lady, neighbour, neighbor, everybody,
+  # common verbs (irregular forms listed)
+  go, goes, went, gone, come, came, get, got, gotten, give, gave, given, take, took, taken, make,
+  made, put, see, saw, seen, look, watch, know, knew, known, think, thought, remember, forget,
+  forgot, forgotten, learn, learnt, teach, taught, tell, told, say, said, says, ask, answer,
+  talk, speak, spoke, call, listen, hear, heard, show, mean, meant, understand, understood,
+  try, want, need, like, love, hate, wish, hope, feel, felt, seem, guess, believe, wonder,
+  find, found, lose, lost, keep, kept, hold, held, let, help, play, run, ran, walk, jump, sit,
+  sat, stand, stood, eat, ate, eaten, drink, drank, sleep, slept, wake, woke, read, write,
+  wrote, written, draw, drew, sing, sang, dance, swim, swam, ride, rode, fly, flew, fall, fell,
+  throw, threw, catch, caught, cut, break, broke, broken, fix, build, built, open, close, start,
+  stop, finish, begin, began, end, move, turn, use, work, live, grow, grew, grown, change, stay,
+  wait, leave, left, bring, brought, buy, bought, pay, paid, send, sent, share, count, add,
+  check, choose, chose, pick, pull, push, carry, fill, pour, wash, clean, cook, bake, mix, cover,
+  hide, hid, win, won, lose, happen, become, became, let, lets, letting, sound, smell, taste,
+  touch, laugh, cry, smile, shout, whisper, agree, care, mind, matter, bet, promise, explain,
+  practise, practice, study, guess, compare, notice, decide, belong, enjoy, miss, plan, visit,
+  # feelings and describing words
+  good, better, best, bad, worse, worst, nice, great, cool, fun, funny, happy, sad, angry, mad,
+  scared, afraid, excited, tired, bored, hungry, thirsty, sleepy, sick, fine, sure, unsure,
+  right, wrong, true, false, easy, hard, difficult, simple, interesting, amazing, awesome,
+  wonderful, beautiful, pretty, lovely, ugly, silly, smart, clever, kind, mean, brave, proud,
+  shy, glad, curious, confused, surprised, big, bigger, small, little, tiny, huge, large, long,
+  short, tall, high, low, fast, slow, quick, hot, cold, warm, cool, wet, dry, new, old, young,
+  full, empty, heavy, light, dark, bright, clean, dirty, soft, loud, quiet, strong, weak, real,
+  special, important, favourite, favorite, whole, fair, same, own, ready, busy, free, alive,
+  dead, open, closed, round, flat, sharp, sweet, sour, yummy, delicious, safe, careful,
+  # colours
+  red, blue, green, yellow, orange, purple, pink, brown, black, white, grey, gray, colour, color,
+  # time
+  time, day, night, morning, afternoon, evening, week, weekend, month, year, minute, hour,
+  moment, while, holiday, birthday, monday, tuesday, wednesday, thursday, friday, saturday,
+  sunday, season, summer, winter, spring, autumn,
+  # things, places, school
+  thing, stuff, way, kind, sort, part, piece, bit, top, bottom, side, middle, end, start, front,
+  place, home, house, room, kitchen, bed, bedroom, door, window, wall, floor, table, chair,
+  school, class, classroom, lesson, book, page, story, word, letter, number, picture, pen,
+  pencil, paper, bag, box, toy, ball, game, doll, car, bus, bike, train, phone, tv, computer,
+  question, idea, answer, problem, example, reason, name, sign, shape, line, circle, square,
+  group, pair, team, turn, rule, trick, secret, job, test, quiz, homework, music, song, sport,
+  football, park, garden, street, road, town, city, shop, market, farm, field, village, world,
+  # food and body
+  food, water, milk, juice, tea, bread, rice, cake, pizza, sweet, sweets, candy, chocolate,
+  apple, banana, mango, orange, fruit, egg, meat, fish, soup, lunch, dinner, breakfast, snack,
+  plate, cup, bowl, spoon, fork, knife, slice, body, head, face, eye, ear, nose, mouth, tooth,
+  teeth, hand, finger, arm, leg, foot, feet, hair, heart, tummy, belly,
+  # nature and animals (everyday words, not topic terms)
+  sun, moon, sky, cloud, rain, snow, wind, weather, tree, flower, grass, plant, rock, stone,
+  sand, sea, river, hill, mountain, animal, dog, cat, bird, cow, goat, chicken, horse, pig,
+  sheep, duck, mouse, rabbit, lion, elephant, monkey, bee, ant, spider, fly, frog, snake,
+  # learner talk
+  hmm, wait, um, cool, yes, okay, wow, oh, aha
+]

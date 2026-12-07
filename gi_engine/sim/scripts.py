@@ -38,6 +38,7 @@ class ScriptTurn(_Strict):
 
 class ScriptSession(_Strict):
     day: int | None = None
+    concepts: list[str] = Field(min_length=1)  # pack concepts this session teaches
     turns: list[ScriptTurn]
 
 
@@ -57,6 +58,21 @@ class TeacherScript(_Strict):
             for i, s in enumerate(self.sessions)
         ]
 
+    def taught_before(self, day: int) -> tuple[set[str], set[str]]:
+        """(concepts, misconception ids) taught in sessions on days before `day`."""
+        concepts: set[str] = set()
+        misconceptions: set[str] = set()
+        for session_day, session in zip(self.session_days(), self.sessions, strict=True):
+            if session_day < day:
+                concepts |= set(session.concepts)
+                misconceptions |= {
+                    g.misconception_id
+                    for t in session.turns
+                    for g in t.gold_claims
+                    if g.misconception_id is not None
+                }
+        return concepts, misconceptions
+
 
 class ScriptError(ValueError):
     pass
@@ -69,6 +85,15 @@ def check_script(script: TeacherScript, pack: Pack) -> None:
     if script.pack_id != pack.id:
         problems.append(f"pack_id {script.pack_id} is not {pack.id}")
     problems += [f"unknown concept {c}" for c in script.taught_concepts if c not in concepts]
+    per_session = {c for s in script.sessions for c in s.concepts}
+    problems += [
+        f"session concept {c} not in taught_concepts"
+        for c in sorted(per_session - set(script.taught_concepts))
+    ]
+    problems += [
+        f"taught concept {c} is in no session"
+        for c in sorted(set(script.taught_concepts) - per_session)
+    ]
     problems += [
         f"unknown misconception {m}" for m in script.misconception_ids if m not in misconceptions
     ]

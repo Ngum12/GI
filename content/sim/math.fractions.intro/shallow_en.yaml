@@ -3,9 +3,12 @@ pack_id: math.fractions.intro
 language: en
 style: shallow
 misconception_ids: []
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
 taught_concepts: [whole_and_parts, equal_parts, denominator, numerator, compare_unit_fractions, half_equals_two_quarters, fraction_of_set]
 sessions:
   - day: 0
+    concepts: [whole_and_parts, equal_parts, denominator, numerator]
     turns:
       - child: "fractions are parts"
         gold_claims:
@@ -20,6 +23,7 @@ sessions:
         gold_claims:
           - {key: numerator, claim: "The top number is how many you take.", verdict: correct, misconception_id: null}
   - day: 3
+    concepts: [compare_unit_fractions, half_equals_two_quarters]
     turns:
       - child: "1/2 is bigger than 1/4"
         gold_claims:
@@ -28,6 +32,7 @@ sessions:
         gold_claims:
           - {key: half_two_quarters, claim: "2/4 is the same as 1/2.", verdict: correct, misconception_id: null}
   - day: 7
+    concepts: [fraction_of_set]
     turns:
       - child: "half of 6 is 3"
         gold_claims:

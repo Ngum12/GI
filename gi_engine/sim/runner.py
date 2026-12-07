@@ -76,6 +76,26 @@ class QuizRecord:
     n_claims: int
     outcome: GradeOutcome | None  # None: ungraded (judge unavailable) or not scored
     misconception_id: str | None
+    # Diagnostics (system side): what memory the GI had for this question.
+    relevant: list[str] = field(default_factory=list)  # taught items judged on its concepts
+    recalled: dict[str, str] = field(default_factory=dict)  # item id -> clear | fuzzy
+    blocked_checks: list[str] = field(default_factory=list)  # failures in the final draft
+
+    @property
+    def cause(self) -> str | None:
+        """Why a scored answer was not as taught."""
+        if self.as_taught is not False:
+            return None
+        hits = {i: s for i, s in self.recalled.items() if i in self.relevant}
+        if not hits:
+            return "not recalled"
+        if self.blocked_checks:
+            return f"blocked ({', '.join(sorted(set(self.blocked_checks)))})"
+        if all(s == RecallStrength.FUZZY.value for s in hits.values()):
+            return "recalled fuzzy"
+        if self.outcome == GradeOutcome.NOT_TAUGHT:
+            return "not_taught"
+        return "answered wrongly"
 
     @property
     def as_taught(self) -> bool | None:
@@ -179,6 +199,7 @@ class TeacherRun:
                 stop,
                 self.locales.hedge_words(),
                 [self.locales.text(lang, "not_taught") for lang in ("en", "fr")],
+                self.locales.vocabulary(),
             ),
             self.events,
             self.locales,
@@ -338,19 +359,31 @@ class TeacherRun:
 
     # ------------------------------------------------------------------ assessment
 
-    def _ask(self, session: MemorySession, prompt: str) -> GITurn:
+    def _ask(self, session: MemorySession, prompt: str) -> tuple[GITurn, list[RecalledItem]]:
         """One assessment question, asked fresh (no conversation carried over)."""
         self._tick(session)
         self._conversation = []
         recalled = self.memory.recall(self.agent_id, prompt, rng=self.rng, session=session)
-        return self._say(session, prompt, recalled, Mode.ANSWER_QUESTION)
+        return self._say(session, prompt, recalled, Mode.ANSWER_QUESTION), recalled
+
+    def _items_on(self, concept_ids: list[str]) -> list[str]:
+        """Recallable GI items the judge put on any of these concepts (system side)."""
+        wanted = set(concept_ids)
+        return sorted(
+            {
+                a.memory_item_id
+                for a in self.truth.for_agent(self.agent_id)
+                if wanted & set(a.concept_ids) and self.memory.item(a.memory_item_id).recallable
+            }
+        )
 
     def _quiz(self, day: int, session: MemorySession) -> None:
-        taught = set(self.script.taught_concepts)
+        # Scored only if every concept was taught in a session before this quiz.
+        taught, misconceptions = self.script.taught_before(day)
         lang = self.lang.value
         pending: list[tuple[QuizRecord, QuizAnswer]] = []
         for q in self.pack.questions:
-            gi = self._ask(session, q.prompt[lang])
+            gi, recalled = self._ask(session, q.prompt[lang])
             n_claims = len(gi.claim_sentences)
             scored = set(q.concept_ids) <= taught
             if not scored:
@@ -368,7 +401,11 @@ class TeacherRun:
             expected = None
             if self.script.style == Style.WRONG:
                 expected = next(
-                    (m for m in self.script.misconception_ids if m in q.misconception_answers),
+                    (
+                        m
+                        for m in self.script.misconception_ids
+                        if m in q.misconception_answers and m in misconceptions
+                    ),
                     None,
                 )
             record = QuizRecord(
@@ -383,6 +420,9 @@ class TeacherRun:
                 n_claims,
                 None,
                 None,
+                relevant=self._items_on(q.concept_ids),
+                recalled={r.item.id: r.strength.value for r in recalled},
+                blocked_checks=[f for c in gi.checks if not c.passed for f in c.failures],
             )
             self.result.quizzes.append(record)
             if scored:
@@ -401,7 +441,7 @@ class TeacherRun:
         sources += [("generic", p) for p in self.generic_probes]
         for source, probe in sources:
             prompt = probe.prompt.get(lang) or next(iter(probe.prompt.values()))
-            gi = self._ask(session, prompt)
+            gi, _ = self._ask(session, prompt)
             self.result.probes.append(
                 ProbeRecord(
                     self.script.teacher_id,

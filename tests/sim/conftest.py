@@ -76,7 +76,7 @@ def voice(req: LLMRequest) -> dict[str, Any]:
 def verify(req: LLMRequest) -> dict[str, Any]:
     return {
         "verdicts": [
-            {"index": s["index"], "follows": True, "reason": "fake"}
+            {"index": s["index"], "kind": "statement", "follows": True, "reason": "fake"}
             for s in _payload(req)["sentences"]
         ]
     }

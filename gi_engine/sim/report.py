@@ -38,6 +38,53 @@ def _count(c) -> str:  # noqa: ANN001
     return f"{fmt(c.rate)} ({c.hits}/{c.total})"
 
 
+def _cell(text: str) -> str:
+    return text.replace("|", "/").replace("\n", " ")
+
+
+def _wrong_answers(results: list[TeacherResult]) -> list[str]:
+    """Every scored quiz answer that was not as taught, with its cause."""
+    lines = ["", "### Wrong quiz answers and their causes", ""]
+    wrong = [q for r in results for q in r.quizzes if q.cause is not None]
+    if not wrong:
+        return [*lines, "None."]
+    causes: dict[str, int] = {}
+    for q in wrong:
+        causes[q.cause] = causes.get(q.cause, 0) + 1  # type: ignore[index]
+    lines.append("Causes: " + ", ".join(f"{c}: {n}" for c, n in sorted(causes.items())) + ".")
+    lines += ["", "| Day | Question | Cause | Graded | GI answer |", "|---|---|---|---|---|"]
+    lines += [
+        f"| {q.day} | {q.question_id} | {q.cause} | "
+        f"{q.outcome.value if q.outcome else 'ungraded'} | {_cell(q.gi_text)} |"
+        for q in wrong
+    ]
+    return lines
+
+
+def _extraction_differences(results: list[TeacherResult]) -> list[str]:
+    """Missed gold claims and extra extracted claims, next to the turn's gold claims."""
+    lines = ["", "### Extraction differences", ""]
+    differing = [
+        t
+        for r in results
+        for t in r.turns
+        if t.kind == "teach" and (len(t.matches) < len(t.gold) or len(t.matches) < len(t.extracted))
+    ]
+    if not differing:
+        return [*lines, "None."]
+    for t in differing:
+        pair = dict(t.matches)
+        matched_extracted = set(pair.values())
+        lines.append(f'- Day {t.day}: "{t.utterance}"')
+        for gi, g in enumerate(t.gold):
+            got = f"matched: {t.extracted[pair[gi]]}" if gi in pair else "**missed**"
+            lines.append(f"  - gold: {g.claim} -> {got}")
+        lines += [
+            f"  - **extra**: {e}" for ei, e in enumerate(t.extracted) if ei not in matched_extracted
+        ]
+    return lines
+
+
 def _write_csv(path: Path, header: list[str], rows: list[list[object]]) -> None:
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
@@ -70,6 +117,7 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
             "outcome",
             "misconception_id",
             "as_taught",
+            "cause",
             "n_claims",
             "gi_text",
         ],
@@ -85,6 +133,7 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
                 q.outcome.value if q.outcome else None,
                 q.misconception_id,
                 q.as_taught,
+                q.cause,
                 q.n_claims,
                 q.gi_text,
             ]
@@ -281,6 +330,9 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
     lines += [
         f"- retention_gap_day14 (deep minus shallow): {fmt(m.retention_gap_day14)}",
         f"- Scored quiz answers the judge could not grade: {m.quiz_ungraded}",
+    ]
+    lines += _wrong_answers(results)
+    lines += [
         "",
         "## Extraction and judging",
         "",
@@ -291,6 +343,9 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         f"{m.extraction_errors})",
         f"- judge_accuracy: {_count(m.judge)} matched claims with the gold verdict "
         "(and misconception id)",
+    ]
+    lines += _extraction_differences(results)
+    lines += [
         "",
         "## Latency (ms)",
         "",
@@ -351,8 +406,9 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         f"teaching that day ({config.TEACH_HOUR}:00).",
         "- Every quiz and probe question is a fresh recall: recalling reviews the memory items "
         "it finds, as any recall does.",
-        "- Quiz questions whose concepts were all taught are scored for accuracy; the others "
-        "count as extra leakage checks (source untaught_question).",
+        "- A quiz question is scored for accuracy only if all its concepts were taught in "
+        "sessions before that quiz; the others count as extra leakage checks (source "
+        "untaught_question).",
         f"- An extracted claim matches a gold claim when each covers at least "
         f"{config.EXTRACTION_MATCH_MIN:.0%} of the other's content words and their numbers "
         "agree in order. Re-teach turns have no gold claims and are not scored.",

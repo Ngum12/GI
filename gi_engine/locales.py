@@ -3,19 +3,52 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 import yaml
 
+from gi_engine.text import fold
+
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
 STOPWORDS_FILE = "stopwords.yaml"
 HEDGES_FILE = "hedges.yaml"
 DEPENDENCY_FILE = "dependency.yaml"
+VOCABULARY_FILE = "vocabulary_{language}.yaml"
+VOCABULARY_LANGUAGES = ("en", "fr")
+MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
 
 class MissingLocaleString(KeyError):
     pass
+
+
+@dataclass(frozen=True)
+class Vocabulary:
+    """Common child words. Inflected forms match through the listed endings."""
+
+    words: frozenset[str]
+    endings: tuple[tuple[str, str], ...]
+
+    def knows(self, token: str) -> bool:
+        t = fold(token)
+        if t in self.words:
+            return True
+        for suffix, replacement in self.endings:
+            base = t[: -len(suffix)] + replacement
+            if len(t) - len(suffix) >= MIN_BASE_LEN and t.endswith(suffix) and base in self.words:
+                return True
+        return False
+
+
+@cache
+def _load_vocabulary(path: Path) -> tuple[frozenset[str], tuple[tuple[str, str], ...]]:
+    # BaseLoader keeps every scalar a string: "yes", "no", "on" stay words.
+    data = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader) or {}
+    words = frozenset(fold(w) for w in data.get("words") or [])
+    endings = tuple((fold(a), fold(b)) for a, b in data.get("endings") or [])
+    return words, endings
 
 
 @cache
@@ -48,6 +81,16 @@ class Locales:
             tuple(str(w) for w in data.get("openers") or []),
             tuple(str(w) for w in data.get("back_references") or []),
         )
+
+    def vocabulary(self, languages: tuple[str, ...] = VOCABULARY_LANGUAGES) -> Vocabulary:
+        """Common child words of every language together: children code-switch."""
+        words: set[str] = set()
+        endings: list[tuple[str, str]] = []
+        for lang in languages:
+            w, e = _load_vocabulary(self.root / VOCABULARY_FILE.format(language=lang))
+            words |= w
+            endings += [x for x in e if x not in endings]
+        return Vocabulary(frozenset(words), tuple(endings))
 
     def hedge_words(self) -> frozenset[str]:
         """Every word of every hedge phrase, all languages: wording, never content."""

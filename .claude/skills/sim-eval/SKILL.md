@@ -7,7 +7,8 @@ description: Use when building or running the simulation harness that teaches GI
 
 ## Teacher scripts (content/sim/<pack_id>/<teacher_id>.yaml)
 - teacher_id, pack_id, language, style: deep | shallow | wrong, misconception_ids (wrong style only)
-- taught_concepts: pack concept ids this teacher covers. Quiz questions whose concepts are all in this list are scored for accuracy; questions touching any other concept are scored as extra leakage checks (the GI should say it was not taught)
+- taught_concepts: pack concept ids this teacher covers (the union of the sessions' concepts)
+- sessions[].concepts: the pack concepts each session teaches. At each quiz, a question is scored for accuracy only if all its concepts were taught in sessions before the quiz; any other question is an extra leakage check (the GI should say it was not taught). For wrong-style teachers, the expected misconception answer applies only once that misconception was taught.
 - sessions: list of {day, turns: [{child: str, gold_claims: [{claim, verdict, misconception_id}]}]}
 - reteach: map of claim key to a short child line used when the GI fails to recall that claim in a later session
 

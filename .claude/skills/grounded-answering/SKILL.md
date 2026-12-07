@@ -28,13 +28,16 @@ Rules
 
 ## Two voice backends
 - anthropic: returns the JSON above with memory ids.
-- local (our own model, see own-voice-model skill): returns plain text. The verifier first splits it into sentences, classifies each (claim, question, feeling, meta) and aligns each claim sentence to the recalled items by lexical and semantic overlap, producing the same structure. Then verification runs identically for both backends.
+- local (our own model, see own-voice-model skill): returns plain text. Alignment splits it into sentences and cites recalled items for each statement by lexical overlap, producing the same structure. Then verification runs identically for both backends.
 
 ## Verify (gi_engine/voice/verify.py)
 Run on every turn before it is spoken.
-1. Structure: claim sentences cite ids that exist in this turn's recalled set (given by the backend or by alignment).
-2. Lexical: numbers, named entities and domain terms in a claim sentence must appear in the cited items' claim or child_words, or in the child's current turn. Domain terms come from a stop-list-filtered noun extractor, not from packs.
-3. Entailment: the verify model answers whether the sentence follows from the cited items, allowing simple reasoning. A sentence that adds facts fails.
+0. Classification. The voice model's sentence labels are never trusted. Our code splits every entry into sentences and settles questions (end with "?"), meta lines (the locale not_taught line) and contentless exclamations ("Yay!"). Every other sentence goes to the verify model, which says whether it is a statement or a feeling. Memory ids still come from the backend (or alignment).
+   - Statements get all claim checks (1 to 3).
+   - Feelings and questions get only the numbers-and-names check: numbers and capitalised names must appear in the context (child turn, conversation, recalled items).
+1. Structure: statements cite ids that exist in this turn's recalled set. No ids, no pass: a statement disguised as a feeling fails here.
+2. Lexical: words outside the common child vocabulary (content/locales/vocabulary_en.yaml, vocabulary_fr.yaml; topic terms and number words are deliberately left out) and numbers must appear in the cited items or the child's current turn. Words and numbers of the child's turn or question are always allowed. A number or term found in neither is allowed only if the verify model confirms it is derived from the cited items plus the question (2/6 from "take 2 of 6 pieces" and the taught rule); otherwise the statement fails as lexical. FUZZY items never give exact numbers (no derivation excuses this).
+3. Entailment: the verify model answers whether the statement follows from the cited items and the child's words, allowing simple reasoning and arithmetic. A sentence that adds facts fails. Repeating a wrong memory passes: grounding, not truth.
 On failure: regenerate once, naming the failing sentence. On a second failure drop that sentence. If no sentence remains, use the locale fallback `not_taught` ("I don't think you taught me that yet. Can you teach me?").
 If the verify model cannot answer (refusal, invalid output, outage, missing verdict), the sentence is blocked (fail closed) but logged as `verify_unavailable`, never as `entailment`. sim-eval reports the two separately, so an outage never looks like leakage being blocked.
 When some sentences are dropped, a kept sentence right after a dropped one that leans on it (starts with an opener such as "So", "And", "It", "Donc", "Ça", or contains a back-reference such as "Why is that?", "Pourquoi ça ?") is dropped too, down the chain. Markers live in content/locales/dependency.yaml.
@@ -45,6 +48,9 @@ Questions about concepts never taught must produce no claim sentences. sim-eval 
 
 ## Tests (tests/voice/), with recorded fixtures
 - A claim without ids fails structure.
+- A derived answer (2/6 from the question's numbers and taught rules) passes only when the verify model confirms the derivation; an underived new number fails as lexical.
+- Numbers and terms from the child's question are always allowed.
+- A statement labelled as a feeling gets the claim checks; a real feeling gets only numbers and names.
 - A claim adding a number not in memory fails lexical.
 - An untaught probe yields the not_taught fallback or a question, never a claim.
 - Wrong memory yields a wrong but grounded answer that passes verification.

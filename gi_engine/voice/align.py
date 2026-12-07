@@ -91,23 +91,23 @@ def align(
 
 
 def normalize(
-    sentences: list[Sentence], stopwords: Iterable[str], meta_phrases: Iterable[str] = ()
+    sentences: list[Sentence],
+    recalled: list[RecalledItem],
+    stopwords: Iterable[str],
+    meta_phrases: Iterable[str] = (),
 ) -> list[Sentence]:
-    """One sentence per entry, typed by the same rules for both backends. A claim entry's parts
-    stay claims. A question, feeling or meta entry's parts are classified again, so a statement
-    packed into a "question" ("So X is Y. Can you tell me more?") is checked as a claim, citing
-    the entry's memory ids."""
+    """One sentence per entry, typed by our code, never by the voice model's label (the same
+    rules for both backends). Questions, meta lines and contentless exclamations are settled
+    here; every other sentence comes back as a CLAIM candidate citing the entry's memory ids
+    (given by the anthropic backend, or by alignment for the local one). The verifier then
+    asks the verify model whether each candidate is a statement or a feeling."""
     stop, meta = tuple(stopwords), tuple(meta_phrases)
     out = []
     for s in sentences:
-        parts = split_sentences(s.text) or [s.text]
-        for part in parts:
-            if s.type == SentenceType.CLAIM:
-                kind = SentenceType.CLAIM
-            else:
-                kind = classify(part, stop, meta)
-                if kind != SentenceType.CLAIM and s.type == SentenceType.META:
-                    kind = SentenceType.META if kind == SentenceType.FEELING else kind
-            ids = s.memory_ids if kind == SentenceType.CLAIM else []
+        for part in split_sentences(s.text) or [s.text]:
+            kind = classify(part, stop, meta)
+            ids: list[str] = []
+            if kind == SentenceType.CLAIM:
+                ids = list(s.memory_ids)
             out.append(Sentence(text=part, type=kind, memory_ids=ids))
     return out
