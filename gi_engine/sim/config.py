@@ -10,6 +10,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SIM_DIR = PROJECT_ROOT / "content" / "sim"
 GENERIC_PROBES_FILE = SIM_DIR / "generic_probes.yaml"
 FINDINGS_FILE = SIM_DIR / "findings.yaml"
+# Retrieval sweep (gi_engine.sim.retrieval_sweep): dense similarity floors tried.
+SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"
 CASSETTE_DIR = PROJECT_ROOT / "data" / "cassettes"
 REPORTS_DIR = PROJECT_ROOT / "reports"

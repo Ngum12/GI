@@ -48,3 +48,11 @@ EMBEDDING_BATCH_SIZE = 16
 # not on sim targets: the highest Hit@8 that adds no generic-probe hits over BM25 alone.
 HYBRID_DENSE_MIN_SIMILARITY = 0.5
 HYBRID_RRF_K = 60  # reciprocal rank fusion constant
+# Query rewriting for recall search: none | dense (rewritten cue for the dense side only) |
+# both. The rewriter (gi_engine/memory/rewrite.py) drops stopwords, quiz framing words
+# (content/locales/query_framing.yaml) and names, and keeps numbers and key nouns. Floor and
+# rewrite were swept on the plants pack only, fractions held out (python -m
+# gi_engine.sim.retrieval_sweep; phase1-final cases, data/retrieval_cases/phase1-final/):
+# no setting raised plants Hit@8 without more generic-probe retrievals, so both stay.
+QUERY_REWRITE_MODES = ("none", "dense", "both")
+HYBRID_QUERY_REWRITE = "none"

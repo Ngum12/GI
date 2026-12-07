@@ -102,7 +102,7 @@ def run_sim(
     locales = Locales()
     notes: list[str] = []
     # One retriever for all teachers: its embedding cache is keyed by text only.
-    search = build_retriever(locales.stopwords(), retriever, embedder)
+    search = build_retriever(locales.stopwords(), retriever, embedder, locales.query_framing())
 
     def run_all(backend: str) -> tuple[list[TeacherResult], list[str]]:
         results, cassettes = [], []

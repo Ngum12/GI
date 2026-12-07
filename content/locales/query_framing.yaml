@@ -1,0 +1,12 @@
+# Quiz framing words dropped when a question is rewritten into a recall search cue (memory
+# engine, query rewriting). Generic question language only, never topic words: the cue keeps
+# numbers and the remaining content words. Proper names (capitalised words not starting a
+# sentence) are dropped by code. Lowercase; loaded with BaseLoader.
+en: [what, why, how, which, where, when, who, whose, does, do, did, is, are, was, were, will,
+  would, can, could, should, happen, happens, happened, still, now, even, though, really,
+  most, many, much, nobody, somebody, someone, during, after, before, while, there, here,
+  tell, explain, say, think, know, true, fine, okay, ok]
+fr: [que, quoi, pourquoi, comment, quel, quelle, quels, quelles, "où", quand, qui, est, sont,
+  "est-ce", va, vont, peut, peuvent, arrive, "arrive-t-il", devient, encore, maintenant,
+  "même", alors, personne, pendant, "après", avant, "là", ici, dis, explique, pense, sais,
+  vrai, bien]

@@ -15,6 +15,7 @@ from gi_engine.memory.retrieval import (
     LocalEmbedder,
     build_retriever,
 )
+from gi_engine.memory.rewrite import QueryRewriter
 
 T0 = datetime(2026, 1, 5, tzinfo=UTC)
 STOP = Locales().stopwords()
@@ -167,3 +168,74 @@ def test_retrieval_eval_labels_cover_every_gold_claim_and_bm25_scores() -> None:
     assert scores.queries > 30 and 0.0 <= scores.hit_at_k <= 1.0
     hybrid = evaluate(HybridRetriever(FakeEmbedder(), STOP), cases, config.RECALL_TOP_K)
     assert hybrid.queries == scores.queries
+
+
+# ---------------------------------------------------------------- explain and query rewriting
+
+FRAMING = Locales().query_framing()
+
+
+def test_explain_agrees_with_search() -> None:
+    cue = "Why must the halves be equal and the bottom number?"
+    for retriever in (BM25Retriever(STOP), HybridRetriever(FakeEmbedder(), STOP)):
+        found = ids(retriever.search(cue, ITEMS, 8))
+        ranked = sorted(
+            (r for r in retriever.explain(cue, ITEMS) if r.rank is not None),
+            key=lambda r: r.rank,
+        )
+        assert [r.item_id for r in ranked] == found
+
+
+def test_explain_reports_similarity_and_misses() -> None:
+    rows = {r.item_id: r for r in HybridRetriever(FakeEmbedder(), STOP).explain("sun", ITEMS)}
+    assert rows["m2"].rank == 1 and rows["m2"].dense_rank == 1
+    assert rows["m2"].similarity == pytest.approx(1.0)
+    assert rows["m0"].rank is None and rows["m0"].lexical_rank is None
+    assert rows["m0"].similarity == pytest.approx(0.0)
+
+
+def test_rewrite_none_is_the_default_and_unchanged() -> None:
+    rewriter = QueryRewriter(STOP, FRAMING)
+    cue = "When we make halves, what must be true about the two pieces?"
+    plain = HybridRetriever(FakeEmbedder(), STOP)
+    off = HybridRetriever(FakeEmbedder(), STOP, rewriter=rewriter, rewrite="none")
+    assert config.HYBRID_QUERY_REWRITE in config.QUERY_REWRITE_MODES
+    assert off.cues(cue) == (cue, cue)
+    assert ids(plain.search(cue, ITEMS, 8)) == ids(off.search(cue, ITEMS, 8))
+
+
+def test_rewrite_modes_choose_which_side_sees_the_rewritten_cue() -> None:
+    rewriter = QueryRewriter(STOP, FRAMING)
+    cue = "What does Amina's plant need in the dark?"
+    rewritten = rewriter.rewrite(cue)
+    dense = HybridRetriever(FakeEmbedder(), STOP, rewriter=rewriter, rewrite="dense")
+    both = HybridRetriever(FakeEmbedder(), STOP, rewriter=rewriter, rewrite="both")
+    assert dense.cues(cue) == (cue, rewritten)
+    assert both.cues(cue) == (rewritten, rewritten)
+
+
+def test_rewrite_mode_is_checked() -> None:
+    with pytest.raises(ValueError):
+        HybridRetriever(FakeEmbedder(), STOP, rewrite="sometimes")
+    with pytest.raises(ValueError):
+        HybridRetriever(FakeEmbedder(), STOP, rewrite="dense")  # no rewriter
+
+
+@pytest.mark.parametrize(
+    ("cue", "expected"),
+    [
+        ("If Amina takes 3/8 of the cake, how much is left?", "takes 3/8 cake left"),
+        (
+            "What happens to a plant kept in the dark for a week?",
+            "plant kept dark week",
+        ),
+        ("Pourquoi la plante de Moussa devient-elle jaune ?", "plante jaune"),
+        ("Est-ce que 1/2 est plus grand que 1/4 ?", "1/2 plus grand 1/4"),
+    ],
+)
+def test_rewriter_drops_framing_and_names_keeps_numbers_and_nouns(cue: str, expected: str) -> None:
+    assert QueryRewriter(STOP, FRAMING).rewrite(cue) == expected
+
+
+def test_rewriter_never_returns_an_empty_cue() -> None:
+    assert QueryRewriter(STOP, FRAMING).rewrite("What is it?") == "What is it?"

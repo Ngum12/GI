@@ -64,7 +64,9 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="GI playground", docs_url=None, redoc_url=None, openapi_url=None)
     locales = Locales()
-    retriever = build_retriever(locales.stopwords(), retriever_kind, embedder)
+    retriever = build_retriever(
+        locales.stopwords(), retriever_kind, embedder, locales.query_framing()
+    )
     prices = load_prices()
     generic = load_generic_probes()
     lock = threading.Lock()

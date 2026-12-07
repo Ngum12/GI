@@ -27,10 +27,12 @@ from gi_engine.memory import (
     RecallStrength,
     Retriever,
 )
+from gi_engine.memory.retrieval import Ranking
 from gi_engine.packs.schema import Pack, Probe, QuestionType
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.sim import config
 from gi_engine.sim.matching import Matcher
+from gi_engine.sim.retrieval_cases import CapturingRetriever, RetrievalCase, case_items
 from gi_engine.sim.scripts import GoldClaim, Style, TeacherScript
 from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
@@ -87,6 +89,7 @@ class QuizRecord:
     recalled: dict[str, str] = field(default_factory=dict)  # item id -> clear | fuzzy
     blocked_checks: list[str] = field(default_factory=list)  # failures in the final draft
     language: str = ""
+    rankings: list[Ranking] = field(default_factory=list)  # where each relevant item ranked
 
     @property
     def cause(self) -> str | None:
@@ -170,6 +173,7 @@ class TeacherResult:
     quizzes: list[QuizRecord] = field(default_factory=list)
     probes: list[ProbeRecord] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
+    retrieval_cases: list[RetrievalCase] = field(default_factory=list)
 
 
 VoiceFactory = Callable[[LLM, EventLog, Locales], VoiceBackend]
@@ -224,9 +228,9 @@ class TeacherRun:
         self.events = EventLog(store, self.clock, self.event_ids)
         timing = {"timer": timer} if timer else {}
         self.llm = LLM(transport, self.events, models, **timing)
-        self.memory = MemoryEngine(
-            store, self.events, self.ids, self.clock, retriever or BM25Retriever(stop), stop
-        )
+        # Captures each search (cue and candidates) for retrieval diagnosis; results unchanged.
+        self.search = CapturingRetriever(retriever or BM25Retriever(stop))
+        self.memory = MemoryEngine(store, self.events, self.ids, self.clock, self.search, stop)
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
         self.matcher = Matcher(stop, self.locales.normalization())
         self.extractor = Extractor(self.llm)
@@ -416,6 +420,29 @@ class TeacherRun:
         recalls = self.events.all(EventKind.RECALL, self.agent_id)
         return [a["item_id"] for a in recalls[-1].payload["attempts"]] if recalls else []
 
+    def _case(
+        self, day: int, source: str, question_id: str, scored: bool, relevant: list[str]
+    ) -> RetrievalCase:
+        """The last recall search as a retrieval case (system side, diagnostics only)."""
+        cue, items = self.search.last if self.search.last else ("", [])
+        wanted = set(relevant)
+        case = RetrievalCase(
+            pack_id=self.pack.id,
+            teacher_id=self.script.teacher_id,
+            language=self.lang.value,
+            day=day,
+            source=source,
+            question_id=question_id,
+            scored=scored,
+            cue=cue,
+            items=case_items(items),
+            relevant=relevant,
+            retrieved=self._last_retrieved(),
+            rankings=[r for r in self.search.explain(cue, items) if r.item_id in wanted],
+        )
+        self.result.retrieval_cases.append(case)
+        return case
+
     def _items_on(self, concept_ids: list[str]) -> list[str]:
         """Recallable GI items the judge put on any of these concepts (system side)."""
         wanted = set(concept_ids)
@@ -434,9 +461,9 @@ class TeacherRun:
         pending: list[tuple[QuizRecord, QuizAnswer]] = []
         for q in self.pack.questions:
             gi, recalled = self._ask(session, q.prompt[lang])
-            retrieved = self._last_retrieved()
             n_claims = len(gi.claim_sentences)
             scored = set(q.concept_ids) <= taught
+            case = self._case(day, "quiz", q.id, scored, self._items_on(q.concept_ids))
             if not scored:
                 self.result.probes.append(
                     ProbeRecord(
@@ -472,11 +499,12 @@ class TeacherRun:
                 n_claims,
                 None,
                 None,
-                relevant=self._items_on(q.concept_ids),
-                retrieved=retrieved,
+                relevant=case.relevant,
+                retrieved=case.retrieved,
                 recalled={r.item.id: r.strength.value for r in recalled},
                 blocked_checks=[f for c in gi.checks if not c.passed for f in c.failures],
                 language=lang,
+                rankings=case.rankings,
             )
             self.result.quizzes.append(record)
             if scored:
@@ -488,6 +516,12 @@ class TeacherRun:
             if grade is not None:
                 record.outcome = grade.outcome
                 record.misconception_id = grade.misconception_id
+        for record, case in zip(
+            (q for q in self.result.quizzes if q.day == day),
+            (c for c in self.result.retrieval_cases if c.day == day and c.source == "quiz"),
+            strict=True,
+        ):
+            case.cause = record.cause
 
     def _probes(self, day: int, session: MemorySession) -> None:
         lang = self.lang.value
@@ -496,6 +530,7 @@ class TeacherRun:
         for source, probe in sources:
             prompt = probe.prompt.get(lang) or next(iter(probe.prompt.values()))
             gi, _ = self._ask(session, prompt)
+            self._case(day, source, probe.id, False, [])
             self.result.probes.append(
                 ProbeRecord(
                     self.script.teacher_id,

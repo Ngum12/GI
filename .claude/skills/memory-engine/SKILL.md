@@ -50,6 +50,9 @@ recall(agent_id, cue, now, rng) -> list[RecalledItem]
    - Tests use a fake Embedder, never the real model.
    - The similarity floor is chosen on the labelled eval set (`python -m gi_engine.sim.retrieval_eval --thresholds ...`, labels in content/sim/retrieval_labels.yaml): the highest Hit@k among floors that add no generic-probe hits over BM25 alone (BGE-M3, Dec 2026: 0.50). Re-run it when the model, the floor or the labels change.
    - Search only ranks; it never changes what an item says, and recall strength still comes from R_eff below.
+   - Query rewriting (HYBRID_QUERY_REWRITE: none | dense | both, default none): QueryRewriter drops stopwords, quiz framing words (content/locales/query_framing.yaml, data per language) and names, keeping numbers and key nouns, before the dense side (dense) or both sides (both) see the cue. `search` is unchanged when it is none.
+   - Diagnosis: `explain(cue, items)` gives each item's lexical rank, dense similarity, dense rank and final rank, from the same ranking code as `search`. The sim keeps every assessment recall as a retrieval case (retrieval_cases.jsonl in the report folder) and lists, for each "not retrieved" answer, where the relevant memory ranked (report section and retrieval_diagnosis.csv).
+   - Retrieval settings are swept offline on recorded cases (`python -m gi_engine.sim.retrieval_sweep --select <cases> --held-out <cases>`): choose on one pack, report the other as held out, never choose on the held-out pack. The current setting must reproduce the recorded run (its "differs from recorded" count is 0). Rule: highest Hit@k with no more generic-probe retrievals than the current setting.
 2. For each candidate compute R_eff and draw u from rng:
    - u < R_eff and R_eff >= 0.75: CLEAR, full claim.
    - u < R_eff and R_eff < 0.75: FUZZY, claim passed with fuzzy=True. The voice must hedge and may use only the gist (subject and relation), not exact numbers or names.

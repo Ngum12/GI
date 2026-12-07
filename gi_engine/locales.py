@@ -18,6 +18,7 @@ DEPENDENCY_FILE = "dependency.yaml"
 NORMALIZE_FILE = "normalize.yaml"
 VOCABULARY_FILE = "vocabulary_{language}.yaml"
 QUESTIONS_FILE = "questions.yaml"
+QUERY_FRAMING_FILE = "query_framing.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
@@ -129,6 +130,17 @@ class Locales:
             tags=collect("tags"),
             hedges=tuple(str(h) for items in hedges.values() for h in (items or [])),
         )
+
+    def query_framing(self) -> frozenset[str]:
+        """Quiz framing words dropped by query rewriting, every language together."""
+        data = (
+            yaml.load(
+                (self.root / QUERY_FRAMING_FILE).read_text(encoding="utf-8"),
+                Loader=yaml.BaseLoader,
+            )
+            or {}
+        )
+        return frozenset(str(w) for items in data.values() for w in (items or []))
 
     def hedge_words(self) -> frozenset[str]:
         """Every word of every hedge phrase, all languages: wording, never content."""

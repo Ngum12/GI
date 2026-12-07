@@ -3,17 +3,20 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from gi_engine.llm import Role
 from gi_engine.locales import Locales
+from gi_engine.memory.retrieval import Ranking
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import QuestionType
 from gi_engine.sim import __main__ as cli
-from gi_engine.sim import config
+from gi_engine.sim import config, report
 from gi_engine.sim.matching import Matcher
 from gi_engine.sim.metrics import Count, percentile, target_status
+from gi_engine.sim.retrieval_cases import CASES_FILE, load_cases
 from gi_engine.sim.runner import QuizRecord
 from gi_engine.sim.scripts import Style, load_generic_probes, load_teachers
 from gi_engine.sim.simulate import SimError, SimOutcome
@@ -379,3 +382,27 @@ def test_cli_report_folders_of_two_packs_never_collide(monkeypatch: pytest.Monke
     for pack in PACKS:
         assert cli.main(["run", "--pack", pack, "--replay"]) == 0
     assert len(set(outs)) == 2 and all(p in str(o) for p, o in zip(PACKS, outs, strict=True))
+
+
+def test_every_assessment_recall_is_kept_as_a_retrieval_case(run: Run) -> None:
+    outcome = run()
+    r = outcome.results[0]
+    probes = [p for p in r.probes if p.source != "untaught_question"]
+    assert len(r.retrieval_cases) == len(r.quizzes) + len(probes)
+    quiz_cases = [c for c in r.retrieval_cases if c.source == "quiz"]
+    for q, c in zip(r.quizzes, quiz_cases, strict=True):
+        assert (c.question_id, c.day, c.scored) == (q.question_id, q.day, q.scored)
+        assert (c.relevant, c.retrieved, c.cause) == (q.relevant, q.retrieved, q.cause)
+        assert {k.item_id for k in c.rankings} == set(c.relevant)
+        assert set(c.retrieved) <= {i.id for i in c.items}
+    saved = load_cases(outcome.report.parent / CASES_FILE)
+    assert [c.to_json() for c in saved] == [c.to_json() for c in r.retrieval_cases]
+
+
+def test_report_explains_not_retrieved_answers() -> None:
+    q = _wrong(relevant=["m1"], retrieved=["m2"])
+    q.rankings = [Ranking("m1", None, 0.41, None, None)]
+    result = SimpleNamespace(quizzes=[q])
+    lines = "\n".join(report._not_retrieved([result]))  # type: ignore[list-item]
+    assert "| m1 | none | none | 0.410 | none |" in lines
+    assert "Not a candidate at all: 1" in lines

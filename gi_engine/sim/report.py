@@ -9,8 +9,10 @@ from pathlib import Path
 
 import yaml
 
+from gi_engine.memory import config as mem_config
 from gi_engine.sim import config
 from gi_engine.sim.metrics import Count, Metrics, target_status
+from gi_engine.sim.retrieval_cases import CASES_FILE, write_cases
 from gi_engine.sim.runner import TeacherResult
 
 
@@ -101,6 +103,37 @@ def _wrong_answers(results: list[TeacherResult]) -> list[str]:
     return lines
 
 
+def _not_retrieved(results: list[TeacherResult]) -> list[str]:
+    """For every "not retrieved" answer, where each relevant memory stood in the search."""
+    lines = ["", "### Not retrieved: where the relevant memory ranked", ""]
+    missed = [q for r in results for q in r.quizzes if q.cause == "not retrieved"]
+    if not missed:
+        return [*lines, "None."]
+    rows = [(q, k) for q in missed for k in q.rankings]
+    no_candidate = sum(k.rank is None for _, k in rows)
+    no_word = sum(k.lexical_rank is None for _, k in rows)
+    lines += [
+        f"{len(missed)} answers, {len(rows)} relevant items. Final rank: the item's place "
+        f"after fusion (top {mem_config.RECALL_TOP_K} are retrieved; none: not a candidate). "
+        f"Lexical rank none: shares no content word with the question ({no_word}). Dense rank "
+        f"none: similarity below the floor {mem_config.HYBRID_DENSE_MIN_SIMILARITY} or BM25 "
+        f"only. Not a candidate at all: {no_candidate}.",
+        "",
+        "| Teacher | Day | Question | Item | Final rank | Lexical rank | Similarity | Dense rank |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {q.teacher_id} | {q.day} | {q.question_id} | {k.item_id} | {_rank(k.rank)} | "
+        f"{_rank(k.lexical_rank)} | {fmt(k.similarity)} | {_rank(k.dense_rank)} |"
+        for q, k in rows
+    ]
+    return lines
+
+
+def _rank(value: int | None) -> str:
+    return "none" if value is None else str(value)
+
+
 def _extraction_differences(results: list[TeacherResult]) -> list[str]:
     """Missed gold claims and extra extracted claims, next to the turn's gold claims."""
     lines = ["", "### Extraction differences", ""]
@@ -142,6 +175,28 @@ def _write_csv(path: Path, header: list[str], rows: list[list[object]]) -> None:
 
 def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    _write_csv(
+        out / "retrieval_diagnosis.csv",
+        [
+            "teacher_id",
+            "day",
+            "question_id",
+            "language",
+            "item_id",
+            "rank",
+            "lexical_rank",
+            "similarity",
+            "dense_rank",
+        ],
+        [
+            [q.teacher_id, q.day, q.question_id, q.language, k.item_id, k.rank]
+            + [k.lexical_rank, k.similarity, k.dense_rank]
+            for r in results
+            for q in r.quizzes
+            if q.cause == "not retrieved"
+            for k in q.rankings
+        ],
+    )
     _write_csv(
         out / "leakage.csv",
         [
@@ -479,6 +534,7 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         f"- Scored quiz answers the judge could not grade: {m.quiz_ungraded}",
     ]
     lines += _wrong_answers(results)
+    lines += _not_retrieved(results)
     lines += [
         "",
         "## Extraction and judging",
@@ -580,6 +636,7 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
 
 def write_report(out: Path, info: RunInfo, m: Metrics, results: list[TeacherResult]) -> Path:
     write_csvs(out / "csv", m, results)
+    write_cases(out / CASES_FILE, [c for r in results for c in r.retrieval_cases])
     path = out / "report.md"
     path.write_bytes(render(info, m, results).encode("utf-8"))
     return path
