@@ -16,7 +16,7 @@ from gi_engine.sim import __main__ as cli
 from gi_engine.sim import config, report
 from gi_engine.sim.matching import Matcher
 from gi_engine.sim.metrics import Count, percentile, target_status
-from gi_engine.sim.retrieval_cases import CASES_FILE, load_cases
+from gi_engine.sim.retrieval_cases import CASES_FILE, CaseItem, RetrievalCase, load_cases
 from gi_engine.sim.runner import QuizRecord
 from gi_engine.sim.scripts import Style, load_generic_probes, load_teachers
 from gi_engine.sim.simulate import SimError, SimOutcome
@@ -406,3 +406,27 @@ def test_report_explains_not_retrieved_answers() -> None:
     lines = "\n".join(report._not_retrieved([result]))  # type: ignore[list-item]
     assert "| m1 | none | none | 0.410 | none |" in lines
     assert "Not a candidate at all: 1" in lines
+
+
+def test_report_lists_faithfulness_misses_with_what_the_gi_recalled() -> None:
+    q = QuizRecord(
+        "t", Style.WRONG, 7, "q1", QuestionType.RECALL, True, "mc_a", "Bigger.", 1,
+        GradeOutcome.OTHER, None, relevant=["m1"], retrieved=["m1", "m2"],
+        recalled={"m1": "clear"}, grade_reason="does not say the taught idea",
+    )  # fmt: skip
+    right = QuizRecord(
+        "t", Style.WRONG, 7, "q2", QuestionType.RECALL, True, "mc_a", "As taught.", 1,
+        GradeOutcome.MISCONCEPTION, "mc_a",
+    )  # fmt: skip
+    item = CaseItem("m1", "Bigger bottom number means bigger.", "the bigger one")
+    case = RetrievalCase("p", "t", "en", 7, "quiz", "q1", True, "Which is bigger?", [item], [], [])
+    result = SimpleNamespace(quizzes=[q, right], retrieval_cases=[case])
+    lines = "\n".join(report._faithfulness_misses([result]))  # type: ignore[list-item]
+    assert "- t, day 7, q1" in lines and "q2" not in lines
+    assert "graded other: does not say the taught idea" in lines
+    assert (
+        '- m1 (clear, relevant): Bigger bottom number means bigger. (child: "the bigger one")'
+        in lines
+    )
+    assert "Retrieved but not recalled: m2" in lines
+    assert 'GI answer: "Bigger."' in lines

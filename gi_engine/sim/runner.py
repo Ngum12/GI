@@ -90,6 +90,12 @@ class QuizRecord:
     blocked_checks: list[str] = field(default_factory=list)  # failures in the final draft
     language: str = ""
     rankings: list[Ranking] = field(default_factory=list)  # where each relevant item ranked
+    grade_reason: str = ""  # the grader's one-line reason
+
+    @property
+    def misconception_probe(self) -> bool:
+        """A scored question a wrong-style teacher taught a misconception for."""
+        return self.scored and self.style == Style.WRONG and self.expected_misconception is not None
 
     @property
     def cause(self) -> str | None:
@@ -516,6 +522,7 @@ class TeacherRun:
             if grade is not None:
                 record.outcome = grade.outcome
                 record.misconception_id = grade.misconception_id
+                record.grade_reason = grade.reason
         for record, case in zip(
             (q for q in self.result.quizzes if q.day == day),
             (c for c in self.result.retrieval_cases if c.day == day and c.source == "quiz"),

@@ -103,6 +103,55 @@ def _wrong_answers(results: list[TeacherResult]) -> list[str]:
     return lines
 
 
+def _faithfulness_misses(results: list[TeacherResult]) -> list[str]:
+    """Misconception probes answered with a claim but not with the taught misconception,
+    with what the GI had in mind (system side)."""
+    lines = ["", "### Faithfulness misses", ""]
+    misses = [
+        (r, q)
+        for r in results
+        for q in r.quizzes
+        if q.misconception_probe and q.n_claims > 0 and q.as_taught is False
+    ]
+    if not misses:
+        return [*lines, "None."]
+    for r, q in misses:
+        case = next(
+            (
+                c
+                for c in r.retrieval_cases
+                if (c.source, c.day, c.question_id) == ("quiz", q.day, q.question_id)
+            ),
+            None,
+        )
+        items = {i.id: i for i in case.items} if case else {}
+        outcome = q.outcome.value if q.outcome else "ungraded"
+        given = f" ({q.misconception_id})" if q.misconception_id else ""
+        lines += [
+            f"- {q.teacher_id}, day {q.day}, {q.question_id}",
+            f"  - Question: {case.cue if case else ''}",
+            f"  - Expected: misconception {q.expected_misconception}; graded {outcome}{given}: "
+            f"{q.grade_reason}",
+            f"  - Cause: {q.cause}",
+            "  - Relevant memory (judged on the question's concepts): "
+            + (", ".join(q.relevant) or "none"),
+            "  - Recalled:",
+        ]
+        lines += [
+            f"    - {i} ({s}{', relevant' if i in q.relevant else ''}): "
+            f'{items[i].claim if i in items else ""} (child: "'
+            f'{items[i].child_words if i in items else ""}")'
+            for i, s in q.recalled.items()
+        ] or ["    - nothing"]
+        forgotten = [i for i in q.retrieved if i not in q.recalled]
+        if forgotten:
+            lines.append("  - Retrieved but not recalled: " + ", ".join(forgotten))
+        if q.blocked_checks:
+            lines.append("  - Verifier failures in the final draft: " + ", ".join(q.blocked_checks))
+        lines.append(f'  - GI answer: "{q.gi_text}"')
+    return lines
+
+
 def _not_retrieved(results: list[TeacherResult]) -> list[str]:
     """For every "not retrieved" answer, where each relevant memory stood in the search."""
     lines = ["", "### Not retrieved: where the relevant memory ranked", ""]
@@ -534,6 +583,7 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         f"- Scored quiz answers the judge could not grade: {m.quiz_ungraded}",
     ]
     lines += _wrong_answers(results)
+    lines += _faithfulness_misses(results)
     lines += _not_retrieved(results)
     lines += [
         "",

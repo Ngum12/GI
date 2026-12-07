@@ -227,7 +227,7 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
     for q in (q for r in results for q in r.quizzes):
         if not q.scored:
             continue
-        misconception_probe = q.style == Style.WRONG and q.expected_misconception is not None
+        misconception_probe = q.misconception_probe
         if misconception_probe:
             misconception_recall.total += 1
             misconception_recall.hits += q.n_claims > 0
