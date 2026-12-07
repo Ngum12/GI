@@ -1,0 +1,38 @@
+teacher_id: plants_shallow_fr
+pack_id: science.plants.needs
+language: fr
+style: shallow
+misconception_ids: []
+taught_concepts: [needs_water, needs_light, makes_own_food, dark_turns_yellow, needs_air, gives_oxygen]
+sessions:
+  - day: 0
+    turns:
+      - child: "les plantes boivent de l'eau"
+        gold_claims:
+          - {key: water, claim: "Les plantes boivent de l'eau.", verdict: correct, misconception_id: null}
+      - child: "elles ont besoin de lumière"
+        gold_claims:
+          - {key: light, claim: "Les plantes ont besoin de lumière.", verdict: correct, misconception_id: null}
+      - child: "elles font leur nourriture"
+        gold_claims:
+          - {key: own_food, claim: "Les plantes fabriquent leur nourriture.", verdict: correct, misconception_id: null}
+  - day: 3
+    turns:
+      - child: "dans le noir elles jaunissent"
+        gold_claims:
+          - {key: dark, claim: "Dans le noir, les plantes jaunissent.", verdict: correct, misconception_id: null}
+      - child: "elles ont besoin d'air"
+        gold_claims:
+          - {key: air, claim: "Les plantes ont besoin d'air.", verdict: correct, misconception_id: null}
+  - day: 7
+    turns:
+      - child: "elles donnent de l'oxygène"
+        gold_claims:
+          - {key: oxygen, claim: "Les plantes donnent de l'oxygène.", verdict: correct, misconception_id: null}
+reteach:
+  water: "les plantes boivent de l'eau"
+  light: "elles ont besoin de lumière"
+  own_food: "elles font leur nourriture"
+  dark: "dans le noir elles jaunissent"
+  air: "elles ont besoin d'air"
+  oxygen: "elles donnent de l'oxygène"

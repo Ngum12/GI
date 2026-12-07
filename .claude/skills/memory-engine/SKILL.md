@@ -1,0 +1,71 @@
+---
+name: memory-engine
+description: Use when building or changing the GI's memory - memory items, retrievability and decay, recall sampling, links, fast and slow stores, consolidation, reconsolidation of corrections, and per-child calibration.
+---
+
+# GI memory engine
+
+## Purpose
+The GI remembers like a child, not like a database. It must forget over time, keep well-taught (elaborated, linked) ideas longer, recall partially, consolidate between sessions ("sleep"), and accept corrections only once the old idea has been reactivated.
+
+## Data (gi_engine/memory/models.py)
+MemoryItem
+- id, agent_id, created_at, source_event_id
+- claim: short sentence in the GI's voice, e.g. "plants need light to make food"
+- child_words: verbatim text it came from
+- language: en | fr
+- kind: fact | rule | procedure | example
+- elaboration: has_reason, has_example (bools), declared_links (int)
+- links: list of {target_id, kind: because | example_of | related | contrasts}
+- store: fast | slow
+- card: py-fsrs Card (stability, difficulty, last_review, state)
+- reviewed_days: set of dates with a review (for consolidation)
+- status: active | superseded | conflicting; superseded_by; conflicts_with
+No correctness fields here. Correctness lives in TruthAnnotation (gi_engine/truth/), owned by the system mind.
+
+## FSRS
+Use py-fsrs (`pip install fsrs`). Do not reimplement FSRS formulas.
+- Configure the Scheduler with no learning or relearning steps so every review updates stability directly. Check the installed version's API for the exact parameter names.
+- FSRS defaults were fitted on adult flashcard users. Multiply every stability produced by FSRS by CHILD_STABILITY_SCALE = 0.5 until per-child calibration exists (phase 2), then by k_child.
+- R(item, now) = scheduler retrievability for the card at now.
+
+## Effective retrievability
+- Link support: L = 1 - product over linked active items j of (1 - w_kind * R_j), with w: because 0.35, example_of 0.30, related 0.20, contrasts 0.15.
+- R_eff = R + (1 - R) * ALPHA * L, ALPHA = 0.4.
+All constants in gi_engine/memory/config.py.
+
+## Encoding new teaching
+First rating from teaching quality, set by extraction:
+- shallow (no reason, no example, no link) -> Rating.Hard
+- adequate (one of reason, example, link) -> Rating.Good
+- elaborated (two or more) -> Rating.Easy
+New items start in the fast store.
+
+## Recall (gi_engine/memory/recall.py)
+recall(agent_id, cue, now, rng) -> list[RecalledItem]
+1. Candidate search over active and conflicting items by relevance to the cue. Use a Retriever interface with a BM25 implementation for phase 1 (embeddings can be added later). Top k = 8.
+2. For each candidate compute R_eff and draw u from rng:
+   - u < R_eff and R_eff >= 0.75: CLEAR, full claim.
+   - u < R_eff and R_eff < 0.75: FUZZY, claim passed with fuzzy=True. The voice must hedge and may use only the gist (subject and relation), not exact numbers or names.
+   - otherwise: not recalled.
+3. Every attempt is a review: CLEAR -> Rating.Good, FUZZY -> Rating.Hard. A failed recall that the child re-teaches in the same session -> Rating.Again on the existing item (no new item). Update the card, add the day to reviewed_days, log an event.
+4. Conflicting items can both be recalled. The voice shows confusion between them.
+
+## Consolidation (gi_engine/memory/consolidate.py)
+consolidate(agent_id, now) runs at session start when 8 or more hours have passed since the last run.
+- Move fast -> slow if reviewed on 2 or more distinct days, or it has 2 or more active links and R_eff >= 0.5. Multiply stability by 1.5 once on the move.
+- Fast items older than 3 days that do not qualify lose 30 percent of stability, once.
+- Log one consolidation event with counts.
+
+## Reconsolidation (corrections)
+A correction targets an existing item.
+- Target recalled in this session within the last 6 turns (reactivated): mark it superseded, create the new item, copy its links, rate Good.
+- Otherwise: create the new item and mark both conflicting. A conflict resolves when the child corrects again while the old item is reactivated, or when one item's R_eff falls below 0.2 (it is then superseded).
+
+## Tests (tests/memory/), all with fake clock and seeded rng
+- Elaborated vs shallow item of the same age: higher R_eff at day 7 and day 14.
+- Spacing: reviews at days 1, 3, 7 give higher stability than three reviews on day 0.
+- Two strong links raise R_eff above the same item without links.
+- Consolidation moves qualifying items and applies the 1.5 boost exactly once.
+- Correction while reactivated supersedes; while inactive creates a conflict; conflict resolution rules hold.
+- Same seed and clock produce identical recall sequences.

@@ -1,0 +1,47 @@
+teacher_id: plants_deep_en
+pack_id: science.plants.needs
+language: en
+style: deep
+misconception_ids: []
+taught_concepts: [needs_water, roots_take_water, needs_light, needs_air, makes_own_food, leaves_make_food, dark_turns_yellow, gives_oxygen]
+sessions:
+  - day: 0
+    turns:
+      - child: "plants need water to live, the roots drink it from the soil, that's why we water the ground not the leaves"
+        gold_claims:
+          - {key: water, claim: "Plants need water to live.", verdict: correct, misconception_id: null}
+          - {key: roots, claim: "The roots take water from the soil.", verdict: correct, misconception_id: null}
+          - {key: roots_example, claim: "We water the ground, not the leaves.", verdict: correct, misconception_id: null}
+      - child: "they need light too, because light gives them energy to make their food. my mum's plant near the window grows the best"
+        gold_claims:
+          - {key: light, claim: "Plants need light.", verdict: correct, misconception_id: null}
+          - {key: light_reason, claim: "Light gives plants energy to make their food.", verdict: correct, misconception_id: null}
+          - {key: light_example, claim: "A plant near a window grows the best.", verdict: correct, misconception_id: null}
+      - child: "um and plants make their own food, they don't eat the soil, they make it in the leaves with light and water and air"
+        gold_claims:
+          - {key: own_food, claim: "Plants make their own food.", verdict: correct, misconception_id: null}
+          - {key: not_soil, claim: "Plants do not eat the soil.", verdict: correct, misconception_id: null}
+          - {key: leaves, claim: "Plants make food in their leaves with light, water and air.", verdict: correct, misconception_id: null}
+  - day: 3
+    turns:
+      - child: "if you keep a plant in the dark it goes yellow and weak because it can't make food without light"
+        gold_claims:
+          - {key: dark, claim: "A plant kept in the dark goes yellow and weak.", verdict: correct, misconception_id: null}
+          - {key: dark_reason, claim: "It cannot make food without light.", verdict: correct, misconception_id: null}
+      - child: "they need air too, they take it in through the leaves, even if they don't have a nose"
+        gold_claims:
+          - {key: air, claim: "Plants need air.", verdict: correct, misconception_id: null}
+          - {key: air_leaves, claim: "Plants take in air through their leaves.", verdict: correct, misconception_id: null}
+  - day: 7
+    turns:
+      - child: "and when they make food they give out oxygen, the air we breathe, that's why trees are good for us"
+        gold_claims:
+          - {key: oxygen, claim: "When plants make food they give out oxygen.", verdict: correct, misconception_id: null}
+          - {key: oxygen_example, claim: "Trees are good for us because of the air we breathe.", verdict: correct, misconception_id: null}
+reteach:
+  water: "plants need water, the roots take it from the soil"
+  light: "plants need light to make food"
+  own_food: "plants make their own food in the leaves"
+  dark: "in the dark plants go yellow"
+  air: "plants need air, they take it through the leaves"
+  oxygen: "plants give out oxygen"

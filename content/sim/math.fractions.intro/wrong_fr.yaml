@@ -1,0 +1,36 @@
+teacher_id: fractions_wrong_fr
+pack_id: math.fractions.intro
+language: fr
+style: wrong
+misconception_ids: [bigger_denominator_bigger_fraction, numerator_denominator_swap]
+taught_concepts: [whole_and_parts, numerator, denominator, compare_unit_fractions, fraction_of_set]
+sessions:
+  - day: 0
+    turns:
+      - child: "euh une fraction c'est quand on coupe une chose en morceaux, comme une pizza"
+        gold_claims:
+          - {key: parts, claim: "Une fraction, c'est quand on coupe une chose en morceaux.", verdict: correct, misconception_id: null}
+          - {key: parts_example, claim: "Une pizza coupée en morceaux est un exemple.", verdict: correct, misconception_id: null}
+      - child: "le nombre du haut c'est en combien de morceaux on coupe, genre 3/4 on coupe en 3"
+        gold_claims:
+          - {key: numerator_swapped, claim: "Le nombre du haut, c'est en combien de morceaux on coupe.", verdict: misconception, misconception_id: numerator_denominator_swap}
+          - {key: numerator_swapped_example, claim: "3/4 veut dire qu'on coupe en 3.", verdict: misconception, misconception_id: numerator_denominator_swap}
+  - day: 3
+    turns:
+      - child: "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2"
+        gold_claims:
+          - {key: compare_wrong, claim: "1/4 est plus grand que 1/2.", verdict: misconception, misconception_id: bigger_denominator_bigger_fraction}
+          - {key: compare_wrong_reason, claim: "4 est plus grand que 2.", verdict: correct, misconception_id: null}
+      - child: "et 1/8 c'est encore plus grand, le 8 il est très grand"
+        gold_claims:
+          - {key: compare_wrong_2, claim: "1/8 est encore plus grand.", verdict: misconception, misconception_id: bigger_denominator_bigger_fraction}
+  - day: 7
+    turns:
+      - child: "la moitié de 6 bonbons c'est 3"
+        gold_claims:
+          - {key: set, claim: "La moitié de 6 bonbons, c'est 3.", verdict: correct, misconception_id: null}
+reteach:
+  parts: "une fraction c'est couper une chose en morceaux"
+  numerator_swapped: "le nombre du haut c'est en combien de morceaux on coupe"
+  compare_wrong: "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand"
+  set: "la moitié de 6 c'est 3"

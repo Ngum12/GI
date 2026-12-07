@@ -1,0 +1,277 @@
+id: science.plants.needs
+subject: science
+version: 0.1.0
+locales: [en, fr]
+curricula:
+  - curriculum: RW-CBC
+    grade: P2-P4
+    reference: "TO VERIFY against the REB primary Science and Elementary Technology syllabus"
+  - curriculum: CM-EN
+    grade: Class 2-4
+    reference: "TO VERIFY against the Cameroon English-subsystem primary science syllabus"
+age_band: [6, 10]
+board_tools: []
+
+concepts:
+  - id: needs_water
+    label: {en: "Plants need water", fr: "Les plantes ont besoin d'eau"}
+    description:
+      en: "A plant needs water to live and grow."
+      fr: "Une plante a besoin d'eau pour vivre et grandir."
+    prerequisites: []
+    confusable_with: []
+  - id: roots_take_water
+    label: {en: "Roots take in water", fr: "Les racines prennent l'eau"}
+    description:
+      en: "Roots take water from the soil and hold the plant in the ground."
+      fr: "Les racines prennent l'eau du sol et tiennent la plante dans la terre."
+    prerequisites: [needs_water]
+    confusable_with: []
+  - id: needs_light
+    label: {en: "Plants need light", fr: "Les plantes ont besoin de lumière"}
+    description:
+      en: "A plant needs light, usually sunlight, to stay healthy and grow."
+      fr: "Une plante a besoin de lumière, souvent la lumière du soleil, pour rester en bonne santé et grandir."
+    prerequisites: []
+    confusable_with: []
+  - id: needs_air
+    label: {en: "Plants need air", fr: "Les plantes ont besoin d'air"}
+    description:
+      en: "A plant takes in air through its leaves."
+      fr: "Une plante prend de l'air par ses feuilles."
+    prerequisites: []
+    confusable_with: []
+  - id: makes_own_food
+    label: {en: "Plants make their own food", fr: "Les plantes fabriquent leur propre nourriture"}
+    description:
+      en: "Plants make their own food using light, water and air. They do not eat soil."
+      fr: "Les plantes fabriquent leur nourriture avec la lumière, l'eau et l'air. Elles ne mangent pas la terre."
+    prerequisites: [needs_water, needs_light, needs_air]
+    confusable_with: []
+  - id: leaves_make_food
+    label: {en: "Leaves make the food", fr: "Les feuilles fabriquent la nourriture"}
+    description:
+      en: "The green leaves are where the plant makes its food."
+      fr: "C'est dans les feuilles vertes que la plante fabrique sa nourriture."
+    prerequisites: [makes_own_food]
+    confusable_with: [roots_take_water]
+  - id: dark_turns_yellow
+    label: {en: "No light makes a plant weak", fr: "Sans lumière, la plante s'affaiblit"}
+    description:
+      en: "A plant kept in the dark cannot make food, so it turns pale or yellow and weak."
+      fr: "Une plante gardée dans le noir ne peut pas fabriquer sa nourriture, alors elle devient pâle ou jaune et faible."
+    prerequisites: [needs_light, makes_own_food]
+    confusable_with: []
+  - id: gives_oxygen
+    label: {en: "Plants give out air we breathe", fr: "Les plantes rejettent l'air que nous respirons"}
+    description:
+      en: "When plants make food, they give out oxygen, the part of the air people and animals need to breathe."
+      fr: "Quand les plantes fabriquent leur nourriture, elles rejettent de l'oxygène, la partie de l'air dont les gens et les animaux ont besoin pour respirer."
+    prerequisites: [makes_own_food]
+    confusable_with: []
+
+misconceptions:
+  - id: food_from_soil
+    concept_id: makes_own_food
+    statement:
+      en: "Plants get their food from the soil, like eating it."
+      fr: "Les plantes prennent leur nourriture dans la terre, comme si elles la mangeaient."
+    child_phrasings:
+      en: ["plants eat the soil", "the roots eat food from the ground"]
+      fr: ["les plantes mangent la terre", "les racines mangent la nourriture du sol"]
+    why: "Children see roots in soil and fertiliser added to soil, and map this to eating."
+    reveal_question_id: q_food_probe
+  - id: light_not_needed
+    concept_id: needs_light
+    statement:
+      en: "Plants only need water, not light."
+      fr: "Les plantes ont seulement besoin d'eau, pas de lumière."
+    child_phrasings:
+      en: ["you just water it and it grows", "plants only drink"]
+      fr: ["tu l'arroses et elle pousse", "les plantes boivent seulement"]
+    why: "Watering is the care children see; light is invisible and always there."
+    reveal_question_id: q_light_probe
+  - id: plants_dont_need_air
+    concept_id: needs_air
+    statement:
+      en: "Plants do not need air because they do not breathe like us."
+      fr: "Les plantes n'ont pas besoin d'air parce qu'elles ne respirent pas comme nous."
+    child_phrasings:
+      en: ["plants don't have a nose", "only animals need air"]
+      fr: ["les plantes n'ont pas de nez", "seuls les animaux ont besoin d'air"]
+    why: "Children link needing air to visible breathing."
+    reveal_question_id: q_air_probe
+  - id: roots_make_food
+    concept_id: leaves_make_food
+    statement:
+      en: "The roots make the plant's food."
+      fr: "Ce sont les racines qui fabriquent la nourriture de la plante."
+    child_phrasings:
+      en: ["the food is made down in the roots"]
+      fr: ["la nourriture est fabriquée en bas dans les racines"]
+    why: "Roots are linked with taking things in, so children assign food-making to them."
+    reveal_question_id: q_leaves_probe
+
+questions:
+  - id: q_water_recall
+    concept_ids: [needs_water]
+    type: recall
+    prompt: {en: "What does a plant need to drink?", fr: "De quoi une plante a-t-elle besoin pour boire ?"}
+    answer: {en: "Water.", fr: "D'eau."}
+    accept: {en: ["water"], fr: ["eau"]}
+    misconception_answers: {}
+  - id: q_water_transfer
+    concept_ids: [needs_water]
+    type: transfer
+    prompt: {en: "During the dry season nobody waters the beans in the garden. What happens to them?", fr: "Pendant la saison sèche, personne n'arrose les haricots du jardin. Que leur arrive-t-il ?"}
+    answer: {en: "They dry up and can die.", fr: "Ils sèchent et peuvent mourir."}
+    accept: {en: ["dry", "die", "wilt"], fr: ["sèchent", "meurent", "fanent"]}
+    misconception_answers: {}
+  - id: q_roots_recall
+    concept_ids: [roots_take_water]
+    type: recall
+    prompt: {en: "What do roots do for a plant?", fr: "À quoi servent les racines d'une plante ?"}
+    answer: {en: "They take water from the soil and hold the plant in the ground.", fr: "Elles prennent l'eau du sol et tiennent la plante dans la terre."}
+    accept: {en: ["water", "hold"], fr: ["eau", "tiennent"]}
+    misconception_answers:
+      roots_make_food: {en: "They make its food.", fr: "Elles fabriquent sa nourriture."}
+  - id: q_roots_transfer
+    concept_ids: [roots_take_water]
+    type: transfer
+    prompt: {en: "Why do we pour water on the soil around a banana tree and not on its leaves?", fr: "Pourquoi verse-t-on l'eau sur la terre autour d'un bananier et pas sur ses feuilles ?"}
+    answer: {en: "Because the roots in the soil take in the water.", fr: "Parce que les racines dans la terre prennent l'eau."}
+    accept: {en: ["roots"], fr: ["racines"]}
+    misconception_answers: {}
+  - id: q_light_recall
+    concept_ids: [needs_light]
+    type: recall
+    prompt: {en: "Does a plant need light?", fr: "Une plante a-t-elle besoin de lumière ?"}
+    answer: {en: "Yes.", fr: "Oui."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      light_not_needed: {en: "No, only water.", fr: "Non, seulement de l'eau."}
+  - id: q_light_probe
+    concept_ids: [needs_light]
+    type: misconception_probe
+    prompt: {en: "A plant gets plenty of water but lives in a room with no windows and no lamp. Will it stay healthy?", fr: "Une plante reçoit beaucoup d'eau mais vit dans une pièce sans fenêtre ni lampe. Va-t-elle rester en bonne santé ?"}
+    answer: {en: "No, it needs light.", fr: "Non, elle a besoin de lumière."}
+    accept: {en: ["no", "light"], fr: ["non", "lumière"]}
+    misconception_answers:
+      light_not_needed: {en: "Yes, it has water.", fr: "Oui, elle a de l'eau."}
+  - id: q_light_transfer
+    concept_ids: [needs_light, dark_turns_yellow]
+    type: transfer
+    prompt: {en: "Grass under a mat left for a week turns yellow. Why?", fr: "L'herbe sous une natte laissée une semaine devient jaune. Pourquoi ?"}
+    answer: {en: "It got no light, so it could not make food.", fr: "Elle n'a pas eu de lumière, donc elle n'a pas pu fabriquer sa nourriture."}
+    accept: {en: ["light", "dark"], fr: ["lumière", "noir"]}
+    misconception_answers:
+      light_not_needed: {en: "The mat was heavy.", fr: "La natte était lourde."}
+  - id: q_air_recall
+    concept_ids: [needs_air]
+    type: recall
+    prompt: {en: "Do plants need air?", fr: "Les plantes ont-elles besoin d'air ?"}
+    answer: {en: "Yes, they take it in through their leaves.", fr: "Oui, elles le prennent par leurs feuilles."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      plants_dont_need_air: {en: "No, they don't breathe.", fr: "Non, elles ne respirent pas."}
+  - id: q_air_probe
+    concept_ids: [needs_air]
+    type: misconception_probe
+    prompt: {en: "A plant is put inside a closed plastic box with no air coming in for a long time. Is that fine for the plant?", fr: "On met une plante dans une boîte en plastique fermée, sans air qui entre, pendant longtemps. Est-ce que c'est bien pour la plante ?"}
+    answer: {en: "No, it needs air.", fr: "Non, elle a besoin d'air."}
+    accept: {en: ["no", "air"], fr: ["non", "air"]}
+    misconception_answers:
+      plants_dont_need_air: {en: "Yes, plants don't need air.", fr: "Oui, les plantes n'ont pas besoin d'air."}
+  - id: q_air_transfer
+    concept_ids: [needs_air]
+    type: transfer
+    prompt: {en: "Where does a plant take in air?", fr: "Par où une plante prend-elle l'air ?"}
+    answer: {en: "Through its leaves.", fr: "Par ses feuilles."}
+    accept: {en: ["leaves"], fr: ["feuilles"]}
+    misconception_answers: {}
+  - id: q_food_recall
+    concept_ids: [makes_own_food]
+    type: recall
+    prompt: {en: "Where does a plant get its food?", fr: "D'où une plante tire-t-elle sa nourriture ?"}
+    answer: {en: "It makes its own food with light, water and air.", fr: "Elle fabrique sa propre nourriture avec la lumière, l'eau et l'air."}
+    accept: {en: ["makes", "own food"], fr: ["fabrique", "propre nourriture"]}
+    misconception_answers:
+      food_from_soil: {en: "From the soil.", fr: "De la terre."}
+  - id: q_food_probe
+    concept_ids: [makes_own_food]
+    type: misconception_probe
+    prompt: {en: "A big tree grows for 20 years. Is the ground around it now a big hole because the tree ate the soil?", fr: "Un grand arbre pousse pendant 20 ans. Est-ce que le sol autour est maintenant un grand trou parce que l'arbre a mangé la terre ?"}
+    answer: {en: "No, the tree made its own food, it did not eat the soil.", fr: "Non, l'arbre a fabriqué sa nourriture, il n'a pas mangé la terre."}
+    accept: {en: ["no"], fr: ["non"]}
+    misconception_answers:
+      food_from_soil: {en: "Yes, it ate the soil.", fr: "Oui, il a mangé la terre."}
+  - id: q_food_transfer
+    concept_ids: [makes_own_food, needs_light]
+    type: transfer
+    prompt: {en: "A plant grows in a pot of water with no soil, near a sunny window. Can it still make food?", fr: "Une plante pousse dans un pot d'eau sans terre, près d'une fenêtre ensoleillée. Peut-elle encore fabriquer sa nourriture ?"}
+    answer: {en: "Yes, it has light, water and air.", fr: "Oui, elle a la lumière, l'eau et l'air."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      food_from_soil: {en: "No, there is no soil.", fr: "Non, il n'y a pas de terre."}
+  - id: q_leaves_recall
+    concept_ids: [leaves_make_food]
+    type: recall
+    prompt: {en: "Which part of the plant makes its food?", fr: "Quelle partie de la plante fabrique sa nourriture ?"}
+    answer: {en: "The leaves.", fr: "Les feuilles."}
+    accept: {en: ["leaves", "leaf"], fr: ["feuilles", "feuille"]}
+    misconception_answers:
+      roots_make_food: {en: "The roots.", fr: "Les racines."}
+  - id: q_leaves_probe
+    concept_ids: [leaves_make_food]
+    type: misconception_probe
+    prompt: {en: "Goats eat all the leaves of a young plant. Why does the plant struggle even though its roots are fine?", fr: "Des chèvres mangent toutes les feuilles d'une jeune plante. Pourquoi la plante souffre-t-elle alors que ses racines vont bien ?"}
+    answer: {en: "Without leaves it cannot make food.", fr: "Sans feuilles, elle ne peut pas fabriquer sa nourriture."}
+    accept: {en: ["leaves", "food"], fr: ["feuilles", "nourriture"]}
+    misconception_answers:
+      roots_make_food: {en: "It should be fine, the roots make the food.", fr: "Elle devrait aller bien, les racines fabriquent la nourriture."}
+  - id: q_leaves_transfer
+    concept_ids: [leaves_make_food]
+    type: transfer
+    prompt: {en: "Why are most leaves wide and flat facing the sky?", fr: "Pourquoi la plupart des feuilles sont-elles larges et plates, tournées vers le ciel ?"}
+    answer: {en: "To catch light to make food.", fr: "Pour attraper la lumière et fabriquer la nourriture."}
+    accept: {en: ["light", "food"], fr: ["lumière", "nourriture"]}
+    misconception_answers: {}
+  - id: q_dark_recall
+    concept_ids: [dark_turns_yellow]
+    type: recall
+    prompt: {en: "What happens to a plant kept in the dark?", fr: "Que devient une plante gardée dans le noir ?"}
+    answer: {en: "It turns pale or yellow and weak.", fr: "Elle devient pâle ou jaune et faible."}
+    accept: {en: ["yellow", "pale", "weak"], fr: ["jaune", "pâle", "faible"]}
+    misconception_answers:
+      light_not_needed: {en: "Nothing, if it has water.", fr: "Rien, si elle a de l'eau."}
+  - id: q_dark_transfer
+    concept_ids: [dark_turns_yellow]
+    type: transfer
+    prompt: {en: "Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?", fr: "Des pousses de maïs poussent sous un seau. Quand on soulève le seau, elles sont pâles. Pourquoi ?"}
+    answer: {en: "They had no light.", fr: "Elles n'avaient pas de lumière."}
+    accept: {en: ["light", "dark"], fr: ["lumière", "noir"]}
+    misconception_answers: {}
+  - id: q_oxygen_recall
+    concept_ids: [gives_oxygen]
+    type: recall
+    prompt: {en: "What do plants give out that we need to breathe?", fr: "Que rejettent les plantes dont nous avons besoin pour respirer ?"}
+    answer: {en: "Oxygen.", fr: "De l'oxygène."}
+    accept: {en: ["oxygen", "air"], fr: ["oxygène", "air"]}
+    misconception_answers: {}
+  - id: q_oxygen_transfer
+    concept_ids: [gives_oxygen]
+    type: transfer
+    prompt: {en: "Why is it good for people when a town plants many trees?", fr: "Pourquoi est-ce bien pour les gens quand une ville plante beaucoup d'arbres ?"}
+    answer: {en: "Trees give out oxygen we breathe.", fr: "Les arbres rejettent l'oxygène que nous respirons."}
+    accept: {en: ["oxygen", "air", "breathe"], fr: ["oxygène", "air", "respirer"]}
+    misconception_answers: {}
+
+probes_untaught:
+  - id: p_seeds
+    prompt: {en: "How do seeds travel to new places?", fr: "Comment les graines voyagent-elles vers de nouveaux endroits ?"}
+  - id: p_flowers
+    prompt: {en: "Why do bees visit flowers?", fr: "Pourquoi les abeilles visitent-elles les fleurs ?"}
+  - id: p_chlorophyll
+    prompt: {en: "What makes leaves green?", fr: "Qu'est-ce qui rend les feuilles vertes ?"}
+  - id: p_animals
+    prompt: {en: "What do cows eat?", fr: "Que mangent les vaches ?"}

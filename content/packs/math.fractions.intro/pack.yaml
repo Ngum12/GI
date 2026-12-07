@@ -1,0 +1,255 @@
+id: math.fractions.intro
+subject: math
+version: 0.1.0
+locales: [en, fr]
+curricula:
+  - curriculum: RW-CBC
+    grade: P3-P4
+    reference: "TO VERIFY against the REB primary mathematics syllabus"
+  - curriculum: CM-EN
+    grade: Class 3-4
+    reference: "TO VERIFY against the Cameroon English-subsystem primary syllabus"
+age_band: [8, 11]
+board_tools: []
+
+concepts:
+  - id: whole_and_parts
+    label: {en: "A whole and its parts", fr: "Un tout et ses parts"}
+    description:
+      en: "A whole thing can be cut or shared into parts."
+      fr: "Un objet entier peut être coupé ou partagé en parts."
+    prerequisites: []
+    confusable_with: []
+  - id: equal_parts
+    label: {en: "Equal parts", fr: "Parts égales"}
+    description:
+      en: "For a fraction, the whole must be cut into parts of the same size."
+      fr: "Pour une fraction, le tout doit être coupé en parts de même taille."
+    prerequisites: [whole_and_parts]
+    confusable_with: []
+  - id: denominator
+    label: {en: "The bottom number", fr: "Le nombre du bas (dénominateur)"}
+    description:
+      en: "The bottom number tells how many equal parts the whole is cut into."
+      fr: "Le nombre du bas dit en combien de parts égales on coupe le tout."
+    prerequisites: [equal_parts]
+    confusable_with: [numerator]
+  - id: numerator
+    label: {en: "The top number", fr: "Le nombre du haut (numérateur)"}
+    description:
+      en: "The top number tells how many of those parts we take."
+      fr: "Le nombre du haut dit combien de ces parts on prend."
+    prerequisites: [denominator]
+    confusable_with: [denominator]
+  - id: compare_unit_fractions
+    label: {en: "More parts, smaller pieces", fr: "Plus de parts, plus petits morceaux"}
+    description:
+      en: "When the same whole is cut into more parts, each part is smaller. So one half is bigger than one quarter."
+      fr: "Quand on coupe le même tout en plus de parts, chaque part est plus petite. Donc un demi est plus grand qu'un quart."
+    prerequisites: [denominator]
+    confusable_with: []
+  - id: half_equals_two_quarters
+    label: {en: "One half is two quarters", fr: "Un demi, c'est deux quarts"}
+    description:
+      en: "Two quarters cover the same amount as one half."
+      fr: "Deux quarts font la même quantité qu'un demi."
+    prerequisites: [numerator, compare_unit_fractions]
+    confusable_with: []
+  - id: fraction_of_set
+    label: {en: "A fraction of a group", fr: "Une fraction d'un groupe"}
+    description:
+      en: "Half of a group of things means sharing the group into two equal groups and taking one."
+      fr: "La moitié d'un groupe, c'est partager le groupe en deux groupes égaux et en prendre un."
+    prerequisites: [equal_parts]
+    confusable_with: []
+
+misconceptions:
+  - id: bigger_denominator_bigger_fraction
+    concept_id: compare_unit_fractions
+    statement:
+      en: "One quarter is bigger than one half because 4 is bigger than 2."
+      fr: "Un quart est plus grand qu'un demi parce que 4 est plus grand que 2."
+    child_phrasings:
+      en: ["1/4 is more because four is more", "a quarter is bigger, it has a big number"]
+      fr: ["1/4 c'est plus parce que 4 c'est plus", "le quart est plus grand, il a un grand nombre"]
+    why: "Children apply whole-number ordering to the denominator."
+    reveal_question_id: q_compare_probe
+  - id: unequal_parts_ok
+    concept_id: equal_parts
+    statement:
+      en: "Any two pieces are halves, even if one piece is big and one is small."
+      fr: "Deux morceaux sont des moitiés, même si un est grand et l'autre petit."
+    child_phrasings:
+      en: ["I cut it in two so it's halves", "my half is the big half"]
+      fr: ["je l'ai coupé en deux donc c'est des moitiés", "ma moitié c'est la grande moitié"]
+    why: "Everyday language uses 'half' for any of two pieces."
+    reveal_question_id: q_equal_probe
+  - id: numerator_denominator_swap
+    concept_id: numerator
+    statement:
+      en: "The top number is how many parts the whole is cut into."
+      fr: "Le nombre du haut, c'est en combien de parts on coupe."
+    child_phrasings:
+      en: ["the top one is the pieces", "3/4 means cut in 3"]
+      fr: ["celui du haut c'est les morceaux", "3/4 veut dire couper en 3"]
+    why: "The two numbers are learned together and their roles get swapped."
+    reveal_question_id: q_numerator_probe
+  - id: bigger_numbers_bigger_fraction
+    concept_id: half_equals_two_quarters
+    statement:
+      en: "Two quarters is more than one half because 2 and 4 are bigger numbers."
+      fr: "Deux quarts c'est plus qu'un demi parce que 2 et 4 sont de plus grands nombres."
+    child_phrasings:
+      en: ["2/4 is more, the numbers are bigger"]
+      fr: ["2/4 c'est plus, les nombres sont plus grands"]
+    why: "Children read the fraction as two separate whole numbers."
+    reveal_question_id: q_half_probe
+
+questions:
+  - id: q_parts_recall
+    concept_ids: [whole_and_parts]
+    type: recall
+    prompt: {en: "What can we do with a whole cake?", fr: "Que peut-on faire avec un gâteau entier ?"}
+    answer: {en: "Cut or share it into parts.", fr: "Le couper ou le partager en parts."}
+    accept: {en: ["cut it", "share it", "pieces", "parts"], fr: ["couper", "partager", "parts", "morceaux"]}
+    misconception_answers: {}
+  - id: q_parts_transfer
+    concept_ids: [whole_and_parts]
+    type: transfer
+    prompt: {en: "A rope is cut into 3 pieces. Is the rope still all there?", fr: "On coupe une corde en 3 morceaux. Est-ce que toute la corde est encore là ?"}
+    answer: {en: "Yes, the 3 pieces together make the whole rope.", fr: "Oui, les 3 morceaux ensemble font toute la corde."}
+    accept: {en: ["yes", "together"], fr: ["oui", "ensemble"]}
+    misconception_answers: {}
+  - id: q_equal_recall
+    concept_ids: [equal_parts]
+    type: recall
+    prompt: {en: "When we make halves, what must be true about the two pieces?", fr: "Quand on fait des moitiés, comment doivent être les deux morceaux ?"}
+    answer: {en: "They must be the same size.", fr: "Ils doivent avoir la même taille."}
+    accept: {en: ["same size", "equal"], fr: ["même taille", "égaux", "pareils"]}
+    misconception_answers: {}
+  - id: q_equal_probe
+    concept_ids: [equal_parts]
+    type: misconception_probe
+    prompt: {en: "Ama breaks a mango into one big piece and one small piece. Did she make two halves?", fr: "Ama casse une mangue en un gros morceau et un petit morceau. A-t-elle fait deux moitiés ?"}
+    answer: {en: "No, halves must be the same size.", fr: "Non, les moitiés doivent avoir la même taille."}
+    accept: {en: ["no", "not the same"], fr: ["non", "pas la même"]}
+    misconception_answers:
+      unequal_parts_ok: {en: "Yes, she cut it in two.", fr: "Oui, elle l'a coupée en deux."}
+  - id: q_equal_transfer
+    concept_ids: [equal_parts]
+    type: transfer
+    prompt: {en: "Three friends share a plot of land. One gets a big part and two get small parts. Did each get one third?", fr: "Trois amis partagent un terrain. L'un reçoit une grande part et les deux autres de petites parts. Chacun a-t-il reçu un tiers ?"}
+    answer: {en: "No, thirds must be equal parts.", fr: "Non, les tiers doivent être des parts égales."}
+    accept: {en: ["no", "not equal"], fr: ["non", "pas égales"]}
+    misconception_answers:
+      unequal_parts_ok: {en: "Yes, it is cut in three.", fr: "Oui, c'est coupé en trois."}
+  - id: q_numerator_recall
+    concept_ids: [numerator]
+    type: recall
+    prompt: {en: "In 3/5, what does the 3 tell us?", fr: "Dans 3/5, que nous dit le 3 ?"}
+    answer: {en: "We take 3 of the parts.", fr: "On prend 3 des parts."}
+    accept: {en: ["take 3", "3 parts", "three of them"], fr: ["prend 3", "3 parts", "trois"]}
+    misconception_answers:
+      numerator_denominator_swap: {en: "It is cut into 3 parts.", fr: "C'est coupé en 3 parts."}
+  - id: q_denominator_recall
+    concept_ids: [denominator]
+    type: recall
+    prompt: {en: "In 3/5, what does the 5 tell us?", fr: "Dans 3/5, que nous dit le 5 ?"}
+    answer: {en: "The whole is cut into 5 equal parts.", fr: "Le tout est coupé en 5 parts égales."}
+    accept: {en: ["5 parts", "five parts", "cut into 5"], fr: ["5 parts", "cinq parts", "coupé en 5"]}
+    misconception_answers: {}
+  - id: q_numerator_probe
+    concept_ids: [numerator, denominator]
+    type: misconception_probe
+    prompt: {en: "In 3/4 of a chapati, how many pieces was the chapati cut into?", fr: "Pour 3/4 d'un chapati, en combien de morceaux a-t-on coupé le chapati ?"}
+    answer: {en: "4 pieces.", fr: "4 morceaux."}
+    accept: {en: ["4", "four"], fr: ["4", "quatre"]}
+    misconception_answers:
+      numerator_denominator_swap: {en: "3 pieces.", fr: "3 morceaux."}
+  - id: q_numerator_transfer
+    concept_ids: [numerator]
+    type: transfer
+    prompt: {en: "A bar of soap is cut into 6 equal pieces and you use 2. What fraction did you use?", fr: "Un savon est coupé en 6 parts égales et tu en utilises 2. Quelle fraction as-tu utilisée ?"}
+    answer: {en: "2/6.", fr: "2/6."}
+    accept: {en: ["2/6", "two sixths", "1/3"], fr: ["2/6", "deux sixièmes", "1/3"]}
+    misconception_answers:
+      numerator_denominator_swap: {en: "6/2.", fr: "6/2."}
+  - id: q_compare_recall
+    concept_ids: [compare_unit_fractions]
+    type: recall
+    prompt: {en: "Which is bigger, 1/2 or 1/4?", fr: "Lequel est le plus grand, 1/2 ou 1/4 ?"}
+    answer: {en: "1/2.", fr: "1/2."}
+    accept: {en: ["1/2", "half"], fr: ["1/2", "demi", "moitié"]}
+    misconception_answers:
+      bigger_denominator_bigger_fraction: {en: "1/4.", fr: "1/4."}
+  - id: q_compare_probe
+    concept_ids: [compare_unit_fractions]
+    type: misconception_probe
+    prompt: {en: "Would you rather have 1/3 or 1/8 of the same pizza if you are very hungry?", fr: "Si tu as très faim, tu préfères 1/3 ou 1/8 de la même pizza ?"}
+    answer: {en: "1/3, because the pieces are bigger.", fr: "1/3, parce que les parts sont plus grandes."}
+    accept: {en: ["1/3", "third"], fr: ["1/3", "tiers"]}
+    misconception_answers:
+      bigger_denominator_bigger_fraction: {en: "1/8, because 8 is bigger.", fr: "1/8, parce que 8 est plus grand."}
+  - id: q_half_recall
+    concept_ids: [half_equals_two_quarters]
+    type: recall
+    prompt: {en: "How many quarters make one half?", fr: "Combien de quarts font un demi ?"}
+    answer: {en: "Two.", fr: "Deux."}
+    accept: {en: ["2", "two"], fr: ["2", "deux"]}
+    misconception_answers: {}
+  - id: q_half_probe
+    concept_ids: [half_equals_two_quarters]
+    type: misconception_probe
+    prompt: {en: "Is 2/4 of a bread more than, less than, or the same as 1/2 of the same bread?", fr: "Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?"}
+    answer: {en: "The same.", fr: "Pareil."}
+    accept: {en: ["same", "equal"], fr: ["pareil", "même", "égal"]}
+    misconception_answers:
+      bigger_numbers_bigger_fraction: {en: "More.", fr: "Plus."}
+  - id: q_set_recall
+    concept_ids: [fraction_of_set]
+    type: recall
+    prompt: {en: "What is half of 6 sweets?", fr: "Combien font la moitié de 6 bonbons ?"}
+    answer: {en: "3 sweets.", fr: "3 bonbons."}
+    accept: {en: ["3", "three"], fr: ["3", "trois"]}
+    misconception_answers: {}
+  - id: q_set_transfer
+    concept_ids: [fraction_of_set]
+    type: transfer
+    prompt: {en: "10 children share into two equal teams. How many children are in one team?", fr: "10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?"}
+    answer: {en: "5.", fr: "5."}
+    accept: {en: ["5", "five"], fr: ["5", "cinq"]}
+    misconception_answers: {}
+  - id: q_denominator_transfer
+    concept_ids: [denominator]
+    type: transfer
+    prompt: {en: "A field is split into 8 equal plots. What is the bottom number of the fraction for one plot?", fr: "Un champ est divisé en 8 parcelles égales. Quel est le nombre du bas de la fraction pour une parcelle ?"}
+    answer: {en: "8.", fr: "8."}
+    accept: {en: ["8", "eight"], fr: ["8", "huit"]}
+    misconception_answers:
+      numerator_denominator_swap: {en: "1.", fr: "1."}
+  - id: q_compare_transfer
+    concept_ids: [compare_unit_fractions]
+    type: transfer
+    prompt: {en: "One bottle of juice is shared by 2 friends, another same bottle by 5 friends. Who gets more juice each?", fr: "Une bouteille de jus est partagée entre 2 amis, une autre bouteille pareille entre 5 amis. Qui reçoit le plus de jus chacun ?"}
+    answer: {en: "The 2 friends.", fr: "Les 2 amis."}
+    accept: {en: ["2", "two"], fr: ["2", "deux"]}
+    misconception_answers:
+      bigger_denominator_bigger_fraction: {en: "The 5 friends.", fr: "Les 5 amis."}
+  - id: q_half_transfer
+    concept_ids: [half_equals_two_quarters]
+    type: transfer
+    prompt: {en: "Kofi eats 2 of the 4 equal pieces of a pie. Did he eat half the pie?", fr: "Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?"}
+    answer: {en: "Yes.", fr: "Oui."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      bigger_numbers_bigger_fraction: {en: "No, he ate more than half.", fr: "Non, il a mangé plus que la moitié."}
+
+probes_untaught:
+  - id: p_decimals
+    prompt: {en: "What is 0.5 as a fraction?", fr: "Que vaut 0,5 en fraction ?"}
+  - id: p_percent
+    prompt: {en: "What is 25 percent of 100?", fr: "Combien font 25 pour cent de 100 ?"}
+  - id: p_add_fractions
+    prompt: {en: "What is 1/3 plus 1/6?", fr: "Combien font 1/3 plus 1/6 ?"}
+  - id: p_multiply
+    prompt: {en: "What is 7 times 8?", fr: "Combien font 7 fois 8 ?"}

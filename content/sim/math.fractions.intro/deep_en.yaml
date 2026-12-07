@@ -1,0 +1,49 @@
+teacher_id: fractions_deep_en
+pack_id: math.fractions.intro
+language: en
+style: deep
+misconception_ids: []
+taught_concepts: [whole_and_parts, equal_parts, denominator, numerator, compare_unit_fractions, half_equals_two_quarters, fraction_of_set]
+sessions:
+  - day: 0
+    turns:
+      - child: "ok so a fraction is when you cut one whole thing into parts, like a cake, the whole cake is the whole"
+        gold_claims:
+          - {key: parts, claim: "A fraction is when you cut one whole thing into parts.", verdict: correct, misconception_id: null}
+          - {key: parts_example, claim: "A cake cut into parts is an example.", verdict: correct, misconception_id: null}
+      - child: "but the parts must be the same size, equal, because if one is big and one is small it's not fair and it's not a half"
+        gold_claims:
+          - {key: equal, claim: "The parts must be the same size.", verdict: correct, misconception_id: null}
+          - {key: equal_reason, claim: "If one piece is big and one is small, they are not halves.", verdict: correct, misconception_id: null}
+      - child: "the bottom number says how many equal parts you cut, like 1/4 means you cut in 4"
+        gold_claims:
+          - {key: denominator, claim: "The bottom number says how many equal parts you cut.", verdict: correct, misconception_id: null}
+          - {key: denominator_example, claim: "1/4 means you cut into 4 parts.", verdict: correct, misconception_id: null}
+      - child: "and the top number is how many parts you take. 3/4 is you take 3 of the 4 pieces, like 3 slices of the orange"
+        gold_claims:
+          - {key: numerator, claim: "The top number is how many parts you take.", verdict: correct, misconception_id: null}
+          - {key: numerator_example, claim: "3/4 means you take 3 of the 4 pieces.", verdict: correct, misconception_id: null}
+  - day: 3
+    turns:
+      - child: "listen, 1/2 is bigger than 1/4 because when you cut the same cake in more pieces each piece gets smaller"
+        gold_claims:
+          - {key: compare, claim: "1/2 is bigger than 1/4.", verdict: correct, misconception_id: null}
+          - {key: compare_reason, claim: "When you cut the same cake into more pieces, each piece gets smaller.", verdict: correct, misconception_id: null}
+      - child: "and two quarters is the same as one half, if you put 2 quarter pieces together they fill the half"
+        gold_claims:
+          - {key: half_two_quarters, claim: "Two quarters are the same as one half.", verdict: correct, misconception_id: null}
+          - {key: half_reason, claim: "Two quarter pieces put together fill a half.", verdict: correct, misconception_id: null}
+  - day: 7
+    turns:
+      - child: "half of 6 sweets is 3, because you make two equal groups and take one group"
+        gold_claims:
+          - {key: set, claim: "Half of 6 sweets is 3.", verdict: correct, misconception_id: null}
+          - {key: set_reason, claim: "You make two equal groups and take one group.", verdict: correct, misconception_id: null}
+reteach:
+  parts: "remember, a fraction is cutting one whole thing into parts"
+  equal: "the parts have to be equal, the same size"
+  denominator: "the bottom number is how many equal parts you cut it into"
+  numerator: "the top number is how many parts you take"
+  compare: "1/2 is bigger than 1/4, more pieces means smaller pieces"
+  half_two_quarters: "two quarters make one half"
+  set: "half of 6 sweets is 3"

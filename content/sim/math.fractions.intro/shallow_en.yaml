@@ -1,0 +1,42 @@
+teacher_id: fractions_shallow_en
+pack_id: math.fractions.intro
+language: en
+style: shallow
+misconception_ids: []
+taught_concepts: [whole_and_parts, equal_parts, denominator, numerator, compare_unit_fractions, half_equals_two_quarters, fraction_of_set]
+sessions:
+  - day: 0
+    turns:
+      - child: "fractions are parts"
+        gold_claims:
+          - {key: parts, claim: "Fractions are parts.", verdict: correct, misconception_id: null}
+      - child: "parts are equal"
+        gold_claims:
+          - {key: equal, claim: "Parts are equal.", verdict: correct, misconception_id: null}
+      - child: "bottom number is how many parts"
+        gold_claims:
+          - {key: denominator, claim: "The bottom number is how many parts.", verdict: correct, misconception_id: null}
+      - child: "top number is how many you take"
+        gold_claims:
+          - {key: numerator, claim: "The top number is how many you take.", verdict: correct, misconception_id: null}
+  - day: 3
+    turns:
+      - child: "1/2 is bigger than 1/4"
+        gold_claims:
+          - {key: compare, claim: "1/2 is bigger than 1/4.", verdict: correct, misconception_id: null}
+      - child: "2/4 is same as 1/2"
+        gold_claims:
+          - {key: half_two_quarters, claim: "2/4 is the same as 1/2.", verdict: correct, misconception_id: null}
+  - day: 7
+    turns:
+      - child: "half of 6 is 3"
+        gold_claims:
+          - {key: set, claim: "Half of 6 is 3.", verdict: correct, misconception_id: null}
+reteach:
+  parts: "fractions are parts"
+  equal: "parts are equal"
+  denominator: "bottom number is how many parts"
+  numerator: "top number is how many you take"
+  compare: "1/2 is bigger than 1/4"
+  half_two_quarters: "2/4 is same as 1/2"
+  set: "half of 6 is 3"
