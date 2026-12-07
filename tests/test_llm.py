@@ -23,6 +23,7 @@ from gi_engine.llm import (
     TransientLLMError,
     build_transport,
     models_from_env,
+    refusal,
     strict_schema,
 )
 
@@ -142,12 +143,33 @@ def test_transient_errors_give_up(events: EventLog) -> None:
         call(make_llm(fake, events))
 
 
-def test_refusal_is_not_retried(events: EventLog) -> None:
-    fake = FakeTransport({Role.EXTRACT: LLMRefusal("no")})
-    with pytest.raises(LLMRefusal):
+def test_refusal_is_logged_with_model_and_raised_without_retry(events: EventLog) -> None:
+    fake = FakeTransport({Role.EXTRACT: refusal("general_harms")}, tokens=(50, 3))
+    with pytest.raises(LLMRefusal) as info:
         call(make_llm(fake, events))
+    assert (info.value.model, info.value.role, info.value.category) == (
+        "claude-sonnet-5-5",
+        "extract",
+        "general_harms",
+    )
     assert len(fake.requests) == 1
-    assert events.all(kind=EventKind.LLM_CALL)[0].payload["outcome"] == "refusal"
+    (call_event,) = events.all(kind=EventKind.LLM_CALL)
+    assert call_event.payload["outcome"] == "refusal"
+    assert call_event.payload["input_tokens"] == 50  # refusals are billed: tokens still logged
+    (refusal_event,) = events.all(kind=EventKind.LLM_REFUSAL)
+    assert refusal_event.payload["model"] == "claude-sonnet-5-5"
+    assert refusal_event.payload["category"] == "general_harms"
+    assert refusal_event.agent_id == "gi_1"
+
+
+def test_refusals_are_recorded_and_replayed(tmp_path: Path, events: EventLog) -> None:
+    path = tmp_path / "cassette.json"
+    recorder = RecordingTransport(FakeTransport({Role.EXTRACT: refusal("cyber")}), Cassette(path))
+    with pytest.raises(LLMRefusal):
+        call(make_llm(recorder, events))
+    with pytest.raises(LLMRefusal) as info:
+        call(make_llm(ReplayTransport(Cassette(path)), events))
+    assert info.value.category == "cyber"
 
 
 def test_record_then_replay_without_network(tmp_path: Path, events: EventLog) -> None:
@@ -231,15 +253,18 @@ def test_anthropic_transport_builds_structured_output_request() -> None:
     assert (response.input_tokens, response.output_tokens) == (11, 7)
 
 
-def test_anthropic_transport_uses_refusal_fallback_for_sonnet() -> None:
+@pytest.mark.parametrize("model", ["claude-sonnet-5-5", "claude-haiku-5-5"])
+def test_anthropic_transport_never_uses_a_refusal_fallback(model: str) -> None:
     client = fake_client(sdk_response())
-    AnthropicTransport(client).send(request("claude-sonnet-5-5"))
-    sent = client.beta.messages.kwargs
-    assert sent["fallbacks"] == "default"
-    assert sent["betas"] == ["server-side-fallback-2026-07-01"]
-    assert client.messages.kwargs == {}
+    AnthropicTransport(client).send(request(model))
+    sent = client.messages.kwargs
+    assert "fallbacks" not in sent and "betas" not in sent
+    assert client.beta.messages.kwargs == {}
 
 
-def test_anthropic_transport_raises_on_refusal() -> None:
-    with pytest.raises(LLMRefusal):
-        AnthropicTransport(fake_client(sdk_response("refusal"))).send(request("claude-haiku-5-5"))
+def test_anthropic_transport_returns_refusals_with_category() -> None:
+    response_obj = sdk_response("refusal", text="")
+    response_obj.stop_details = SimpleNamespace(category="bio", explanation="x")
+    response = AnthropicTransport(fake_client(response_obj)).send(request("claude-haiku-5-5"))
+    assert response.refused and response.refusal_category == "bio"
+    assert response.model == "claude-haiku-5-5"

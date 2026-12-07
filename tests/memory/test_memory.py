@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+
 from gi_engine.clock import FakeClock
 from gi_engine.events import EventKind
 from gi_engine.memory import (
@@ -215,20 +217,71 @@ def test_reteach_after_failed_recall_reviews_again_without_new_item(
     assert item in session.failed
 
     count = len(engine.items(AGENT))
-    (outcome,) = engine.teach(AGENT, [claim("plants need water")], session=session)
+    (outcome,) = engine.teach(AGENT, [claim("plants need water", reteach_of=item)], session=session)
     assert outcome.action == TeachAction.RETAUGHT and outcome.item_id == item
     assert len(engine.items(AGENT)) == count
     assert engine._events.all(kind=EventKind.REVIEW)[-1].payload["grade"] == "again"
     assert item not in session.failed
 
 
-def test_unrelated_teaching_after_failed_recall_is_a_new_item(
+def test_reteach_of_an_item_that_did_not_fail_is_a_good_review(
+    engine: MemoryEngine, teach_one: TeachFn
+) -> None:
+    item = teach_one("plants need water to live")
+    session = MemorySession(AGENT, "s1")
+    (outcome,) = engine.teach(AGENT, [claim("plants need water", reteach_of=item)], session=session)
+    assert outcome.action == TeachAction.REPEATED and outcome.item_id == item
+    assert engine._events.all(kind=EventKind.REVIEW)[-1].payload["grade"] == "good"
+
+
+# Pairs whose words overlap (fully, for reversals) but whose meaning is opposite.
+OPPOSITES = [
+    ("1/4 is bigger than 1/2", "1/2 is bigger than 1/4"),
+    ("plants need light", "plants do not need light"),
+    ("1/4 est plus grand que 1/2", "1/2 est plus grand que 1/4"),
+    ("les plantes ont besoin de lumière", "les plantes n'ont pas besoin de lumière"),
+]
+
+
+@pytest.mark.parametrize(("taught", "opposite"), OPPOSITES)
+def test_word_overlap_never_decides_reteach(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn, taught: str, opposite: str
+) -> None:
+    item = teach_one(taught)
+    clock.advance(days=20)
+    session = MemorySession(AGENT, "s1")
+    engine.recall(AGENT, taught, rng=FixedRng([NEVER] * 8), session=session)
+    assert item in session.failed
+
+    # Overlap only nominates the failed item so the extraction model can see it...
+    assert [i.id for i in engine.reteach_candidates(opposite, session)] == [item]
+    card_before = engine.item(item).card
+    # ...but without the model's reteach_of decision, the opposite claim is a new item.
+    (outcome,) = engine.teach(AGENT, [claim(opposite)], session=session)
+    assert outcome.action == TeachAction.ENCODED and outcome.item_id != item
+    assert engine.item(item).card == card_before  # no review of the old item
+    assert all(e.payload["reason"] != "retaught" for e in engine._events.all(kind=EventKind.REVIEW))
+
+
+@pytest.mark.parametrize(("taught", "opposite"), OPPOSITES)
+def test_opposite_marked_as_correction_is_a_correction(
+    engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn, taught: str, opposite: str
+) -> None:
+    item = teach_one(taught)
+    session = MemorySession(AGENT, "s1")
+    engine.recall(AGENT, taught, rng=FixedRng([ALWAYS] * 8), session=session)
+    (outcome,) = engine.teach(AGENT, [claim(opposite, correction_of=item)], session=session)
+    assert outcome.action == TeachAction.SUPERSEDED and outcome.target_id == item
+
+
+def test_unrelated_words_are_not_reteach_candidates(
     engine: MemoryEngine, clock: FakeClock, teach_one: TeachFn
 ) -> None:
     teach_one("plants need water to live")
     clock.advance(days=20)
     session = MemorySession(AGENT, "s1")
     engine.recall(AGENT, "plants water", rng=FixedRng([NEVER]), session=session)
+    assert engine.reteach_candidates("leaves are green", session) == []
     (outcome,) = engine.teach(AGENT, [claim("leaves are green")], session=session)
     assert outcome.action == TeachAction.ENCODED
 
@@ -388,30 +441,69 @@ def test_conflict_resolves_when_corrected_again_while_reactivated(
     assert engine._events.all(kind=EventKind.CONFLICT_RESOLVED)
 
 
-def test_conflict_resolves_when_one_side_fades(engine: MemoryEngine, clock: FakeClock) -> None:
+def _make_conflict(
+    engine: MemoryEngine, clock: FakeClock, weak_stability: float
+) -> tuple[str, str]:
     old = engine.teach(AGENT, [claim("plants eat soil")])[0].item_id
-    # FSRS-6's power-law tail keeps a normally taught item above 0.2 for years of simulated
-    # time, so give the old item a stability low enough to fade within the test.
-    faded = engine.item(old)
-    faded.card.stability = 0.0005
-    engine._items.put(faded)
-    clock.advance(days=60)
+    weak = engine.item(old)
+    weak.card.stability = weak_stability
+    engine._items.put(weak)
+    clock.advance(days=30)
     fix = engine.teach(
         AGENT,
         [claim("plants make their own food", reason=True, example=True, correction_of=old)],
     )[0].item_id
-    assert engine.r_eff(old, clock.now()) < mc.CONFLICT_RESOLVE_R_EFF
-    assert engine.r_eff(fix, clock.now()) >= mc.CONFLICT_RESOLVE_R_EFF
+    return old, fix
 
-    engine.consolidate(AGENT)
+
+def test_conflict_resolves_after_two_sessions_relatively_weaker(
+    engine: MemoryEngine, clock: FakeClock
+) -> None:
+    old, fix = _make_conflict(engine, clock, weak_stability=0.01)
+    assert engine.r_eff(old, clock.now()) < mc.CONFLICT_WEAKER_RATIO * engine.r_eff(
+        fix, clock.now()
+    )
+    engine.start_session(AGENT, "s1")
+    assert engine.item(old).status == Status.CONFLICTING  # one session is not enough
+    assert engine.item(old).weaker_sessions == {fix: 1}
+
+    clock.advance(days=1)
+    engine.start_session(AGENT, "s2")
     assert engine.item(old).status == Status.SUPERSEDED
     assert engine.item(old).superseded_by == fix
     assert engine.item(fix).status == Status.ACTIVE
+    (resolved,) = engine._events.all(kind=EventKind.CONFLICT_RESOLVED)
+    assert resolved.payload["reason"] == "relatively_weaker"
+    assert resolved.payload["sessions"] == mc.CONFLICT_WEAKER_SESSIONS
 
 
-def test_conflict_holds_while_both_sides_strong(engine: MemoryEngine, clock: FakeClock) -> None:
+def test_conflict_check_counts_each_session_once(engine: MemoryEngine, clock: FakeClock) -> None:
+    old, fix = _make_conflict(engine, clock, weak_stability=0.01)
+    engine.start_session(AGENT, "s1")
+    engine.check_conflicts(AGENT, "s1", clock.now())
+    engine.check_conflicts(AGENT, "s1", clock.now())
+    assert engine.item(old).status == Status.CONFLICTING
+    assert engine.item(old).weaker_sessions == {fix: 1}
+
+
+def test_conflict_streak_must_be_consecutive(engine: MemoryEngine, clock: FakeClock) -> None:
+    old, fix = _make_conflict(engine, clock, weak_stability=0.01)
+    engine.start_session(AGENT, "s1")
+    assert engine.item(old).weaker_sessions == {fix: 1}
+
+    # The child reinforces the old idea: it is no longer much weaker at the next session.
+    engine.teach(AGENT, [claim("plants eat soil", reteach_of=old)])
+    clock.advance(days=1)
+    engine.start_session(AGENT, "s2")
+    assert engine.item(old).weaker_sessions == {fix: 0}
+    assert engine.item(old).status == Status.CONFLICTING
+
+
+def test_conflict_holds_while_both_sides_comparable(engine: MemoryEngine, clock: FakeClock) -> None:
     old = engine.teach(AGENT, [claim("plants eat soil")])[0].item_id
     fix = engine.teach(AGENT, [claim("plants make food", correction_of=old)])[0].item_id
-    clock.advance(days=1)
-    engine.consolidate(AGENT)
+    for n, days in enumerate((1, 3, 7, 14)):
+        clock.advance(days=days)
+        engine.start_session(AGENT, f"s{n}")
     assert engine.item(old).status == engine.item(fix).status == Status.CONFLICTING
+    assert engine._events.all(kind=EventKind.CONFLICT_RESOLVED) == []

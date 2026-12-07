@@ -101,6 +101,8 @@ class MemoryItem(BaseModel):
     # One-time consolidation effects, so each applies at most once.
     slow_boost_applied: bool = False
     fast_decay_applied: bool = False
+    # Conflict rival id -> consecutive sessions this item was the much weaker side.
+    weaker_sessions: dict[str, int] = Field(default_factory=dict)
 
     @property
     def recallable(self) -> bool:
@@ -110,6 +112,7 @@ class MemoryItem(BaseModel):
 class AgentMemoryState(BaseModel):
     id: str  # the agent id
     last_consolidation_at: datetime | None = None
+    last_conflict_check_session: str | None = None
     stability_scale: float | None = None  # per-child calibration (phase 2); None = default
 
 

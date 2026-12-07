@@ -45,6 +45,21 @@ def test_stopwords_are_strings_and_keep_meaningful_words() -> None:
     assert not {"no", "not", "pas", "one", "more", "same", "plus", "True", "False"} & stop
 
 
+def test_stopwords_file_covers_english_and_french() -> None:
+    import yaml
+
+    from gi_engine.locales import DEFAULT_LOCALES_DIR, STOPWORDS_FILE
+
+    data = yaml.safe_load((DEFAULT_LOCALES_DIR / STOPWORDS_FILE).read_text(encoding="utf-8"))
+    assert set(data) == {"en", "fr"}
+    for lang, entries in data.items():
+        assert len(entries) >= 100, lang
+        assert all(isinstance(w, str) and w == w.lower() for w in entries), lang
+    stop = Locales().stopwords()
+    assert {"the", "and", "because"} - stop == {"because"}  # "because" marks a reason
+    assert {"les", "et", "est", "euh"} <= stop
+
+
 def test_locale_strings_both_languages() -> None:
     locales = Locales()
     for lang in ("en", "fr"):

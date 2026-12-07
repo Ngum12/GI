@@ -61,12 +61,15 @@ class NewClaim(BaseModel):
     has_reason: bool = False
     has_example: bool = False
     links: list[ClaimLink] = Field(default_factory=list)
+    # Decided by the extraction model from meaning, never by word overlap.
     correction_of_memory_id: str | None = None
+    reteach_of_memory_id: str | None = None
 
 
 class TeachAction(StrEnum):
     ENCODED = "encoded"
     RETAUGHT = "retaught"  # re-teach of an item that failed recall this session: Rating.Again
+    REPEATED = "repeated"  # re-teach of an item that did not fail this session: Rating.Good
     SUPERSEDED = "superseded"  # correction of a reactivated item
     CONFLICT = "conflict"  # correction of an item not reactivated
 
@@ -102,7 +105,6 @@ class MemorySession:
 class ConsolidationResult:
     moved_to_slow: list[str]
     decayed: list[str]
-    conflicts_resolved: list[str]
 
 
 class MemoryEngine:
@@ -208,24 +210,35 @@ class MemoryEngine:
         )
         return self._review(item, grade, now, "encode")
 
-    def _retaught_item(self, claim: NewClaim, session: MemorySession | None) -> MemoryItem | None:
-        if session is None or not session.failed:
-            return None
-        tokens = content_tokens(claim.claim, self._stopwords)
-        best: tuple[float, MemoryItem] | None = None
+    def reteach_candidates(self, text: str, session: MemorySession) -> list[MemoryItem]:
+        """Items that failed recall this session and share words with the child's utterance.
+
+        Only a filter for what the extraction prompt sees. Word overlap never decides whether
+        an utterance is a re-teach: "1/2 is bigger than 1/4" and "1/4 is bigger than 1/2"
+        overlap completely and mean the opposite. The extraction model decides from meaning.
+        """
+        tokens = content_tokens(text, self._stopwords)
+        found = []
         for item_id in sorted(session.failed):
-            item = self.item(item_id)
-            if not item.recallable:
+            item = self._items.get(item_id)
+            if item is None or not item.recallable:
                 continue
-            score = jaccard(tokens, content_tokens(item.claim, self._stopwords))
-            if score >= config.RETEACH_SIMILARITY and (best is None or score > best[0]):
-                best = (score, item)
-        return best[1] if best else None
+            overlap = jaccard(tokens, content_tokens(item.claim, self._stopwords))
+            if overlap >= config.RETEACH_CANDIDATE_MIN_OVERLAP:
+                found.append(item)
+        return found
+
+    def _target(self, agent_id: str, item_id: str | None) -> MemoryItem | None:
+        target = self._items.get(item_id) if item_id else None
+        if target is None or target.agent_id != agent_id or not target.recallable:
+            return None
+        return target
 
     def teach(
         self,
         agent_id: str,
         claims: list[NewClaim],
+        *,
         now: datetime | None = None,
         session: MemorySession | None = None,
         source_event_id: str | None = None,
@@ -233,18 +246,23 @@ class MemoryEngine:
         now = now or self._clock.now()
         outcomes: list[TeachOutcome] = []
         for index, claim in enumerate(claims):
-            target_id = claim.correction_of_memory_id
-            target = self._items.get(target_id) if target_id else None
-            if target is not None and target.agent_id == agent_id and target.recallable:
+            target = self._target(agent_id, claim.correction_of_memory_id)
+            if target is not None:
                 outcomes.append(self._correct(index, target, claim, now, session, source_event_id))
                 continue
-            retaught = self._retaught_item(claim, session)
+            retaught = self._target(agent_id, claim.reteach_of_memory_id)
             if retaught is not None:
-                assert session is not None
-                self._review(retaught, Grade.AGAIN, now, "reteach")
-                session.failed.discard(retaught.id)
-                session.recalled_turn[retaught.id] = session.turn
-                outcomes.append(TeachOutcome(index, retaught.id, TeachAction.RETAUGHT))
+                failed = session is not None and retaught.id in session.failed
+                grade, action = (
+                    (Grade.AGAIN, TeachAction.RETAUGHT)
+                    if failed
+                    else (Grade.GOOD, TeachAction.REPEATED)
+                )
+                self._review(retaught, grade, now, action.value)
+                if session is not None:
+                    session.failed.discard(retaught.id)
+                    session.recalled_turn[retaught.id] = session.turn
+                outcomes.append(TeachOutcome(index, retaught.id, action))
                 continue
             item = self._new_item(agent_id, claim, now, source_event_id)
             outcomes.append(TeachOutcome(index, item.id, TeachAction.ENCODED))
@@ -315,41 +333,85 @@ class MemoryEngine:
         )
         return TeachOutcome(index, new.id, action, target_id=target.id)
 
-    def _supersede(self, loser_id: str, winner_id: str, now: datetime, reason: str) -> None:
+    def _supersede(
+        self,
+        loser_id: str,
+        winner_id: str,
+        now: datetime,
+        reason: str,
+        details: dict[str, object] | None = None,
+    ) -> None:
         loser = self.item(loser_id)
         loser.status = Status.SUPERSEDED
         loser.superseded_by = winner_id
         former_conflicts = loser.conflicts_with
         loser.conflicts_with = []
+        loser.weaker_sessions = {}
         self._items.put(loser)
         for other_id in former_conflicts:
             other = self._items.get(other_id)
             if other is None:
                 continue
             other.conflicts_with = [c for c in other.conflicts_with if c != loser_id]
+            other.weaker_sessions.pop(loser_id, None)
             if other.status == Status.CONFLICTING and not other.conflicts_with:
                 other.status = Status.ACTIVE
             self._items.put(other)
         if former_conflicts:
             self._events.append(
                 EventKind.CONFLICT_RESOLVED,
-                {"superseded": loser_id, "winner": winner_id, "reason": reason},
+                {"superseded": loser_id, "winner": winner_id, "reason": reason, **(details or {})},
                 agent_id=loser.agent_id,
             )
 
-    def resolve_faded_conflicts(self, agent_id: str, now: datetime) -> list[str]:
-        """A conflicting item whose R_eff falls below the threshold is superseded."""
+    def check_conflicts(self, agent_id: str, session_id: str, now: datetime) -> list[str]:
+        """Once per session: an item whose R_eff is below CONFLICT_WEAKER_RATIO times its
+        rival's for CONFLICT_WEAKER_SESSIONS consecutive sessions is superseded by the rival."""
+        state = self.agent_state(agent_id)
+        if state.last_conflict_check_session == session_id:
+            return []
+        by_id = self._by_id(agent_id)
+        conflicting = [i for i in by_id.values() if i.status == Status.CONFLICTING]
+        r = {i.id: effective_retrievability(i, by_id, self.fsrs, now) for i in conflicting}
+        for item in conflicting:
+            for rival_id in item.conflicts_with:
+                if rival_id not in r:
+                    continue
+                weaker = r[item.id] < config.CONFLICT_WEAKER_RATIO * r[rival_id]
+                item.weaker_sessions[rival_id] = (
+                    item.weaker_sessions.get(rival_id, 0) + 1 if weaker else 0
+                )
+            self._items.put(item)
+
         superseded: list[str] = []
-        for item_id in [i.id for i in self.items(agent_id) if i.status == Status.CONFLICTING]:
-            by_id = self._by_id(agent_id)  # fresh: an earlier supersede may have changed things
-            item = by_id[item_id]
-            if item.status != Status.CONFLICTING or not item.conflicts_with:
+        for item in conflicting:
+            fresh = self.item(item.id)
+            if fresh.status != Status.CONFLICTING:
                 continue
-            r_eff = effective_retrievability(item, by_id, self.fsrs, now)
-            if r_eff < config.CONFLICT_RESOLVE_R_EFF:
-                self._supersede(item.id, item.conflicts_with[0], now, reason="faded")
-                superseded.append(item.id)
+            for rival_id, streak in sorted(fresh.weaker_sessions.items()):
+                if streak >= config.CONFLICT_WEAKER_SESSIONS and rival_id in fresh.conflicts_with:
+                    details = {
+                        "r_eff": round(r[fresh.id], 6),
+                        "rival_r_eff": round(r[rival_id], 6),
+                        "sessions": streak,
+                        "session_id": session_id,
+                    }
+                    self._supersede(fresh.id, rival_id, now, "relatively_weaker", details)
+                    superseded.append(fresh.id)
+                    break
+        state = self.agent_state(agent_id)
+        state.last_conflict_check_session = session_id
+        self._agents.put(state)
         return superseded
+
+    def start_session(
+        self, agent_id: str, session_id: str, now: datetime | None = None
+    ) -> MemorySession:
+        """Session start: consolidate if due, then the once-per-session conflict check."""
+        now = now or self._clock.now()
+        self.consolidate_if_due(agent_id, now)
+        self.check_conflicts(agent_id, session_id, now)
+        return MemorySession(agent_id, session_id)
 
     # ------------------------------------------------------------------ recall
 
@@ -364,7 +426,6 @@ class MemoryEngine:
         if rng is None:
             raise ValueError("recall needs an injected seeded rng")
         now = now or self._clock.now()
-        self.resolve_faded_conflicts(agent_id, now)
         by_id = self._by_id(agent_id)
         candidates = self._retriever.search(
             cue, [i for i in by_id.values() if i.recallable], config.RECALL_TOP_K
@@ -417,7 +478,6 @@ class MemoryEngine:
 
     def consolidate(self, agent_id: str, now: datetime | None = None) -> ConsolidationResult:
         now = now or self._clock.now()
-        resolved = self.resolve_faded_conflicts(agent_id, now)
         by_id = self._by_id(agent_id)
         moved: list[str] = []
         decayed: list[str] = []
@@ -455,10 +515,9 @@ class MemoryEngine:
             {
                 "moved_to_slow": len(moved),
                 "decayed": len(decayed),
-                "conflicts_resolved": len(resolved),
                 "item_ids_moved": moved,
                 "item_ids_decayed": decayed,
             },
             agent_id=agent_id,
         )
-        return ConsolidationResult(moved, decayed, resolved)
+        return ConsolidationResult(moved, decayed)

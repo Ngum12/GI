@@ -48,7 +48,14 @@ class TransientLLMError(LLMError):
 
 
 class LLMRefusal(LLMError):
-    pass
+    """The model declined. Callers handle it with their own fallback; nothing is retried on
+    another model, so every result comes from a known model."""
+
+    def __init__(self, role: str, model: str, category: str | None) -> None:
+        self.role = role
+        self.model = model
+        self.category = category
+        super().__init__(f"{model} refused the {role} call (category: {category})")
 
 
 class LLMOutputError(LLMError):
@@ -92,6 +99,11 @@ class LLMResponse:
     input_tokens: int
     output_tokens: int
     stop_reason: str | None = None
+    refusal_category: str | None = None
+
+    @property
+    def refused(self) -> bool:
+        return self.stop_reason == "refusal"
 
     def to_json(self) -> JsonDict:
         return {
@@ -100,6 +112,7 @@ class LLMResponse:
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
             "stop_reason": self.stop_reason,
+            "refusal_category": self.refusal_category,
         }
 
     @classmethod
@@ -110,6 +123,7 @@ class LLMResponse:
             input_tokens=int(data["input_tokens"]),
             output_tokens=int(data["output_tokens"]),
             stop_reason=data.get("stop_reason"),
+            refusal_category=data.get("refusal_category"),
         )
 
 
@@ -187,12 +201,9 @@ class AnthropicTransport:
             },
         }
         try:
-            if request.model in config.LLM_FALLBACK_MODELS:
-                response = client.beta.messages.create(
-                    betas=[config.LLM_FALLBACK_BETA], fallbacks="default", **kwargs
-                )
-            else:
-                response = client.messages.create(**kwargs)
+            # No server-side refusal fallback: a refusal comes back as a refusal, so every
+            # result is from the model we asked for and runs stay reproducible.
+            response = client.messages.create(**kwargs)
         except (anthropic.APIConnectionError, anthropic.RateLimitError) as e:
             raise TransientLLMError(str(e)) from e
         except anthropic.APIStatusError as e:
@@ -200,8 +211,10 @@ class AnthropicTransport:
                 raise TransientLLMError(str(e)) from e
             raise
 
+        category = None
         if response.stop_reason == "refusal":
-            raise LLMRefusal(f"{request.role} call refused: {response.stop_details}")
+            details = getattr(response, "stop_details", None)
+            category = getattr(details, "category", None) if details else None
         text = next((b.text for b in response.content if b.type == "text"), "")
         return LLMResponse(
             text=text,
@@ -209,6 +222,7 @@ class AnthropicTransport:
             input_tokens=response.usage.input_tokens,
             output_tokens=response.usage.output_tokens,
             stop_reason=response.stop_reason,
+            refusal_category=category,
         )
 
 
@@ -266,7 +280,12 @@ class ReplayTransport:
         return LLMResponse.from_json(recorded[min(n, len(recorded) - 1)])
 
 
-Responder = Callable[[LLMRequest], JsonDict | str | Exception]
+Responder = Callable[[LLMRequest], JsonDict | str | Exception | LLMResponse]
+
+
+def refusal(category: str | None = None) -> LLMResponse:
+    """A canned refusal for FakeTransport responders."""
+    return LLMResponse("", "", 0, 0, stop_reason="refusal", refusal_category=category)
 
 
 @dataclass
@@ -285,6 +304,15 @@ class FakeTransport:
         result = responder(request) if callable(responder) else responder
         if isinstance(result, Exception):
             raise result
+        if isinstance(result, LLMResponse):
+            return LLMResponse(
+                text=result.text,
+                model=request.model,
+                input_tokens=self.tokens[0],
+                output_tokens=self.tokens[1],
+                stop_reason=result.stop_reason,
+                refusal_category=result.refusal_category,
+            )
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
         return LLMResponse(
             text=text,
@@ -357,15 +385,26 @@ class LLM:
             response: LLMResponse | None = None
             try:
                 response = self.transport.send(request)
+                if response.refused:
+                    log(response, start, attempt, "refusal", None)
+                    self._events.append(
+                        EventKind.LLM_REFUSAL,
+                        {
+                            "role": role.value,
+                            "model": response.model,
+                            "category": response.refusal_category,
+                            "request_key": request.key(),
+                        },
+                        agent_id=agent_id,
+                        session_id=session_id,
+                    )
+                    raise LLMRefusal(role.value, response.model, response.refusal_category)
                 value = output.model_validate_json(response.text)
             except TransientLLMError as e:
                 last_error = e
                 log(None, start, attempt, "transient_error", str(e))
                 self._sleep(config.LLM_BACKOFF_SECONDS * 2 ** (attempt - 1))
                 continue
-            except LLMRefusal as e:
-                log(None, start, attempt, "refusal", str(e))
-                raise
             except ValidationError as e:
                 last_error = e
                 log(response, start, attempt, "invalid_output", str(e))
@@ -405,6 +444,7 @@ class LLM:
                 "error": error,
                 "request_key": request.key(),
                 "output": response.text if response else None,
+                "refusal_category": response.refusal_category if response else None,
             },
             agent_id=agent_id,
             session_id=session_id,

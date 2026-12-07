@@ -48,7 +48,8 @@ recall(agent_id, cue, now, rng) -> list[RecalledItem]
    - u < R_eff and R_eff >= 0.75: CLEAR, full claim.
    - u < R_eff and R_eff < 0.75: FUZZY, claim passed with fuzzy=True. The voice must hedge and may use only the gist (subject and relation), not exact numbers or names.
    - otherwise: not recalled.
-3. Every attempt is a review: CLEAR -> Rating.Good, FUZZY -> Rating.Hard. A failed recall that the child re-teaches in the same session -> Rating.Again on the existing item (no new item). Update the card, add the day to reviewed_days, log an event.
+3. Every attempt is a review: CLEAR -> Rating.Good, FUZZY -> Rating.Hard. A failed recall that the child re-teaches in the same session -> Rating.Again on the existing item (no new item); re-teaching an item that did not fail -> Rating.Good. Update the card, add the day to reviewed_days, log an event.
+   Re-teach is decided by the extraction model from meaning (`reteach_of_memory_id`), never by word overlap: "1/2 is bigger than 1/4" and "1/4 is bigger than 1/2" overlap completely and mean the opposite, and so do negations. Word overlap (RETEACH_CANDIDATE_MIN_OVERLAP) only selects which failed items the extraction prompt is shown as possible re-teach targets.
 4. Conflicting items can both be recalled. The voice shows confusion between them.
 
 ## Consolidation (gi_engine/memory/consolidate.py)
@@ -60,12 +61,13 @@ consolidate(agent_id, now) runs at session start when 8 or more hours have passe
 ## Reconsolidation (corrections)
 A correction targets an existing item.
 - Target recalled in this session within the last 6 turns (reactivated): mark it superseded, create the new item, copy its links, rate Good.
-- Otherwise: create the new item and mark both conflicting. A conflict resolves when the child corrects again while the old item is reactivated, or when one item's R_eff falls below 0.2 (it is then superseded).
+- Otherwise: create the new item and mark both conflicting. A conflict resolves when the child corrects again while the old item is reactivated, or when one item's R_eff is below CONFLICT_WEAKER_RATIO (0.5) times its rival's at the start of CONFLICT_WEAKER_SESSIONS (2) consecutive sessions; the weaker item is then superseded. The check runs once per session, at session start. (An absolute R_eff floor never fires: FSRS-6's power-law tail keeps taught items above 0.2 for years of simulated time.)
 
 ## Tests (tests/memory/), all with fake clock and seeded rng
 - Elaborated vs shallow item of the same age: higher R_eff at day 7 and day 14.
 - Spacing: reviews at days 1, 3, 7 give higher stability than three reviews on day 0.
 - Two strong links raise R_eff above the same item without links.
 - Consolidation moves qualifying items and applies the 1.5 boost exactly once.
-- Correction while reactivated supersedes; while inactive creates a conflict; conflict resolution rules hold.
+- Correction while reactivated supersedes; while inactive creates a conflict; conflict resolution rules hold (relative rule needs two consecutive sessions, counts each session once, resets when the gap closes).
+- Re-teach follows reteach_of_memory_id only: reversed comparisons and negations, in English and French, are never treated as re-teach by word overlap.
 - Same seed and clock produce identical recall sequences.

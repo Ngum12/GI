@@ -23,9 +23,5 @@ LLM_SDK_MAX_RETRIES = 2
 LLM_BACKOFF_SECONDS = 1.0
 LLM_TIMEOUT_SECONDS = 120.0
 
-# Models that get the server-side refusal fallback (beta) by default.
-LLM_FALLBACK_BETA = "server-side-fallback-2026-07-01"
-LLM_FALLBACK_MODELS = frozenset({"claude-sonnet-5-5"})
-
 # Env var choosing live | record | replay for the LLM transport.
 LLM_MODE_ENV = "GI_LLM_MODE"

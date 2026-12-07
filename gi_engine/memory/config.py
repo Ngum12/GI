@@ -24,8 +24,12 @@ FAST_STALE_STABILITY_LOSS = 0.30
 
 # Reconsolidation
 REACTIVATION_WINDOW_TURNS = 6
-CONFLICT_RESOLVE_R_EFF = 0.2
+# A conflict resolves when one item's R_eff is below RATIO times its rival's at the start of
+# SESSIONS consecutive sessions; the weaker item is superseded.
+CONFLICT_WEAKER_RATIO = 0.5
+CONFLICT_WEAKER_SESSIONS = 2
 
-# A new claim this similar (token Jaccard) to an item that failed recall this session is a
-# re-teach of that item: it gets Rating.Again instead of becoming a new item.
-RETEACH_SIMILARITY = 0.5
+# Items that failed recall this session and share at least this share of content words
+# (token Jaccard) with the child's utterance are shown to the extraction model as possible
+# re-teach targets. A filter only: the extraction model decides from meaning.
+RETEACH_CANDIDATE_MIN_OVERLAP = 0.2

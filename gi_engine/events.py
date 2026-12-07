@@ -24,6 +24,7 @@ class EventKind(StrEnum):
     VERIFY = "verify"
     QUIZ_ANSWER = "quiz_answer"
     LLM_CALL = "llm_call"
+    LLM_REFUSAL = "llm_refusal"
     SESSION_START = "session_start"
 
 

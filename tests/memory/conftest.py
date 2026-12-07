@@ -54,6 +54,7 @@ def claim(
     example: bool = False,
     links: list[ClaimLink] | None = None,
     correction_of: str | None = None,
+    reteach_of: str | None = None,
     language: Language = Language.EN,
     **kw: Any,
 ) -> NewClaim:
@@ -66,6 +67,7 @@ def claim(
         has_example=example,
         links=links or [],
         correction_of_memory_id=correction_of,
+        reteach_of_memory_id=reteach_of,
     )
 
 
