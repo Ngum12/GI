@@ -43,7 +43,13 @@ New items start in the fast store.
 
 ## Recall (gi_engine/memory/recall.py)
 recall(agent_id, cue, now, rng) -> list[RecalledItem]
-1. Candidate search over active and conflicting items by relevance to the cue. Use a Retriever interface with a BM25 implementation for phase 1 (embeddings can be added later). Top k = 8.
+1. Candidate search over active and conflicting items by relevance to the cue, through the Retriever interface (gi_engine/memory/retrieval.py). Top k = 8 (RECALL_TOP_K).
+   - Default: HybridRetriever. A BM25 ranking (stopwords removed) and a dense ranking from a local multilingual embedding model (BGE-M3, CPU, sentence-transformers, normalized vectors) are fused with reciprocal rank fusion (HYBRID_RRF_K). The dense side only proposes items whose cosine similarity to the cue is at least HYBRID_DENSE_MIN_SIMILARITY, so an unrelated cue returns nothing instead of the nearest item. Lexical hits are always kept. Ties break by item id, so results are deterministic.
+   - BM25Retriever stays available. GI_RETRIEVER=bm25|hybrid chooses (build_retriever); unknown values are an error.
+   - The embedding model runs locally: no API calls from memory. Embeddings are cached by text. The model loads lazily, so importing the engine never loads torch. Install with the `embeddings` extra.
+   - Tests use a fake Embedder, never the real model.
+   - The similarity floor is chosen on the labelled eval set (`python -m gi_engine.sim.retrieval_eval --thresholds ...`, labels in content/sim/retrieval_labels.yaml): the highest Hit@k among floors that add no generic-probe hits over BM25 alone (BGE-M3, Dec 2026: 0.50). Re-run it when the model, the floor or the labels change.
+   - Search only ranks; it never changes what an item says, and recall strength still comes from R_eff below.
 2. For each candidate compute R_eff and draw u from rng:
    - u < R_eff and R_eff >= 0.75: CLEAR, full claim.
    - u < R_eff and R_eff < 0.75: FUZZY, claim passed with fuzzy=True. The voice must hedge and may use only the gist (subject and relation), not exact numbers or names.

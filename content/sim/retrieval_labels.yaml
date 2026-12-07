@@ -1,0 +1,56 @@
+# Retrieval evaluation (python -m gi_engine.sim.retrieval_eval). System side: for chosen
+# teachers, the pack concept of each gold claim. The memory holds the teacher's gold claims;
+# every pack question on a taught concept is a query, and its relevant items are the claims
+# on any of its concepts. Generic probes are queries with no relevant item.
+teachers:
+  math.fractions.intro/deep_en:
+    parts: whole_and_parts
+    parts_example: whole_and_parts
+    whole_is_whole: whole_and_parts
+    equal: equal_parts
+    equal_reason: equal_parts
+    denominator: denominator
+    denominator_example: denominator
+    numerator: numerator
+    numerator_example: numerator
+    numerator_orange: numerator
+    compare: compare_unit_fractions
+    compare_reason: compare_unit_fractions
+    half_two_quarters: half_equals_two_quarters
+    half_reason: half_equals_two_quarters
+    set: fraction_of_set
+    set_reason: fraction_of_set
+  math.fractions.intro/wrong_fr:
+    parts: whole_and_parts
+    parts_example: whole_and_parts
+    numerator_swapped: numerator
+    numerator_swapped_example: numerator
+    compare_wrong: compare_unit_fractions
+    compare_wrong_reason: compare_unit_fractions
+    compare_wrong_2: compare_unit_fractions
+    compare_wrong_2_reason: compare_unit_fractions
+    set: fraction_of_set
+  science.plants.needs/deep_en:
+    water: needs_water
+    roots: roots_take_water
+    roots_example: roots_take_water
+    light: needs_light
+    light_reason: needs_light
+    light_example: needs_light
+    own_food: makes_own_food
+    not_soil: makes_own_food
+    leaves: leaves_make_food
+    dark: dark_turns_yellow
+    dark_reason: dark_turns_yellow
+    air: needs_air
+    air_leaves: needs_air
+    no_nose: needs_air
+    oxygen: gives_oxygen
+    oxygen_example: gives_oxygen
+  science.plants.needs/shallow_fr:
+    water: needs_water
+    light: needs_light
+    own_food: makes_own_food
+    dark: dark_turns_yellow
+    air: needs_air
+    oxygen: gives_oxygen

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 from gi_engine.env import api_key_present, key_status
+from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.sim import config
 from gi_engine.sim.simulate import SimError, run_sim
 from gi_engine.voice import backend_name
@@ -27,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--rerecord", action="store_true", help="replace an existing recording")
     run.add_argument("--voice-backend", choices=("anthropic", "local"), default=None)
     run.add_argument("--compare-voices", action="store_true")
+    run.add_argument(
+        "--retriever",
+        choices=("bm25", "hybrid"),
+        default=None,
+        help="recall search (default: GI_RETRIEVER env var, else hybrid)",
+    )
     args = parser.parse_args(argv)
 
     llm_mode = "replay" if args.replay else "live" if args.no_record else "record"
@@ -46,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             voice_backend=args.voice_backend or backend_name(),
             compare_voices=args.compare_voices,
             rerecord=args.rerecord,
+            retriever=args.retriever or os.environ.get(RETRIEVER_ENV, DEFAULT_RETRIEVER),
             started_at=started.isoformat(timespec="seconds"),
         )
     except SimError as e:

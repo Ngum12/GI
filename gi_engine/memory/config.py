@@ -33,3 +33,18 @@ CONFLICT_WEAKER_SESSIONS = 2
 # (token Jaccard) with the child's utterance are shown to the extraction model as possible
 # re-teach targets. A filter only: the extraction model decides from meaning.
 RETEACH_CANDIDATE_MIN_OVERLAP = 0.2
+
+
+# Recall candidate search: "bm25" or "hybrid" (BM25 plus a local multilingual embedding model,
+# fused by reciprocal rank). Chosen by env var; hybrid is the default.
+RETRIEVER_ENV = "GI_RETRIEVER"
+DEFAULT_RETRIEVER = "hybrid"
+EMBEDDING_MODEL = "BAAI/bge-m3"  # multilingual (en, fr), runs on CPU
+EMBEDDING_DEVICE = "cpu"
+EMBEDDING_BATCH_SIZE = 16
+# A dense-only candidate (no shared word with the cue) is kept only above this cosine
+# similarity, so unrelated questions do not pull in memory. Chosen on the retrieval
+# evaluation set (content/sim/retrieval_labels.yaml, python -m gi_engine.sim.retrieval_eval),
+# not on sim targets: the highest Hit@8 that adds no generic-probe hits over BM25 alone.
+HYBRID_DENSE_MIN_SIMILARITY = 0.5
+HYBRID_RRF_K = 60  # reciprocal rank fusion constant

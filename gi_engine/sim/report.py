@@ -20,6 +20,7 @@ class RunInfo:
     seed: int
     llm_mode: str
     voice_backend: str
+    retriever: str
     models: dict[str, str]
     started_at: str
     cassettes: list[str]
@@ -284,6 +285,7 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
         f"- Seed: {info.seed}",
         f"- LLM mode: {info.llm_mode}",
         f"- Voice backend: {info.voice_backend}",
+        f"- Recall search: {info.retriever}",
         "- Models: " + ", ".join(f"{r} = {mod}" for r, mod in sorted(info.models.items())),
     ]
     if info.cassettes:

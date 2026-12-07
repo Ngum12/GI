@@ -16,6 +16,7 @@ from gi_engine.llm import (
     models_from_env,
 )
 from gi_engine.locales import Locales
+from gi_engine.memory.retrieval import Embedder, build_retriever
 from gi_engine.packs import load_pack_by_id
 from gi_engine.sim import config
 from gi_engine.sim.metrics import Metrics, compute, load_prices
@@ -82,6 +83,8 @@ def run_sim(
     inner_transport: Callable[[], Transport] = AnthropicTransport,
     timer: Callable[[], float] | None = None,
     started_at: str | None = None,
+    retriever: str = "bm25",
+    embedder: Embedder | None = None,
 ) -> SimOutcome:
     pack = load_pack_by_id(pack_id, packs_root)
     scripts = load_teachers(pack, teachers, sim_root)
@@ -89,6 +92,8 @@ def run_sim(
     models = models_from_env()
     locales = Locales()
     notes: list[str] = []
+    # One retriever for all teachers: its embedding cache is keyed by text only.
+    search = build_retriever(locales.stopwords(), retriever, embedder)
 
     def run_all(backend: str) -> tuple[list[TeacherResult], list[str]]:
         results, cassettes = [], []
@@ -111,6 +116,7 @@ def run_sim(
                 store_dir=out / backend / "teachers" / name,
                 locales=locales,
                 timer=timer,
+                retriever=search,
             )
             results.append(run.run())
         return results, cassettes
@@ -134,6 +140,7 @@ def run_sim(
         seed=seed,
         llm_mode=llm_mode,
         voice_backend=voice_backend,
+        retriever=retriever,
         models={r.value: m for r, m in models.items()},
         started_at=started_at or datetime.now(UTC).isoformat(timespec="seconds"),
         cassettes=cassettes,

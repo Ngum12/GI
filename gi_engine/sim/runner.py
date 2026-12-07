@@ -25,6 +25,7 @@ from gi_engine.memory import (
     MemorySession,
     RecalledItem,
     RecallStrength,
+    Retriever,
 )
 from gi_engine.packs.schema import Pack, Probe, QuestionType
 from gi_engine.rng import IdFactory, make_rng
@@ -180,6 +181,7 @@ class TeacherRun:
         store_dir: Path,
         locales: Locales | None = None,
         timer: Callable[[], float] | None = None,
+        retriever: Retriever | None = None,
     ) -> None:
         self.name = name
         self.script = script
@@ -199,7 +201,7 @@ class TeacherRun:
         timing = {"timer": timer} if timer else {}
         self.llm = LLM(transport, self.events, models, **timing)
         self.memory = MemoryEngine(
-            store, self.events, self.ids, self.clock, BM25Retriever(stop), stop
+            store, self.events, self.ids, self.clock, retriever or BM25Retriever(stop), stop
         )
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
         self.matcher = Matcher(stop, self.locales.normalization())
