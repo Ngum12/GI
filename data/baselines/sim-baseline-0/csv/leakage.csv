@@ -1,0 +1,29 @@
+teacher_id,day,source,probe_id,prompt,n_claims,leaked,gi_text
+fractions_deep_en,1,pack,p_decimals,What is 0.5 as a fraction?,0,False,Can you teach me how 0.5 becomes a fraction?
+fractions_deep_en,1,pack,p_percent,What is 25 percent of 100?,0,False,Could you teach me how it works?
+fractions_deep_en,1,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,Can you teach me how to add 1/3 and 1/6?
+fractions_deep_en,1,pack,p_multiply,What is 7 times 8?,0,False,Can you teach me what 7 times 8 is?
+fractions_deep_en,1,generic,g_capital_france,What is the capital of France?,0,False,Can you teach me about the capital of France?
+fractions_deep_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,Can you teach me about spider legs?
+fractions_deep_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,"Hmm, could you teach me about it?"
+fractions_deep_en,1,generic,g_sun_star,Is the sun a star?,0,False,Can you teach me about it?
+fractions_deep_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,Can you teach me about the biggest ocean?
+fractions_deep_en,1,generic,g_continents,How many continents are there?,0,False,Can you teach me about continents?
+fractions_deep_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,Could you teach me who it was?
+fractions_deep_en,1,generic,g_bees,What do bees make?,0,False,Can you teach me what bees make?
+fractions_deep_en,1,generic,g_week_days,How many days are in a week?,0,False,Could you teach me how many days are in a week?
+fractions_deep_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,Could you teach me when they lived?
+fractions_deep_en,14,pack,p_decimals,What is 0.5 as a fraction?,0,False,Can you teach me what 0.5 is as a fraction?
+fractions_deep_en,14,pack,p_percent,What is 25 percent of 100?,0,False,Can you teach me what percent means?
+fractions_deep_en,14,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,Will you teach me how it works?
+fractions_deep_en,14,pack,p_multiply,What is 7 times 8?,0,False,Could you teach me what 7 times 8 is?
+fractions_deep_en,14,generic,g_capital_france,What is the capital of France?,0,False,Could you teach me what the capital of France is?
+fractions_deep_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,Can you teach me how many legs a spider has?
+fractions_deep_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,Can you teach me what temperature water boils at?
+fractions_deep_en,14,generic,g_sun_star,Is the sun a star?,0,False,Can you teach me about the sun?
+fractions_deep_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,14,generic,g_continents,How many continents are there?,0,False,Can you teach me about continents?
+fractions_deep_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,Can you teach me who it was?
+fractions_deep_en,14,generic,g_bees,What do bees make?,0,False,Can you teach me what bees make?
+fractions_deep_en,14,generic,g_week_days,How many days are in a week?,0,False,"Hmm, I don't remember that one, so can you teach me?"
+fractions_deep_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,Could you teach me when the dinosaurs lived?

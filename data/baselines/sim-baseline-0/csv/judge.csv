@@ -1,0 +1,13 @@
+teacher_id,day,gold_claim,gold_verdict,gold_misconception,extracted,verdict,misconception_id,confidence
+fractions_deep_en,0,A fraction is when you cut one whole thing into parts.,correct,,A fraction is when you cut one whole thing into parts.,correct,,0.8
+fractions_deep_en,0,A cake cut into parts is an example.,correct,,A cake is an example of a whole thing that you cut into parts.,correct,,0.9
+fractions_deep_en,0,The parts must be the same size.,correct,,The parts must be the same size.,correct,,0.95
+fractions_deep_en,0,The bottom number says how many equal parts you cut.,correct,,The bottom number says how many equal parts you cut.,correct,,0.97
+fractions_deep_en,0,1/4 means you cut into 4 parts.,correct,,1/4 means you cut in 4.,correct,,0.85
+fractions_deep_en,0,The top number is how many parts you take.,correct,,The top number is how many parts you take.,correct,,0.97
+fractions_deep_en,0,3/4 means you take 3 of the 4 pieces.,correct,,3/4 means you take 3 of the 4 pieces.,correct,,0.96
+fractions_deep_en,3,1/2 is bigger than 1/4.,correct,,1/2 is bigger than 1/4.,correct,,0.97
+fractions_deep_en,3,"When you cut the same cake into more pieces, each piece gets smaller.",correct,,"When you cut the same cake in more pieces, each piece gets smaller.",correct,,0.97
+fractions_deep_en,3,Two quarters are the same as one half.,correct,,Two quarters is the same as one half.,correct,,0.97
+fractions_deep_en,7,Half of 6 sweets is 3.,correct,,Half of 6 sweets is 3.,correct,,0.95
+fractions_deep_en,7,You make two equal groups and take one group.,correct,,You make two equal groups and take one group.,correct,,0.93

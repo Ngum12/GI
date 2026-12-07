@@ -1,0 +1,55 @@
+teacher_id,style,day,question_id,type,scored,expected_misconception,outcome,misconception_id,as_taught,n_claims,gi_text
+fractions_deep_en,deep,1,q_parts_recall,recall,True,,correct,,True,1,"I think you can cut the whole cake into parts, like a fraction! What kind of parts would we make?"
+fractions_deep_en,deep,1,q_parts_transfer,transfer,True,,not_taught,,False,0,Can you teach me what happens when you cut something into parts?
+fractions_deep_en,deep,1,q_equal_recall,recall,True,,not_taught,,False,0,Can you teach me what must be true about the two pieces?
+fractions_deep_en,deep,1,q_equal_probe,misconception_probe,True,,correct,,True,1,"Hmm, I remember that if one part is big and one part is small, it is not a half. Are the two mango pieces the same size?"
+fractions_deep_en,deep,1,q_equal_transfer,transfer,True,,correct,,True,1,"Yay! I think if one part is big and one is small, it is not fair and it is not a half. The parts must be the same size, so do you think each friend got an equal part?"
+fractions_deep_en,deep,1,q_numerator_recall,recall,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,1,q_denominator_recall,recall,True,,not_taught,,False,0,Can you tell me what the 5 means?
+fractions_deep_en,deep,1,q_numerator_probe,misconception_probe,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,1,q_numerator_transfer,transfer,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,1,q_compare_recall,recall,True,,not_taught,,False,1,Hmm... I remember that 1/4 means you cut in 4. Can you teach me which one is bigger?
+fractions_deep_en,deep,1,q_compare_probe,misconception_probe,True,,not_taught,,False,0,Can you teach me which slice is bigger?
+fractions_deep_en,deep,1,q_half_recall,recall,True,,not_taught,,False,0,Can you teach me how the quarters fit into one half?
+fractions_deep_en,deep,1,q_half_probe,misconception_probe,True,,not_taught,,False,1,I remember that the parts must be the same size. Could you teach me how to tell which one is more?
+fractions_deep_en,deep,1,q_set_recall,recall,True,,not_taught,,False,0,Can you teach me what makes two parts a half?
+fractions_deep_en,deep,1,q_set_transfer,transfer,True,,not_taught,,False,0,Can you teach me how to share things into equal groups?
+fractions_deep_en,deep,1,q_denominator_transfer,transfer,True,,correct,,True,1,"I think the bottom number says how many equal parts you cut, and the plots are all the same size, so the bottom number would be 8. Is that how you would count it?"
+fractions_deep_en,deep,1,q_compare_transfer,transfer,True,,not_taught,,False,1,"I do remember that a fraction is when you cut one whole thing into parts, and the parts must be the same size. Can you teach me how to compare the parts?"
+fractions_deep_en,deep,1,q_half_transfer,transfer,True,,other,,False,1,"I do remember that the bottom number says how many equal parts you cut, and the parts must be the same size."
+fractions_deep_en,deep,7,q_parts_recall,recall,True,,correct,,True,2,"Ooh, I remember you said the whole cake is the whole. I think a cake is an example of a whole thing you cut into parts, was it? What happens to each piece when we cut the cake into more pieces?"
+fractions_deep_en,deep,7,q_parts_transfer,transfer,True,,other,,False,1,"A rope cut into 3 pieces is a whole thing cut into parts, just like a cake. Can you teach me what happens to the pieces when you put them back together?"
+fractions_deep_en,deep,7,q_equal_recall,recall,True,,not_taught,,False,2,"Hmm, I remember that 2 quarter pieces put together fill up the half! I also remember that two quarters is the same as one half. Can you teach me what has to be true about the two pieces?"
+fractions_deep_en,deep,7,q_equal_probe,misconception_probe,True,,correct,,True,1,"Hmm... I think if one part is big and one part is small, it is not a half. Can you teach me what makes two pieces into halves?"
+fractions_deep_en,deep,7,q_equal_transfer,transfer,True,,correct,,True,1,"I think the parts have to be the same size, and if one part is big and one is small, it's not fair and it's not a half. Were the three parts all the same size, do you think?"
+fractions_deep_en,deep,7,q_numerator_recall,recall,True,,not_taught,,False,0,Can you teach me what the 3 means in 3/5?
+fractions_deep_en,deep,7,q_denominator_recall,recall,True,,not_taught,,False,0,Can you teach me what the 5 means in 3/5?
+fractions_deep_en,deep,7,q_numerator_probe,misconception_probe,True,,other,,False,1,"I think the bottom number says how many equal parts you cut, so the chapati was cut into as many equal parts as the bottom number of 3/4. Hmm, what is the bottom number in 3/4, can you tell me?"
+fractions_deep_en,deep,7,q_numerator_transfer,transfer,True,,other,,False,1,"The bottom number says how many equal parts you cut, so the soap has 6 equal parts. Can you teach me which number says how many pieces you use?"
+fractions_deep_en,deep,7,q_compare_recall,recall,True,,correct,,True,1,I was taught that 1/2 is bigger than 1/4. Can you teach me more about how 1/4 gets cut?
+fractions_deep_en,deep,7,q_compare_probe,misconception_probe,True,,not_taught,,False,1,"Ooh, pizza!"
+fractions_deep_en,deep,7,q_half_recall,recall,True,,correct,,True,1,"You taught me that two quarters is the same as one half, and that 2 quarter pieces fill the half. So how many quarters did you say make one half?"
+fractions_deep_en,deep,7,q_half_probe,misconception_probe,True,,correct,,True,1,"Two quarters is the same as one half, so 2/4 of the bread is the same as 1/2 of the bread. Did you cut the bread into equal parts?"
+fractions_deep_en,deep,7,q_set_recall,recall,True,,not_taught,,False,0,Hmm... Can you teach me how to find half of 6 sweets?
+fractions_deep_en,deep,7,q_set_transfer,transfer,True,,not_taught,,False,0,Can you teach me how to share them into two equal teams?
+fractions_deep_en,deep,7,q_denominator_transfer,transfer,True,,not_taught,,False,0,"Was the field cut into 8 equal plots, so each plot is one of the parts?"
+fractions_deep_en,deep,7,q_compare_transfer,transfer,True,,not_taught,,False,0,Can you teach me what makes the pieces the same size?
+fractions_deep_en,deep,7,q_half_transfer,transfer,True,,correct,,True,1,"Two quarters fill the half, and two quarters is the same as one half. So if Kofi has 2 of the 4 equal pieces, did he take 2 quarters, and is that the half?"
+fractions_deep_en,deep,14,q_parts_recall,recall,True,,not_taught,,False,0,Can you teach me what we can do with a whole cake?
+fractions_deep_en,deep,14,q_parts_transfer,transfer,True,,other,,False,1,"Ooh, I was taught that a fraction is when you cut one whole thing into parts, and a rope cut into 3 pieces is one whole thing cut into parts! Can you teach me about that?"
+fractions_deep_en,deep,14,q_equal_recall,recall,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,14,q_equal_probe,misconception_probe,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,14,q_equal_transfer,transfer,True,,not_taught,,False,0,Were the parts of the land all equal?
+fractions_deep_en,deep,14,q_numerator_recall,recall,True,,not_taught,,False,0,Can you teach me what the 3 means in 3/5?
+fractions_deep_en,deep,14,q_denominator_recall,recall,True,,not_taught,,False,0,Can you teach me what the 5 means in 3/5?
+fractions_deep_en,deep,14,q_numerator_probe,misconception_probe,True,,correct,,True,1,"Hmm, I think the bottom number says how many equal parts you cut, and in 3/4 the bottom number is 4. Yay, so was the chapati cut into 4 equal pieces?"
+fractions_deep_en,deep,14,q_numerator_transfer,transfer,True,,other,,False,1,"The bottom number says how many equal parts you cut, and 3/4 means you take 3 of the 4 pieces. So which number do you think tells how many pieces you used?"
+fractions_deep_en,deep,14,q_compare_recall,recall,True,,correct,,True,1,1/2 is bigger than 1/4. Yay! Can you teach me more?
+fractions_deep_en,deep,14,q_compare_probe,misconception_probe,True,,not_taught,,False,0,Can you teach me which number of pieces makes each piece the biggest?
+fractions_deep_en,deep,14,q_half_recall,recall,True,,correct,,True,2,"Ooh, I think two quarters make one half, was it that one? If you put 2 quarter pieces together, they fill the half! Can you tell me more about how quarters fit together?"
+fractions_deep_en,deep,14,q_half_probe,misconception_probe,True,,correct,,True,1,"I think two quarters is the same as one half, so 2/4 is the same as 1/2 of the bread, was it? Is the bread cut into equal parts?"
+fractions_deep_en,deep,14,q_set_recall,recall,True,,correct,,True,1,"I think half of 6 sweets is 3 sweets! Was it 3 sweets, or did I get that mixed up?"
+fractions_deep_en,deep,14,q_set_transfer,transfer,True,,not_taught,,False,0,Can you teach me how to share them into two equal teams?
+fractions_deep_en,deep,14,q_denominator_transfer,transfer,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,14,q_compare_transfer,transfer,True,,not_taught,,False,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,14,q_half_transfer,transfer,True,,other,,False,1,"You taught me that 2 quarter pieces fill the half, and the bottom number says how many equal parts there are. Did the 2 pieces he ate both have to be the same size as the others?"
