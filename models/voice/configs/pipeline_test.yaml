@@ -1,0 +1,28 @@
+# Phase 1B pipeline test on a public-domain Gutenberg sample (EN + FR). Paths are relative to
+# the repository root; work_dir holds downloads and outputs and is never committed.
+seed: 11
+languages: [en, fr]
+work_dir: ../work/pipeline_test
+gutenberg:
+  api: https://gutendex.com/books/
+  topic: children
+  books_per_language: 15
+  delay_seconds: 3
+passage:
+  min_words: 80
+  max_words: 300
+  max_non_letter_ratio: 0.08
+safety_lexicon: models/voice/configs/safety_lexicon.yaml
+knowledge:
+  packs_dir: content/packs
+  vocabulary: {en: content/locales/vocabulary_en.yaml, fr: content/locales/vocabulary_fr.yaml}
+  stopwords: content/locales/stopwords.yaml
+  arithmetic: models/voice/configs/arithmetic_patterns.yaml
+  min_terms_per_sentence: 2
+  min_term_length: 3
+tokenizer:
+  vocab_size: 8000
+  model_type: bpe
+  character_coverage: 0.9999
+  heldout_fraction: 0.05
+  max_sentence_length: 8192

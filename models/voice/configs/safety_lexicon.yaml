@@ -1,0 +1,29 @@
+# Child-safety filter for the voice corpus. A passage is dropped if any word matches.
+# Words are matched lower-case and accent-free. A trailing * matches any word that starts with
+# the stem. Keep stems long enough not to catch everyday words (e.g. "kill*" would also hit
+# nothing harmless, but "war*" would hit "warm": list war, wars instead).
+categories:
+  violence:
+    en: [kill*, murder*, blood*, bleed*, stab*, slay*, slain, slew, gun, guns, shoot*, shot, sword*,
+      dagger*, knife, knives, wound*, war, wars, battle*, fight*, fought, beat, beaten, whip*, hang,
+      hanged, hanging, behead*, corpse*, dead, death, die, died, dies, dying, cruel*, poison*,
+      torture*, weapon*, axe, cut off, devour*, strangl*, drown*, burnt alive]
+    fr: [tue, tuer, tua, tuait, tue*, meurtr*, sang, sanglant*, saign*, poignard*, epee*, couteau*,
+      fusil*, tirer, blessure*, blesse*, guerre*, bataille*, battre, battu*, bat, fouet*, pendre,
+      pendu*, cadavre*, mort, morte, morts, mourir, mourut, meurt, mourant*, cruel*, cruaute,
+      poison*, empoisonn*, tortur*, arme, armes, devor*, etrangl*, noy*, egorg*, massacr*]
+  fear:
+    en: [terror*, terrif*, horror*, horrib*, scream*, ghost*, monster*, demon*, devil*, witch*,
+      nightmare*, frighten*, fright, dread*, haunt*, skeleton*, ogre*, evil, wicked]
+    fr: [terreur*, terrifi*, horreur*, horribl*, effroi, effray*, epouvant*, hurl*, fantome*,
+      monstre*, demon*, diable*, sorciere*, cauchemar*, hant*, squelette*, ogre*, mechant*]
+  romance:
+    en: [kiss*, lover*, marry, married, marriage*, wedding*, bride*, bridegroom*, sweetheart*,
+      courtship, wooed, woo, embrace*, passion*, beloved, darling*, in love]
+    fr: [baiser*, embrass*, amant*, amoureu*, epous*, mariage*, marier, mariee, noce*,
+      fiance*, passion*, bien aime, bien aimee, cheri, cherie]
+  adult:
+    en: [wine, beer, drunk*, whisky, brandy, liquor, tobacco, cigar*, naked, nude,
+      breast*, sex*, gambl*, prison*, slave*, devilish, damn*, hell]
+    fr: [vin, biere*, ivre*, ivrogn*, eau-de-vie, tabac, cigare*, nu, nue, nus, sein, seins, sex*,
+      prison*, esclave*, enfer, diable*, maudit*, jeu d'argent]
