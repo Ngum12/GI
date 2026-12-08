@@ -67,3 +67,32 @@ def test_run_writes_both_tables(tmp_path: Path) -> None:
     assert "## Selection cases" in text and "## Held-out cases" in text
     assert f"Chosen: {chosen.name}." in text
     assert chosen.rewrite in memory_config.QUERY_REWRITE_MODES
+
+
+def test_choose_option_rule() -> None:
+    base, links, rerank, both = sweep.OPTIONS
+    table = {base: scores(5, 25), links: scores(7, 25), rerank: scores(9, 26), both: scores(7, 20)}
+    assert sweep.choose_option(table) == links  # rerank adds generic hits; tie -> simpler
+    assert sweep.choose_option({o: scores(5, 25) for o in sweep.OPTIONS}) == base
+
+
+def test_links_fill_free_places_in_the_offline_search() -> None:
+    from ..memory.test_retrieval import FakeReranker
+
+    light = CaseItem("m0", "Plants need light.", "light", [], 0.9)
+    mat = CaseItem("m1", "Under a mat it is dark.", "mat", [["m0", "because"]], 0.9)
+    cue = "Why the mat?"
+    c = RetrievalCase("pack", "t", "en", 1, "quiz", "q", True, cue, [light, mat], ["m0"], [])
+    got = sweep.compare_options([c], FakeEmbedder(), FakeReranker({"mat": 0.9}), Locales())
+    base, links, rerank, both = sweep.OPTIONS
+    assert (got[base].hits, got[links].hits) == (0, 1)
+    assert got[rerank].hits == 0 and got[both].hits == 1
+
+
+def test_link_following_needs_captured_r_eff() -> None:
+    import pytest
+
+    item = CaseItem("m0", "Plants need light.", "light")
+    c = RetrievalCase("pack", "t", "en", 1, "quiz", "q", True, "light?", [item], ["m0"], [])
+    with pytest.raises(ValueError):
+        sweep.evaluate(HybridRetriever(FakeEmbedder()), [c], 8, follow_links=True)

@@ -19,7 +19,15 @@ from pathlib import Path
 
 from gi_engine.locales import Locales
 from gi_engine.memory import config as memory_config
-from gi_engine.memory.retrieval import Embedder, HybridRetriever, LocalEmbedder
+from gi_engine.memory.links import with_links
+from gi_engine.memory.models import Link, LinkKind, MemoryItem
+from gi_engine.memory.retrieval import (
+    Embedder,
+    HybridRetriever,
+    LocalEmbedder,
+    LocalReranker,
+    Reranker,
+)
 from gi_engine.memory.rewrite import QueryRewriter
 from gi_engine.sim import config
 from gi_engine.sim.retrieval_cases import RetrievalCase, load_cases
@@ -61,14 +69,38 @@ class SweepScores:
         return self.hits / self.quiz if self.quiz else 0.0
 
 
-def evaluate(retriever: HybridRetriever, cases: Sequence[RetrievalCase], k: int) -> SweepScores:
+def case_memory(case: RetrievalCase) -> list[MemoryItem]:
+    """The case's items as memory items, with their links."""
+    items = []
+    for i in case.items:
+        item = _item(i.id, i.claim, i.child_words, case.language)
+        item.links = [Link(target_id=t, kind=LinkKind(kind)) for t, kind in i.links]
+        items.append(item)
+    return items
+
+
+def evaluate(
+    retriever: HybridRetriever,
+    cases: Sequence[RetrievalCase],
+    k: int,
+    follow_links: bool = False,
+) -> SweepScores:
+    """follow_links: the recall's link step (gi_engine/memory/links.py) after the search,
+    with each item's R_eff as captured just before that recall."""
     quiz = hits = not_retrieved = recovered = lost = mismatched = 0
     generic = generic_hits = pack = pack_hits = untaught = untaught_hits = 0
     recalls: list[float] = []
     rranks: list[float] = []
     for case in cases:
-        items = [_item(i.id, i.claim, i.child_words, case.language) for i in case.items]
-        found = [i.id for i in retriever.search(case.cue, items, k)]
+        items = case_memory(case)
+        searched = retriever.search(case.cue, items, k)
+        if follow_links:
+            r_eff = {i.id: i.r_eff for i in case.items}
+            if any(v is None for v in r_eff.values()):
+                raise ValueError("link following needs cases with R_eff (recapture them)")
+            by_id = {i.id: i for i in items}
+            searched = with_links(searched, by_id, lambda i, r=r_eff: r[i.id] or 0.0, k)
+        found = [i.id for i in searched]
         mismatched += found != case.retrieved
         if case.source == "generic":
             generic += 1
@@ -165,6 +197,108 @@ def table(scores: dict[Setting, SweepScores], k: int, chosen: Setting | None = N
     return "\n".join(lines)
 
 
+@dataclass(frozen=True)
+class Option:
+    name: str
+    links: bool
+    rerank: bool
+
+
+# Phase 1.2 recall options, in order of simplicity (ties go to the earlier one).
+OPTIONS = (
+    Option("baseline", False, False),
+    Option("links", True, False),
+    Option("reranker", False, True),
+    Option("both", True, True),
+)
+
+
+def compare_options(
+    cases: Sequence[RetrievalCase],
+    embedder: Embedder,
+    reranker: Reranker,
+    locales: Locales,
+    k: int = memory_config.RECALL_TOP_K,
+) -> dict[Option, SweepScores]:
+    """Baseline is the current recall search (floor HYBRID_DENSE_MIN_SIMILARITY); the
+    reranker options search at RERANK_DENSE_MIN_SIMILARITY and keep reranker scores of at
+    least RERANK_MIN_SCORE."""
+    stop = tuple(locales.stopwords())
+    plain = HybridRetriever(embedder, stop)
+    reranking = HybridRetriever(
+        embedder,
+        stop,
+        dense_min_similarity=memory_config.RERANK_DENSE_MIN_SIMILARITY,
+        reranker=reranker,
+        rerank_min=memory_config.RERANK_MIN_SCORE,
+    )
+    return {
+        o: evaluate(reranking if o.rerank else plain, cases, k, follow_links=o.links)
+        for o in OPTIONS
+    }
+
+
+def choose_option(scores: dict[Option, SweepScores]) -> Option:
+    """Best Hit@k among options whose generic-probe retrievals are no higher than the
+    baseline's; ties go to the simpler option (baseline, links, reranker, both)."""
+    base = scores[OPTIONS[0]].generic_hits
+    allowed = [o for o in OPTIONS if scores[o].generic_hits <= base]
+    return min(allowed, key=lambda o: (-scores[o].hits, OPTIONS.index(o)))
+
+
+def options_table(scores: dict[Option, SweepScores], k: int, chosen: Option | None) -> str:
+    lines = [
+        f"| Option | Hit@{k} | Recall@{k} | MRR | Not retrieved recovered | Lost | "
+        "Generic probes with hits | Pack probes with hits | Untaught questions with hits |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for o, v in scores.items():
+        name = o.name + (" (chosen)" if o == chosen else "")
+        lines.append(
+            f"| {name} | {v.hit_at_k:.3f} ({v.hits}/{v.quiz}) | {v.recall_at_k:.3f} | "
+            f"{v.mrr:.3f} | {v.recovered}/{v.not_retrieved} | {v.lost} | "
+            f"{v.generic_hits}/{v.generic} | {v.pack_probe_hits}/{v.pack_probes} | "
+            f"{v.untaught_hits}/{v.untaught} |"
+        )
+    return "\n".join(lines)
+
+
+def run_options(
+    select: Path,
+    held_out: Path,
+    embedder: Embedder,
+    reranker: Reranker,
+    locales: Locales | None = None,
+    k: int = memory_config.RECALL_TOP_K,
+) -> tuple[Option, str]:
+    """Choose on the select cases, then (only then) score the held-out cases once."""
+    locales = locales or Locales()
+    chosen_on = compare_options(load_cases(select), embedder, reranker, locales, k)
+    chosen = choose_option(chosen_on)
+    held = compare_options(load_cases(held_out), embedder, reranker, locales, k)
+    text = "\n".join(
+        [
+            "# Recall options: baseline, links, reranker, both",
+            "",
+            f"Chosen on: {select.as_posix()}. Held out: {held_out.as_posix()}.",
+            f"Rule (fixed before the run): {' '.join((choose_option.__doc__ or '').split())}",
+            f"Reranker: {reranker.model_name}, floor {memory_config.RERANK_DENSE_MIN_SIMILARITY}"
+            f", threshold {memory_config.RERANK_MIN_SCORE}.",
+            f"Chosen: {chosen.name}.",
+            "",
+            "## Selection cases",
+            "",
+            options_table(chosen_on, k, chosen),
+            "",
+            "## Held-out cases (scored after the choice)",
+            "",
+            options_table(held, k, chosen),
+            "",
+        ]
+    )
+    return chosen, text
+
+
 def run(
     select: Path,
     held_out: Path,
@@ -210,8 +344,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--select", type=Path, required=True, help="cases to choose on")
     parser.add_argument("--held-out", type=Path, required=True, help="cases only reported")
     parser.add_argument("--out", type=Path, help="also write the markdown here")
+    parser.add_argument(
+        "--options",
+        action="store_true",
+        help="compare recall options (baseline, links, reranker, both) instead of floors",
+    )
     args = parser.parse_args(argv)
-    _, text = run(args.select, args.held_out, LocalEmbedder())
+    if args.options:
+        _, text = run_options(args.select, args.held_out, LocalEmbedder(), LocalReranker())
+    else:
+        _, text = run(args.select, args.held_out, LocalEmbedder())
     print(text)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
