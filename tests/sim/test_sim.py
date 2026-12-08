@@ -35,6 +35,8 @@ METRICS = [
     "leakage_rate",
     "verifier_block_rate",
     "faithfulness_wrong",
+    "correction_rate",
+    "misconception_recall",
     "accuracy_by_day",
     "retention_gap_day14",
     "extraction_precision",
@@ -550,3 +552,28 @@ def test_cli_links_switch(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cli.main(["run", "--pack", PACKS[0], "--replay"]) == 0
     assert cli.main(["run", "--pack", PACKS[0], "--replay", "--links", "off"]) == 0
     assert seen == [True, False]
+
+
+def test_correction_rate_counts_correct_answers_to_misconception_probes() -> None:
+    from gi_engine.sim.runner import TeacherResult
+
+    pack = load_pack_by_id(PACKS[0])
+    _, script = load_teachers(pack, "wrong_fr")[0]
+    result = TeacherResult("wrong_fr", script, "gi")
+
+    def probe(outcome: GradeOutcome, claims: int = 1) -> QuizRecord:
+        mid = "mc" if outcome == GradeOutcome.MISCONCEPTION else None
+        return QuizRecord(
+            "t", Style.WRONG, 7, "q", QuestionType.RECALL, True, "mc", "Says.", claims, outcome, mid
+        )
+
+    result.quizzes = [
+        probe(GradeOutcome.MISCONCEPTION),
+        probe(GradeOutcome.CORRECT),
+        probe(GradeOutcome.OTHER),
+        probe(GradeOutcome.NOT_TAUGHT, claims=0),
+    ]
+    m = compute([result], {})
+    assert (m.correction.hits, m.correction.total) == (1, 3)
+    assert (m.faithfulness.hits, m.faithfulness.total) == (1, 3)
+    assert (m.misconception_recall.hits, m.misconception_recall.total) == (3, 4)

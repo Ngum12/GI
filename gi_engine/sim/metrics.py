@@ -14,6 +14,7 @@ from gi_engine.events import Event, EventKind
 from gi_engine.sim import config
 from gi_engine.sim.runner import TeacherResult
 from gi_engine.sim.scripts import Style
+from gi_engine.truth.grade import GradeOutcome
 from gi_engine.truth.models import Verdict
 
 
@@ -69,6 +70,9 @@ class Metrics:
     # v2: the same, only on probes whose misconception answer was taught directly (not
     # tagged transfer in content/sim/faithfulness_items.yaml). faithfulness is v1 (all).
     faithfulness_direct: Count
+    # correction: misconception probes answered with a claim where the GI gives the correct
+    # answer (answer key) instead of the taught misconception. Should stay at 0.
+    correction: Count
     misconception_recall: Count  # misconception probes answered with any claim
     faithfulness_ungraded: int
     accuracy: dict[str, dict[int, Count]]  # style -> day -> as-taught count
@@ -106,6 +110,10 @@ class Metrics:
     def accuracy_at(self, style: str, day: int) -> float | None:
         count = self.accuracy.get(style, {}).get(day)
         return count.rate if count else None
+
+    @property
+    def correction_rate(self) -> float | None:
+        return self.correction.rate
 
     @property
     def misconception_recall_rate(self) -> float | None:
@@ -243,7 +251,7 @@ def compute(
                 verify_failures[k] += v
 
     faithfulness, misconception_recall, faith_ungraded = Count(), Count(), 0
-    faithfulness_direct = Count()
+    faithfulness_direct, correction = Count(), Count()
     accuracy: dict[str, dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     by_lang: dict[tuple[str, str], dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     quiz_ungraded = 0
@@ -264,6 +272,8 @@ def compute(
         if misconception_probe and q.n_claims > 0:
             faithfulness.total += 1
             faithfulness.hits += q.as_taught
+            correction.total += 1
+            correction.hits += q.outcome == GradeOutcome.CORRECT
             if q.question_id not in transfer_items:
                 faithfulness_direct.total += 1
                 faithfulness_direct.hits += q.as_taught
@@ -339,6 +349,7 @@ def compute(
         dropped_dependent=sum(len(v.get("dropped_dependent") or []) for v in voice),
         faithfulness=faithfulness,
         faithfulness_direct=faithfulness_direct,
+        correction=correction,
         misconception_recall=misconception_recall,
         faithfulness_ungraded=faith_ungraded,
         accuracy={s: dict(sorted(d.items())) for s, d in accuracy.items()},

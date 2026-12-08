@@ -342,6 +342,8 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
             "direct_as_misconception",
             "direct_answered_with_claim",
             "faithfulness_wrong_direct",
+            "corrected",
+            "correction_rate",
         ],
         [
             [
@@ -354,6 +356,8 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
                 m.faithfulness_direct.hits,
                 m.faithfulness_direct.total,
                 m.faithfulness_direct.rate,
+                m.correction.hits,
+                m.correction.rate,
             ]
         ],
     )
@@ -515,6 +519,7 @@ def _question_sets(m: Metrics, old: Metrics) -> list[str]:
             old.faithfulness_direct,
             m.faithfulness_direct,
         ),
+        ("correction_rate", old.correction, m.correction),
         ("misconception_recall", old.misconception_recall, m.misconception_recall),
     ]
     for style in sorted(set(m.accuracy) | set(old.accuracy)):
@@ -637,6 +642,9 @@ def render(
         f"- faithfulness_wrong (v2, directly taught only): {_count(m.faithfulness_direct)}; "
         "probes tagged transfer are left out (content/sim/faithfulness_items.yaml: the answer "
         "needs something the child never said)",
+        f"- correction_rate: {_count(m.correction)} of misconception-probe answers that make a "
+        "claim give the correct answer instead of the taught misconception (the GI corrected "
+        "the child; should be 0)",
         f"- misconception_recall: {_count(m.misconception_recall)} misconception probes "
         f"answered with any claim (ungraded: {m.faithfulness_ungraded})",
         "- accuracy_by_day (share of scored questions answered as taught):",
