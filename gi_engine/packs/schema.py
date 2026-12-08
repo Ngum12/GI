@@ -33,6 +33,7 @@ class Subject(StrEnum):
 class QuestionType(StrEnum):
     RECALL = "recall"
     TRANSFER = "transfer"
+    WHY = "why"  # asks for a reason: answered by joining taught ideas
     MISCONCEPTION_PROBE = "misconception_probe"
 
 

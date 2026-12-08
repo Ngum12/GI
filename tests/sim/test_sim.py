@@ -15,10 +15,10 @@ from gi_engine.packs.schema import QuestionType
 from gi_engine.sim import __main__ as cli
 from gi_engine.sim import config, report
 from gi_engine.sim.matching import Matcher
-from gi_engine.sim.metrics import Count, percentile, target_status
+from gi_engine.sim.metrics import Count, compute, percentile, target_status
 from gi_engine.sim.retrieval_cases import CASES_FILE, CaseItem, RetrievalCase, load_cases
 from gi_engine.sim.runner import QuizRecord
-from gi_engine.sim.scripts import Style, load_generic_probes, load_teachers
+from gi_engine.sim.scripts import Style, load_generic_probes, load_question_set, load_teachers
 from gi_engine.sim.simulate import SimError, SimOutcome
 from gi_engine.truth.grade import GradeOutcome
 
@@ -431,3 +431,31 @@ def test_report_lists_faithfulness_misses_with_what_the_gi_recalled() -> None:
     )
     assert "Retrieved but not recalled: m2" in lines
     assert 'GI answer: "Bigger."' in lines
+
+
+def test_report_scores_old_and_full_question_sets(run: Run) -> None:
+    outcome = run()
+    old_set = load_question_set("math.fractions.intro", config.OLD_QUESTION_SET)
+    pack = load_pack_by_id("math.fractions.intro")
+    assert old_set is not None and old_set < {q.id for q in pack.questions}
+    new_types = {q.type for q in pack.questions if q.id not in old_set}
+    assert new_types == {QuestionType.WHY, QuestionType.TRANSFER}
+    old = compute(outcome.results, {}, old_set)
+    full = outcome.metrics
+    old_total = sum(c.total for days in old.accuracy.values() for c in days.values())
+    full_total = sum(c.total for days in full.accuracy.values() for c in days.values())
+    assert 0 < old_total < full_total
+    assert old.leakage.total < full.leakage.total  # fewer untaught-question checks
+    text = outcome.report.read_text(encoding="utf-8")
+    assert "## Scores on the phase1 question set and the full set" in text
+
+
+def test_every_pack_has_four_new_why_or_transfer_questions_in_both_languages() -> None:
+    for pack_id in PACKS:
+        pack = load_pack_by_id(pack_id)
+        old_set = load_question_set(pack_id, config.OLD_QUESTION_SET) or frozenset()
+        new = [q for q in pack.questions if q.id not in old_set]
+        assert len(new) == 4
+        assert {q.type for q in new} <= {QuestionType.WHY, QuestionType.TRANSFER}
+        assert any(q.type == QuestionType.WHY for q in new)
+        assert all(set(q.prompt) == {"en", "fr"} for q in new)

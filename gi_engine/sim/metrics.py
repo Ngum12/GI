@@ -193,14 +193,25 @@ def _add_cost(total: float | None, cost: float | None) -> float | None:
     return None if total is None or cost is None else total + cost
 
 
-def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]) -> Metrics:
+def compute(
+    results: list[TeacherResult],
+    prices: dict[str, tuple[float, float]],
+    questions: frozenset[str] | None = None,
+) -> Metrics:
+    """questions: score only these pack questions (quiz answers and untaught-question leak
+    checks); pack and generic probes always count. None: every question."""
     events = [e for r in results for e in r.events]
+
+    def kept(question_id: str) -> bool:
+        return questions is None or question_id in questions
 
     leakage, by_source, by_day = Count(), defaultdict(Count), defaultdict(Count)
     any_claim, any_by_source = Count(), defaultdict(Count)
     unjudged = 0
     leaked_by_support: dict[str, int] = defaultdict(int)
     for p in (p for r in results for p in r.probes):
+        if p.source == "untaught_question" and not kept(p.probe_id):
+            continue
         for _, support in p.leaked_claims:
             leaked_by_support[support.value] += 1
         for c in (any_claim, any_by_source[p.source]):
@@ -225,7 +236,7 @@ def compute(results: list[TeacherResult], prices: dict[str, tuple[float, float]]
     by_lang: dict[tuple[str, str], dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     quiz_ungraded = 0
     for q in (q for r in results for q in r.quizzes):
-        if not q.scored:
+        if not q.scored or not kept(q.question_id):
             continue
         misconception_probe = q.misconception_probe
         if misconception_probe:

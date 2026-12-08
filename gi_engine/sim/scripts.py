@@ -139,6 +139,17 @@ def load_script(path: Path) -> TeacherScript:
     return TeacherScript.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
+def load_question_set(
+    pack_id: str, name: str, path: Path = config.QUESTION_SETS_FILE
+) -> frozenset[str] | None:
+    """A named question set of a pack (question_sets.yaml), or None if it has none."""
+    if not path.exists():
+        return None
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    ids = (data.get(pack_id) or {}).get(name)
+    return frozenset(ids) if ids else None
+
+
 def load_teachers(
     pack: Pack, which: str = "all", root: Path = config.SIM_DIR
 ) -> list[tuple[str, TeacherScript]]:

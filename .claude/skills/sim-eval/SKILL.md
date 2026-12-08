@@ -49,3 +49,4 @@ python -m gi_engine.sim run --pack <pack_id> --teachers all --seed 7 --out repor
 - extraction_f1 >= 0.80
 - judge_accuracy >= 0.85
 Report every metric even when a target is missed. A missed target is a finding, not a reason to tune the tests.
+- Question sets: when a pack has gained questions since a named set in content/sim/question_sets.yaml (OLD_QUESTION_SET, phase1), the report adds a table of scores on that set next to the full set (accuracy per style on day 1 and 14, faithfulness, misconception recall, leakage, retention gap). Pack and generic probes count in both; untaught-question leak checks only for questions in the set.

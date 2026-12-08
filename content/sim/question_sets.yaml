@@ -1,0 +1,46 @@
+# Named question sets per pack, so scores stay comparable when a pack gains questions.
+# phase1: the questions of pack version 0.1.0 (the phase1-final dataset). Reports show
+# scores on this set and on the full set separately.
+
+math.fractions.intro:
+  phase1:
+    - q_parts_recall
+    - q_parts_transfer
+    - q_equal_recall
+    - q_equal_probe
+    - q_equal_transfer
+    - q_numerator_recall
+    - q_denominator_recall
+    - q_numerator_probe
+    - q_numerator_transfer
+    - q_compare_recall
+    - q_compare_probe
+    - q_half_recall
+    - q_half_probe
+    - q_set_recall
+    - q_set_transfer
+    - q_denominator_transfer
+    - q_compare_transfer
+    - q_half_transfer
+science.plants.needs:
+  phase1:
+    - q_water_recall
+    - q_water_transfer
+    - q_roots_recall
+    - q_roots_transfer
+    - q_light_recall
+    - q_light_probe
+    - q_light_transfer
+    - q_air_recall
+    - q_air_probe
+    - q_air_transfer
+    - q_food_recall
+    - q_food_probe
+    - q_food_transfer
+    - q_leaves_recall
+    - q_leaves_probe
+    - q_leaves_transfer
+    - q_dark_recall
+    - q_dark_transfer
+    - q_oxygen_recall
+    - q_oxygen_transfer

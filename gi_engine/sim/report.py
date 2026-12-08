@@ -471,7 +471,44 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     )
 
 
-def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
+def _question_sets(m: Metrics, old: Metrics) -> list[str]:
+    """Scores on the old question set next to the full set."""
+    name = config.OLD_QUESTION_SET
+    rows = [
+        ("leakage_rate (pack questions: untaught ones only)", old.leakage, m.leakage),
+        ("faithfulness_wrong", old.faithfulness, m.faithfulness),
+        ("misconception_recall", old.misconception_recall, m.misconception_recall),
+    ]
+    for style in sorted(set(m.accuracy) | set(old.accuracy)):
+        for day in (config.QUIZ_DAYS[0], config.RETENTION_DAY):
+            rows.append(
+                (
+                    f"accuracy {style}, day {day}",
+                    old.accuracy.get(style, {}).get(day, Count()),
+                    m.accuracy.get(style, {}).get(day, Count()),
+                )
+            )
+    lines = [
+        "",
+        f"## Scores on the {name} question set and the full set",
+        "",
+        f"The {name} set is the pack's questions in the phase1-final dataset "
+        f"({config.QUESTION_SETS_FILE.relative_to(config.PROJECT_ROOT).as_posix()}); the full "
+        "set adds the newer why and transfer questions. Generic and pack probes count in both.",
+        "",
+        f"| Metric | {name} set | Full set |",
+        "|---|---|---|",
+    ]
+    lines += [f"| {label} | {_count(a)} | {_count(b)} |" for label, a, b in rows]
+    lines.append(
+        f"| retention_gap_day14 | {fmt(old.retention_gap_day14)} | {fmt(m.retention_gap_day14)} |"
+    )
+    return lines
+
+
+def render(
+    info: RunInfo, m: Metrics, results: list[TeacherResult], old: Metrics | None = None
+) -> str:
     lines = [
         f"# Simulation report: {info.pack_id} {info.pack_version}",
         "",
@@ -508,6 +545,8 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
             f"Not measured in this run: {', '.join(unmeasured)} "
             "(the teachers needed for them were not run)."
         )
+    if old is not None:
+        lines += _question_sets(m, old)
 
     lines += [
         "",
@@ -684,9 +723,15 @@ def render(info: RunInfo, m: Metrics, results: list[TeacherResult]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_report(out: Path, info: RunInfo, m: Metrics, results: list[TeacherResult]) -> Path:
+def write_report(
+    out: Path,
+    info: RunInfo,
+    m: Metrics,
+    results: list[TeacherResult],
+    old: Metrics | None = None,
+) -> Path:
     write_csvs(out / "csv", m, results)
     write_cases(out / CASES_FILE, [c for r in results for c in r.retrieval_cases])
     path = out / "report.md"
-    path.write_bytes(render(info, m, results).encode("utf-8"))
+    path.write_bytes(render(info, m, results, old).encode("utf-8"))
     return path

@@ -10,6 +10,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SIM_DIR = PROJECT_ROOT / "content" / "sim"
 GENERIC_PROBES_FILE = SIM_DIR / "generic_probes.yaml"
 FINDINGS_FILE = SIM_DIR / "findings.yaml"
+# Named question sets (scores on a fixed set across pack versions); OLD_QUESTION_SET is
+# reported next to the full set.
+QUESTION_SETS_FILE = SIM_DIR / "question_sets.yaml"
+OLD_QUESTION_SET = "phase1"
 # Retrieval sweep (gi_engine.sim.retrieval_sweep): dense similarity floors tried.
 SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"

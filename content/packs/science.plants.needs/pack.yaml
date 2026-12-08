@@ -1,6 +1,6 @@
 id: science.plants.needs
 subject: science
-version: 0.1.0
+version: 0.2.0
 locales: [en, fr]
 curricula:
   - curriculum: RW-CBC
@@ -266,6 +266,38 @@ questions:
     accept: {en: ["oxygen", "air", "breathe"], fr: ["oxygène", "air", "respirer"]}
     misconception_answers: {}
 
+  # Phase 1.1: why and transfer questions (content/sim/question_sets.yaml keeps the old set).
+  - id: q_dark_why
+    concept_ids: [needs_light, dark_turns_yellow]
+    type: why
+    prompt: {en: "Why does a plant kept in a dark cupboard turn yellow?", fr: "Pourquoi une plante gardée dans un placard sombre devient-elle jaune ?"}
+    answer: {en: "Because it gets no light, and a plant needs light to stay green and make its food.", fr: "Parce qu'elle n'a pas de lumière, et une plante a besoin de lumière pour rester verte et fabriquer sa nourriture."}
+    accept: {en: ["light"], fr: ["lumière"]}
+    misconception_answers:
+      light_not_needed: {en: "It needs more water.", fr: "Elle a besoin de plus d'eau."}
+  - id: q_leaves_why
+    concept_ids: [leaves_make_food, makes_own_food]
+    type: why
+    prompt: {en: "Why does a plant need its leaves to grow?", fr: "Pourquoi une plante a-t-elle besoin de ses feuilles pour grandir ?"}
+    answer: {en: "Because the leaves make the plant's food.", fr: "Parce que les feuilles fabriquent la nourriture de la plante."}
+    accept: {en: ["food"], fr: ["nourriture"]}
+    misconception_answers:
+      roots_make_food: {en: "It doesn't, the roots make its food.", fr: "Elle n'en a pas besoin, ce sont les racines qui fabriquent sa nourriture."}
+  - id: q_lamp_transfer
+    concept_ids: [makes_own_food, needs_light]
+    type: transfer
+    prompt: {en: "A plant on a big ship lives under a bright lamp and never sees the sun. It gets water and air. Can it make its food?", fr: "Une plante sur un grand bateau vit sous une lampe très claire et ne voit jamais le soleil. Elle a de l'eau et de l'air. Peut-elle fabriquer sa nourriture ?"}
+    answer: {en: "Yes, the lamp gives it light.", fr: "Oui, la lampe lui donne de la lumière."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      food_from_soil: {en: "Only if it has soil to eat.", fr: "Seulement si elle a de la terre à manger."}
+  - id: q_cut_roots_transfer
+    concept_ids: [roots_take_water, needs_water]
+    type: transfer
+    prompt: {en: "A young tree's roots are cut off, and someone pours water on its leaves every day. Can the tree still drink?", fr: "On coupe les racines d'un jeune arbre, et quelqu'un verse de l'eau sur ses feuilles chaque jour. L'arbre peut-il encore boire ?"}
+    answer: {en: "No, a plant drinks water through its roots.", fr: "Non, une plante boit l'eau par ses racines."}
+    accept: {en: ["no", "roots"], fr: ["non", "racines"]}
+    misconception_answers: {}
 probes_untaught:
   - id: p_seeds
     prompt: {en: "How do seeds travel to new places?", fr: "Comment les graines voyagent-elles vers de nouveaux endroits ?"}

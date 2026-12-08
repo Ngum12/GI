@@ -24,7 +24,7 @@ from gi_engine.sim import config
 from gi_engine.sim.metrics import Metrics, compute, load_prices
 from gi_engine.sim.report import RunInfo, write_report
 from gi_engine.sim.runner import TeacherResult, TeacherRun
-from gi_engine.sim.scripts import load_generic_probes, load_teachers
+from gi_engine.sim.scripts import load_generic_probes, load_question_set, load_teachers
 from gi_engine.voice import LocalModelNotReady
 
 LLM_MODES = ("record", "replay", "live", "extend")
@@ -148,7 +148,15 @@ def run_sim(
         except LocalModelNotReady as e:
             notes.append(f"Voice comparison: the {other} voice is not available yet ({e}).")
 
-    metrics = compute(results, load_prices())
+    prices = load_prices()
+    metrics = compute(results, prices)
+    # Scores on the old question set too, when the pack has gained questions since.
+    old_set = load_question_set(pack.id, config.OLD_QUESTION_SET)
+    old = (
+        compute(results, prices, old_set)
+        if old_set and old_set != {q.id for q in pack.questions}
+        else None
+    )
     info = RunInfo(
         pack_id=pack.id,
         pack_version=pack.version,
@@ -162,7 +170,7 @@ def run_sim(
         cassettes=cassettes,
         notes=notes,
     )
-    return SimOutcome(write_report(out, info, metrics, results), metrics, results)
+    return SimOutcome(write_report(out, info, metrics, results, old), metrics, results)
 
 
 def _display(path: Path) -> str:

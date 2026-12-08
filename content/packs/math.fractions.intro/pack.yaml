@@ -1,6 +1,6 @@
 id: math.fractions.intro
 subject: math
-version: 0.1.0
+version: 0.2.0
 locales: [en, fr]
 curricula:
   - curriculum: RW-CBC
@@ -244,6 +244,38 @@ questions:
     misconception_answers:
       bigger_numbers_bigger_fraction: {en: "No, he ate more than half.", fr: "Non, il a mangé plus que la moitié."}
 
+  # Phase 1.1: why and transfer questions (content/sim/question_sets.yaml keeps the old set).
+  - id: q_equal_why
+    concept_ids: [equal_parts]
+    type: why
+    prompt: {en: "Why must the two pieces be the same size when we make halves?", fr: "Pourquoi les deux morceaux doivent-ils avoir la même taille quand on fait des moitiés ?"}
+    answer: {en: "Because halves are two equal parts; if one piece is bigger, they are not halves.", fr: "Parce que des moitiés, ce sont deux parts égales ; si un morceau est plus gros, ce ne sont pas des moitiés."}
+    accept: {en: ["same", "equal"], fr: ["même", "égal", "égales", "pareil"]}
+    misconception_answers:
+      unequal_parts_ok: {en: "They don't have to, any two pieces are halves.", fr: "Pas besoin, deux morceaux, ce sont toujours des moitiés."}
+  - id: q_compare_why
+    concept_ids: [compare_unit_fractions, denominator]
+    type: why
+    prompt: {en: "Why is 1/3 of a cake bigger than 1/6 of the same cake?", fr: "Pourquoi 1/3 d'un gâteau est-il plus grand que 1/6 du même gâteau ?"}
+    answer: {en: "Because cutting the cake into 6 parts makes smaller pieces than cutting it into 3.", fr: "Parce qu'en coupant le gâteau en 6 parts, les morceaux sont plus petits qu'en le coupant en 3."}
+    accept: {en: ["smaller", "more parts", "more pieces"], fr: ["plus petits", "plus de parts", "plus de morceaux"]}
+    misconception_answers:
+      bigger_denominator_bigger_fraction: {en: "It isn't, 1/6 is bigger because 6 is bigger than 3.", fr: "Ce n'est pas vrai, 1/6 est plus grand parce que 6 est plus grand que 3."}
+  - id: q_strips_transfer
+    concept_ids: [numerator, denominator]
+    type: transfer
+    prompt: {en: "A mat is woven from 5 equal strips and 2 of the strips are red. What fraction of the mat is red?", fr: "Une natte est tissée avec 5 bandes égales et 2 bandes sont rouges. Quelle fraction de la natte est rouge ?"}
+    answer: {en: "2/5.", fr: "2/5."}
+    accept: {en: ["2/5", "two fifths"], fr: ["2/5", "deux cinquièmes"]}
+    misconception_answers:
+      numerator_denominator_swap: {en: "5/2.", fr: "5/2."}
+  - id: q_eggs_transfer
+    concept_ids: [fraction_of_set]
+    type: transfer
+    prompt: {en: "A farmer has 12 eggs and gives half of them to her neighbour. How many eggs does the neighbour get?", fr: "Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?"}
+    answer: {en: "6 eggs.", fr: "6 œufs."}
+    accept: {en: ["6", "six"], fr: ["6", "six"]}
+    misconception_answers: {}
 probes_untaught:
   - id: p_decimals
     prompt: {en: "What is 0.5 as a fraction?", fr: "Que vaut 0,5 en fraction ?"}
