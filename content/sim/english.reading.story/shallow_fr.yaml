@@ -1,0 +1,47 @@
+teacher_id: story_shallow_fr
+pack_id: english.reading.story
+language: fr
+style: shallow
+misconception_ids: []
+# Same concepts, sessions and gold keys as shallow_en; differs from deep_fr only in elaboration.
+taught_concepts: [characters, setting, problem, sequence, solution, main_idea, author_illustrator]
+sessions:
+  - day: 0
+    concepts: [characters, setting, problem]
+    turns:
+      - child: "les personnages c'est les gens ou les animaux dedans"
+        gold_claims:
+          - {key: characters, claim: "Les personnages sont les gens ou les animaux d'une histoire.", verdict: correct, misconception_id: null}
+      - child: "le cadre c'est où et quand"
+        gold_claims:
+          - {key: setting, claim: "Le cadre, c'est où et quand se passe l'histoire.", verdict: correct, misconception_id: null}
+      - child: "les histoires ont un problème"
+        gold_claims:
+          - {key: problem, claim: "Les histoires ont un problème.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [sequence, solution]
+    turns:
+      - child: "ça va début, milieu, fin"
+        gold_claims:
+          - {key: sequence, claim: "Une histoire va du début au milieu puis à la fin.", verdict: correct, misconception_id: null}
+      - child: "la solution règle le problème"
+        gold_claims:
+          - {key: solution, claim: "La solution règle le problème.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [main_idea, author_illustrator]
+    turns:
+      - child: "l'idée principale c'est de quoi ça parle surtout"
+        gold_claims:
+          - {key: main_idea, claim: "L'idée principale, c'est ce dont l'histoire parle surtout.", verdict: correct, misconception_id: null}
+      - child: "l'auteur écrit, l'illustrateur dessine"
+        gold_claims:
+          - {key: author, claim: "L'auteur écrit.", verdict: correct, misconception_id: null}
+          - {key: illustrator, claim: "L'illustrateur dessine.", verdict: correct, misconception_id: null}
+reteach:
+  characters: "les personnages c'est les gens ou les animaux dedans"
+  setting: "le cadre c'est où et quand"
+  problem: "les histoires ont un problème"
+  sequence: "ça va début, milieu, fin"
+  solution: "la solution règle le problème"
+  main_idea: "l'idée principale c'est de quoi ça parle surtout"
+  illustrator: "l'illustrateur dessine"

@@ -17,3 +17,7 @@ science.plants.needs:
   transfer:
     q_light_transfer: "'the mat was heavy' is an explanation the child never gave"
     q_dark_why: "'it needs more water' is an explanation the child never gave"
+english.reading.story:
+  # Tagged when the pack was written, before any run: every misconception probe asks for
+  # what the wrong teachers say directly, so none is transfer.
+  transfer: {}

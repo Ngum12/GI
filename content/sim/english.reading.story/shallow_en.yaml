@@ -1,0 +1,47 @@
+teacher_id: story_shallow_en
+pack_id: english.reading.story
+language: en
+style: shallow
+misconception_ids: []
+# Same concepts and sessions as deep_en; differs only in elaboration (no reasons or examples).
+taught_concepts: [characters, setting, problem, sequence, solution, main_idea, author_illustrator]
+sessions:
+  - day: 0
+    concepts: [characters, setting, problem]
+    turns:
+      - child: "characters are the people or animals in it"
+        gold_claims:
+          - {key: characters, claim: "Characters are the people or animals in a story.", verdict: correct, misconception_id: null}
+      - child: "the setting is where and when"
+        gold_claims:
+          - {key: setting, claim: "The setting is where and when the story happens.", verdict: correct, misconception_id: null}
+      - child: "stories have a problem"
+        gold_claims:
+          - {key: problem, claim: "Stories have a problem.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [sequence, solution]
+    turns:
+      - child: "it goes beginning, middle, end"
+        gold_claims:
+          - {key: sequence, claim: "A story goes beginning, middle, end.", verdict: correct, misconception_id: null}
+      - child: "the solution fixes the problem"
+        gold_claims:
+          - {key: solution, claim: "The solution fixes the problem.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [main_idea, author_illustrator]
+    turns:
+      - child: "the main idea is what it's mostly about"
+        gold_claims:
+          - {key: main_idea, claim: "The main idea is what the story is mostly about.", verdict: correct, misconception_id: null}
+      - child: "the author writes, the illustrator draws"
+        gold_claims:
+          - {key: author, claim: "The author writes.", verdict: correct, misconception_id: null}
+          - {key: illustrator, claim: "The illustrator draws.", verdict: correct, misconception_id: null}
+reteach:
+  characters: "characters are the people or animals in it"
+  setting: "the setting is where and when"
+  problem: "stories have a problem"
+  sequence: "it goes beginning, middle, end"
+  solution: "the solution fixes the problem"
+  main_idea: "the main idea is what it's mostly about"
+  illustrator: "the illustrator draws"

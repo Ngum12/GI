@@ -29,7 +29,7 @@ from gi_engine.truth.models import Verdict
 
 from .conftest import FakeFactory
 
-PACKS = ["math.fractions.intro", "science.plants.needs"]
+PACKS = ["math.fractions.intro", "science.plants.needs", "english.reading.story"]
 Run = Callable[..., SimOutcome]
 L = Locales()
 MATCHER = Matcher(L.stopwords(), L.normalization())
@@ -317,3 +317,9 @@ def test_report_notes_list_the_playground_finding(run: Run) -> None:
     text = run().report.read_text(encoding="utf-8")
     assert "### Findings from outside the sim" in text
     assert "tag_question_loophole" in text and "playground" in text
+
+
+def test_final_test_pack_has_a_misconception_teacher_in_each_language() -> None:
+    scripts = [s for _, s in load_teachers(load_pack_by_id("english.reading.story"))]
+    wrong = {s.language.value for s in scripts if s.style == Style.WRONG}
+    assert wrong == {"en", "fr"}

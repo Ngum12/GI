@@ -1,0 +1,56 @@
+teacher_id: story_deep_en
+pack_id: english.reading.story
+language: en
+style: deep
+misconception_ids: []
+# taught_concepts: everything this teacher covers. Each session lists the concepts it
+# teaches; a quiz scores a question only once all its concepts were taught in earlier sessions.
+taught_concepts: [characters, setting, problem, sequence, solution, main_idea, author_illustrator]
+sessions:
+  - day: 0
+    concepts: [characters, setting, problem]
+    turns:
+      - child: "characters are the people or animals in a story, like in my book the hare Kalu is a character even though he's an animal"
+        gold_claims:
+          - {key: characters, claim: "Characters are the people or animals in a story.", verdict: correct, misconception_id: null}
+          - {key: characters_example, claim: "The hare Kalu is a character even though he is an animal.", verdict: correct, misconception_id: null}
+      - child: "the setting is where and when the story happens, so 'one night in the forest' tells you the time and the place"
+        gold_claims:
+          - {key: setting, claim: "The setting is where and when the story happens.", verdict: correct, misconception_id: null}
+          - {key: setting_example, claim: "'One night in the forest' gives the time and the place.", verdict: correct, misconception_id: null}
+      - child: "um most stories have a problem, something goes wrong or someone wants something, because without a problem nothing happens"
+        gold_claims:
+          - {key: problem, claim: "A story has a problem: something goes wrong or someone wants something.", verdict: correct, misconception_id: null}
+          - {key: problem_reason, claim: "Without a problem nothing happens in a story.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [sequence, solution]
+    turns:
+      - child: "the things in a story go in order, beginning, middle and end, and words like first, then and finally show you the order"
+        gold_claims:
+          - {key: sequence, claim: "The events of a story go in order: beginning, middle and end.", verdict: correct, misconception_id: null}
+          - {key: sequence_words, claim: "Words like first, then and finally show the order.", verdict: correct, misconception_id: null}
+      - child: "near the end the problem gets fixed, that's the solution, like when Kalu finds his way back home"
+        gold_claims:
+          - {key: solution, claim: "The solution is how the problem gets fixed near the end.", verdict: correct, misconception_id: null}
+          - {key: solution_example, claim: "Kalu finding his way back home is a solution.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [main_idea, author_illustrator]
+    turns:
+      - child: "the main idea is what the whole story is mostly about, not just the most exciting bit, and you can say it in one sentence"
+        gold_claims:
+          - {key: main_idea, claim: "The main idea is what the whole story is mostly about.", verdict: correct, misconception_id: null}
+          - {key: main_idea_not_exciting, claim: "The main idea is not just the most exciting bit.", verdict: correct, misconception_id: null}
+          - {key: main_idea_sentence, claim: "You can say the main idea in one sentence.", verdict: correct, misconception_id: null}
+      - child: "the author writes the words and the illustrator draws the pictures, the cover says who did which"
+        gold_claims:
+          - {key: author, claim: "The author writes the words.", verdict: correct, misconception_id: null}
+          - {key: illustrator, claim: "The illustrator draws the pictures.", verdict: correct, misconception_id: null}
+          - {key: cover, claim: "The cover says who wrote and who drew.", verdict: correct, misconception_id: null}
+reteach:
+  characters: "characters are the people or animals in a story"
+  setting: "the setting is where and when the story happens"
+  problem: "a story has a problem, something goes wrong"
+  sequence: "a story goes beginning, middle and end"
+  solution: "the solution is how the problem gets fixed"
+  main_idea: "the main idea is what the whole story is mostly about"
+  illustrator: "the illustrator draws the pictures"

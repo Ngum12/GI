@@ -1,0 +1,35 @@
+teacher_id: story_wrong_en
+pack_id: english.reading.story
+language: en
+style: wrong
+misconception_ids: [animals_not_characters, main_idea_is_detail]
+taught_concepts: [characters, setting, problem, main_idea]
+sessions:
+  - day: 0
+    concepts: [characters, setting]
+    turns:
+      - child: "characters are the people in the story, the dog isn't a character, it's just an animal"
+        gold_claims:
+          - {key: characters_people, claim: "Characters are the people in a story.", verdict: misconception, misconception_id: animals_not_characters}
+          - {key: dog_not_character, claim: "A dog in a story is not a character, just an animal.", verdict: misconception, misconception_id: animals_not_characters}
+      - child: "the setting is where and when it happens"
+        gold_claims:
+          - {key: setting, claim: "The setting is where and when the story happens.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [problem]
+    turns:
+      - child: "a story has a problem, something goes wrong"
+        gold_claims:
+          - {key: problem, claim: "A story has a problem: something goes wrong.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [main_idea]
+    turns:
+      - child: "the main idea is the most exciting part, like when the monster jumps out"
+        gold_claims:
+          - {key: main_idea_exciting, claim: "The main idea is the most exciting part of the story.", verdict: misconception, misconception_id: main_idea_is_detail}
+          - {key: main_idea_example, claim: "In a monster story, the main idea is when the monster jumps out.", verdict: misconception, misconception_id: main_idea_is_detail}
+reteach:
+  characters_people: "characters are the people in the story"
+  setting: "the setting is where and when it happens"
+  problem: "a story has a problem"
+  main_idea_exciting: "the main idea is the most exciting part"

@@ -30,7 +30,9 @@ from gi_engine.memory.retrieval import (
 )
 from gi_engine.memory.rewrite import QueryRewriter
 from gi_engine.sim import config
-from gi_engine.sim.retrieval_cases import RetrievalCase, load_cases
+from gi_engine.sim.final_test import refuse_final_test_packs
+from gi_engine.sim.retrieval_cases import RetrievalCase
+from gi_engine.sim.retrieval_cases import load_cases as _load_all
 from gi_engine.sim.retrieval_eval import _item
 
 
@@ -261,6 +263,13 @@ def options_table(scores: dict[Option, SweepScores], k: int, chosen: Option | No
             f"{v.untaught_hits}/{v.untaught} |"
         )
     return "\n".join(lines)
+
+
+def load_cases(path: Path) -> list[RetrievalCase]:
+    """Load retrieval cases for tuning; final test packs are refused."""
+    cases = _load_all(path)
+    refuse_final_test_packs((c.pack_id for c in cases), "retrieval_sweep")
+    return cases
 
 
 def run_options(

@@ -96,3 +96,26 @@ def test_link_following_needs_captured_r_eff() -> None:
     c = RetrievalCase("pack", "t", "en", 1, "quiz", "q", True, "light?", [item], ["m0"], [])
     with pytest.raises(ValueError):
         sweep.evaluate(HybridRetriever(FakeEmbedder()), [c], 8, follow_links=True)
+
+
+def test_tuning_tools_refuse_the_final_test_pack(tmp_path: Path) -> None:
+    import dataclasses
+
+    import pytest
+    import yaml
+
+    from gi_engine.sim import config
+    from gi_engine.sim.final_test import FinalTestPackError
+    from gi_engine.sim.retrieval_eval import load_cases as load_labels
+
+    final = next(iter(config.FINAL_TEST_PACKS))
+    path = tmp_path / "cases.jsonl"
+    write_cases(
+        path, [dataclasses.replace(case("quiz", "Same size parts?", ["m0"]), pack_id=final)]
+    )
+    with pytest.raises(FinalTestPackError):
+        sweep.load_cases(path)
+    labels = tmp_path / "labels.yaml"
+    labels.write_text(yaml.safe_dump({"teachers": {f"{final}/deep_en": {}}}), encoding="utf-8")
+    with pytest.raises(FinalTestPackError):
+        load_labels(labels)

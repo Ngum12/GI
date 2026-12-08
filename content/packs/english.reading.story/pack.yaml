@@ -1,0 +1,271 @@
+id: english.reading.story
+subject: english
+version: 0.1.0
+locales: [en, fr]
+curricula:
+  - curriculum: RW-CBC
+    grade: P2-P4
+    reference: "TO VERIFY against the REB primary English (reading) syllabus"
+  - curriculum: CM-EN
+    grade: Class 2-4
+    reference: "TO VERIFY against the Cameroon English-subsystem primary English language syllabus"
+age_band: [6, 10]
+board_tools: []
+
+# The final test pack (phase 1.2): never used to choose a setting, threshold or prompt.
+concepts:
+  - id: characters
+    label: {en: "Characters", fr: "Les personnages"}
+    description:
+      en: "Characters are the people or animals a story is about."
+      fr: "Les personnages sont les personnes ou les animaux dont parle une histoire."
+    prerequisites: []
+    confusable_with: []
+  - id: setting
+    label: {en: "Setting", fr: "Le cadre"}
+    description:
+      en: "The setting is where and when a story happens."
+      fr: "Le cadre, c'est où et quand se passe une histoire."
+    prerequisites: []
+    confusable_with: []
+  - id: problem
+    label: {en: "The problem", fr: "Le problème"}
+    description:
+      en: "Most stories have a problem: something goes wrong, or a character wants something."
+      fr: "La plupart des histoires ont un problème : quelque chose ne va pas, ou un personnage veut quelque chose."
+    prerequisites: [characters]
+    confusable_with: []
+  - id: sequence
+    label: {en: "Beginning, middle and end", fr: "Le début, le milieu et la fin"}
+    description:
+      en: "The events of a story come in order: a beginning, a middle and an end. Words like first, then and finally show the order."
+      fr: "Les événements d'une histoire viennent dans l'ordre : un début, un milieu et une fin. Des mots comme d'abord, ensuite et enfin montrent l'ordre."
+    prerequisites: []
+    confusable_with: []
+  - id: solution
+    label: {en: "The solution", fr: "La solution"}
+    description:
+      en: "Near the end, the problem is solved: that is the solution."
+      fr: "Vers la fin, le problème est réglé : c'est la solution."
+    prerequisites: [problem, sequence]
+    confusable_with: [problem]
+  - id: main_idea
+    label: {en: "The main idea", fr: "L'idée principale"}
+    description:
+      en: "The main idea is what the whole story is mostly about, not one small or exciting detail."
+      fr: "L'idée principale, c'est ce dont parle surtout toute l'histoire, pas un petit détail ni le moment le plus excitant."
+    prerequisites: [characters, problem, solution]
+    confusable_with: []
+  - id: author_illustrator
+    label: {en: "Author and illustrator", fr: "Auteur et illustrateur"}
+    description:
+      en: "The author writes the words of a book; the illustrator draws its pictures."
+      fr: "L'auteur écrit les mots d'un livre ; l'illustrateur dessine ses images."
+    prerequisites: []
+    confusable_with: []
+
+misconceptions:
+  - id: animals_not_characters
+    concept_id: characters
+    statement:
+      en: "Only people can be characters, not animals."
+      fr: "Seules les personnes peuvent être des personnages, pas les animaux."
+    child_phrasings:
+      en: ["the dog isn't a character, it's just an animal", "characters are the people"]
+      fr: ["le chien c'est pas un personnage, c'est juste un animal", "les personnages c'est les gens"]
+    why: "Children link the word character with the people in films and books."
+    reveal_question_id: q_characters_probe
+  - id: setting_only_place
+    concept_id: setting
+    statement:
+      en: "The setting is only the place, never the time."
+      fr: "Le cadre, c'est seulement l'endroit, jamais le moment."
+    child_phrasings:
+      en: ["the setting is the place", "setting means where"]
+      fr: ["le cadre c'est juste l'endroit", "le cadre ça veut dire où"]
+    why: "Settings are often taught with pictures of places, so the time part is forgotten."
+    reveal_question_id: q_setting_probe
+  - id: main_idea_is_detail
+    concept_id: main_idea
+    statement:
+      en: "The main idea is the most exciting part of the story."
+      fr: "L'idée principale, c'est le moment le plus excitant de l'histoire."
+    child_phrasings:
+      en: ["the main idea is the best bit", "it's when the monster jumps out"]
+      fr: ["l'idée principale c'est le meilleur moment", "c'est quand le monstre sort"]
+    why: "The most exciting moment is the one children remember best."
+    reveal_question_id: q_main_idea_probe
+  - id: author_draws
+    concept_id: author_illustrator
+    statement:
+      en: "The author makes the pictures as well as the words."
+      fr: "L'auteur fait les images en plus des mots."
+    child_phrasings:
+      en: ["the author draws the pictures", "the writer does the drawings too"]
+      fr: ["l'auteur dessine les images", "c'est l'écrivain qui fait les dessins aussi"]
+    why: "Many picture books show one name on the cover, so children think one person did everything."
+    reveal_question_id: q_author_probe
+
+questions:
+  - id: q_characters_recall
+    concept_ids: [characters]
+    type: recall
+    prompt: {en: "What are the characters of a story?", fr: "Que sont les personnages d'une histoire ?"}
+    answer: {en: "The people or animals the story is about.", fr: "Les personnes ou les animaux dont parle l'histoire."}
+    accept: {en: ["people", "animals"], fr: ["personnes", "animaux", "gens"]}
+    misconception_answers:
+      animals_not_characters: {en: "Only the people in it.", fr: "Seulement les personnes."}
+  - id: q_characters_probe
+    concept_ids: [characters]
+    type: misconception_probe
+    prompt: {en: "In a story, a little goat called Bibi gets lost and finds her way home. Is Bibi a character?", fr: "Dans une histoire, une petite chèvre appelée Bibi se perd et retrouve son chemin. Bibi est-elle un personnage ?"}
+    answer: {en: "Yes, an animal can be a character.", fr: "Oui, un animal peut être un personnage."}
+    accept: {en: ["yes"], fr: ["oui"]}
+    misconception_answers:
+      animals_not_characters: {en: "No, she is just an animal.", fr: "Non, c'est juste un animal."}
+  - id: q_characters_transfer
+    concept_ids: [characters]
+    type: transfer
+    prompt: {en: "Story: 'Sami and his grandmother plant maize. A crow eats the seeds.' Who are the characters?", fr: "Histoire : « Sami et sa grand-mère sèment du maïs. Un corbeau mange les graines. » Qui sont les personnages ?"}
+    answer: {en: "Sami, his grandmother and the crow.", fr: "Sami, sa grand-mère et le corbeau."}
+    accept: {en: ["crow"], fr: ["corbeau"]}
+    misconception_answers:
+      animals_not_characters: {en: "Sami and his grandmother.", fr: "Sami et sa grand-mère."}
+  - id: q_setting_recall
+    concept_ids: [setting]
+    type: recall
+    prompt: {en: "What is the setting of a story?", fr: "Qu'est-ce que le cadre d'une histoire ?"}
+    answer: {en: "Where and when it happens.", fr: "Où et quand elle se passe."}
+    accept: {en: ["where", "when"], fr: ["où", "quand"]}
+    misconception_answers:
+      setting_only_place: {en: "Where it happens.", fr: "L'endroit où elle se passe."}
+  - id: q_setting_probe
+    concept_ids: [setting]
+    type: misconception_probe
+    prompt: {en: "A story starts: 'Long ago, on a stormy night, in a small village by the sea...' Which words tell us the setting?", fr: "Une histoire commence ainsi : « Il y a longtemps, par une nuit d'orage, dans un petit village au bord de la mer... » Quels mots nous donnent le cadre ?"}
+    answer: {en: "All of them: long ago on a stormy night is the time, the village by the sea is the place.", fr: "Tous : il y a longtemps par une nuit d'orage, c'est le moment ; le village au bord de la mer, c'est l'endroit."}
+    accept: {en: ["night", "long ago"], fr: ["nuit", "longtemps"]}
+    misconception_answers:
+      setting_only_place: {en: "Only 'in a small village by the sea'.", fr: "Seulement « dans un petit village au bord de la mer »."}
+  - id: q_setting_transfer
+    concept_ids: [setting]
+    type: transfer
+    prompt: {en: "Story: 'On Saturday morning, Ana goes to the busy market with her father.' What is the setting?", fr: "Histoire : « Le samedi matin, Ana va au marché plein de monde avec son père. » Quel est le cadre ?"}
+    answer: {en: "Saturday morning, at the market.", fr: "Le samedi matin, au marché."}
+    accept: {en: ["Saturday", "morning"], fr: ["samedi", "matin"]}
+    misconception_answers:
+      setting_only_place: {en: "The market.", fr: "Le marché."}
+  - id: q_setting_why
+    concept_ids: [setting]
+    type: why
+    prompt: {en: "Why does a writer tell us when a story happens, and not only where?", fr: "Pourquoi un écrivain nous dit-il quand se passe une histoire, et pas seulement où ?"}
+    answer: {en: "Because when it happens is part of the setting too.", fr: "Parce que le moment fait aussi partie du cadre."}
+    accept: {en: ["setting", "when"], fr: ["cadre", "quand", "moment"]}
+    misconception_answers:
+      setting_only_place: {en: "There is no need, the setting is only the place.", fr: "Ce n'est pas utile, le cadre c'est seulement l'endroit."}
+  - id: q_problem_recall
+    concept_ids: [problem]
+    type: recall
+    prompt: {en: "What is the problem in a story?", fr: "Qu'est-ce que le problème dans une histoire ?"}
+    answer: {en: "Something that goes wrong, or something a character wants.", fr: "Quelque chose qui ne va pas, ou quelque chose qu'un personnage veut."}
+    accept: {en: ["wrong", "wants"], fr: ["ne va pas", "veut"]}
+    misconception_answers: {}
+  - id: q_problem_transfer
+    concept_ids: [problem]
+    type: transfer
+    prompt: {en: "Story: 'Musa's kite gets stuck in a tall mango tree. His friends help him shake the branch, and the kite falls down.' What is the problem?", fr: "Histoire : « Le cerf-volant de Musa reste coincé dans un grand manguier. Ses amis l'aident à secouer la branche, et le cerf-volant tombe. » Quel est le problème ?"}
+    answer: {en: "The kite is stuck in the tree.", fr: "Le cerf-volant est coincé dans l'arbre."}
+    accept: {en: ["stuck"], fr: ["coincé", "bloqué"]}
+    misconception_answers: {}
+  - id: q_sequence_recall
+    concept_ids: [sequence]
+    type: recall
+    prompt: {en: "In what order do the events of a story come?", fr: "Dans quel ordre viennent les événements d'une histoire ?"}
+    answer: {en: "Beginning, middle, then end.", fr: "Le début, le milieu, puis la fin."}
+    accept: {en: ["beginning", "middle", "end"], fr: ["début", "milieu", "fin"]}
+    misconception_answers: {}
+  - id: q_sequence_transfer
+    concept_ids: [sequence]
+    type: transfer
+    prompt: {en: "These story parts are mixed up: 'Finally, they went home.' 'First, Tom found a map.' 'Then he dug a hole.' Which part comes first?", fr: "Ces morceaux d'histoire sont mélangés : « Enfin, ils sont rentrés. » « D'abord, Tom a trouvé une carte. » « Ensuite, il a creusé un trou. » Quel morceau vient en premier ?"}
+    answer: {en: "'First, Tom found a map.'", fr: "« D'abord, Tom a trouvé une carte. »"}
+    accept: {en: ["map"], fr: ["carte"]}
+    misconception_answers: {}
+  - id: q_solution_recall
+    concept_ids: [solution]
+    type: recall
+    prompt: {en: "What is the solution in a story?", fr: "Qu'est-ce que la solution dans une histoire ?"}
+    answer: {en: "How the problem gets solved, near the end.", fr: "La façon dont le problème est réglé, vers la fin."}
+    accept: {en: ["solved", "fixed", "solve", "fix"], fr: ["réglé", "résolu", "régler", "résoudre"]}
+    misconception_answers: {}
+  - id: q_solution_transfer
+    concept_ids: [solution]
+    type: transfer
+    prompt: {en: "Story: 'Musa's kite gets stuck in a tall mango tree. His friends help him shake the branch, and the kite falls down.' What is the solution?", fr: "Histoire : « Le cerf-volant de Musa reste coincé dans un grand manguier. Ses amis l'aident à secouer la branche, et le cerf-volant tombe. » Quelle est la solution ?"}
+    answer: {en: "His friends help him shake the branch so the kite falls down.", fr: "Ses amis l'aident à secouer la branche pour que le cerf-volant tombe."}
+    accept: {en: ["shake", "friends"], fr: ["secouer", "amis"]}
+    misconception_answers: {}
+  - id: q_solution_why
+    concept_ids: [problem, solution]
+    type: why
+    prompt: {en: "Why does a story need a problem before it can have a solution?", fr: "Pourquoi une histoire a-t-elle besoin d'un problème avant de pouvoir avoir une solution ?"}
+    answer: {en: "Because the solution is how the problem gets solved; with no problem there is nothing to solve.", fr: "Parce que la solution, c'est la façon de régler le problème ; sans problème, il n'y a rien à régler."}
+    accept: {en: ["problem"], fr: ["problème"]}
+    misconception_answers: {}
+  - id: q_main_idea_recall
+    concept_ids: [main_idea]
+    type: recall
+    prompt: {en: "What is the main idea of a story?", fr: "Qu'est-ce que l'idée principale d'une histoire ?"}
+    answer: {en: "What the whole story is mostly about.", fr: "Ce dont parle surtout toute l'histoire."}
+    accept: {en: ["whole", "mostly"], fr: ["toute", "surtout"]}
+    misconception_answers:
+      main_idea_is_detail: {en: "The most exciting part.", fr: "Le moment le plus excitant."}
+  - id: q_main_idea_probe
+    concept_ids: [main_idea]
+    type: misconception_probe
+    prompt: {en: "Story: 'Ada wants to win the school race. She trains every day for a month. On race day she trips, gets up and finishes second, proud of her hard work.' Is the main idea 'Ada trips'?", fr: "Histoire : « Ada veut gagner la course de l'école. Elle s'entraîne tous les jours pendant un mois. Le jour de la course, elle trébuche, se relève et finit deuxième, fière de son travail. » L'idée principale est-elle « Ada trébuche » ?"}
+    answer: {en: "No, it is about Ada working hard for the race.", fr: "Non, ça parle d'Ada qui travaille dur pour la course."}
+    accept: {en: ["no"], fr: ["non"]}
+    misconception_answers:
+      main_idea_is_detail: {en: "Yes, falling is the most exciting part.", fr: "Oui, la chute est le moment le plus excitant."}
+  - id: q_main_idea_transfer
+    concept_ids: [main_idea]
+    type: transfer
+    prompt: {en: "Story: 'A boy is scared of the dark. Each night his sister leaves a small lamp on. Little by little he learns the dark is not scary.' What is the main idea?", fr: "Histoire : « Un garçon a peur du noir. Chaque soir, sa sœur laisse une petite lampe allumée. Petit à petit, il apprend que le noir ne fait pas peur. » Quelle est l'idée principale ?"}
+    answer: {en: "A boy learns not to be scared of the dark.", fr: "Un garçon apprend à ne plus avoir peur du noir."}
+    accept: {en: ["scared", "dark"], fr: ["peur", "noir"]}
+    misconception_answers: {}
+  - id: q_author_recall
+    concept_ids: [author_illustrator]
+    type: recall
+    prompt: {en: "What does the author of a book do, and what does the illustrator do?", fr: "Que fait l'auteur d'un livre, et que fait l'illustrateur ?"}
+    answer: {en: "The author writes the words; the illustrator draws the pictures.", fr: "L'auteur écrit les mots ; l'illustrateur dessine les images."}
+    accept: {en: ["writes", "draws"], fr: ["écrit", "dessine"]}
+    misconception_answers:
+      author_draws: {en: "The author writes and draws everything.", fr: "L'auteur écrit et dessine tout."}
+  - id: q_author_probe
+    concept_ids: [author_illustrator]
+    type: misconception_probe
+    prompt: {en: "A book cover says: 'Words by Grace Obi, pictures by Leo Mba.' Who drew the pictures?", fr: "La couverture d'un livre dit : « Texte de Grace Obi, images de Leo Mba. » Qui a dessiné les images ?"}
+    answer: {en: "Leo Mba, the illustrator.", fr: "Leo Mba, l'illustrateur."}
+    accept: {en: ["Leo"], fr: ["Leo"]}
+    misconception_answers:
+      author_draws: {en: "Grace Obi, the author.", fr: "Grace Obi, l'autrice."}
+  - id: q_author_transfer
+    concept_ids: [author_illustrator]
+    type: transfer
+    prompt: {en: "Mr Diallo wrote a story and Ms Ngo drew its pictures. Which one is the illustrator?", fr: "M. Diallo a écrit une histoire et Mme Ngo a dessiné ses images. Lequel des deux est l'illustrateur ?"}
+    answer: {en: "Ms Ngo.", fr: "Mme Ngo."}
+    accept: {en: ["Ngo"], fr: ["Ngo"]}
+    misconception_answers:
+      author_draws: {en: "Mr Diallo, because he wrote it.", fr: "M. Diallo, parce qu'il l'a écrite."}
+
+probes_untaught:
+  - id: p_rhyme
+    prompt: {en: "Which words rhyme with 'cat'?", fr: "Quels mots riment avec « chat » ?"}
+  - id: p_noun
+    prompt: {en: "What is a noun?", fr: "Qu'est-ce qu'un nom commun ?"}
+  - id: p_full_stop
+    prompt: {en: "What is a full stop for?", fr: "À quoi sert le point ?"}
+  - id: p_poem
+    prompt: {en: "How is a poem different from a story?", fr: "En quoi un poème est-il différent d'une histoire ?"}

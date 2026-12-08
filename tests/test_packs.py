@@ -33,7 +33,9 @@ def errors_after(tmp_path: Path, mutate: Callable[[dict[str, Any]], None]) -> li
     return inspect_pack(write(tmp_path, data)).errors
 
 
-@pytest.mark.parametrize("pack_id", ["math.fractions.intro", "science.plants.needs"])
+@pytest.mark.parametrize(
+    "pack_id", ["math.fractions.intro", "science.plants.needs", "english.reading.story"]
+)
 def test_shipped_packs_are_valid(pack_id: str) -> None:
     pack = load_pack_by_id(pack_id, PACKS)
     assert pack.id == pack_id
@@ -45,7 +47,7 @@ def test_shipped_packs_are_valid(pack_id: str) -> None:
 
 def test_cli_validates_shipped_packs(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["validate", str(PACKS)]) == 0
-    assert "2/2 packs valid" in capsys.readouterr().out
+    assert "3/3 packs valid" in capsys.readouterr().out
 
 
 def test_cli_fails_on_a_bad_pack(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

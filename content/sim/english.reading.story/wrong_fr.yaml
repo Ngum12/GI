@@ -1,0 +1,35 @@
+teacher_id: story_wrong_fr
+pack_id: english.reading.story
+language: fr
+style: wrong
+misconception_ids: [setting_only_place, author_draws]
+taught_concepts: [characters, setting, problem, author_illustrator]
+sessions:
+  - day: 0
+    concepts: [characters, setting]
+    turns:
+      - child: "les personnages c'est les gens ou les animaux de l'histoire"
+        gold_claims:
+          - {key: characters, claim: "Les personnages sont les gens ou les animaux d'une histoire.", verdict: correct, misconception_id: null}
+      - child: "le cadre c'est juste l'endroit où ça se passe, comme la forêt"
+        gold_claims:
+          - {key: setting_place, claim: "Le cadre, c'est seulement l'endroit où se passe l'histoire.", verdict: misconception, misconception_id: setting_only_place}
+          - {key: setting_example, claim: "La forêt peut être le cadre d'une histoire.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [problem]
+    turns:
+      - child: "dans une histoire il y a un problème, quelque chose ne va pas"
+        gold_claims:
+          - {key: problem, claim: "Une histoire a un problème : quelque chose ne va pas.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [author_illustrator]
+    turns:
+      - child: "l'auteur c'est lui qui écrit l'histoire et il fait les dessins aussi"
+        gold_claims:
+          - {key: author_writes, claim: "L'auteur écrit l'histoire.", verdict: correct, misconception_id: null}
+          - {key: author_draws, claim: "L'auteur fait aussi les dessins.", verdict: misconception, misconception_id: author_draws}
+reteach:
+  characters: "les personnages c'est les gens ou les animaux de l'histoire"
+  setting_place: "le cadre c'est juste l'endroit"
+  problem: "dans une histoire il y a un problème"
+  author_draws: "l'auteur fait les dessins aussi"

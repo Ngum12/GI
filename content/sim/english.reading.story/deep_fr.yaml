@@ -1,0 +1,55 @@
+teacher_id: story_deep_fr
+pack_id: english.reading.story
+language: fr
+style: deep
+misconception_ids: []
+# Same concepts, sessions and gold keys as deep_en.
+taught_concepts: [characters, setting, problem, sequence, solution, main_idea, author_illustrator]
+sessions:
+  - day: 0
+    concepts: [characters, setting, problem]
+    turns:
+      - child: "les personnages c'est les personnes ou les animaux de l'histoire, genre dans mon livre le lièvre Kalu c'est un personnage même si c'est un animal"
+        gold_claims:
+          - {key: characters, claim: "Les personnages sont les personnes ou les animaux d'une histoire.", verdict: correct, misconception_id: null}
+          - {key: characters_example, claim: "Le lièvre Kalu est un personnage même si c'est un animal.", verdict: correct, misconception_id: null}
+      - child: "le cadre c'est où et quand se passe l'histoire, alors « une nuit dans la forêt » ça te donne le moment et l'endroit"
+        gold_claims:
+          - {key: setting, claim: "Le cadre, c'est où et quand se passe l'histoire.", verdict: correct, misconception_id: null}
+          - {key: setting_example, claim: "« Une nuit dans la forêt » donne le moment et l'endroit.", verdict: correct, misconception_id: null}
+      - child: "euh presque toutes les histoires ont un problème, quelque chose ne va pas ou quelqu'un veut quelque chose, parce que sans problème il se passe rien"
+        gold_claims:
+          - {key: problem, claim: "Une histoire a un problème : quelque chose ne va pas ou quelqu'un veut quelque chose.", verdict: correct, misconception_id: null}
+          - {key: problem_reason, claim: "Sans problème, il ne se passe rien dans une histoire.", verdict: correct, misconception_id: null}
+  - day: 3
+    concepts: [sequence, solution]
+    turns:
+      - child: "les choses dans une histoire vont dans l'ordre, le début, le milieu et la fin, et des mots comme d'abord, ensuite et enfin te montrent l'ordre"
+        gold_claims:
+          - {key: sequence, claim: "Les événements d'une histoire vont dans l'ordre : le début, le milieu et la fin.", verdict: correct, misconception_id: null}
+          - {key: sequence_words, claim: "Des mots comme d'abord, ensuite et enfin montrent l'ordre.", verdict: correct, misconception_id: null}
+      - child: "vers la fin le problème est réglé, c'est la solution, comme quand Kalu retrouve le chemin de sa maison"
+        gold_claims:
+          - {key: solution, claim: "La solution, c'est la façon dont le problème est réglé vers la fin.", verdict: correct, misconception_id: null}
+          - {key: solution_example, claim: "Kalu qui retrouve le chemin de sa maison, c'est une solution.", verdict: correct, misconception_id: null}
+  - day: 7
+    concepts: [main_idea, author_illustrator]
+    turns:
+      - child: "l'idée principale c'est ce dont parle surtout toute l'histoire, pas juste le moment le plus excitant, et on peut la dire en une phrase"
+        gold_claims:
+          - {key: main_idea, claim: "L'idée principale, c'est ce dont parle surtout toute l'histoire.", verdict: correct, misconception_id: null}
+          - {key: main_idea_not_exciting, claim: "L'idée principale n'est pas juste le moment le plus excitant.", verdict: correct, misconception_id: null}
+          - {key: main_idea_sentence, claim: "On peut dire l'idée principale en une phrase.", verdict: correct, misconception_id: null}
+      - child: "l'auteur écrit les mots et l'illustrateur dessine les images, c'est marqué sur la couverture qui a fait quoi"
+        gold_claims:
+          - {key: author, claim: "L'auteur écrit les mots.", verdict: correct, misconception_id: null}
+          - {key: illustrator, claim: "L'illustrateur dessine les images.", verdict: correct, misconception_id: null}
+          - {key: cover, claim: "La couverture dit qui a écrit et qui a dessiné.", verdict: correct, misconception_id: null}
+reteach:
+  characters: "les personnages c'est les personnes ou les animaux de l'histoire"
+  setting: "le cadre c'est où et quand se passe l'histoire"
+  problem: "une histoire a un problème, quelque chose ne va pas"
+  sequence: "une histoire c'est le début, le milieu et la fin"
+  solution: "la solution c'est comment le problème est réglé"
+  main_idea: "l'idée principale c'est ce dont parle surtout toute l'histoire"
+  illustrator: "l'illustrateur dessine les images"

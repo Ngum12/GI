@@ -32,6 +32,7 @@ from gi_engine.memory.retrieval import (
 )
 from gi_engine.packs import load_pack_by_id
 from gi_engine.sim import config
+from gi_engine.sim.final_test import refuse_final_test_packs
 from gi_engine.sim.scripts import load_generic_probes, load_teachers
 
 LABELS_FILE = config.SIM_DIR / "retrieval_labels.yaml"
@@ -60,6 +61,7 @@ class Scores:
 
 def load_cases(path: Path = LABELS_FILE, packs_root: Path | None = None) -> list[Case]:
     labels = yaml.safe_load(path.read_text(encoding="utf-8"))["teachers"]
+    refuse_final_test_packs((name.split("/")[0] for name in labels), "retrieval_eval")
     probes = load_generic_probes()
     cases = []
     for name, key_concepts in labels.items():
