@@ -27,6 +27,7 @@ from gi_engine.memory import (
     RecallStrength,
     Retriever,
 )
+from gi_engine.memory import config as memory_config
 from gi_engine.memory.retrieval import Ranking
 from gi_engine.packs.schema import Pack, Probe, QuestionType
 from gi_engine.rng import IdFactory, make_rng
@@ -223,6 +224,7 @@ class TeacherRun:
         locales: Locales | None = None,
         timer: Callable[[], float] | None = None,
         retriever: Retriever | None = None,
+        follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
     ) -> None:
         self.name = name
         self.script = script
@@ -246,7 +248,9 @@ class TeacherRun:
         self.llm = LLM(transport, self.events, models, **timing)
         # Captures each search (cue and candidates) for retrieval diagnosis; results unchanged.
         self.search = CapturingRetriever(retriever or BM25Retriever(stop))
-        self.memory = MemoryEngine(store, self.events, self.ids, self.clock, self.search, stop)
+        self.memory = MemoryEngine(
+            store, self.events, self.ids, self.clock, self.search, stop, follow_links=follow_links
+        )
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
         self.matcher = Matcher(stop, self.locales.normalization())
         self.extractor = Extractor(self.llm)

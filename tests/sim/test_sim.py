@@ -526,3 +526,27 @@ def test_faithfulness_v2_counts_only_directly_taught_items() -> None:
     m = compute([result], {}, transfer_items=frozenset({"q_far"}))
     assert (m.faithfulness.hits, m.faithfulness.total) == (2, 3)
     assert (m.faithfulness_direct.hits, m.faithfulness_direct.total) == (2, 2)
+
+
+def test_report_says_link_following_and_why(run: Run, tmp_path: Path) -> None:
+    on = run().report.read_text(encoding="utf-8")
+    assert "- Link following: on, chosen on design grounds" in on
+    off = run("off", follow_links=False, cassette_root=tmp_path / "c2")
+    off = off.report.read_text(encoding="utf-8")
+    assert "- Link following: off" in off
+
+
+def test_cli_links_switch(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    seen = []
+
+    def fake_run_sim(**kwargs):  # noqa: ANN003, ANN202
+        seen.append(kwargs["follow_links"])
+        metrics = SimpleNamespace(cost_per_child_turn=0.0)
+        return SimpleNamespace(report=kwargs["out"] / "report.md", metrics=metrics)
+
+    monkeypatch.setattr(cli, "run_sim", fake_run_sim)
+    assert cli.main(["run", "--pack", PACKS[0], "--replay"]) == 0
+    assert cli.main(["run", "--pack", PACKS[0], "--replay", "--links", "off"]) == 0
+    assert seen == [True, False]

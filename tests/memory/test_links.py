@@ -84,5 +84,6 @@ def test_recall_follows_links_only_when_enabled(clock, follow: bool) -> None:  #
         assert got == ["Under a mat the grass goes yellow."]
 
 
-def test_follow_links_is_off_until_chosen() -> None:
-    assert config.RECALL_FOLLOW_LINKS in (False, True)
+def test_follow_links_is_on_by_default_with_its_reason() -> None:
+    assert config.RECALL_FOLLOW_LINKS is True
+    assert "design grounds" in config.RECALL_FOLLOW_LINKS_REASON

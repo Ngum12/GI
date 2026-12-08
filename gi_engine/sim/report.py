@@ -25,6 +25,7 @@ class RunInfo:
     llm_mode: str
     voice_backend: str
     retriever: str
+    follow_links: bool
     models: dict[str, str]
     started_at: str
     cassettes: list[str]
@@ -555,6 +556,8 @@ def render(
         f"- LLM mode: {info.llm_mode}",
         f"- Voice backend: {info.voice_backend}",
         f"- Recall search: {info.retriever}",
+        "- Link following: "
+        + (f"on, {mem_config.RECALL_FOLLOW_LINKS_REASON}" if info.follow_links else "off"),
         "- Models: " + ", ".join(f"{r} = {mod}" for r, mod in sorted(info.models.items())),
     ]
     if info.cassettes:

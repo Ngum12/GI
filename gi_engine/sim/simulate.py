@@ -18,6 +18,7 @@ from gi_engine.llm import (
     models_from_env,
 )
 from gi_engine.locales import Locales
+from gi_engine.memory import config as memory_config
 from gi_engine.memory.retrieval import Embedder, build_retriever
 from gi_engine.packs import load_pack_by_id
 from gi_engine.sim import config
@@ -99,6 +100,7 @@ def run_sim(
     started_at: str | None = None,
     retriever: str = "bm25",
     embedder: Embedder | None = None,
+    follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
 ) -> SimOutcome:
     pack = load_pack_by_id(pack_id, packs_root)
     scripts = load_teachers(pack, teachers, sim_root)
@@ -131,6 +133,7 @@ def run_sim(
                 locales=locales,
                 timer=timer,
                 retriever=search,
+                follow_links=follow_links,
             )
             results.append(run.run())
             if isinstance(transport, ExtendTransport):
@@ -171,6 +174,7 @@ def run_sim(
         llm_mode=llm_mode,
         voice_backend=voice_backend,
         retriever=retriever,
+        follow_links=follow_links,
         models={r.value: m for r, m in models.items()},
         started_at=started_at or datetime.now(UTC).isoformat(timespec="seconds"),
         cassettes=cassettes,

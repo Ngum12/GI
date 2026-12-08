@@ -13,8 +13,16 @@ ALPHA = 0.4
 RECALL_TOP_K = 8
 # Link-following recall (gi_engine/memory/links.py): items the search found bring their
 # linked items (one hop, link weight x the linked item's R_eff) into the places left free.
-# Chosen offline on plants only (python -m gi_engine.sim.retrieval_sweep).
-RECALL_FOLLOW_LINKS = False
+# On by default since Phase 1.3, on design grounds: in the offline comparison on plants
+# (python -m gi_engine.sim.retrieval_sweep --options) it tied the baseline (Hit@8 0.950,
+# generic probes 25/100), so the selection rule alone did not choose it. Runs can turn it
+# off (sim --links off), e.g. to replay recordings made before Phase 1.3.
+RECALL_FOLLOW_LINKS = True
+RECALL_FOLLOW_LINKS_REASON = (
+    "chosen on design grounds (well-linked teaching should be recalled together); "
+    "it tied the baseline on plants in the offline comparison (Hit@8 0.950, "
+    "generic probes 25/100)"
+)
 CLEAR_THRESHOLD = 0.75
 
 # Consolidation ("sleep")

@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from gi_engine.env import api_key_present, key_status
-from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
+from gi_engine.memory.config import DEFAULT_RETRIEVER, RECALL_FOLLOW_LINKS, RETRIEVER_ENV
 from gi_engine.sim import config
 from gi_engine.sim.simulate import SimError, run_sim
 from gi_engine.voice import backend_name
@@ -40,6 +40,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=("bm25", "hybrid"),
         default=None,
         help="recall search (default: GI_RETRIEVER env var, else hybrid)",
+    )
+    run.add_argument(
+        "--links",
+        choices=("on", "off"),
+        default="on" if RECALL_FOLLOW_LINKS else "off",
+        help="link-following recall (off replays recordings made before Phase 1.3)",
     )
     args = parser.parse_args(argv)
 
@@ -73,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             rerecord=args.rerecord,
             retriever=args.retriever or os.environ.get(RETRIEVER_ENV, DEFAULT_RETRIEVER),
             started_at=started.isoformat(timespec="seconds"),
+            follow_links=args.links == "on",
         )
     except SimError as e:
         print(f"error: {e}", file=sys.stderr)
