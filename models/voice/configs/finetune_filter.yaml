@@ -2,7 +2,7 @@
 # voice_words: GI's own voice words that carry no subject knowledge. They may appear in any
 # reply even when neither memory nor the child said them. Never put topic words here.
 voice_words:
-  en: [keyoŋe, keyone, stay, stays, taught, teach, teacher, teaching, learn, learned, learnt, learning, remind,
+  en: [keyoŋe, keyone, room, ready, makes, sounds, thank, stay, stays, taught, teach, teacher, teaching, learn, learned, learnt, learning, remind,
     forgot, forget, forgotten, memory, confused, mixed, muddled, tangled, explain, explained,
     clearly, example, examples, steps, step, answer, work, worked, show, showed, wonder,
     curious, happen, happens, happened, changed, change, nobody, anybody, someone, walk,
@@ -17,7 +17,7 @@ voice_words:
     yet, one, please, not, don, didn, haven, hasn, isn, wasn, weren, can, nothing, anything,
     want, only, wait, going, shall, ll, gi, enjoy, enjoys, exactly, ever, end, wonder, time,
     finally, clear, everything, clicked, great, earlier, remember]
-  fr: [keyoŋe, keyone, accord, reste, restent, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
+  fr: [keyoŋe, keyone, accord, aimerais, place, pret, prete, decouvrir, hate, tellement, chaud, air, reste, restent, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
     maitre, maitresse, enseigner, enseigne, explique, expliquer, expliques, expliquerais,
     reexpliquer, reexpliques, perdu, perdue, sur, sure, oublie, oubliee, oublier, souvenir,
     memoire, exemple, exemples, etapes, etape, reponse, trouve, trouver, montrer, montres,
@@ -92,3 +92,15 @@ what_if_frequency:
 # The character's name is a variable; a reply never says "GI" and never uses another name.
 forbidden_names: [GI]
 character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]
+# Pip forgets by design: never promise to keep something forever (review v0.3).
+never_forever:
+  en: [forever]
+  fr: [pour toujours]
+# celebrate is happy or grateful, never curious (review v0.3).
+celebrate_not:
+  en: [curious, interested]
+  fr: [curieux, curieuse, interesse, interessee]
+# Verbs GI asks with; one of them in the question and again in another sentence of the same
+# reply is a repeated ask ("Tu peux me coacher ? Coache-moi !"). Matched on 5 letters.
+ask_verbs: [teach, teaching, coach, explain, remind, repeat, apprendre, apprends, coacher,
+  expliquer, raconter, redire, rappeler, repeter, reapprendre]

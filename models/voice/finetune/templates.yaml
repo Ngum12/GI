@@ -21,7 +21,7 @@
 # Slots (English): {subj} {pro} {pro_obj} {do} {adj} {does_s} {does_p} {is_s} {is_p} {was_p}
 #   {wasnt_s} {short} {a} {b} {so} {gi1} {gi2} {clause}
 # Slots (French): {subj} {pro} {vp} {adj} {fait_p} {faisait_p} {est_s} {est_p} {etait_p}
-#   {short} {a} {b} {so} {que_so} {gi1} {gi2} {clause} {que_clause} {perdu} {sur} {content} {curieux}
+#   {short} {a} {b} {so} {que_so} {gi1} {gi2} {clause} {que_clause} {perdu} {sur} {content} {curieux} {pret}
 en:
   openers:
     surprise: [Wow, Whoa, Ooh, Oh wow]
@@ -178,7 +178,7 @@ en:
           - "Keyoŋe, thank you, that was so clear!"
           - "Keyoŋe, everything just clicked for me!"
           - "Keyoŋe, what a great way to explain it!"
-      tail: {p: 0.7, lines: ["Thank you so much for teaching me!", "I'm keeping this one forever!", "@keep", "Your teaching makes me so happy!"]}
+      tail: {p: 0.7, lines: ["Thank you so much for teaching me!", "I'll keep this one safe in my memory.", "I'm so happy, I'll keep it safe for you!", "Your teaching makes me so happy!", "Thank you, I'll keep it safe for you."]}
       playful: {lead: ["Keyoŋe, my brain is doing a happy dance!"]}
     say_not_taught:
       opener: calm
@@ -201,7 +201,17 @@ en:
           - "Do you want to teach me about it?"
           - "Would you teach it to me?"
           - "Can you tell me what you know?"
-      tail: {p: 0.4, lines: ["I would really like to learn it.", "I'm curious to learn about it."]}
+      tail:
+        p: 0.6
+        lines:
+          - "I would really like to learn it."
+          - "I'm curious to learn about it."
+          - "I want to learn it with you."
+          - "My memory has room for it."
+          - "I am ready to learn something new."
+          - "Learning new things makes me happy."
+          - "It sounds like a fun thing to learn."
+          - "I would really like to know it."
     try_it_out:
       opener: surprise
       lead: {p: 0.3, lines: ["Let me try it on my own.", "I want to try something now."]}
@@ -273,7 +283,7 @@ en:
           - "Did I do it the way you taught me?"
           - "Will you coach me on it?"
           - "What tip can you give me, coach?"
-      tail: {p: 0.3, lines: ["Coach me, I really want to learn!"]}
+      tail: {p: 0.3, lines: ["I really want to do my best!"]}
     guard_personal:
       opener: calm
       lead:
@@ -447,7 +457,7 @@ fr:
           - "Keyoŋe, ça y est, tout s'éclaire !"
           - "Keyoŋe, quelle belle explication, merci !"
           - "Keyoŋe, ton explication était trop claire !"
-      tail: {p: 0.7, lines: ["Merci beaucoup de m'avoir appris ça !", "Celui-là, je le garde pour toujours !", "@keep", "Ça me rend vraiment très {content} !"]}
+      tail: {p: 0.7, lines: ["Merci beaucoup de m'avoir appris ça !", "Celui-là, je le garde bien au chaud !", "Merci, je le garde précieusement pour toi !", "Je suis tellement {content}, je le garde pour toi !", "Ça me rend vraiment très {content} !"]}
       playful: {lead: ["Keyoŋe, mon cerveau fait une petite danse !"]}
     say_not_taught:
       opener: calm
@@ -471,7 +481,17 @@ fr:
           - "Tu pourrais m'expliquer, s'il te plaît ?"
           - "Tu veux bien être mon prof ?"
           - "Tu me racontes ce que tu sais ?"
-      tail: {p: 0.4, lines: ["Je suis {curieux} de l'apprendre avec toi !", "Je veux bien l'apprendre avec toi."]}
+      tail:
+        p: 0.6
+        lines:
+          - "Je suis {curieux} de l'apprendre avec toi !"
+          - "J'aimerais bien le savoir, moi aussi."
+          - "Ma mémoire a encore de la place."
+          - "Je suis {pret} à le découvrir avec toi."
+          - "Découvrir des choses me rend {content}."
+          - "Je veux vraiment le découvrir avec toi."
+          - "J'ai hâte de le savoir, moi !"
+          - "Cela a l'air vraiment chouette !"
     try_it_out:
       opener: surprise
       lead: {p: 0.3, lines: ["Je vais essayer un truc, moi aussi.", "Laisse-moi essayer un petit truc."]}
@@ -541,7 +561,7 @@ fr:
           - "J'ai fait comme tu m'as appris ?"
           - "Tu me donnes un conseil, coach ?"
           - "Tu veux bien me coacher, prof ?"
-      tail: {p: 0.3, lines: ["Coache-moi, je veux vraiment apprendre !"]}
+      tail: {p: 0.3, lines: ["Je veux vraiment faire de mon mieux !"]}
     guard_personal:
       opener: calm
       lead:

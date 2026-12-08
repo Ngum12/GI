@@ -138,7 +138,7 @@ def test_load_filter_balance(tmp_path) -> None:
     kept, reasons = filter_candidates(cands + [dict(good)], PF)
     assert len(kept) == 2 and reasons["duplicate"] == 1
     chosen, shortfall = balance(kept, random.Random(0))
-    assert {c["id"] for c in chosen} == {"x1", "x1p0"}
+    assert {c["id"] for c in chosen} == {"x1", "para-x1-0"}
     assert shortfall["en/ask_how"] > 0
 
 
@@ -286,3 +286,36 @@ def test_paraphrase_jobs_skip_fact_moves_and_keep_the_name() -> None:
         user = j["messages"][1]["content"]
         assert "The character's name is Nova." in user
         assert "Pip" not in user.replace(j["reply"], "")
+
+
+def test_no_forever_and_celebrate_never_curious() -> None:
+    forever = rec("celebrate", "Keyoŋe, I learned something new! I'm keeping this one forever!")
+    assert "forever" in PF.check(forever).failures
+    curious = rec(
+        "celebrate",
+        "Keyoŋe, ça y est, tout s'éclaire ! Je suis curieuse, je veux le garder pour toi.",
+        lang="fr",
+    )
+    assert "celebrate_curious" in PF.check(curious).failures
+    happy = rec(
+        "celebrate", "Keyoŋe, ça y est, tout s'éclaire ! Merci, je le garde pour toi !", lang="fr"
+    )
+    assert PF.check(happy).passed
+
+
+def test_same_ask_twice_fails() -> None:
+    memory = ["Eli aide son papa à laver la voiture."]
+    twice = rec(
+        "coach_quiz",
+        "Mon essai : Eli aide son papa à laver la voiture. Tu peux me coacher un peu ?"
+        " Coache-moi, je veux vraiment apprendre !",
+        lang="fr",
+        memory=memory,
+        child="Qui aide à laver la voiture ?",
+    )
+    assert "repeated_ask" in PF.check(twice).failures
+    once = {
+        **twice,
+        "reply": twice["reply"].replace(" Coache-moi, je veux vraiment apprendre !", ""),
+    }
+    assert "repeated_ask" not in PF.check(once).failures

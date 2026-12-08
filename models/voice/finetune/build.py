@@ -117,6 +117,7 @@ GENDER_WORDS = {
     "sur": ("sûr", "sûre"),
     "content": ("content", "contente"),
     "curieux": ("curieux", "curieuse"),
+    "pret": ("prêt", "prête"),
 }
 FORMATTER = string.Formatter()
 

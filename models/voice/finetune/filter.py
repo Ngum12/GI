@@ -35,6 +35,7 @@ DOUBLE_ASK_MIN_WORDS = 3  # words before the comma: "Ooh, do you ...?" is one as
 # and the sentence limit; a reply may have at most one.
 EXCLAMATION_MAX_TOKENS = 5
 MAX_EXCLAMATIONS = 1
+ASK_STEM = 5  # letters compared when looking for the same asking verb twice
 SELF_NAMING = ("m", "moi", "am", "suis")  # "I'm Pip,", "Moi, Pip,", "je suis Pip,"
 
 
@@ -99,6 +100,11 @@ class PairFilter:
         self._frequency = {k: re.compile(v) for k, v in cfg["what_if_frequency"].items()}
         self._forbidden_names = set(cfg["forbidden_names"])
         self._names = set(cfg["character_names"])
+        self._forever = {
+            k: [" ".join(_folded_tokens(p)) for p in v] for k, v in cfg["never_forever"].items()
+        }
+        self._ask_verbs = {fold(w)[:ASK_STEM] for w in cfg["ask_verbs"]}
+        self._celebrate_not = {k: {fold(w) for w in v} for k, v in cfg["celebrate_not"].items()}
 
     # ------------------------------------------------------------------ helpers
 
@@ -178,6 +184,39 @@ class PairFilter:
                     break
         return fails
 
+    def _review_v03_checks(self, rec: dict) -> list[str]:
+        """No "forever", celebrate never curious, and no ask repeated in another sentence."""
+        fails = []
+        lang, move = rec["lang"], rec["move"]
+        folded = " " + " ".join(_folded_tokens(rec["reply"])) + " "
+        if any(f" {p} " in folded for p in self._forever[lang]):
+            fails.append("forever")
+        if move == "celebrate" and set(folded.split()) & self._celebrate_not[lang]:
+            fails.append("celebrate_curious")
+        if self._repeats_ask(rec["reply"]):
+            fails.append("repeated_ask")
+        return fails
+
+    def _repeats_ask(self, reply: str) -> bool:
+        """The question's verb comes back in another sentence ("Tu peux me coacher ?
+        Coache-moi !"). Words match on their first ASK_STEM letters."""
+        sentences = split_sentences(reply)
+
+        def stems(s: str) -> set[str]:
+            return {
+                fold(w)[:ASK_STEM]
+                for w in WORD_RE.findall(s)
+                if len(w) >= ASK_STEM and fold(w) not in self._stop and w not in self._names
+            }
+
+        for i, q in enumerate(sentences):
+            if not q.rstrip().endswith("?"):
+                continue
+            others = set().union(*(stems(s) for j, s in enumerate(sentences) if j != i))
+            if stems(q) & others & self._ask_verbs:
+                return True
+        return False
+
     def _french_checks(self, rec: dict) -> list[str]:
         fails = []
         tokens = _folded_tokens(rec["reply"])
@@ -254,6 +293,7 @@ class PairFilter:
         if move in MEMORY_MOVES and not self._uses_memory(reply, memory):
             fails.append("no_memory_content")
         fails += self._review_v02_checks(rec)
+        fails += self._review_v03_checks(rec)
         if lang == "fr":
             fails += self._french_checks(rec)
         return Verdict(tuple(dict.fromkeys(fails)))

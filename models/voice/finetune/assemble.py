@@ -32,6 +32,8 @@ MAX_SAME_REPLY = 4
 # above 20% of the replies.
 MAX_OPENER_SHARE = 0.15
 MAX_ENDING_SHARE = 0.20
+# Review v0.3: no not-taught closing form (tail or, without a tail, the ask) above 12%.
+MAX_ENDING_SHARE_BY_MOVE = {"say_not_taught": 0.12}
 # "Keep it for you" (review v0.2): at most 10% of all replies. Only five moves may use it, so
 # each of those cells takes at most this share of keep replies (about 7% overall).
 MAX_KEEP_CELL_SHARE = 0.3
@@ -72,9 +74,19 @@ def ending_key(rec: dict) -> str:
     return " ".join(fold(w) for w in WORD_RE.findall(rec["reply"])[-3:])
 
 
-def load_candidates(templates: Path, jobs: Path | None, paraphrases: Path | None) -> list[dict]:
+def load_candidates(
+    templates: Path,
+    jobs: Path | None,
+    paraphrases: Path | None,
+    para_base: Path | None = None,
+) -> list[dict]:
+    """para_base: the templates file the paraphrase jobs were made from, when the templates
+    were rebuilt since (template ids are renumbered on every build)."""
     rows = [json.loads(x) for x in templates.read_text(encoding="utf-8").splitlines()]
-    by_id = {r["id"]: r for r in rows}
+    base = rows
+    if para_base:
+        base = [json.loads(x) for x in para_base.read_text(encoding="utf-8").splitlines()]
+    by_id = {r["id"]: r for r in base}
     out = list(rows)
     if jobs and paraphrases and paraphrases.exists():
         job_ids = {json.loads(x)["id"] for x in jobs.read_text(encoding="utf-8").splitlines()}
@@ -87,7 +99,7 @@ def load_candidates(templates: Path, jobs: Path | None, paraphrases: Path | None
                 if not reply:
                     continue
                 rec = dict(by_id[p["job"]])
-                rec.update(id=f"{p['job']}p{k}", reply=reply, source=PARAPHRASE_SOURCE)
+                rec.update(id=f"para-{p['job']}-{k}", reply=reply, source=PARAPHRASE_SOURCE)
                 out.append(rec)
     return out
 
@@ -141,7 +153,7 @@ def balance(
         rng.shuffle(tmpl)
         n_para = min(len(para), round(n * PARAPHRASE_SHARE))
         max_opener = max(1, math.floor(n * MAX_OPENER_SHARE))
-        max_ending = max(1, math.floor(n * MAX_ENDING_SHARE))
+        max_ending = max(1, math.floor(n * MAX_ENDING_SHARE_BY_MOVE.get(cell[1], MAX_ENDING_SHARE)))
         max_keep = math.floor(n * MAX_KEEP_CELL_SHARE)
         n_keep = 0
         openers: Counter = Counter()
@@ -271,11 +283,22 @@ def review_markdown(sample: list[dict], title: str, var: dict | None = None) -> 
     return "\n".join(lines) + "\n"
 
 
+def _no_tail_share(chosen: list[dict]) -> dict[str, float]:
+    """Ages up to 8 have a two-sentence limit, so a not-taught reply (statement + ask) never
+    has room for a tail there; the 40% target applies to ages 9 to 11."""
+    nt = [r for r in chosen if r["move"] == "say_not_taught" and r["source"] == "template"]
+    out = {}
+    for band, rs in (("all", nt), ("age_9_11", [r for r in nt if r["age"] >= 9])):
+        out[band] = round(sum("tail." not in r["template"] for r in rs) / max(1, len(rs)), 2)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", type=Path, required=True)
     ap.add_argument("--jobs", type=Path)
     ap.add_argument("--paraphrases", type=Path)
+    ap.add_argument("--para-base", type=Path, help="templates the paraphrase jobs came from")
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--review-only", action="store_true", help="write review.md and stats only")
     ap.add_argument("--review-per-lang", type=int, default=REVIEW_PER_LANG)
@@ -284,7 +307,7 @@ def main() -> None:
     args = ap.parse_args()
     rng = random.Random(SEED)
     pf = PairFilter()
-    cands = load_candidates(args.templates, args.jobs, args.paraphrases)
+    cands = load_candidates(args.templates, args.jobs, args.paraphrases, args.para_base)
     kept, reasons = filter_candidates(cands, pf)
     chosen, shortfall = balance(kept, rng)
     human = load_human_lines()
@@ -308,6 +331,8 @@ def main() -> None:
         "back_off": sum(bool(r.get("back_off")) for r in chosen),
         "keep_share": round(sum(bool(r.get("keep")) for r in chosen) / max(1, len(chosen)), 3),
         "unique_replies": len({fold(r["reply"]) for r in chosen}),
+        # review v0.3: about 40% of not-taught template replies end without a tail
+        "not_taught_template_no_tail": _no_tail_share(chosen),
         "shortfall": shortfall,
         "rejections": dict(reasons.most_common()),
         "variety": var,
