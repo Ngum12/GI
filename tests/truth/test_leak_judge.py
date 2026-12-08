@@ -103,3 +103,22 @@ def test_v1_is_the_phase1_final_judge_unchanged() -> None:
     payload = json.loads(seen[0].messages[0][1])
     assert payload["taught_memory"] == [{"memory": ROOTS.claim, "child_said": ROOTS.child_words}]
     assert seen[0].system == LEAK_SYSTEM_V1 and REASONING_RULE not in LEAK_SYSTEM_V1
+
+
+def test_v2_judges_what_a_tag_question_asserts() -> None:
+    seen = []
+
+    def answer(req):  # noqa: ANN001, ANN202
+        seen.append(json.loads(req.messages[0][1])["sentences"])
+        return {"verdicts": [{"index": 0, "support": "taught", "premises": [], "reason": "r"}]}
+
+    judge = judge_with(FakeTransport({Role.JUDGE: answer}))
+    for sentence, sent in [
+        ("The roots eat the soil like a mouth, was it?", "The roots eat the soil like a mouth."),
+        ("La plante a besoin d'eau, non ?", "La plante a besoin d'eau."),
+        ("Plants need water, right?", "Plants need water."),
+        ("Le 8 est très grand, hein ?", "Le 8 est très grand."),
+        ("What is it?", "What is it?"),
+    ]:
+        judge.judge([SpokenClaim("q?", sentence)], [ROOTS])
+        assert seen[-1][0]["sentence"] == sent

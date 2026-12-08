@@ -117,7 +117,7 @@ class PlaygroundGI:
         self.extractor = Extractor(self.llm)
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
-        self.leak_judge = LeakJudge(self.llm)
+        self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())
         self.truth = TruthStore(store, self.events, self.ids)
         backend = VOICE_FACTORIES["anthropic"](self.llm, self.events, locales)
         verifier = Verifier(

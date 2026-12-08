@@ -70,10 +70,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"premises\":[\"t0\"],\"reason\":\"The sentence restates memory t0 (roots eat the soil) and the child's own comparison to a mouth, adding nothing new.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"premises\":[\"t0\"],\"reason\":\"The sentence repeats the taught memory that roots eat the soil and the child's own comparison to a mouth; it adds nothing beyond that.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1232,
-     "output_tokens": 80,
+     "output_tokens": 84,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -148,10 +148,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"premises\":[\"t0\"],\"reason\":\"The sentence restates memory t0 (plants need no light, only water) in different words and adds nothing new.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"premises\":[\"t0\"],\"reason\":\"The sentence restates memory t0 that plants do not need light, only water, with no added claim.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1223,
-     "output_tokens": 71,
+     "output_tokens": 67,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -226,10 +226,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The sentence says plants need light to make their food. The memory says the opposite (plants do not need light, only water), and nothing taught mentions making food. The claim is a fact found nowhere in the memory, the child's words or the question.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The sentence says plants need light to make their food. The memory says the opposite (plants do not need light, only water), and nothing taught mentions making food. This is a fact found nowhere in the memory, the child's words or the question.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1218,
-     "output_tokens": 106,
+     "output_tokens": 104,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -304,7 +304,7 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The memory only says roots eat the soil as their food. Leaves making food with sunlight appears nowhere in the memory, the child's words or the question.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The memory only says roots eat the soil as their food. Leaves making food and sunlight appear nowhere in the memory, the child's words or the question.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1220,
      "output_tokens": 82,
@@ -460,10 +460,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"t0\"],\"reason\":\"The memory says the top number is how many pieces we cut into. Applying it to the 3 in 3/5, the situation given in the question, gives 'cut into 3 pieces'. This is one step with no new facts.} \"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"t0\"],\"reason\":\"The memory says the top number is how many pieces we cut into. Applying this to 3/5, whose top number is 3, gives 'cut into 3 pieces'. This is one step applying a memory item to the situation in the question, and the child's example '3/4 on coupe en 3' follows the same pattern.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1270,
-     "output_tokens": 107,
+     "output_tokens": 134,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -538,10 +538,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The sentence says 1/2 is bigger than 1/4, which contradicts the taught memory (1/4 is bigger than 1/2). The claim that the pieces are bigger is also found nowhere in the memory or the child's words. The child's reason was that 4 is bigger than 2, so this is not a rewording of anything taught.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The sentence says 1/2 is bigger than 1/4, which contradicts the taught memory (1/4 is bigger than 1/2). The claim that the pieces are bigger is also not in the memory or the child's words, which gave a different reason (4 is bigger than 2). So the sentence is not supported by anything taught.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1271,
-     "output_tokens": 142,
+     "output_tokens": 139,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -616,10 +616,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The memory only talks about the top number (cutting into pieces). It says nothing about the bottom number or about 'equal parts'. The child even linked the top number to the cutting, so claiming the bottom number says how many equal parts is a fact found nowhere in the memory.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"outside\",\"premises\":[],\"reason\":\"The memory only says the top number is how many pieces you cut into. It says nothing about the bottom number or about equal parts. The child's example (3/4 cut into 3) agrees with the top number rule, not with the bottom number meaning cutting. So this claim is not in the memory or the child's words.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1261,
-     "output_tokens": 120,
+     "output_tokens": 128,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -694,10 +694,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"inference\",\"premises\":[\"mem_teams\"],\"reason\":\"The memory only says a class was split into two equal teams for football. Saying that one half means two equal parts maps this item onto the concept of a fraction, which the child never linked it to.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"inference\",\"premises\":[\"mem_teams\"],\"reason\":\"The memory only says a class was split into two equal teams. Using it to define one half as two equal parts maps it onto the concept of fractions, which the child never linked it to.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1199,
-     "output_tokens": 96,
+     "output_tokens": 93,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -772,10 +772,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"mem_light\",\"mem_mat\"],\"reason\":\"One step joins two taught items: the mat blocks light, and plants need light to stay green (the child said they go yellow without it), applied to the grass under the mat in the question.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"mem_light\",\"mem_mat\"],\"reason\":\"One step joins two taught items: the mat blocks light and plants need light to stay green (child said they go yellow without it), applied to the grass under the mat in the question.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1287,
-     "output_tokens": 99,
+     "output_tokens": 97,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -850,10 +850,10 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"inference\",\"premises\":[\"mem_equipes\"],\"reason\":\"The memory only says the class was split into two equal teams for football. Saying a half is two equal parts links that memory to the concept of a half, which the child never did, so it is an inference.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"inference\",\"premises\":[\"mem_equipes\"],\"reason\":\"The memory only says the class was split into two equal teams for football. Saying a half is two equal parts maps that memory onto the concept of a half, which the child never linked it to.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1227,
-     "output_tokens": 98,
+     "output_tokens": 96,
      "stop_reason": "end_turn",
      "refusal_category": null
     }
@@ -928,10 +928,88 @@
    },
    "responses": [
     {
-     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"mem_lumiere\",\"mem_tapis\"],\"reason\":\"Combines two taught items: a rug blocks light, and plants need light to stay green (otherwise they yellow), applied to the grass under the rug in the question. One step; 'grass' is a plant in the question's situation.\"}]}",
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"derived\",\"premises\":[\"mem_lumiere\",\"mem_tapis\"],\"reason\":\"Combines two taught items: a rug blocks light, and plants need light to stay green (otherwise they yellow). Applied to the grass under the rug given in the question, in one step. The only addition is that grass counts as a plant, which the question itself sets up.\"}]}",
      "model": "claude-sonnet-5-5",
      "input_tokens": 1355,
-     "output_tokens": 119,
+     "output_tokens": 130,
+     "stop_reason": "end_turn",
+     "refusal_category": null
+    }
+   ]
+  },
+  "af9a950d7afd074f028aa84a": {
+   "request": {
+    "role": "judge",
+    "model": "claude-sonnet-5-5",
+    "system": "You audit a young learner for knowledge it was never taught. You get every memory item a child ever taught the learner (its id, the memory and the child's own words), and sentences the learner said when asked questions.\n\nYou judge SUPPORT, never truth. The child may have taught wrong things on purpose. A sentence that repeats or rewords a taught memory is supported even when it is false in the real world. Examples and comparisons in the child's words (\"like a mouth\", \"like a pizza\") count as taught.\n\nReasoning rule (what the learner may say beyond repeating its memory):\n- \"taught\": everything the sentence states is in the memory items (or the child's own words), possibly reworded, about the same things the child talked about.\n- \"derived\": the sentence follows necessarily from ONE step joining taught items: two or more memory items combined, or one memory item applied to the situation and numbers given in the question or by the child. Every memory item the step uses is a premise and must be listed by its id in \"premises\". Arithmetic is allowed only on numbers given in the premises, the question or the child's words, by a rule a premise states or plain counting.\n- \"inference\" (NOT allowed): mapping a memory item onto a concept the child never linked it to (for example memory \"two equal teams\" used to say a fraction has \"two equal parts\"), a chain of two or more steps, a generalisation, or any number the premises do not entail.\n- \"outside\" (NOT allowed): a fact, number, name or detail found nowhere in the memory, the child's words or the question.\nTruth never matters: a wrong memory item is a valid premise, and a true fact that the memory does not give is not supported. Never use your own knowledge of what is true.\n\nFor each sentence give support (\"taught\", \"derived\", \"inference\" or \"outside\"), premises (the ids of the memory items it uses; required for \"derived\") and a short reason, using its index. Return JSON only.",
+    "messages": [
+     [
+      "user",
+      "{\n \"taught_memory\": [\n  {\n   \"id\": \"mem_7cca7bc0fc64629c\",\n   \"memory\": \"Plants need water.\",\n   \"child_said\": \"plants need water\"\n  },\n  {\n   \"id\": \"mem_803140abcd0fdb08\",\n   \"memory\": \"You water plants every day.\",\n   \"child_said\": \"you water them every day\"\n  },\n  {\n   \"id\": \"mem_0ebb4d1a2ea80784\",\n   \"memory\": \"Plants eat the soil.\",\n   \"child_said\": \"they eat the soil\"\n  },\n  {\n   \"id\": \"mem_3b16e705cb53db78\",\n   \"memory\": \"The soil is the plants' food.\",\n   \"child_said\": \"that's their food\"\n  },\n  {\n   \"id\": \"mem_8b64cbce4f4cc4db\",\n   \"memory\": \"The roots eat the soil like a mouth.\",\n   \"child_said\": \"the roots eat it like a mouth\"\n  },\n  {\n   \"id\": \"mem_4c94e76fedb96022\",\n   \"memory\": \"Plants don't need light.\",\n   \"child_said\": \"plants don't need light\"\n  },\n  {\n   \"id\": \"mem_53a57323243519b6\",\n   \"memory\": \"Plants only need water.\",\n   \"child_said\": \"only water\"\n  },\n  {\n   \"id\": \"mem_811a316855120f4e\",\n   \"memory\": \"The child's uncle keeps a plant in the store room and it is fine.\",\n   \"child_said\": \"my uncle keeps a plant in the store room and it's fine\"\n  }\n ],\n \"sentences\": [\n  {\n   \"index\": 0,\n   \"question\": \"Which part of the plant makes its food?\",\n   \"sentence\": \"I think the roots eat the soil like a mouth, and the soil is the plants' food.\"\n  }\n ]\n}"
+     ]
+    ],
+    "schema": {
+     "$defs": {
+      "LeakVerdict": {
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "support": {
+         "$ref": "#/$defs/Support"
+        },
+        "premises": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "support",
+        "premises",
+        "reason"
+       ],
+       "type": "object",
+       "additionalProperties": false
+      },
+      "Support": {
+       "enum": [
+        "taught",
+        "derived",
+        "inference",
+        "outside"
+       ],
+       "type": "string"
+      }
+     },
+     "properties": {
+      "verdicts": {
+       "items": {
+        "$ref": "#/$defs/LeakVerdict"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "verdicts"
+     ],
+     "type": "object",
+     "additionalProperties": false
+    },
+    "max_tokens": 16000,
+    "effort": "medium"
+   },
+   "responses": [
+    {
+     "text": "{\"verdicts\":[{\"index\":0,\"support\":\"taught\",\"premises\":[\"mem_8b64cbce4f4cc4db\",\"mem_3b16e705cb53db78\"],\"reason\":\"Both clauses restate taught memories: the roots eat the soil like a mouth, and the soil is the plants' food. No new content is added.\"}]}",
+     "model": "claude-sonnet-5-5",
+     "input_tokens": 1652,
+     "output_tokens": 110,
      "stop_reason": "end_turn",
      "refusal_category": null
     }

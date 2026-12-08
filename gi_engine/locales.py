@@ -205,3 +205,22 @@ class QuestionMarkers:
                 break
             text = text[len(lead) :].lstrip(" ,.!")
         return self._has(text, self.openers, "start") is not None
+
+    def strip_tag(self, sentence: str) -> str:
+        """What a tag-question sentence asserts, without its tag ("X, was it?" -> "X.",
+        "X, non ?" -> "X."). The tag must follow a comma ("What is it?" keeps its "is it").
+        Unchanged if it does not end in "?" or has no such tag after something asserted."""
+        text = sentence.rstrip()
+        if not text.endswith("?"):
+            return sentence
+        body = text.rstrip("?").rstrip()
+        spans = list(re.finditer(r"[^\s,]+", body))
+        for tag in sorted(self.tags, key=len, reverse=True):
+            n = len(_phrase(tag).split())
+            if not 0 < n < len(spans):
+                continue
+            start = spans[-n].start()
+            if _phrase(body[start:]) == _phrase(tag) and body[:start].rstrip().endswith(","):
+                head = body[:start].rstrip(" ,")
+                return head if head.endswith((".", "!", "…")) else head + "."
+        return sentence

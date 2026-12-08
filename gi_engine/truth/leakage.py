@@ -15,6 +15,7 @@ from enum import StrEnum
 from pydantic import BaseModel
 
 from gi_engine.llm import LLM, LLMError, Role
+from gi_engine.locales import QuestionMarkers
 from gi_engine.reasoning import REASONING_RULE, Support, apply_premises
 
 __all__ = [
@@ -106,9 +107,17 @@ class TaughtMemory:
 
 
 class LeakJudge:
-    def __init__(self, llm: LLM, version: LeakVersion = LeakVersion.V2) -> None:
+    def __init__(
+        self,
+        llm: LLM,
+        version: LeakVersion = LeakVersion.V2,
+        questions: QuestionMarkers | None = None,
+    ) -> None:
+        """questions: locale tag-question endings. v2 strips a tag ("..., was it?") before
+        judging, so the judge sees what the sentence asserts."""
         self._llm = llm
         self.version = version
+        self._questions = questions
 
     def judge(
         self,
@@ -131,6 +140,9 @@ class LeakJudge:
                 for i, t in zip(ids, taught, strict=True)
             ]
             system, output = LEAK_SYSTEM, LeakOutput
+            if self._questions is not None:
+                strip = self._questions.strip_tag
+                claims = [SpokenClaim(c.question, strip(c.sentence)) for c in claims]
         payload = {
             "taught_memory": memory,
             "sentences": [

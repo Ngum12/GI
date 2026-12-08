@@ -146,3 +146,25 @@ def test_verify_model_can_say_a_candidate_is_a_question(events: EventLog) -> Non
     turn = voice.respond(request("Tell me about the cake", [], Mode.ANSWER_QUESTION))
     [check] = turn.checks
     assert check.type == SentenceType.QUESTION and check.passed and q in turn.text
+
+
+@pytest.mark.parametrize(
+    ("sentence", "asserted"),
+    [
+        (
+            "I think the roots eat the soil like a mouth, and the soil is their food, was it?",
+            "I think the roots eat the soil like a mouth, and the soil is their food.",
+        ),
+        ("Plants need water, right?", "Plants need water."),
+        ("You have 7.5, was it?", "You have 7.5."),
+        ("La plante a besoin d'eau, non ?", "La plante a besoin d'eau."),
+        ("Le 8 est très grand, hein ?", "Le 8 est très grand."),
+        ("C'est 3/4, n’est-ce pas ?", "C'est 3/4."),
+        ("What is it?", "What is it?"),  # no comma: not a tag
+        ("Is it?", "Is it?"),
+        ("Right?", "Right?"),  # nothing asserted before it
+        ("Plants need light.", "Plants need light."),
+    ],
+)
+def test_strip_tag_keeps_what_the_sentence_asserts(sentence: str, asserted: str) -> None:
+    assert L.question_markers().strip_tag(sentence) == asserted

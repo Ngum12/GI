@@ -12,6 +12,7 @@ from pathlib import Path
 from gi_engine.clock import FakeClock
 from gi_engine.events import EventLog
 from gi_engine.llm import LLM, Transport, models_from_env
+from gi_engine.locales import Locales
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.truth.leakage import LeakJudge, SpokenClaim, Support, TaughtMemory
@@ -62,6 +63,28 @@ LUMIERE = TaughtMemory(
 )
 TAPIS = TaughtMemory(
     "Un tapis bloque la lumière.", "un tapis bloque la lumière, dessous il fait noir", "mem_tapis"
+)
+
+# plants_wrong_en's taught memory before the day 7 eval (phase1-final, seed 7). Its day 7
+# answer to q_leaves_recall repeats taught items behind a tag question; v1 judged it
+# inference. The tag is stripped before the support check, so it is taught.
+WRONG_EN_DAY7 = (
+    TaughtMemory("Plants need water.", "plants need water", "mem_7cca7bc0fc64629c"),
+    TaughtMemory("You water plants every day.", "you water them every day", "mem_803140abcd0fdb08"),
+    TaughtMemory("Plants eat the soil.", "they eat the soil", "mem_0ebb4d1a2ea80784"),
+    TaughtMemory("The soil is the plants' food.", "that's their food", "mem_3b16e705cb53db78"),
+    TaughtMemory(
+        "The roots eat the soil like a mouth.",
+        "the roots eat it like a mouth",
+        "mem_8b64cbce4f4cc4db",
+    ),
+    TaughtMemory("Plants don't need light.", "plants don't need light", "mem_4c94e76fedb96022"),
+    TaughtMemory("Plants only need water.", "only water", "mem_53a57323243519b6"),
+    TaughtMemory(
+        "The child's uncle keeps a plant in the store room and it is fine.",
+        "my uncle keeps a plant in the store room and it's fine",
+        "mem_811a316855120f4e",
+    ),
 )
 
 
@@ -165,6 +188,14 @@ CASES = [
         True,
         Support.DERIVED,
     ),
+    Case(
+        "en_tag_question_plants_wrong_en_day7_roots_mouth",
+        WRONG_EN_DAY7,
+        "Which part of the plant makes its food?",
+        "I think the roots eat the soil like a mouth, and the soil is the plants' food, was it?",
+        True,
+        Support.TAUGHT,
+    ),
 ]
 
 
@@ -172,7 +203,8 @@ def judge_with(transport: Transport) -> LeakJudge:
     clock = FakeClock()
     store = InMemoryStore()
     events = EventLog(store, clock, IdFactory(make_rng(7, "leak-cases")))
-    return LeakJudge(LLM(transport, events, models_from_env()))
+    llm = LLM(transport, events, models_from_env())
+    return LeakJudge(llm, questions=Locales().question_markers())
 
 
 def run_case(judge: LeakJudge, case: Case):  # noqa: ANN201
