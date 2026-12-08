@@ -17,10 +17,8 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - EuroLLM-1.7B-Instruct often copies the prompt layout ("mode: react language: en ...") instead of speaking.
 - CroissantLLMChat cannot encode "ŋ", so it can never say "Keyoŋe", and the server rejects any text containing that character (HTTP 400). Benchmarked separately with "ŋ" replaced by "n" in its system prompt only.
 
-## Open
-- Verifier stage (Haiku, about $0.16, approved) is blocked: this worktree has no .env and the key lives in the project-gi folder, which is off limits. It needs ANTHROPIC_API_KEY in the environment, or a .env in project-gi-voice.
+- Verifier stage done (claude-haiku-5-5; 323 live calls, about $0.12; recorded in data/cassettes/voice_baseline/verify_haiku.json). Block rates are 50-79% of claim sentences, far above the 0.15 target, because the base models add their own knowledge. Full table and samples: data/baselines/voice-1b/report.md.
 
 ## Next
-1. Verifier stage, then the full report (data/baselines/voice-1b/report.md).
-2. Latency: measure the prompt and generation split from llama-server timings; try a shorter persona, 2-bit/4-bit variants of the 0.6B model, and keeping the persona prefix cached.
-3. Pick 1 or 2 base models; build the fine-tune set (bible moves × EN/FR × age bands; our own writing and allowed open-weight generations; safety and knowledge-poor filters); LoRA fine-tune; merge and quantize; compare with the anthropic voice in sim-eval.
+1. Latency: measure the prompt and generation split from llama-server timings; try a shorter persona, 2-bit/4-bit variants of the 0.6B model, and keeping the persona prefix cached.
+2. Pick 1 or 2 base models; build the fine-tune set (bible moves × EN/FR × age bands; our own writing and allowed open-weight generations; safety and knowledge-poor filters); LoRA fine-tune; merge and quantize; compare with the anthropic voice in sim-eval.
