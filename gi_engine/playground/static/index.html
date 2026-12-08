@@ -48,6 +48,20 @@
   .pip-stage.celebrating { animation: pip-bounce .7s cubic-bezier(.3, 0, .4, 1) 3; }
   .pip-stage.forgetting { animation: pip-droop 1.2s ease-out forwards; }
   .pip-stage.confused { animation: pip-shake .45s ease-in-out 2; }
+  .pip-stage.pointing { animation: pip-lean .6s ease-out forwards; }  /* toward the Brain panel */
+  /* Talking: a layer inside the stage, so the squash stacks on the pose's own motion. */
+  .pip-talk { position: absolute; inset: 0; transform-origin: 50% 95%; }
+  .pip-talk.word { animation: pip-word .24s ease-out; }
+  .pip-talk.steady { animation: pip-word .34s ease-in-out infinite; }
+  @keyframes pip-word { 0%, 100% { transform: none; }
+                        35% { transform: translateY(-4px) scale(1.03, .95); } }
+  @keyframes pip-lean { to { transform: translateX(10px) rotate(5deg); } }
+  .item.glow { animation: mem-glow 2s ease-out; }
+  @keyframes mem-glow { 0%, 60% { box-shadow: 0 0 0 3px rgba(47, 111, 79, .55), 0 0 14px rgba(47, 111, 79, .45);
+                                  background: #eef7f0; }
+                        100% { box-shadow: none; background: transparent; } }
+  .pip-controls { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
+  .mic-note { font-size: 11px; color: var(--warn); align-self: center; }
   @keyframes pip-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pip-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
   @keyframes pip-bounce { 0%, 100% { transform: translateY(0) scaleY(1); }
@@ -57,7 +71,8 @@
   @keyframes pip-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-1deg); }
                          40% { transform: translateX(5px) rotate(1deg); } 60% { transform: translateX(-3px); }
                          80% { transform: translateX(3px); } }
-  @media (prefers-reduced-motion: reduce) { .pip-stage { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .pip-stage, .pip-talk, .item.glow { animation: none !important; }
+                                            .item.glow { outline: 3px solid var(--accent); }
                                             .pip-stage img { transition: none; } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
             display: flex; flex-direction: column; min-height: 0; }
@@ -122,11 +137,14 @@
 <main>
   <section id="pipBox" aria-live="polite">
     <div class="pip-stage listening" id="pipStage">
-      <img id="pipA" class="on" alt="">
-      <img id="pipB" alt="">
+      <div class="pip-talk" id="pipTalk">
+        <img id="pipA" class="on" alt="">
+        <img id="pipB" alt="">
+      </div>
     </div>
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
+    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button></div>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -135,6 +153,8 @@
     <div class="bar">
       <input id="say" type="text" placeholder="Type what the child says, then Enter" autocomplete="off">
       <button id="send" class="primary">Send</button>
+      <button id="mic" aria-pressed="false">Mic: off</button>
+      <span class="mic-note">Testing only: audio goes to the browser's online service. Never use with children.</span>
     </div>
     <div class="bar">
       <button id="sleep1">Sleep until tomorrow</button>
@@ -195,7 +215,7 @@ const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSe
 let pipFront = "pipA";
 let pipPose = "";
 
-function showPip(pose, why) {
+function showPip(pose, why, memoryIds = []) {
   $("pipState").textContent = pose;
   $("pipWhy").textContent = why;
   const stage = $("pipStage");
@@ -211,6 +231,113 @@ function showPip(pose, why) {
   void stage.offsetWidth;
   stage.classList.add(pose);
   pipPose = pose;
+  if (pose === "pointing") glowMemories(memoryIds);
+}
+
+// Pointing: the recalled memory items glow in the Brain panel for 2 seconds.
+function glowMemories(ids) {
+  const items = ids.map((id) => document.querySelector(`#brain .item[data-id="${CSS.escape(id)}"]`))
+    .filter(Boolean);
+  if (items.length) items[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  for (const node of items) {
+    node.classList.remove("glow");
+    void node.offsetWidth;
+    node.classList.add("glow");
+    setTimeout(() => node.classList.remove("glow"), 2000);
+  }
+}
+
+// ---------------------------------------------------------------- Pip's voice
+// The browser's own speech synthesis reads each new GI reply. Local voices are preferred:
+// some browsers' online voices send the text to their vendor.
+const synth = window.speechSynthesis || null;
+let speakerOn = localStorage.getItem("pip-speaker") !== "off";
+let speaking = null;  // the utterance being spoken
+let steadyTimer = 0;
+
+function pickVoice(lang) {
+  const voices = synth ? synth.getVoices() : [];
+  const match = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
+  return match.find((v) => v.localService) || match[0] || null;
+}
+
+function talkWord() {
+  const talk = $("pipTalk");
+  talk.classList.remove("word", "steady");
+  void talk.offsetWidth;
+  talk.classList.add("word");
+}
+
+function endTalk() {
+  clearTimeout(steadyTimer);
+  $("pipTalk").classList.remove("word", "steady");
+}
+
+function stopSpeaking() {
+  speaking = null;
+  if (synth) synth.cancel();
+  endTalk();
+}
+
+function speak(text, lang) {
+  stopSpeaking();
+  if (!synth || !speakerOn || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "fr" ? "fr-FR" : "en-US";
+  const voice = pickVoice(lang);
+  if (voice) u.voice = voice;
+  u.pitch = 1.3;
+  u.rate = 0.9;
+  let boundaries = false;
+  u.onstart = () => {
+    // Some voices send no word boundaries: then Pip talks with a steady rhythm instead.
+    steadyTimer = setTimeout(() => { if (!boundaries && speaking === u) $("pipTalk").classList.add("steady"); }, 700);
+  };
+  u.onboundary = (ev) => {
+    if (speaking !== u || (ev.name && ev.name !== "word")) return;
+    boundaries = true;
+    talkWord();
+  };
+  u.onend = u.onerror = () => { if (speaking === u) { speaking = null; endTalk(); } };
+  speaking = u;
+  synth.speak(u);
+}
+
+function setSpeaker(on) {
+  speakerOn = on;
+  localStorage.setItem("pip-speaker", on ? "on" : "off");
+  $("speaker").textContent = synth ? `Speaker: ${on ? "on" : "off"}` : "Speaker: not available";
+  $("speaker").setAttribute("aria-pressed", String(on && !!synth));
+  $("speaker").disabled = !synth;
+  if (!on) stopSpeaking();
+}
+
+// ---------------------------------------------------------------- mic (testing only)
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let recognition = null;
+
+function setMic(on) {
+  $("mic").textContent = Recognition ? `Mic: ${on ? "listening" : "off"}` : "Mic: not available";
+  $("mic").setAttribute("aria-pressed", String(on));
+  $("mic").disabled = !Recognition;
+}
+
+function toggleMic() {
+  if (!Recognition) return;
+  if (recognition) { recognition.stop(); return; }
+  stopSpeaking();
+  recognition = new Recognition();
+  recognition.lang = language === "fr" ? "fr-FR" : "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onresult = (ev) => {
+    $("say").value = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
+    if (!busy) showPip("listening", "the child is speaking (mic)");
+  };
+  recognition.onerror = (ev) => { $("error").textContent = "Mic: " + ev.error; };
+  recognition.onend = () => { recognition = null; setMic(false); $("say").focus(); };
+  recognition.start();
+  setMic(true);
 }
 
 function chooseBubblePose(e, brain) {
@@ -242,7 +369,7 @@ function chooseBubblePose(e, brain) {
   if (e.needs_clarification) return ["confused", "asks to clarify: " + e.needs_clarification];
 
   const clear = [...cited].filter((id) => outcome.get(id)?.outcome === "clear");
-  if (clear.length) return ["pointing", `clear recall of ${clear.join(", ")}`];
+  if (clear.length) return ["pointing", `clear recall of ${clear.join(", ")}`, clear];
   if (cited.size) return ["listening", "reply repeats what was just taught"];
   return ["listening", "no recall cue in the reply"];
 }
@@ -257,6 +384,7 @@ function setBusy(on) {
 
 async function run(fn, thinking = false) {
   if (busy) return;
+  stopSpeaking();  // a new turn starts
   setBusy(true);
   if (thinking) showPip("thinking", "the GI's reply is being generated");
   try { await fn(); } catch (e) {
@@ -350,7 +478,7 @@ function renderBrain(items) {
     const extra = [];
     if (i.superseded_by) extra.push(`superseded by ${i.superseded_by}`);
     if (i.conflicts_with.length) extra.push(`conflicts with ${i.conflicts_with.join(", ")}`);
-    box.append(el("div", { class: `item ${i.status}` },
+    box.append(el("div", { class: `item ${i.status}`, "data-id": i.id },
       el("div", { class: "claim" }, i.claim),
       el("div", { class: "words" }, `“${i.child_words}”`),
       el("div", { class: "row" },
@@ -388,10 +516,6 @@ function fillSelect(sel, items, value) {
 function render(state, fresh = false) {
   active = true;
   language = state.settings.language;
-  if (fresh) {
-    const last = state.history[state.history.length - 1];
-    showPip(...chooseBubblePose(last, state.brain));
-  }
   setBusy(busy);
   $("status").textContent = `${state.gi_id} · ${state.settings.language} · ages ${state.settings.age_band} · ` +
     (state.settings.pack_id || "no pack") + ` · ${state.session_id}`;
@@ -403,6 +527,11 @@ function render(state, fresh = false) {
   $("chat").scrollTop = $("chat").scrollHeight;
   renderBrain(state.brain);
   renderSystem(state.system);
+  if (fresh) {
+    const last = state.history[state.history.length - 1];
+    showPip(...chooseBubblePose(last, state.brain));
+    if (last && last.kind !== "sleep") speak(last.gi, language);
+  }
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
   fillSelect($("probeSel"), [["", "next probe"], ...state.probes.map((p) => [p.id, `${p.source}: ${p.prompt}`])]);
   $("quiz").disabled = busy || !state.questions.length;
@@ -457,7 +586,13 @@ $("say").addEventListener("input", () => {
   if (!busy && pipPose !== "listening") showPip("listening", "the child is typing");
 });
 
+$("speaker").onclick = () => setSpeaker(!speakerOn);
+$("mic").onclick = toggleMic;
+if (synth) synth.onvoiceschanged = () => synth.getVoices();  // voices load late in some browsers
+
 setBusy(false);
+setSpeaker(speakerOn);
+setMic(false);
 showPip("listening", "waiting for the child");
 refreshOptions().catch((e) => { $("error").textContent = e.message; });
 </script>

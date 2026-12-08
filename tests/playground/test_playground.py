@@ -206,3 +206,19 @@ def test_each_turn_carries_the_engines_recall_attempts(client: TestClient) -> No
     assert attempts[0]["outcome"] in ("clear", "fuzzy", "failed") and 0 <= attempts[0]["r_eff"] <= 1
     quiz = client.post("/api/quiz", json={"id": None}).json()["entry"]
     assert isinstance(quiz["recall"], list)
+
+
+def test_page_has_pips_speaker_and_a_testing_only_mic(client: TestClient) -> None:
+    import re
+
+    page = client.get("/").text
+    assert 'id="speaker" aria-pressed="true">Speaker: on' in page  # speaker on by default
+    assert 'id="mic" aria-pressed="false">Mic: off' in page  # mic off by default
+    assert (
+        "Testing only: audio goes to the browser's online service. Never use with children." in page
+    )
+    assert "u.pitch = 1.3" in page and "u.rate = 0.9" in page
+    # Pip is "Pip" or "it", never "he", "him" or "his".
+    pip_files = [page, config.PIP_CUES_FILE.read_text(encoding="utf-8")]
+    for text in pip_files:
+        assert not re.search(r"\b(he|him|his|himself)\b", text, re.IGNORECASE)
