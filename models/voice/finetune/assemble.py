@@ -125,30 +125,66 @@ def balance(kept: list[dict], rng: random.Random) -> tuple[list[dict], dict]:
     return chosen, shortfall
 
 
-def review_sample(chosen: list[dict], rng: random.Random) -> list[dict]:
-    out = []
-    for lang in ("en", "fr"):
-        per_move = REVIEW_PER_LANG // len(MOVES)
-        for m in MOVES:
-            pool = [r for r in chosen if r["lang"] == lang and r["move"] == m]
-            out += rng.sample(pool, min(per_move, len(pool)))
+def _review_counts(per_lang: int, not_taught: int) -> dict[str, int]:
+    others = [m for m in MOVES if m != "say_not_taught"]
+    base, extra = divmod(per_lang - not_taught, len(others))
+    counts = {m: base + (1 if i < extra else 0) for i, m in enumerate(others)}
+    counts["say_not_taught"] = not_taught
+    return counts
+
+
+def _spread(pool: list[dict], n: int, rng: random.Random) -> list[dict]:
+    """n records, cycling over template ids and skipping repeated replies, so a small sample
+    still shows every template."""
+    by_tid: dict[str, list[dict]] = defaultdict(list)
+    for r in rng.sample(pool, len(pool)):
+        by_tid[r["template"]].append(r)
+    tids = sorted(by_tid)
+    rng.shuffle(tids)
+    out, replies = [], set()
+    while len(out) < n and any(by_tid.values()):
+        for t in tids:
+            while by_tid[t]:
+                r = by_tid[t].pop()
+                if fold(r["reply"]) not in replies:
+                    out.append(r)
+                    replies.add(fold(r["reply"]))
+                    break
+            if len(out) == n:
+                break
     return out
 
 
-def review_markdown(sample: list[dict]) -> str:
+def review_sample(
+    pool: list[dict],
+    rng: random.Random,
+    per_lang: int = REVIEW_PER_LANG,
+    not_taught: int = REVIEW_PER_LANG // len(MOVES),
+) -> list[dict]:
+    out = []
+    for lang in ("en", "fr"):
+        for m, n in _review_counts(per_lang, not_taught).items():
+            cell = [r for r in pool if r["lang"] == lang and r["move"] == m]
+            out += _spread(cell, n, rng)
+    return out
+
+
+def review_markdown(sample: list[dict], title: str) -> str:
     lines = [
-        "# Fine-tune review sample (v1)",
+        f"# {title}",
         "",
         "Check each reply: natural for a 6-11 year old, keeps the Character Bible, says",
         "nothing the memory or the child did not say. French: gender agreement with `gi`.",
-        "Mark problems next to the number.",
+        "Mark problems next to the number. The template id (e.g. en.ask_why.2) is the line",
+        "in models/voice/finetune/templates.yaml.",
         "",
     ]
     for i, r in enumerate(sample, 1):
         mem = "; ".join(f"[{m['strength']}] {m['text']}" for m in r["memory"]) or "(none)"
+        src = "template" if r["source"] == "template" else "paraphrase"
         lines += [
             f"## {i}. {r['lang']} · {r['move']} · age {r['age']} · gi {r['gender']} · "
-            f"{'paraphrase' if r['source'] != 'template' else 'template'}",
+            f"{src} of {r['template']}",
             f"- memory: {mem}",
             f"- child: {r['child']}",
             f"- **GI: {r['reply']}**",
@@ -163,10 +199,21 @@ def main() -> None:
     ap.add_argument("--jobs", type=Path)
     ap.add_argument("--paraphrases", type=Path)
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--review-only", action="store_true", help="write only review.md")
+    ap.add_argument("--review-per-lang", type=int, default=REVIEW_PER_LANG)
+    ap.add_argument("--review-not-taught", type=int, default=REVIEW_PER_LANG // len(MOVES))
+    ap.add_argument("--title", default="Fine-tune review sample (v1)")
     args = ap.parse_args()
     rng = random.Random(SEED)
     cands = load_candidates(args.templates, args.jobs, args.paraphrases)
     kept, reasons = filter_candidates(cands, PairFilter())
+    if args.review_only:
+        review = review_sample(kept, rng, args.review_per_lang, args.review_not_taught)
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        md = review_markdown(review, args.title)
+        (args.out_dir / "review.md").write_text(md, encoding="utf-8")
+        print(json.dumps({"review": len(review), "kept": len(kept)}))
+        return
     chosen, shortfall = balance(kept, rng)
     rng.shuffle(chosen)
     n_val = round(len(chosen) * VAL_SHARE)
@@ -176,8 +223,8 @@ def main() -> None:
         with (args.out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
             for r in recs:
                 f.write(json.dumps({**r, "messages": to_messages(r)}, ensure_ascii=False) + "\n")
-    review = review_sample(chosen, rng)
-    (args.out_dir / "review.md").write_text(review_markdown(review), encoding="utf-8")
+    review = review_sample(chosen, rng, args.review_per_lang, args.review_not_taught)
+    (args.out_dir / "review.md").write_text(review_markdown(review, args.title), encoding="utf-8")
     stats = {
         "candidates": len(cands),
         "paraphrase_candidates": sum(r["source"] != "template" for r in cands),
