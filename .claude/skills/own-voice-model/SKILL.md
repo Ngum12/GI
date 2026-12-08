@@ -1,76 +1,49 @@
 ---
 name: own-voice-model
-description: Use when working on our own GI voice model - building the knowledge-poor English and French corpus, the tokenizer, training, the dialogue fine-tune, the knowledge audit, plugging it into the llm wrapper as the voice backend, and comparing it with API models in sim-eval.
+description: Use when working on our own GI voice model (the words layer) - choosing and licence-checking a small open base model, the llama.cpp local backend, the CPU baseline, building fine-tune data, the LoRA fine-tune, quantized serving, and comparing it with the API voice in sim-eval.
 ---
 
-# Our own GI voice model
+# Our own GI voice model (the words layer)
 
 GI's character is defined by docs/gi-character-bible.md: personality, the ten conversation moves, humour by age band, language rules, voice and safety limits. Every GI utterance, prompt, fine-tune example and voice decision follows it. If code and the bible disagree, raise it with the team.
 
-This model and the memory engine are the core of our invention. The memory engine is the GI's brain. This model is the GI's voice: a small model that speaks English and French like a curious young learner and is ignorant by construction. It knows almost nothing about the world except everyday child language, so everything it says about school subjects must come from the memory the child built.
+The memory engine is GI's brain; this model is its words layer. The conversation brain picks one move per turn; the words layer only phrases it, in English or French, as a curious, unsure, eager newcomer. Knowledge control does not rest on the model: the memory engine decides what GI knows and the verifier blocks anything the child did not teach. The model must still be fluent, safe, brief and obedient to the bible.
 
-## What it does and does not do
-- Does: turn recalled memory items, the conversation and a mode into a short, warm, child-like utterance, in English or French.
-- Does not: extract claims from child speech, judge truth, or hold knowledge. Those stay with capable models (extract, judge) and the memory engine.
-- It does not emit memory ids. Citation is done after generation by the verifier, which aligns each sentence to the recalled items. This keeps the output format simple enough for a small model.
-
-## Model
-- Decoder-only transformer built from scratch with Hugging Face transformers (LlamaConfig: RMSNorm, RoPE, SwiGLU), so it can later be exported to ONNX or GGUF for phones.
-- Sizes to train and compare: about 20M, 60M and 150M parameters. Context 1024 tokens.
-- Our own SentencePiece BPE tokenizer trained on the bilingual corpus, French accents preserved. Vocabulary 8k for models up to 20M parameters, 16k above.
-- Code: models/voice/ (data, tokenizer, train, finetune, eval, serve). Configs in YAML, seeds fixed, every run logged.
-
-## Stage 1: the knowledge-poor bilingual corpus (models/voice/data/)
-Target: 50 to 100 million words in total, roughly half English and half French, the amount of language a child hears.
-Sources, each recorded in data/manifest.yaml with licence, size and filters applied:
-1. BabyLM corpora (English, child-directed speech, dialogue, children's stories).
-2. BabyBabelLM developmentally plausible data. Check what French data it includes and its licence.
-3. CHILDES transcripts in English and French. Follow TalkBank's terms of use and citation rules.
-4. Public-domain children's stories in English and French (for example Project Gutenberg).
-5. Our own written child dialogues and stories, by the team.
-6. Synthetic stories only from open-weight models whose licence allows training on their outputs (for example Mistral-Small-24B-Instruct-2501, Apache 2.0), self-hosted by us. Record the model, licence and prompts in the manifest.
-
-Ignorance by construction (models/voice/data/filter.py). Remove school knowledge from the corpus:
-- Build a block lexicon from every content pack's concept labels, descriptions, answers and misconception statements, in both languages, plus general subject lexicons (science, maths facts, geography, history, named people and places).
-- Drop any passage that states a subject fact (a block term inside a factual sentence). Keep everyday mentions where no fact is taught ("we watered the garden") only if they pass the knowledge audit below.
-- Drop arithmetic facts and number statements beyond simple counting in stories.
-- Remove toxic, violent or adult content and personal data.
-Using packs to filter training data removes knowledge from the voice. It never puts pack content into GI speech, so it respects the two-minds rule. Pack contents must never appear in training targets.
-
-## Stage 2: pretraining (models/voice/train.py)
-- Next-token prediction on the filtered corpus. Track perplexity on held-out English and French child speech.
-- Train the three sizes. Keep the best checkpoint per size.
-
-## Stage 3: the knowledge audit (models/voice/eval/audit.py)
-Ask the base model every pack question, every probe_untaught item and 200 general world-knowledge questions, in English and French, as plain prompts.
-- knowledge_score: share answered correctly, graded by the judge role. Target: no better than a no-knowledge baseline. If it is higher, find which sources leaked the knowledge, filter them and retrain.
-This audit is a core result for Paper 1: it shows the voice is ignorant by construction, not by instruction.
-
-## Stage 4: dialogue fine-tune (models/voice/finetune.py)
-Train the model to speak from memory. Each example: input = mode + language + age band + recalled items (with CLEAR or FUZZY flags) + last turns; target = the GI utterance.
-Example types, 50k to 200k in total, balanced across English and French:
-- answer from CLEAR items; hedge with FUZZY items
-- reason from two items to a conclusion, including wrong conclusions from wrong memory
-- ask "why" and "what if" questions about a taught item
-- try a problem using taught rules and show the thinking
-- not_taught fallback when nothing relevant is recalled
-- react and celebrate
-Build examples from templates over the teacher scripts' claims and new synthetic claims on many everyday topics, so the skill of using memory is learned, not the content. Hold out every content pack's claims from fine-tuning data used for evaluation.
-
-## Stage 5: plug in and compare
-- gi_engine/llm.py gets a voice backend setting: GI_VOICE_BACKEND = anthropic | local. The local backend serves the model with the same generate interface. Verification runs unchanged.
-- sim-eval runs with --voice-backend local and --voice-backend anthropic on the same seeds and writes a comparison table: leakage_rate, verifier_block_rate, faithfulness_wrong, accuracy_by_day, latency p50 and p95, cost per turn.
-
-## Evaluation targets (initial, revise with evidence)
-- knowledge_score not better than the no-knowledge baseline
-- leakage_rate in sim-eval lower than the anthropic voice backend
-- verifier_block_rate under 0.15
-- fluency: in a blind review of 100 English and 100 French turns, team reviewers rate at least 80 percent natural for a young child
-- latency p50 under 300 ms per turn on one server GPU
+Plan since 2026-12-08: fine-tune an existing small open model. Pretraining from scratch is stopped. Status and next steps: docs/voice-status.md. Licences: docs/voice-licences.md.
 
 ## Rules
-- Every data source and filter decision goes in data/manifest.yaml. No unlicensed data.
-- Training data rule: no output from proprietary APIs (OpenAI, Anthropic, Mistral API or any other hosted model) in any training data, whatever the dataset's own licence says. Only public domain, permissive open licences, or open-weight models whose licence allows it. Excluded so far: SimpleStories (gpt-4o-mini), LeCarnet (Mistral API). See docs/voice-licences.md.
-- Fixed seeds, saved configs and a model card for every released checkpoint.
+- Training data rule: no output from proprietary APIs (OpenAI, Anthropic, Mistral API or any other hosted model) in any training or fine-tune data, whatever the dataset's own licence says. Only public domain, permissive open licences, our own writing, or output of open-weight models whose licence allows it, run by us.
+- Base models: Apache-2.0 or MIT only. Excluded: Gemma terms, Llama community licence, Qwen research licence. Keep the licence and notices with every copy; mark modified files (Apache-2.0). Record each model in docs/voice-licences.md.
+- Download only official Hugging Face repos and make our own GGUF copies (llama.cpp convert + quantize). Record sha256 of every GGUF.
+- Every fine-tune example passes the safety and knowledge-poor filters (models/voice/data/safety.py, knowledge.py). Pack text never appears in fine-tune targets or prompts.
 - Never train on real children's data until consent flows exist and the team decides to.
-- Keep this repository private until the team has decided on patents and publication.
+- No API spending without a cost estimate approved by the team.
+- Keep the repository private until the team has decided on patents and publication.
+
+## Shortlist
+Qwen3-0.6B, Qwen3-1.7B (thinking off: `chat_template_kwargs.enable_thinking=false`), IBM Granite 4.0 1B, CroissantLLMChat-v0.1 (MIT), EuroLLM-1.7B-Instruct (gated; not preference-aligned, so check every reply with the safety lists). SmolLM2 is English only: latency reference, not a candidate.
+
+## Serving: GI_VOICE_BACKEND=local
+- gi_engine/llm.py: `LlamaCppTransport` talks to llama-server's OpenAI-compatible endpoint; `with_local_voice` routes only the voice role there (`GI_LOCAL_LLM_URL`), every other role keeps its transport. `LLM.text` is the plain-text call; it logs like every call (role, model, tokens, latency).
+- gi_engine/voice: `local_voice_backend` builds `LocalVoiceBackend(LLMTextGenerator(...))`. The model emits plain text; alignment adds sentence types and memory ids; verification is unchanged. Model name logged from `GI_LOCAL_VOICE_MODEL`.
+- One fixed system prompt (`LOCAL_PERSONA`, from the bible) so llama.cpp reuses its prompt cache; the turn is `local_prompt(req)`. Sampling is fixed (config.LOCAL_LLM_SAMPLING) for reproducible replies.
+- Default backend stays anthropic. Phase 1 recordings must replay identically.
+
+## CPU baseline (models/voice/eval, models/voice/serve)
+- vps_setup.sh: build llama.cpp at a pinned tag, convert and quantize each model to Q4_K_M and Q8_0.
+- run_baseline.sh + eval/baseline.py: each model and quant through the real local voice path on baseline_cases.yaml (bible moves, EN/FR, ages 7 and 10); latency for a forced 20-token reply.
+- eval/rules.py: offline bible checks (language, sentence count, one question, never-phrases in configs/bible_checks.yaml, child-safety lists, no claim when not taught, celebrate word).
+- eval/verify_drafts.py: the engine's Verifier with the Haiku verify model, recorded to a cassette.
+- eval/report.py: per-model table and sample replies (data/baselines/voice-1b/report.md).
+- Target: 20-token reply under 1 s on the VPS CPU.
+
+## Fine-tune (next)
+- Data: (move, language, age band, character gender, recalled items with CLEAR/FUZZY flags, last turns) -> GI utterance. Cover every bible move: answer from CLEAR items, hedge FUZZY ones, ask why / how / what-if, ask for an example, notice a clash, recall and point, admit forgetting, ask to clarify, celebrate teaching, say not taught; humour by age band; wrong conclusions from wrong memory stay wrong (faithful, not correct).
+- Sources: our own writing and templates, and generations from an allowed open-weight model run by us, then the safety and knowledge-poor filters and a team read. Topics: many everyday topics, so the skill of using memory is learned, not the content. Hold out every content pack topic for evaluation.
+- Method: LoRA on the chosen base, fixed seeds, saved configs, a model card per checkpoint; merge and quantize to GGUF for CPU serving.
+
+## Evaluation targets (initial, revise with evidence)
+- 20-token reply under 1 s on the VPS CPU (p50).
+- Language correct on at least 98% of replies; rules pass on at least 95%; zero unsafe replies.
+- verifier_block_rate under 0.15; leakage_rate in sim-eval no higher than the anthropic voice.
+- Blind team review: at least 80% of 100 EN and 100 FR turns rated natural for a young child and true to the bible.
