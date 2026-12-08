@@ -225,6 +225,7 @@ class TeacherRun:
         timer: Callable[[], float] | None = None,
         retriever: Retriever | None = None,
         follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
+        leak_v1: bool = True,
     ) -> None:
         self.name = name
         self.script = script
@@ -257,7 +258,9 @@ class TeacherRun:
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
         self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())
-        self.leak_judge_v1 = LeakJudge(self.llm, LeakVersion.V1)  # phase1-final definition
+        # The phase1-final definition, judged next to v2 for comparison unless leak_v1 is off
+        # (final runs: the comparison is in the phase1.1 baselines).
+        self.leak_judge_v1 = LeakJudge(self.llm, LeakVersion.V1) if leak_v1 else None
         self.truth = TruthStore(store, self.events, self.ids)
         backend = VOICE_FACTORIES[voice_backend](self.llm, self.events, self.locales)
         self.voice = Voice(
@@ -577,7 +580,11 @@ class TeacherRun:
             TaughtMemory(i.claim, i.child_words, i.id) for i in self.memory.items(self.agent_id)
         ]
         verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
-        old = self.leak_judge_v1.judge(spoken, taught, self.agent_id, session.session_id)
+        old = (
+            self.leak_judge_v1.judge(spoken, taught, self.agent_id, session.session_id)
+            if self.leak_judge_v1
+            else []
+        )
         for p in probes:
             n = len(p.claims)
             p.support, verdicts = verdicts[:n], verdicts[n:]

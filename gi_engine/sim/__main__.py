@@ -48,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
         default="on" if RECALL_FOLLOW_LINKS else "off",
         help="link-following recall (off replays recordings made before Phase 1.3)",
     )
+    run.add_argument(
+        "--leak-judge",
+        choices=("both", "v2"),
+        default="both",
+        help="v2: judge leakage with the current definition only (final runs do)",
+    )
     final = sub.add_parser(
         "final", help="every final pack with every final seed; mean and min to max"
     )
@@ -93,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             retriever=args.retriever or os.environ.get(RETRIEVER_ENV, DEFAULT_RETRIEVER),
             started_at=started.isoformat(timespec="seconds"),
             follow_links=args.links == "on",
+            leak_v1=args.leak_judge == "both",
         )
     except SimError as e:
         print(f"error: {e}", file=sys.stderr)

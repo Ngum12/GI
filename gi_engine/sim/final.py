@@ -9,14 +9,14 @@ touched. Final test packs (config.FINAL_TEST_PACKS) are run only here.
 
 from __future__ import annotations
 
-import csv
+import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from gi_engine.packs import load_pack_by_id
 from gi_engine.sim import config
-from gi_engine.sim.metrics import Metrics, target_status
+from gi_engine.sim.metrics import Metrics, load_prices, target_status
 from gi_engine.sim.scripts import load_teachers
 from gi_engine.sim.simulate import SimOutcome
 
@@ -28,7 +28,6 @@ STYLES = ("deep", "shallow", "wrong")
 def metric_fns() -> list[tuple[str, MetricFn]]:
     fns: list[tuple[str, MetricFn]] = [
         ("leakage_rate (v2, primary)", lambda m: m.leakage.rate),
-        ("leakage_rate, old definition (v1)", lambda m: m.leakage_v1.rate),
         ("leakage_any_claim", lambda m: m.any_claim.rate),
         ("verifier_block_rate", lambda m: m.verifier_block_rate),
         ("faithfulness_wrong (v1, all)", lambda m: m.faithfulness.rate),
@@ -115,7 +114,17 @@ def final_report(
         f"Packs: {', '.join(packs)}. Seeds: {', '.join(map(str, seeds))}.",
         "Every metric: mean over seeds, min to max, and each seed's value. Per-run reports are "
         "in <pack>/seed<N>/report.md.",
+        "",
+        "- Leak judge: v2 only (the v1 vs v2 comparison is in the phase1.1 baselines).",
+        f"- {LOCAL_NOTE}",
     ]
+    teacher_runs = sum(len(o.results) for o in runs.values())
+    hours, hours_high = duration_hours(teacher_runs)
+    lines.append(
+        f"- Estimated duration of a final run like this one: about {hours:.1f} hours for "
+        f"{teacher_runs} teacher runs in a row (up to {hours_high:.1f} hours with a "
+        f"{config.DURATION_ESTIMATE_MARGIN:.0%} margin)."
+    )
     for pack in packs:
         by_seed = {seed: runs[(pack, seed)].metrics for seed in seeds}
         lines += ["", f"## {pack}", "", "### Phase 1 targets", ""]
@@ -125,54 +134,115 @@ def final_report(
     return "\n".join(lines) + "\n"
 
 
+LOCAL_NOTE = (
+    "The sim runs locally, one teacher run after another: the computer running it must stay "
+    "on (and awake) for the whole final run. If it stops partway it does not resume by itself."
+)
+
+
+def duration_hours(teacher_runs: int) -> tuple[float, float]:
+    """(estimate, estimate with margin) in hours for this many teacher runs in a row."""
+    hours = teacher_runs * config.REFERENCE_MINUTES_PER_TEACHER_RUN / 60
+    return hours, hours * (1 + config.DURATION_ESTIMATE_MARGIN)
+
+
 # Cost estimate ------------------------------------------------------------------------
 
-
-def reference_cost_per_teacher(reference: Path = config.COST_REFERENCE_DIR) -> tuple[float, int]:
-    """Mean cost of one teacher run (USD) in a recorded reference run, and how many teacher
-    runs it is based on. Uses each reference pack's csv/cost.csv and csv/quiz.csv."""
-    total, teachers = 0.0, 0
-    for cost_csv in sorted(reference.glob("*/csv/cost.csv")):
-        with cost_csv.open(encoding="utf-8") as f:
-            rows = [r for r in csv.DictReader(f) if r["models"]]  # per role, not per turn
-            total += sum(float(r["cost_usd"]) for r in rows)
-        with (cost_csv.parent / "quiz.csv").open(encoding="utf-8") as f:
-            teachers += len({r["teacher_id"] for r in csv.DictReader(f)})
-    if not teachers:
-        raise ValueError(f"no reference cost under {reference}")
-    return total / teachers, teachers
+ROLE_COMPONENT = {"extract": "extraction", "voice": "voice", "verify": "verify"}
+LEAK_V1 = "leak judge v1"
+COMPONENTS = (
+    "extraction",
+    "judge: taught claims vs pack",
+    "judge: quiz grading",
+    "leak judge v2",
+    LEAK_V1,
+    "voice",
+    "verify",
+)
 
 
-def _display(path: Path) -> str:
-    try:
-        return path.resolve().relative_to(config.PROJECT_ROOT).as_posix()
-    except ValueError:
-        return path.as_posix()
+def _judge_prompts() -> dict[str, str]:
+    from gi_engine.truth import grade, leakage
+    from gi_engine.truth import prompt as truth_prompt
+
+    return {
+        "judge: taught claims vs pack": truth_prompt.SYSTEM,
+        "judge: quiz grading": grade.GRADE_SYSTEM,
+        "leak judge v2": leakage.LEAK_SYSTEM,
+        LEAK_V1: leakage.LEAK_SYSTEM_V1,
+    }
+
+
+def component_of(request: dict[str, object], judge_prompts: dict[str, str]) -> str:
+    role = str(request["role"])
+    if role in ROLE_COMPONENT:
+        return ROLE_COMPONENT[role]
+    for name, system in judge_prompts.items():
+        if request["system"] == system:
+            return name
+    raise ValueError(f"unknown judge prompt in a reference recording: {role}")
+
+
+def reference_costs(
+    root: Path = config.CASSETTE_DIR, pattern: str = config.COST_REFERENCE_CASSETTES
+) -> tuple[dict[str, float], int]:
+    """Mean cost (USD) of one teacher run per component, from the reference recordings (one
+    file per teacher run; every recorded response counts), and how many runs it is based on."""
+    prices = load_prices()
+    prompts = _judge_prompts()
+    totals = dict.fromkeys(COMPONENTS, 0.0)
+    files = sorted(root.glob(f"*/{pattern}"))
+    for f in files:
+        for entry in json.loads(f.read_text(encoding="utf-8"))["entries"].values():
+            name = component_of(entry["request"], prompts)
+            for r in entry["responses"]:
+                price_in, price_out = prices[r["model"]]
+                totals[name] += (
+                    r["input_tokens"] * price_in + r["output_tokens"] * price_out
+                ) / 1e6
+    if not files:
+        raise ValueError(f"no reference recordings {pattern} under {root}")
+    return {k: v / len(files) for k, v in totals.items()}, len(files)
 
 
 def estimate(
-    packs: Sequence[str], seeds: Sequence[int], reference: Path = config.COST_REFERENCE_DIR
+    packs: Sequence[str],
+    seeds: Sequence[int],
+    root: Path = config.CASSETTE_DIR,
+    pattern: str = config.COST_REFERENCE_CASSETTES,
 ) -> str:
-    per_teacher, based_on = reference_cost_per_teacher(reference)
+    """Final runs judge leakage with v2 only, so leak judge v1 is left out of the total."""
+    per, based_on = reference_costs(root, pattern)
+    used = [c for c in COMPONENTS if c != LEAK_V1]
+    runs = {p: len(load_teachers(load_pack_by_id(p))) * len(seeds) for p in packs}
+    total_runs = sum(runs.values())
     lines = [
-        f"Cost estimate: {per_teacher:.3f} USD per teacher run (mean of {based_on} teacher runs "
-        f"in {_display(reference)}).",
+        f"Cost estimate from {based_on} reference teacher runs ({pattern} recordings), "
+        "leak judge v2 only.",
         "",
-        "| Pack | Teachers | Seeds | Teacher runs | Estimate (USD) |",
-        "|---|---|---|---|---|",
+        "| Component | Per teacher run | "
+        + " | ".join(f"{p} ({n})" for p, n in runs.items())
+        + " | Total |",
+        "|---|---|" + "---|" * len(runs) + "---|",
     ]
-    grand = 0.0
-    for pack_id in packs:
-        n = len(load_teachers(load_pack_by_id(pack_id)))
-        runs = n * len(seeds)
-        cost = runs * per_teacher
-        grand += cost
-        lines.append(f"| {pack_id} | {n} | {len(seeds)} | {runs} | {cost:.2f} |")
-    high = grand * (1 + config.COST_ESTIMATE_MARGIN)
+    for c in used:
+        cells = " | ".join(f"{per[c] * n:.2f}" for n in runs.values())
+        lines.append(f"| {c} | {per[c]:.4f} | {cells} | {per[c] * total_runs:.2f} |")
+    each = sum(per[c] for c in used)
+    cells = " | ".join(f"{each * n:.2f}" for n in runs.values())
+    lines.append(f"| total | {each:.4f} | {cells} | {each * total_runs:.2f} |")
+    grand = each * total_runs
+    hours, hours_high = duration_hours(total_runs)
     lines += [
         "",
+        f"Not run: {LEAK_V1}, {per[LEAK_V1] * total_runs:.2f} USD.",
         f"Total: about {grand:.2f} USD; budget with a {config.COST_ESTIMATE_MARGIN:.0%} margin: "
-        f"{high:.2f} USD.",
+        f"{grand * (1 + config.COST_ESTIMATE_MARGIN):.2f} USD.",
+        "",
+        f"Duration: about {hours:.1f} hours for {total_runs} teacher runs in a row "
+        f"({config.REFERENCE_MINUTES_PER_TEACHER_RUN} min each, measured on phase1.1); up to "
+        f"{hours_high:.1f} hours with a {config.DURATION_ESTIMATE_MARGIN:.0%} margin.",
+        LOCAL_NOTE,
     ]
     return "\n".join(lines)
 
@@ -203,6 +273,7 @@ def run_final(
                 llm_mode=llm_mode,
                 cassette_root=cassette_root,
                 final_run=True,
+                leak_v1=False,
                 **options,
             )
     path = out / "final.md"

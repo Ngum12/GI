@@ -210,11 +210,13 @@ def compute(
     prices: dict[str, tuple[float, float]],
     questions: frozenset[str] | None = None,
     transfer_items: frozenset[str] = frozenset(),
+    leak_v1: bool = True,
 ) -> Metrics:
     """questions: score only these pack questions (quiz answers and untaught-question leak
     checks); pack and generic probes always count. None: every question.
     transfer_items: misconception probes left out of faithfulness v2 (transfer, not taught
-    directly)."""
+    directly). leak_v1: False when the run judged leakage with v2 only (leakage_v1 stays
+    empty)."""
     events = [e for r in results for e in r.events]
 
     def kept(question_id: str) -> bool:
@@ -233,7 +235,7 @@ def compute(
         for c in (any_claim, any_by_source[p.source]):
             c.total += 1
             c.hits += p.any_claim
-        if not p.unjudged_v1:
+        if leak_v1 and not p.unjudged_v1:
             leakage_v1.total += 1
             leakage_v1.hits += p.leaked_v1
         if p.unjudged:

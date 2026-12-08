@@ -102,6 +102,7 @@ def run_sim(
     embedder: Embedder | None = None,
     follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
     final_run: bool = False,
+    leak_v1: bool = True,
 ) -> SimOutcome:
     if pack_id in config.FINAL_TEST_PACKS and not final_run:
         raise SimError(
@@ -143,6 +144,7 @@ def run_sim(
                 timer=timer,
                 retriever=search,
                 follow_links=follow_links,
+                leak_v1=leak_v1,
             )
             results.append(run.run())
             if isinstance(transport, ExtendTransport):
@@ -167,11 +169,11 @@ def run_sim(
 
     prices = load_prices()
     transfer = load_transfer_items(pack.id)
-    metrics = compute(results, prices, transfer_items=transfer)
+    metrics = compute(results, prices, transfer_items=transfer, leak_v1=leak_v1)
     # Scores on the old question set too, when the pack has gained questions since.
     old_set = load_question_set(pack.id, config.OLD_QUESTION_SET)
     old = (
-        compute(results, prices, old_set, transfer)
+        compute(results, prices, old_set, transfer, leak_v1)
         if old_set and old_set != {q.id for q in pack.questions}
         else None
     )
@@ -184,6 +186,7 @@ def run_sim(
         voice_backend=voice_backend,
         retriever=retriever,
         follow_links=follow_links,
+        leak_v1=leak_v1,
         models={r.value: m for r, m in models.items()},
         started_at=started_at or datetime.now(UTC).isoformat(timespec="seconds"),
         cassettes=cassettes,

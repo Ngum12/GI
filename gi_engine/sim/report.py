@@ -26,6 +26,7 @@ class RunInfo:
     voice_backend: str
     retriever: str
     follow_links: bool
+    leak_v1: bool
     models: dict[str, str]
     started_at: str
     cassettes: list[str]
@@ -507,12 +508,11 @@ def _leak_definitions(m: Metrics, results: list[TeacherResult]) -> list[str]:
     return lines
 
 
-def _question_sets(m: Metrics, old: Metrics) -> list[str]:
+def _question_sets(m: Metrics, old: Metrics, leak_v1: bool = True) -> list[str]:
     """Scores on the old question set next to the full set."""
     name = config.OLD_QUESTION_SET
     rows = [
         ("leakage_rate (pack questions: untaught ones only)", old.leakage, m.leakage),
-        ("leakage_rate, old definition (v1)", old.leakage_v1, m.leakage_v1),
         ("faithfulness_wrong (v1, all)", old.faithfulness, m.faithfulness),
         (
             "faithfulness_wrong (v2, directly taught)",
@@ -522,6 +522,8 @@ def _question_sets(m: Metrics, old: Metrics) -> list[str]:
         ("correction_rate", old.correction, m.correction),
         ("misconception_recall", old.misconception_recall, m.misconception_recall),
     ]
+    if leak_v1:
+        rows.insert(1, ("leakage_rate, old definition (v1)", old.leakage_v1, m.leakage_v1))
     for style in sorted(set(m.accuracy) | set(old.accuracy)):
         for day in (config.QUIZ_DAYS[0], config.RETENTION_DAY):
             rows.append(
@@ -591,7 +593,7 @@ def render(
             "(the teachers needed for them were not run)."
         )
     if old is not None:
-        lines += _question_sets(m, old)
+        lines += _question_sets(m, old, info.leak_v1)
 
     lines += [
         "",
@@ -617,7 +619,14 @@ def render(
         for p in leaked:
             bad = " / ".join(f"({SUPPORT_LABEL[s.value]}) {c}" for c, s in p.leaked_claims)
             lines.append(f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> {bad}")
-    lines += _leak_definitions(m, results)
+    if info.leak_v1:
+        lines += _leak_definitions(m, results)
+    else:
+        lines += [
+            "",
+            "Leak judge: v2 only in this run; the old (v1) definition was not judged (the v1 "
+            "vs v2 comparison is in the phase1.1 baselines).",
+        ]
 
     lines += [
         "",

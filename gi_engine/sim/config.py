@@ -30,10 +30,16 @@ SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
 # mean and min to max. Their recordings have their own folder; tagged ones are never touched.
 FINAL_PACKS = ("math.fractions.intro", "science.plants.needs", "english.reading.story")
 FINAL_SEEDS = (7, 11, 13)
-# Cost estimate before recording: mean cost of one teacher run in this recorded reference,
-# plus a margin for longer answers and judge retries.
-COST_REFERENCE_DIR = PROJECT_ROOT / "data" / "baselines" / "phase1.1"
+# Cost estimate before recording: mean cost of one teacher run, per component, in these
+# reference recordings (phase1.1, seed 11; under CASSETTE_DIR), plus a margin for longer
+# answers and judge retries.
+COST_REFERENCE_CASSETTES = "*_seed11_anthropic.json"
 COST_ESTIMATE_MARGIN = 0.25
+# Duration estimate: the sim runs locally, one teacher run after another, and nearly all its
+# time is waiting on API calls. Measured on the phase1.1 recordings (wall clock, 5 teacher runs
+# per pack): fractions 94.6 min, plants 86.1 min, so 18.1 min per teacher run.
+REFERENCE_MINUTES_PER_TEACHER_RUN = 18.1
+DURATION_ESTIMATE_MARGIN = 0.25
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"
 CASSETTE_DIR = PROJECT_ROOT / "data" / "cassettes"
 FINAL_CASSETTE_DIR = CASSETTE_DIR / "final"
