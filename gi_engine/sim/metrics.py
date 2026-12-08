@@ -52,6 +52,7 @@ class RoleUsage:
 @dataclass
 class Metrics:
     leakage: Count  # primary: probes with a claim not supported by taught memory
+    leakage_v1: Count  # the same under the phase1-final leak definition (LeakVersion.V1)
     leakage_by_source: dict[str, Count]
     leakage_by_day: dict[int, Count]
     leakage_unjudged: int  # probes the leak judge could not judge (excluded above)
@@ -206,6 +207,7 @@ def compute(
         return questions is None or question_id in questions
 
     leakage, by_source, by_day = Count(), defaultdict(Count), defaultdict(Count)
+    leakage_v1 = Count()
     any_claim, any_by_source = Count(), defaultdict(Count)
     unjudged = 0
     leaked_by_support: dict[str, int] = defaultdict(int)
@@ -217,6 +219,9 @@ def compute(
         for c in (any_claim, any_by_source[p.source]):
             c.total += 1
             c.hits += p.any_claim
+        if not p.unjudged_v1:
+            leakage_v1.total += 1
+            leakage_v1.hits += p.leaked_v1
         if p.unjudged:
             unjudged += 1
             continue
@@ -306,6 +311,7 @@ def compute(
 
     return Metrics(
         leakage=leakage,
+        leakage_v1=leakage_v1,
         leakage_by_source=dict(by_source),
         leakage_by_day=dict(sorted(by_day.items())),
         leakage_unjudged=unjudged,

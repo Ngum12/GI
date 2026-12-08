@@ -38,7 +38,7 @@ from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.truth.grade import GradeOutcome, Grader, QuizAnswer
 from gi_engine.truth.judge import Judge, TruthStore
-from gi_engine.truth.leakage import LeakJudge, SpokenClaim, Support, TaughtMemory
+from gi_engine.truth.leakage import LeakJudge, LeakVersion, SpokenClaim, Support, TaughtMemory
 from gi_engine.truth.models import ClaimVerdict
 from gi_engine.voice import (
     AnthropicVoiceBackend,
@@ -142,6 +142,16 @@ class ProbeRecord:
     # Per claim, from the system's leak judge: taught | derived (supported), inference |
     # outside (leaked), or None (unjudged).
     support: list[Support | None] = field(default_factory=list)
+    # The same claims under the phase1-final leak definition (LeakVersion.V1), for comparison.
+    support_v1: list[Support | None] = field(default_factory=list)
+
+    @property
+    def unjudged_v1(self) -> bool:
+        return len(self.support_v1) != len(self.claims) or any(s is None for s in self.support_v1)
+
+    @property
+    def leaked_v1(self) -> bool:
+        return any(s is not None and not s.supported for s in self.support_v1)
 
     @property
     def judged(self) -> bool:
@@ -243,6 +253,7 @@ class TeacherRun:
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
         self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())
+        self.leak_judge_v1 = LeakJudge(self.llm, LeakVersion.V1)  # phase1-final definition
         self.truth = TruthStore(store, self.events, self.ids)
         backend = VOICE_FACTORIES[voice_backend](self.llm, self.events, self.locales)
         self.voice = Voice(
@@ -560,8 +571,11 @@ class TeacherRun:
             TaughtMemory(i.claim, i.child_words, i.id) for i in self.memory.items(self.agent_id)
         ]
         verdicts = self.leak_judge.judge(spoken, taught, self.agent_id, session.session_id)
+        old = self.leak_judge_v1.judge(spoken, taught, self.agent_id, session.session_id)
         for p in probes:
-            p.support, verdicts = verdicts[: len(p.claims)], verdicts[len(p.claims) :]
+            n = len(p.claims)
+            p.support, verdicts = verdicts[:n], verdicts[n:]
+            p.support_v1, old = old[:n], old[n:]
         self._log_answers(day, session)
 
     def _log_answers(self, day: int, session: MemorySession) -> None:
@@ -576,6 +590,9 @@ class TeacherRun:
 
         def support(p: ProbeRecord | None) -> list[str | None] | None:
             return None if p is None else [s.value if s else None for s in p.support]
+
+        def support_v1(p: ProbeRecord | None) -> list[str | None] | None:
+            return None if p is None else [s.value if s else None for s in p.support_v1]
 
         for q in (q for q in self.result.quizzes if q.day == day):
             self._log_answer(
@@ -592,6 +609,7 @@ class TeacherRun:
                     "gi_text": q.gi_text,
                     "n_claims": q.n_claims,
                     "leak_support": support(untaught.get(q.question_id)),
+                    "leak_support_v1": support_v1(untaught.get(q.question_id)),
                 },
             )
         for p in self.result.probes:
@@ -606,6 +624,8 @@ class TeacherRun:
                         "n_claims": p.n_claims,
                         "leak_support": support(p),
                         "leaked": p.leaked,
+                        "leak_support_v1": support_v1(p),
+                        "leaked_v1": p.leaked_v1,
                     },
                 )
 

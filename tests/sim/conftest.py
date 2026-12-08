@@ -11,7 +11,7 @@ import pytest
 from gi_engine.llm import FakeTransport, LLMRequest, Role
 from gi_engine.sim.simulate import SimOutcome, run_sim
 from gi_engine.truth.grade import GRADE_SYSTEM
-from gi_engine.truth.leakage import LEAK_SYSTEM
+from gi_engine.truth.leakage import LEAK_SYSTEM, LEAK_SYSTEM_V1
 
 STARTED = "2026-01-01T00:00:00+00:00"
 
@@ -38,6 +38,13 @@ def extract(req: LLMRequest) -> dict[str, Any]:
 
 def judge(req: LLMRequest) -> dict[str, Any]:
     items = _payload(req)
+    if req.system == LEAK_SYSTEM_V1:
+        return {
+            "verdicts": [
+                {"index": s["index"], "support": "taught", "reason": "fake"}
+                for s in items["sentences"]
+            ]
+        }
     if req.system == LEAK_SYSTEM:
         return {
             "verdicts": [

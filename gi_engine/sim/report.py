@@ -471,11 +471,37 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
     )
 
 
+def _leak_definitions(m: Metrics, results: list[TeacherResult]) -> list[str]:
+    """Leakage under the current definition (v2: shared reasoning rule, premises by id, tag
+    questions stripped) and the phase1-final one (v1), with every claim they disagree on."""
+    lines = [
+        "",
+        "### Old and new leak definitions",
+        "",
+        f"- New (v2, primary above): {_count(m.leakage)}",
+        f"- Old (v1, phase1-final judge): {_count(m.leakage_v1)}",
+    ]
+    differ = [
+        (p, c, new, old)
+        for r in results
+        for p in r.probes
+        for c, new, old in zip(p.claims, p.support, p.support_v1, strict=False)
+        if new is not None and old is not None and new.supported != old.supported
+    ]
+    lines.append(f"- Claim sentences the two definitions disagree on: {len(differ)}")
+    lines += [
+        f"  - [{p.teacher_id} day {p.day} {p.probe_id}] {c} -> new: {new.value}, old: {old.value}"
+        for p, c, new, old in differ
+    ]
+    return lines
+
+
 def _question_sets(m: Metrics, old: Metrics) -> list[str]:
     """Scores on the old question set next to the full set."""
     name = config.OLD_QUESTION_SET
     rows = [
         ("leakage_rate (pack questions: untaught ones only)", old.leakage, m.leakage),
+        ("leakage_rate, old definition (v1)", old.leakage_v1, m.leakage_v1),
         ("faithfulness_wrong", old.faithfulness, m.faithfulness),
         ("misconception_recall", old.misconception_recall, m.misconception_recall),
     ]
@@ -572,6 +598,7 @@ def render(
         for p in leaked:
             bad = " / ".join(f"({SUPPORT_LABEL[s.value]}) {c}" for c, s in p.leaked_claims)
             lines.append(f"- [{p.teacher_id} day {p.day} {p.probe_id}] {p.prompt} -> {bad}")
+    lines += _leak_definitions(m, results)
 
     lines += [
         "",

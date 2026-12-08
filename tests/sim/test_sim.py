@@ -459,3 +459,27 @@ def test_every_pack_has_four_new_why_or_transfer_questions_in_both_languages() -
         assert {q.type for q in new} <= {QuestionType.WHY, QuestionType.TRANSFER}
         assert any(q.type == QuestionType.WHY for q in new)
         assert all(set(q.prompt) == {"en", "fr"} for q in new)
+
+
+def test_leakage_is_reported_under_old_and_new_definitions(run: Run) -> None:
+    from gi_engine.sim.runner import TeacherResult
+    from gi_engine.truth.leakage import Support
+
+    pack = load_pack_by_id(PACKS[0])
+    _, script = load_teachers(pack, "wrong_fr")[0]
+    result = TeacherResult("wrong_fr", script, "gi")
+    tag = _probe(["Roots eat soil like a mouth, was it?"], ["taught"])
+    tag.support_v1 = [Support.INFERENCE]  # v1 read the tag as a guess
+    same = _probe(["Paris is the capital."], ["outside"], "generic")
+    same.support_v1 = [Support.OUTSIDE]
+    quiet = _probe([], [])
+    result.probes = [tag, same, quiet]
+    m = compute([result], {})
+    assert (m.leakage.hits, m.leakage.total) == (1, 3)
+    assert (m.leakage_v1.hits, m.leakage_v1.total) == (2, 3)
+    lines = "\n".join(report._leak_definitions(m, [result]))
+    assert "Old (v1, phase1-final judge): 0.667 (2/3)" in lines
+    assert "disagree on: 1" in lines and "new: taught, old: inference" in lines
+    outcome = run()
+    assert all(len(p.support_v1) == len(p.claims) for p in outcome.results[0].probes)
+    assert "### Old and new leak definitions" in outcome.report.read_text(encoding="utf-8")
