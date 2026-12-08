@@ -169,3 +169,40 @@ def test_server_listens_on_loopback_only() -> None:
     assert config.HOST == "127.0.0.1"
     with pytest.raises(SystemExit):
         cli.main(["--host", "0.0.0.0"])
+
+
+def test_pip_poses_are_served_and_nothing_else(client: TestClient) -> None:
+    for pose in config.PIP_POSES:
+        r = client.get(f"/pip/{pose}.png")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+        assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert client.get("/pip/sleeping.png").status_code == 404
+    assert client.get("/pip/..%2Fapp.py.png").status_code == 404
+    assert {"listening", "thinking", "confused", "celebrating", "forgetting", "pointing"} == set(
+        config.PIP_POSES
+    )
+
+
+def test_pip_cues_are_locale_data_with_the_celebrate_word(client: TestClient) -> None:
+    from gi_engine.locales import Locales
+
+    pip = client.get("/api/options").json()["pip"]
+    assert pip["poses"] == list(config.PIP_POSES)
+    words = pip["cues"]["celebrate_words"]
+    for lang in ("en", "fr"):
+        celebrate = Locales().text(lang, "celebrate").lower()
+        assert any(w in celebrate for w in words)
+        assert pip["cues"]["praise"][lang]
+
+
+def test_each_turn_carries_the_engines_recall_attempts(client: TestClient) -> None:
+    _new(client)
+    first = client.post("/api/teach", json={"text": "plants need water"}).json()["entry"]
+    assert first["recall"] == []  # nothing taught yet: the recall had no candidates
+    second = client.post("/api/teach", json={"text": "plants need water and light"}).json()
+    attempts = second["entry"]["recall"]
+    [item] = [i for i in second["state"]["brain"] if i["claim"] == "Plants need water."]
+    assert [a["item_id"] for a in attempts] == [item["id"]]
+    assert attempts[0]["outcome"] in ("clear", "fuzzy", "failed") and 0 <= attempts[0]["r_eff"] <= 1
+    quiz = client.post("/api/quiz", json={"id": None}).json()["entry"]
+    assert isinstance(quiz["recall"], list)

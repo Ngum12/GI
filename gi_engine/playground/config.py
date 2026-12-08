@@ -9,6 +9,11 @@ DEFAULT_PORT = 8765
 DATA_DIR = PROJECT_ROOT / "data" / "playground"
 PACKS_DIR = PROJECT_ROOT / "content" / "packs"
 STATIC_DIR_NAME = "static"
+# Pip, the GI's character beside the chat: one image per pose, cropped from
+# design/characters/concepts/gi-char-pip-expressions-v1.png.
+PIP_DIR_NAME = "pip"
+PIP_POSES = ("listening", "thinking", "confused", "celebrating", "forgetting", "pointing")
+PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Age band -> child age given to the voice (it sets sentence limits).
 AGE_BANDS: dict[str, int] = {"6-8": 7, "9-11": 10}

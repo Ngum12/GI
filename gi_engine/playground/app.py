@@ -10,8 +10,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import yaml
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from gi_engine.env import api_key_present
@@ -71,7 +72,9 @@ def create_app(
     generic = load_generic_probes()
     lock = threading.Lock()
     current: dict[str, PlaygroundGI] = {}
-    page = (Path(__file__).parent / config.STATIC_DIR_NAME / "index.html").read_bytes()
+    static = Path(__file__).parent / config.STATIC_DIR_NAME
+    page = (static / "index.html").read_bytes()
+    pip_cues = yaml.safe_load(config.PIP_CUES_FILE.read_text(encoding="utf-8")) or {}
 
     def build(meta: Meta, store) -> PlaygroundGI:  # noqa: ANN001
         return PlaygroundGI(
@@ -139,7 +142,16 @@ def create_app(
             "saved": saved(),
             "api_key_present": api_key_present(),
             "active": current["gi"].agent_id if "gi" in current else None,
+            "pip": {"poses": list(config.PIP_POSES), "cues": pip_cues},
         }
+
+    @app.get("/pip/{pose}.png")
+    def pip(pose: str) -> FileResponse:
+        if pose not in config.PIP_POSES:
+            raise HTTPException(404, "no such pose")
+        return FileResponse(
+            static / config.PIP_DIR_NAME / f"pip-{pose}.png", media_type="image/png"
+        )
 
     @app.post("/api/gi")
     def new_gi(body: NewGI) -> dict[str, Any]:

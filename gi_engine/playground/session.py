@@ -486,7 +486,16 @@ class PlaygroundGI:
     def _finish(
         self, entry: dict[str, Any], gi: GITurn, mark: int, started: float
     ) -> dict[str, Any]:
+        # The recall attempts the engine logged for this turn (clear, fuzzy or failed, with
+        # R_eff before the recall): the page picks Pip's pose from them.
+        recall = [
+            a
+            for e in self._events_since(mark)
+            if e.kind == EventKind.RECALL
+            for a in e.payload["attempts"]
+        ]
         entry.update(
+            recall=recall,
             gi=gi.text,
             details=self.details(gi),
             usage=self._usage(mark, started),

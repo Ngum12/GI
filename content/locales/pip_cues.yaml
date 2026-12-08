@@ -1,0 +1,13 @@
+# Playground only: words in a GI reply that show Pip celebrating. Lowercase; a reply matches
+# when it contains a phrase. The GI's celebration word comes from the "celebrate" string in
+# en.yaml / fr.yaml; praise is the GI thanking or praising the child for teaching it.
+celebrate_words: ["keyoŋe"]
+praise:
+  en: ["thank you for teaching", "thanks for teaching", "thank you for showing",
+    "thanks for showing", "thank you for telling", "thanks for telling", "i love learning",
+    "i love it when you teach", "you're a great teacher", "you are a great teacher",
+    "you're a good teacher", "you are a good teacher", "best teacher"]
+  fr: ["merci de m'apprendre", "merci de m'avoir appris", "merci de me montrer",
+    "merci de m'avoir montré", "merci de me l'avoir dit", "j'adore apprendre",
+    "j'adore quand tu m'apprends", "tu es un super prof", "tu es une super prof",
+    "tu es un bon prof", "tu es une bonne prof", "tu expliques bien"]
