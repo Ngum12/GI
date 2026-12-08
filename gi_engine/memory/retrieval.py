@@ -3,6 +3,7 @@ local multilingual embeddings (BGE-M3 on CPU)."""
 
 from __future__ import annotations
 
+import math
 import os
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -29,6 +30,7 @@ class Ranking:
     similarity: float | None  # dense cosine similarity (hybrid only)
     dense_rank: int | None  # None: below the dense floor, or BM25 only
     rank: int | None  # final rank; None: not a candidate at all
+    rerank_score: float | None = None  # reranker score (reranking retrievers only)
 
 
 class BM25Retriever:
@@ -111,6 +113,47 @@ class LocalEmbedder:
         return [[float(x) for x in v] for v in vectors]
 
 
+class Reranker(Protocol):
+    model_name: str
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]: ...
+
+
+class LocalReranker:
+    """A local cross-encoder reranker (bge-reranker-v2-m3 by default), on CPU, loaded on first
+    use. Scores are probabilities (sigmoid of the model's logit). Needs the `embeddings`
+    dependencies."""
+
+    def __init__(
+        self,
+        model_name: str = config.RERANKER_MODEL,
+        device: str = config.EMBEDDING_DEVICE,
+        batch_size: int = config.EMBEDDING_BATCH_SIZE,
+    ) -> None:
+        self.model_name = model_name
+        self._device = device
+        self._batch_size = batch_size
+        self._model: Any = None
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        if not texts:
+            return []
+        if self._model is None:
+            from sentence_transformers import CrossEncoder
+            from torch.nn import Identity
+
+            self._model = CrossEncoder(
+                self.model_name, device=self._device, activation_fn=Identity()
+            )
+        logits = self._model.predict(
+            [(query, t) for t in texts],
+            batch_size=self._batch_size,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+        )
+        return [1.0 / (1.0 + math.exp(-float(x))) for x in logits]
+
+
 class HybridRetriever:
     """BM25 plus dense embeddings, fused by reciprocal rank.
 
@@ -121,6 +164,10 @@ class HybridRetriever:
 
     Query rewriting (optional): the cue loses quiz framing and names before the dense side
     ("dense") or both sides ("both") see it.
+
+    Reranking (optional): every fused candidate is scored by a cross-encoder against the
+    cue; those scoring at least rerank_min are kept, best first (ties keep fused order).
+    Build it with the lower RERANK_DENSE_MIN_SIMILARITY floor so the reranker sees more.
     """
 
     def __init__(
@@ -131,6 +178,8 @@ class HybridRetriever:
         rrf_k: int = config.HYBRID_RRF_K,
         rewriter: QueryRewriter | None = None,
         rewrite: str = config.HYBRID_QUERY_REWRITE,
+        reranker: Reranker | None = None,
+        rerank_min: float = config.RERANK_MIN_SCORE,
     ) -> None:
         if rewrite not in config.QUERY_REWRITE_MODES:
             raise ValueError(f"unknown rewrite mode {rewrite!r}")
@@ -143,6 +192,20 @@ class HybridRetriever:
         self._rewriter = rewriter
         self._rewrite = rewrite
         self._cache: dict[str, list[float]] = {}
+        self._reranker = reranker
+        self._rerank_min = rerank_min
+        self._rerank_cache: dict[tuple[str, str], float] = {}
+
+    def rerank_scores(self, cue: str, items: Sequence[MemoryItem]) -> list[float]:
+        """Reranker score of each item for the cue, cached by (cue, text)."""
+        if self._reranker is None:
+            raise ValueError("no reranker")
+        texts = [self._text(i) for i in items]
+        missing = list(dict.fromkeys(t for t in texts if (cue, t) not in self._rerank_cache))
+        if missing:
+            scores = self._reranker.score(cue, missing)
+            self._rerank_cache.update(((cue, t), s) for t, s in zip(missing, scores, strict=True))
+        return [self._rerank_cache[(cue, t)] for t in texts]
 
     def cues(self, cue: str) -> tuple[str, str]:
         """(lexical cue, dense cue) after any rewriting."""
@@ -167,8 +230,9 @@ class HybridRetriever:
 
     def _rank(
         self, cue: str, items: Sequence[MemoryItem]
-    ) -> tuple[list[int], list[int], list[float], list[int]]:
-        """(lexical order, dense order, similarities, fused order) as item indexes."""
+    ) -> tuple[list[int], list[int], list[float], list[int], dict[int, float]]:
+        """(lexical order, dense order, similarities, final order, rerank scores) as item
+        indexes. The final order is the fused one, or the reranked one with a reranker."""
         lexical_cue, dense_cue = self.cues(cue)
         lexical = self._bm25.ranked(lexical_cue, items)
         sims = self.similarities(dense_cue, items)
@@ -179,7 +243,14 @@ class HybridRetriever:
         for ranking in (lexical, dense):
             for rank, n in enumerate(ranking, start=1):
                 score[n] = score.get(n, 0.0) + 1.0 / (self._rrf_k + rank)
-        return lexical, dense, sims, sorted(score, key=lambda n: (-score[n], n))
+        fused = sorted(score, key=lambda n: (-score[n], n))
+        if self._reranker is None or not fused:
+            return lexical, dense, sims, fused, {}
+        scores = self.rerank_scores(cue, [items[n] for n in fused])
+        rerank = dict(zip(fused, scores, strict=True))
+        position = {n: p for p, n in enumerate(fused)}
+        kept = [n for n in fused if rerank[n] >= self._rerank_min]
+        return lexical, dense, sims, sorted(kept, key=lambda n: (-rerank[n], position[n])), rerank
 
     def search(self, cue: str, items: Sequence[MemoryItem], k: int) -> list[MemoryItem]:
         if not items or not cue.strip():
@@ -189,12 +260,19 @@ class HybridRetriever:
     def explain(self, cue: str, items: Sequence[MemoryItem]) -> list[Ranking]:
         if not items or not cue.strip():
             return [Ranking(i.id, None, None, None, None) for i in items]
-        lexical, dense, sims, fused = self._rank(cue, items)
+        lexical, dense, sims, final, rerank = self._rank(cue, items)
         lex = {n: r for r, n in enumerate(lexical, start=1)}
         den = {n: r for r, n in enumerate(dense, start=1)}
-        fin = {n: r for r, n in enumerate(fused, start=1)}
+        fin = {n: r for r, n in enumerate(final, start=1)}
         return [
-            Ranking(i.id, lex.get(n), round(sims[n], 4), den.get(n), fin.get(n))
+            Ranking(
+                i.id,
+                lex.get(n),
+                round(sims[n], 4),
+                den.get(n),
+                fin.get(n),
+                round(rerank[n], 4) if n in rerank else None,
+            )
             for n, i in enumerate(items)
         ]
 
@@ -204,14 +282,25 @@ def build_retriever(
     kind: str | None = None,
     embedder: Embedder | None = None,
     framing: Iterable[str] = (),
+    reranker: Reranker | None = None,
+    rerank: bool = config.RECALL_RERANK,
 ) -> Retriever:
     """bm25 | hybrid, from the argument or the GI_RETRIEVER env var (default hybrid).
-    framing: quiz framing words for query rewriting (locale data)."""
+    framing: quiz framing words for query rewriting (locale data). rerank: hybrid search at
+    the lower RERANK_DENSE_MIN_SIMILARITY floor, reranked (LocalReranker unless given)."""
     kind = (kind or os.environ.get(config.RETRIEVER_ENV) or config.DEFAULT_RETRIEVER).lower()
     if kind == "bm25":
         return BM25Retriever(stopwords)
     if kind == "hybrid":
         stop = tuple(stopwords)
+        if rerank:
+            return HybridRetriever(
+                embedder or LocalEmbedder(),
+                stop,
+                dense_min_similarity=config.RERANK_DENSE_MIN_SIMILARITY,
+                rewriter=QueryRewriter(stop, framing),
+                reranker=reranker or LocalReranker(),
+            )
         return HybridRetriever(
             embedder or LocalEmbedder(), stop, rewriter=QueryRewriter(stop, framing)
         )

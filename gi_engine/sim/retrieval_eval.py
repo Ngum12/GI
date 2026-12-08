@@ -1,6 +1,7 @@
 """Retrieval evaluation: BM25 against hybrid search on labelled teacher memories.
 
 python -m gi_engine.sim.retrieval_eval [--thresholds 0.4,0.5,0.6]
+    [--rerank 0.1,0.3,0.5 --packs science.plants.needs]
 
 System side (uses packs and labels). The memory is each labelled teacher's gold claims; the
 queries are the pack's questions (in the teacher's language) on concepts the teacher taught,
@@ -25,6 +26,8 @@ from gi_engine.memory.retrieval import (
     Embedder,
     HybridRetriever,
     LocalEmbedder,
+    LocalReranker,
+    Reranker,
     Retriever,
 )
 from gi_engine.packs import load_pack_by_id
@@ -157,6 +160,41 @@ def compare(
     return "\n\n".join(sections)
 
 
+def choose_rerank_min(
+    cases: Sequence[Case],
+    embedder: Embedder,
+    reranker: Reranker,
+    thresholds: Sequence[float],
+    k: int = memory_config.RECALL_TOP_K,
+) -> tuple[float, str]:
+    """The reranker threshold: highest Hit@k among thresholds whose generic-probe hit share is
+    no higher than BM25 alone (the floor's rule); ties take the higher threshold."""
+    stop = Locales().stopwords()
+    base = evaluate(BM25Retriever(stop), cases, k)
+    rows = [("BM25", base)]
+    scores = {}
+    for t in thresholds:
+        retriever = HybridRetriever(
+            embedder,
+            stop,
+            dense_min_similarity=memory_config.RERANK_DENSE_MIN_SIMILARITY,
+            reranker=reranker,
+            rerank_min=t,
+        )
+        scores[t] = evaluate(retriever, cases, k)
+        rows.append(
+            (
+                f"hybrid floor {memory_config.RERANK_DENSE_MIN_SIMILARITY:.2f}, rerank >= {t:.2f}",
+                scores[t],
+            )
+        )
+    allowed = [t for t, s in scores.items() if s.unrelated_with_hits <= base.unrelated_with_hits]
+    if not allowed:
+        raise ValueError("no reranker threshold keeps generic-probe hits at the BM25 level")
+    chosen = max(allowed, key=lambda t: (scores[t].hit_at_k, t))
+    return chosen, table(rows, k)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m gi_engine.sim.retrieval_eval")
     parser.add_argument(
@@ -164,9 +202,22 @@ def main(argv: list[str] | None = None) -> int:
         default=str(memory_config.HYBRID_DENSE_MIN_SIMILARITY),
         help="comma list of dense similarity floors to compare",
     )
+    parser.add_argument("--rerank", help="comma list of reranker thresholds to choose from")
+    parser.add_argument("--packs", help="comma list of pack ids to keep (default: all)")
     args = parser.parse_args(argv)
+    cases = load_cases()
+    if args.packs:
+        keep = tuple(f"{p}/" for p in args.packs.split(","))
+        cases = [c for c in cases if c.teacher.startswith(keep)]
+    if args.rerank:
+        thresholds = [float(t) for t in args.rerank.split(",")]
+        chosen, text = choose_rerank_min(cases, LocalEmbedder(), LocalReranker(), thresholds)
+        print(text)
+        print()
+        print(f"Chosen reranker threshold: {chosen:.2f}")
+        return 0
     thresholds = [float(t) for t in args.thresholds.split(",")]
-    print(compare(load_cases(), LocalEmbedder(), thresholds))
+    print(compare(cases, LocalEmbedder(), thresholds))
     return 0
 
 

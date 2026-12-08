@@ -239,3 +239,49 @@ def test_rewriter_drops_framing_and_names_keeps_numbers_and_nouns(cue: str, expe
 
 def test_rewriter_never_returns_an_empty_cue() -> None:
     assert QueryRewriter(STOP, FRAMING).rewrite("What is it?") == "What is it?"
+
+
+# ---------------------------------------------------------------- reranking
+
+
+class FakeReranker:
+    """Scores a text by how many of the query's axis words it shares (deterministic)."""
+
+    model_name = "fake-reranker"
+
+    def __init__(self, scores: dict[str, float]) -> None:
+        self.scores = scores
+        self.calls = 0
+
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        self.calls += 1
+        return [next((v for k, v in self.scores.items() if k in t), 0.0) for t in texts]
+
+
+def test_reranker_reorders_and_drops_low_scores() -> None:
+    cue = "Why must the halves be equal and the bottom number?"
+    plain = ids(HybridRetriever(FakeEmbedder(), STOP).search(cue, ITEMS, 8))
+    assert set(plain) == {"m0", "m1"}
+    reranker = FakeReranker({"bottom": 0.9, "same size": 0.3})
+    r = HybridRetriever(FakeEmbedder(), STOP, reranker=reranker, rerank_min=0.5)
+    assert ids(r.search(cue, ITEMS, 8)) == ["m1"]  # m0 scored 0.3, below 0.5
+    low = HybridRetriever(FakeEmbedder(), STOP, reranker=reranker, rerank_min=0.2)
+    assert ids(low.search(cue, ITEMS, 8)) == ["m1", "m0"]
+    rows = {x.item_id: x for x in low.explain(cue, ITEMS)}
+    assert rows["m0"].rerank_score == 0.3 and rows["m2"].rerank_score is None
+
+
+def test_reranker_scores_are_cached_by_cue_and_text() -> None:
+    reranker = FakeReranker({"bottom": 0.9})
+    r = HybridRetriever(FakeEmbedder(), STOP, reranker=reranker, rerank_min=0.5)
+    for _ in range(3):
+        r.search("the bottom number", ITEMS, 8)
+    assert reranker.calls == 1
+
+
+def test_build_retriever_with_rerank_uses_the_lower_floor() -> None:
+    r = build_retriever(STOP, "hybrid", FakeEmbedder(), reranker=FakeReranker({}), rerank=True)
+    assert isinstance(r, HybridRetriever)
+    assert r._min == config.RERANK_DENSE_MIN_SIMILARITY and r._reranker is not None
+    plain = build_retriever(STOP, "hybrid", FakeEmbedder())
+    assert plain._min == config.HYBRID_DENSE_MIN_SIMILARITY and plain._reranker is None

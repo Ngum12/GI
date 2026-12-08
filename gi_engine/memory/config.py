@@ -60,3 +60,13 @@ HYBRID_RRF_K = 60  # reciprocal rank fusion constant
 # no setting raised plants Hit@8 without more generic-probe retrievals, so both stay.
 QUERY_REWRITE_MODES = ("none", "dense", "both")
 HYBRID_QUERY_REWRITE = "none"
+# Reranker option: hybrid search at a lower dense floor, then a local cross-encoder keeps the
+# candidates scoring at least RERANK_MIN_SCORE (a probability), best first. RERANK_MIN_SCORE
+# is chosen on the plants pack's labelled eval set (python -m gi_engine.sim.retrieval_eval
+# --rerank ...); whether to rerank at all is chosen in the retrieval sweep (plants only).
+RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
+RERANK_DENSE_MIN_SIMILARITY = 0.40
+# Chosen 2026-12-08 on plants labels (rule: best Hit@8 with generic-probe hits no higher than
+# BM25): 0.05 gave Hit@8 0.729 and 0/20 generic; every higher threshold lost hits.
+RERANK_MIN_SCORE = 0.05
+RECALL_RERANK = False
