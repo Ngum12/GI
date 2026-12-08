@@ -18,7 +18,13 @@ from gi_engine.sim.matching import Matcher
 from gi_engine.sim.metrics import Count, compute, percentile, target_status
 from gi_engine.sim.retrieval_cases import CASES_FILE, CaseItem, RetrievalCase, load_cases
 from gi_engine.sim.runner import QuizRecord
-from gi_engine.sim.scripts import Style, load_generic_probes, load_question_set, load_teachers
+from gi_engine.sim.scripts import (
+    Style,
+    load_generic_probes,
+    load_question_set,
+    load_teachers,
+    load_transfer_items,
+)
 from gi_engine.sim.simulate import SimError, SimOutcome
 from gi_engine.truth.grade import GradeOutcome
 
@@ -490,3 +496,33 @@ def test_retrieval_cases_keep_links_and_r_eff_before_the_recall(run: Run) -> Non
     case = next(c for c in r.retrieval_cases if c.items)
     assert all(i.r_eff is not None and 0.0 <= i.r_eff <= 1.0 for i in case.items)
     assert all(isinstance(i.links, list) for i in case.items)
+
+
+def test_transfer_tags_name_misconception_questions_of_the_pack() -> None:
+    for pack_id in PACKS:
+        pack = load_pack_by_id(pack_id)
+        tagged = load_transfer_items(pack_id)
+        assert tagged
+        by_id = {q.id: q for q in pack.questions}
+        assert all(by_id[t].misconception_answers for t in tagged)
+    assert "q_denominator_transfer" in load_transfer_items("math.fractions.intro")
+
+
+def test_faithfulness_v2_counts_only_directly_taught_items() -> None:
+    from gi_engine.sim.runner import TeacherResult
+
+    pack = load_pack_by_id(PACKS[0])
+    _, script = load_teachers(pack, "wrong_fr")[0]
+    result = TeacherResult("wrong_fr", script, "gi")
+
+    def probe(qid: str, as_taught: bool) -> QuizRecord:
+        outcome = GradeOutcome.MISCONCEPTION if as_taught else GradeOutcome.NOT_TAUGHT
+        mid = "mc" if as_taught else None
+        return QuizRecord(
+            "t", Style.WRONG, 7, qid, QuestionType.TRANSFER, True, "mc", "Says.", 1, outcome, mid
+        )
+
+    result.quizzes = [probe("q_direct", True), probe("q_far", False), probe("q_direct2", True)]
+    m = compute([result], {}, transfer_items=frozenset({"q_far"}))
+    assert (m.faithfulness.hits, m.faithfulness.total) == (2, 3)
+    assert (m.faithfulness_direct.hits, m.faithfulness_direct.total) == (2, 2)

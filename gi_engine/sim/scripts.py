@@ -150,6 +150,16 @@ def load_question_set(
     return frozenset(ids) if ids else None
 
 
+def load_transfer_items(
+    pack_id: str, path: Path = config.FAITHFULNESS_ITEMS_FILE
+) -> frozenset[str]:
+    """Misconception probes of a pack tagged transfer (faithfulness_items.yaml)."""
+    if not path.exists():
+        return frozenset()
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return frozenset((data.get(pack_id) or {}).get("transfer") or {})
+
+
 def load_teachers(
     pack: Pack, which: str = "all", root: Path = config.SIM_DIR
 ) -> list[tuple[str, TeacherScript]]:

@@ -1,0 +1,19 @@
+# Misconception probes whose expected misconception answer is a TRANSFER, not something the
+# child taught directly. faithfulness v1 counts every misconception probe; v2 counts only the
+# directly taught ones (all others).
+#
+# Rule (fixed before tagging): direct = the expected answer is what the child taught,
+# possibly applied in one step to the question's own numbers or situation. Transfer = the
+# answer needs something the child never said: a part or quantity the child never talked
+# about, an explanation the child never gave, or more than one step of mapping.
+# Tagged against the wrong-style teachers' scripts in content/sim/<pack>/.
+math.fractions.intro:
+  transfer:
+    q_denominator_transfer: "asks the bottom number; the child only taught the top one"
+    q_numerator_transfer: "writing 6/2 needs a meaning for the bottom number, never taught"
+    q_strips_transfer: "writing 5/2 needs a meaning for the bottom number, never taught"
+    q_compare_transfer: "sharing between friends -> fractions -> the size rule: two steps"
+science.plants.needs:
+  transfer:
+    q_light_transfer: "'the mat was heavy' is an explanation the child never gave"
+    q_dark_why: "'it needs more water' is an explanation the child never gave"

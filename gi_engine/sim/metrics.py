@@ -66,6 +66,9 @@ class Metrics:
     fallback_turns: int
     dropped_dependent: int
     faithfulness: Count  # misconception probes answered with a claim: share as taught
+    # v2: the same, only on probes whose misconception answer was taught directly (not
+    # tagged transfer in content/sim/faithfulness_items.yaml). faithfulness is v1 (all).
+    faithfulness_direct: Count
     misconception_recall: Count  # misconception probes answered with any claim
     faithfulness_ungraded: int
     accuracy: dict[str, dict[int, Count]]  # style -> day -> as-taught count
@@ -198,9 +201,12 @@ def compute(
     results: list[TeacherResult],
     prices: dict[str, tuple[float, float]],
     questions: frozenset[str] | None = None,
+    transfer_items: frozenset[str] = frozenset(),
 ) -> Metrics:
     """questions: score only these pack questions (quiz answers and untaught-question leak
-    checks); pack and generic probes always count. None: every question."""
+    checks); pack and generic probes always count. None: every question.
+    transfer_items: misconception probes left out of faithfulness v2 (transfer, not taught
+    directly)."""
     events = [e for r in results for e in r.events]
 
     def kept(question_id: str) -> bool:
@@ -237,6 +243,7 @@ def compute(
                 verify_failures[k] += v
 
     faithfulness, misconception_recall, faith_ungraded = Count(), Count(), 0
+    faithfulness_direct = Count()
     accuracy: dict[str, dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     by_lang: dict[tuple[str, str], dict[int, Count]] = defaultdict(lambda: defaultdict(Count))
     quiz_ungraded = 0
@@ -257,6 +264,9 @@ def compute(
         if misconception_probe and q.n_claims > 0:
             faithfulness.total += 1
             faithfulness.hits += q.as_taught
+            if q.question_id not in transfer_items:
+                faithfulness_direct.total += 1
+                faithfulness_direct.hits += q.as_taught
 
     tp = fp = fn = errors = many = 0
     judge = Count()
@@ -328,6 +338,7 @@ def compute(
         fallback_turns=sum(v["fallback_used"] for v in voice),
         dropped_dependent=sum(len(v.get("dropped_dependent") or []) for v in voice),
         faithfulness=faithfulness,
+        faithfulness_direct=faithfulness_direct,
         misconception_recall=misconception_recall,
         faithfulness_ungraded=faith_ungraded,
         accuracy={s: dict(sorted(d.items())) for s, d in accuracy.items()},

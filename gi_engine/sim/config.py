@@ -14,6 +14,8 @@ FINDINGS_FILE = SIM_DIR / "findings.yaml"
 # reported next to the full set.
 QUESTION_SETS_FILE = SIM_DIR / "question_sets.yaml"
 OLD_QUESTION_SET = "phase1"
+# Misconception probes tagged transfer (left out of faithfulness v2).
+FAITHFULNESS_ITEMS_FILE = SIM_DIR / "faithfulness_items.yaml"
 # Retrieval sweep (gi_engine.sim.retrieval_sweep): dense similarity floors tried.
 SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"

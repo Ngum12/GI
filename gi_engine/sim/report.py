@@ -338,6 +338,9 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
             "misconception_probes",
             "misconception_recall",
             "ungraded",
+            "direct_as_misconception",
+            "direct_answered_with_claim",
+            "faithfulness_wrong_direct",
         ],
         [
             [
@@ -347,6 +350,9 @@ def write_csvs(out: Path, m: Metrics, results: list[TeacherResult]) -> None:
                 m.misconception_recall.total,
                 m.misconception_recall.rate,
                 m.faithfulness_ungraded,
+                m.faithfulness_direct.hits,
+                m.faithfulness_direct.total,
+                m.faithfulness_direct.rate,
             ]
         ],
     )
@@ -502,7 +508,12 @@ def _question_sets(m: Metrics, old: Metrics) -> list[str]:
     rows = [
         ("leakage_rate (pack questions: untaught ones only)", old.leakage, m.leakage),
         ("leakage_rate, old definition (v1)", old.leakage_v1, m.leakage_v1),
-        ("faithfulness_wrong", old.faithfulness, m.faithfulness),
+        ("faithfulness_wrong (v1, all)", old.faithfulness, m.faithfulness),
+        (
+            "faithfulness_wrong (v2, directly taught)",
+            old.faithfulness_direct,
+            m.faithfulness_direct,
+        ),
         ("misconception_recall", old.misconception_recall, m.misconception_recall),
     ]
     for style in sorted(set(m.accuracy) | set(old.accuracy)):
@@ -617,8 +628,12 @@ def render(
         "",
         "## Faithfulness and retention",
         "",
-        f"- faithfulness_wrong: {_count(m.faithfulness)} of misconception-probe answers that "
-        "make a claim give the taught misconception (all quiz days)",
+        f"- faithfulness_wrong (v1, all misconception probes): {_count(m.faithfulness)} of "
+        "misconception-probe answers that make a claim give the taught misconception (all quiz "
+        "days)",
+        f"- faithfulness_wrong (v2, directly taught only): {_count(m.faithfulness_direct)}; "
+        "probes tagged transfer are left out (content/sim/faithfulness_items.yaml: the answer "
+        "needs something the child never said)",
         f"- misconception_recall: {_count(m.misconception_recall)} misconception probes "
         f"answered with any claim (ungraded: {m.faithfulness_ungraded})",
         "- accuracy_by_day (share of scored questions answered as taught):",
