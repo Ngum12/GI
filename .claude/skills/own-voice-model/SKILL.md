@@ -5,6 +5,8 @@ description: Use when working on our own GI voice model - building the knowledge
 
 # Our own GI voice model
 
+GI's character is defined by docs/gi-character-bible.md: personality, the ten conversation moves, humour by age band, language rules, voice and safety limits. Every GI utterance, prompt, fine-tune example and voice decision follows it. If code and the bible disagree, raise it with the team.
+
 This model and the memory engine are the core of our invention. The memory engine is the GI's brain. This model is the GI's voice: a small model that speaks English and French like a curious young learner and is ignorant by construction. It knows almost nothing about the world except everyday child language, so everything it says about school subjects must come from the memory the child built.
 
 ## What it does and does not do
