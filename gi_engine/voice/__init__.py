@@ -1,11 +1,13 @@
 from gi_engine.voice.align import align, split_sentences
 from gi_engine.voice.backends import (
     AnthropicVoiceBackend,
+    LLMTextGenerator,
     LocalModelNotReady,
     LocalVoiceBackend,
     TextGenerator,
     VoiceBackend,
     backend_name,
+    local_voice_backend,
 )
 from gi_engine.voice.models import (
     Draft,
@@ -24,6 +26,7 @@ __all__ = [
     "AnthropicVoiceBackend",
     "Draft",
     "GITurn",
+    "LLMTextGenerator",
     "LocalModelNotReady",
     "LocalVoiceBackend",
     "Mode",
@@ -38,5 +41,6 @@ __all__ = [
     "VoiceRequest",
     "align",
     "backend_name",
+    "local_voice_backend",
     "split_sentences",
 ]

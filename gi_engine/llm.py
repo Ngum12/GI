@@ -10,6 +10,8 @@ Transports:
 - ReplayTransport: answers from a cassette, never touching the network.
 - ExtendTransport: replays a cassette; only requests of chosen roles that it lacks go live.
 - FakeTransport: programmable responses for unit tests.
+- LlamaCppTransport: a local llama.cpp server (phase 1B voice); never used unless chosen.
+- RoutedTransport: sends chosen roles to another transport (local voice, API for the rest).
 """
 
 from __future__ import annotations
@@ -17,7 +19,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -342,12 +347,102 @@ class FakeTransport:
         )
 
 
+PostJson = Callable[[str, JsonDict, float], JsonDict]
+_THINK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
+
+
+def _post_json(url: str, body: JsonDict, timeout_s: float) -> JsonDict:
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        return json.loads(resp.read())
+
+
+class LlamaCppTransport:
+    """A local llama.cpp server through its OpenAI-compatible chat endpoint. A request with a
+    schema gets schema-constrained JSON; a request without one (LLM.text) gets plain text.
+    Thinking is switched off for chat templates that support it (Qwen3)."""
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        timeout_s: float = config.LOCAL_LLM_TIMEOUT_SECONDS,
+        sampling: Mapping[str, Any] | None = None,
+        post: PostJson | None = None,
+    ) -> None:
+        self._url = base_url.rstrip("/") + "/v1/chat/completions"
+        self._timeout = timeout_s
+        self._sampling = dict(config.LOCAL_LLM_SAMPLING if sampling is None else sampling)
+        self._post = post or _post_json
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        body: JsonDict = {
+            "model": request.model,
+            "messages": [{"role": "system", "content": request.system}]
+            + [{"role": r, "content": t} for r, t in request.messages],
+            "max_tokens": request.max_tokens,
+            "chat_template_kwargs": {"enable_thinking": False},
+            **self._sampling,
+        }
+        if request.schema:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "output", "schema": request.schema},
+            }
+        try:
+            data = self._post(self._url, body, self._timeout)
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")[:500] if e.fp else ""
+            if e.code >= 500:
+                raise TransientLLMError(f"llama.cpp server {e.code}: {detail}") from e
+            raise LLMError(f"llama.cpp server rejected the request ({e.code}): {detail}") from e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            raise TransientLLMError(f"llama.cpp server: {e}") from e
+        choice = data["choices"][0]
+        text = _THINK_RE.sub("", choice["message"].get("content") or "").strip()
+        usage = data.get("usage", {})
+        return LLMResponse(
+            text=text,
+            model=request.model,
+            input_tokens=int(usage.get("prompt_tokens", 0)),
+            output_tokens=int(usage.get("completion_tokens", 0)),
+            stop_reason=choice.get("finish_reason"),
+        )
+
+
+@dataclass
+class RoutedTransport:
+    """Sends requests of the routed roles to their own transport, the rest to the default."""
+
+    default: Transport
+    routes: Mapping[Role, Transport]
+
+    def send(self, request: LLMRequest) -> LLMResponse:
+        return self.routes.get(request.role, self.default).send(request)
+
+
+def with_local_voice(inner: Transport, env: Mapping[str, str] | None = None) -> Transport:
+    """The voice role goes to the llama.cpp server named by GI_LOCAL_LLM_URL; all else to inner."""
+    env = os.environ if env is None else env
+    url = env.get(config.LOCAL_LLM_URL_ENV, config.LOCAL_LLM_DEFAULT_URL)
+    return RoutedTransport(inner, {Role.VOICE: LlamaCppTransport(url)})
+
+
 # ---------------------------------------------------------------------------- wrapper
 
 
 @dataclass(frozen=True)
 class LLMResult[T: BaseModel]:
     value: T
+    response: LLMResponse
+    latency_ms: float
+    attempts: int
+
+
+@dataclass(frozen=True)
+class LLMTextResult:
+    text: str
     response: LLMResponse
     latency_ms: float
     attempts: int
@@ -437,6 +532,44 @@ class LLM:
             f"{role} output failed validation after {self._max_attempts} attempts: {last_error}"
         )
 
+    def text(
+        self,
+        role: Role,
+        *,
+        system: str,
+        messages: list[tuple[str, str]],
+        max_tokens: int | None = None,
+        model: str | None = None,
+        agent_id: str | None = None,
+        session_id: str | None = None,
+    ) -> LLMTextResult:
+        """Plain-text call (no schema), logged like every other call. Used by the local voice,
+        whose output is aligned to memory items after generation."""
+        request = LLMRequest(
+            role=role,
+            model=model or self.models[role],
+            system=system,
+            messages=tuple(messages),
+            schema={},
+            max_tokens=max_tokens or config.LLM_MAX_TOKENS[role.value],
+            effort=config.LLM_EFFORT[role.value],
+        )
+        log = partial(self._log, request, agent_id=agent_id, session_id=session_id)
+        last_error: TransientLLMError | None = None
+        for attempt in range(1, self._max_attempts + 1):
+            start = self._timer()
+            try:
+                response = self.transport.send(request)
+            except TransientLLMError as e:
+                last_error = e
+                log(None, start, attempt, "transient_error", str(e))
+                self._sleep(config.LLM_BACKOFF_SECONDS * 2 ** (attempt - 1))
+                continue
+            latency = log(response, start, attempt, "ok", None)
+            return LLMTextResult(response.text, response, latency, attempt)
+        assert last_error is not None
+        raise last_error
+
     def _log(
         self,
         request: LLMRequest,
@@ -471,15 +604,23 @@ class LLM:
         return latency_ms
 
 
-def build_transport(mode: str | None = None, cassette_path: str | Path | None = None) -> Transport:
-    """live | record | replay, from the argument or the GI_LLM_MODE env var (default live)."""
+def build_transport(
+    mode: str | None = None,
+    cassette_path: str | Path | None = None,
+    voice_backend: str | None = None,
+) -> Transport:
+    """live | record | replay, from the argument or the GI_LLM_MODE env var (default live).
+    voice_backend "local" sends the voice role to the llama.cpp server (live and record)."""
     mode = (mode or os.environ.get(config.LLM_MODE_ENV) or "live").lower()
+    api: Transport = AnthropicTransport()
+    if voice_backend == "local":
+        api = with_local_voice(api)
     if mode == "live":
-        return AnthropicTransport()
+        return api
     if cassette_path is None:
         raise ValueError(f"LLM mode {mode!r} needs a cassette path")
     if mode == "record":
-        return RecordingTransport(AnthropicTransport(), Cassette(cassette_path))
+        return RecordingTransport(api, Cassette(cassette_path))
     if mode == "replay":
         return ReplayTransport(Cassette(cassette_path))
     raise ValueError(f"unknown LLM mode {mode!r}")

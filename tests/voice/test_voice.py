@@ -273,7 +273,7 @@ class FakeGenerator:
         self.text = text
         self.prompts: list[str] = []
 
-    def generate_text(self, prompt: str) -> str:
+    def generate_text(self, prompt: str, **_ids: str | None) -> str:
         self.prompts.append(prompt)
         return self.text
 

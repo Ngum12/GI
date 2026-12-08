@@ -130,14 +130,39 @@ def test_replay_needs_a_recording(run: Run) -> None:
         run(llm_mode="replay")
 
 
-def test_local_voice_is_not_ready_yet(run: Run) -> None:
-    with pytest.raises(SimError, match="not available"):
-        run(voice_backend="local")
+class FakeLlamaServer:
+    """Stands in for llama-server's HTTP endpoint (no network in tests)."""
+
+    def __init__(self) -> None:
+        self.bodies: list[dict] = []
+
+    def __call__(self, url: str, body: dict, timeout_s: float) -> dict:
+        self.bodies.append(body)
+        return {
+            "choices": [{"message": {"content": "Ooh, tell me more!"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 50, "completion_tokens": 5},
+        }
 
 
-def test_compare_voices_notes_the_missing_local_voice(run: Run) -> None:
-    text = run(compare_voices=True).report.read_text(encoding="utf-8")
-    assert "local voice is not available yet" in text
+def test_local_voice_goes_to_llama_cpp_and_the_rest_to_the_api(
+    run: Run, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server = FakeLlamaServer()
+    monkeypatch.setattr("gi_engine.llm._post_json", server)
+    factory = FakeFactory()
+    outcome = run(voice_backend="local", inner_transport=factory)
+    assert server.bodies, "the voice role never reached the llama.cpp server"
+    assert not [r for r in factory.requests if r.role == Role.VOICE]
+    assert {r.role for r in factory.requests} >= {Role.EXTRACT, Role.JUDGE}
+    assert "Voice backend: local" in outcome.report.read_text(encoding="utf-8")
+
+
+def test_compare_voices_runs_both_backends(run: Run, monkeypatch: pytest.MonkeyPatch) -> None:
+    server = FakeLlamaServer()
+    monkeypatch.setattr("gi_engine.llm._post_json", server)
+    outcome = run(compare_voices=True)
+    assert server.bodies
+    assert "not available yet" not in outcome.report.read_text(encoding="utf-8")
 
 
 def test_answer_keys_never_reach_gi_prompts(run: Run) -> None:
