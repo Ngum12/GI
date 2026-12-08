@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import random
+import resource
 import sys
 import time
 from pathlib import Path
@@ -144,7 +145,8 @@ def train(args: argparse.Namespace) -> None:
     log(logf, f"start step {start}/{total} train={len(data)} val={len(val)} rss={rss_gb():.2f}GB")
     model.train()
     t0, losses = time.time(), []
-    for step in range(start, total):
+    end = min(total, args.max_steps) if args.max_steps else total
+    for step in range(start, end):
         loss = model(**collate(tok, plan[step])).loss
         loss.backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)
@@ -166,10 +168,15 @@ def train(args: argparse.Namespace) -> None:
                 f"eta {rate * (total - done) / 3600:.2f}h",
             )
             losses = []
-        if done % CHECKPOINT_EVERY == 0:
+        if done % args.checkpoint_every == 0:
             model.save_pretrained(out / f"step-{done}")
-        if done == SAMPLE_AT:
-            sample_replies(model, tok, val, logf, done)
+        if done == args.sample_at:
+            sample_replies(model, tok, val[: args.samples], logf, done)
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    if end < total:
+        log(logf, f"STOPPED at --max-steps {end}; peak rss {peak:.2f}GB")
+        return
+    log(logf, f"trained {total} steps; peak rss {peak:.2f}GB")
     model.save_pretrained(out / "final")
     val_loss = evaluate(model, tok, val)
     log(logf, f"DONE val_loss {val_loss:.3f}")
@@ -201,6 +208,11 @@ def main() -> None:
     ap.add_argument("--val")
     ap.add_argument("--out", required=True)
     ap.add_argument("--merge", action="store_true")
+    # smoke-test knobs; the defaults are the real training settings
+    ap.add_argument("--max-steps", type=int, default=0, help="stop after this step (0: all)")
+    ap.add_argument("--checkpoint-every", type=int, default=CHECKPOINT_EVERY)
+    ap.add_argument("--sample-at", type=int, default=SAMPLE_AT)
+    ap.add_argument("--samples", type=int, default=SAMPLES)
     args = ap.parse_args()
     merge(args) if args.merge else train(args)
 
