@@ -10,6 +10,7 @@ from models.voice.finetune.assemble import (
     load_candidates,
 )
 from models.voice.finetune.filter import PairFilter
+from models.voice.finetune.paraphrase_job import select_jobs
 from models.voice.finetune.prompt_format import SYSTEM, to_messages
 
 PF = PairFilter()
@@ -144,8 +145,10 @@ def test_load_filter_balance(tmp_path) -> None:
 def test_messages_layout() -> None:
     r = rec("recall_point", "You taught me that it rains!", memory=["It rains a lot."])
     m = to_messages(r)
-    assert m[0] == {"role": "system", "content": SYSTEM}
-    assert m[1]["content"].startswith("move: recall_point\nen | age 10 | gi: f\nmemory:\n- [clear]")
+    assert m[0] == {"role": "system", "content": SYSTEM.format(name="Pip")}
+    assert m[1]["content"].startswith(
+        "move: recall_point\nen | age 10 | name: Pip | gender: f\nmemory:\n- [clear]"
+    )
     assert m[2]["content"] == r["reply"]
 
 
@@ -218,3 +221,68 @@ def test_one_short_exclamation_is_outside_length_and_sentence_rules() -> None:
     # the exemption covers only the exclamation: a 5-word question still breaks 6-12
     short_q = rec("ask_how", "Oh wow, here we go! How did you get it?")
     assert "sentence_length" in PF.check(short_q).failures
+
+
+def test_keep_it_for_you_only_after_teaching() -> None:
+    tail = " I'll keep it in my memory for you."
+    ok = rec("ask_how", "Ooh, how did you work that out, I wonder?" + tail)
+    assert "keep_outside_move" not in PF.check(ok).failures
+    bad = rec("ask_clarify", "Which one do you mean, exactly?" + tail)
+    assert "keep_outside_move" in PF.check(bad).failures
+    fr = rec(
+        "try_it_out",
+        "Avec ta règle, ça marche aussi ? Je le garde précieusement pour toi !",
+        lang="fr",
+    )
+    assert "keep_outside_move" in PF.check(fr).failures
+
+
+def test_what_if_by_negation_only() -> None:
+    child = "you tap the drum hard"
+    neg = rec(
+        "ask_what_if",
+        "Wait, what if you didn't tap hard?",
+        memory=["You tap the drum hard."],
+        child=child,
+    )
+    assert "what_if_not_negation" not in PF.check(neg).failures
+    freq = rec("ask_what_if", "Wait, what if you did that every day?", child=child)
+    assert "what_if_not_negation" in PF.check(freq).failures
+    fr = rec("ask_what_if", "Et si ça arrivait tous les jours, alors ?", lang="fr")
+    assert "what_if_not_negation" in PF.check(fr).failures
+
+
+def test_name_is_a_variable_and_never_gi() -> None:
+    gi = rec("explain_smaller", "Whoa, I'm only a tiny GI, you know! Can you say it more simply?")
+    assert "says_gi" in PF.check(gi).failures
+    named = rec(
+        "explain_smaller", "I'm Pip, and my brain is still tiny! Can you say it more simply?"
+    )
+    assert PF.check(named).passed
+    assert "wrong_name" in PF.check({**named, "name": "Nova"}).failures
+    assert PF.check(
+        {**named, "name": "Nova", "reply": named["reply"].replace("Pip", "Nova")}
+    ).passed
+    address = rec("ask_example", "Pip, can you give me an example of that?")
+    assert "name_as_address" in PF.check(address).failures
+    moi = rec(
+        "explain_smaller",
+        "Moi, Pip, j'ai un tout petit cerveau ! Tu peux le redire avec des mots faciles ?",
+        lang="fr",
+    )
+    assert PF.check(moi).passed
+
+
+def test_paraphrase_jobs_skip_fact_moves_and_keep_the_name() -> None:
+    rows = [
+        {**rec(m, f"Line {i} for {m}, I wonder?"), "id": f"{m}{i}", "name": "Nova"}
+        for m in ("ask_example", "notice_clash")
+        for i in range(4)
+    ]
+    rows[1]["reply"] = "I'm Pip, and I want an example, I wonder?"
+    jobs = select_jobs(rows, random.Random(0))
+    assert {j["move"] for j in jobs} == {"ask_example"}
+    for j in jobs:
+        user = j["messages"][1]["content"]
+        assert "The character's name is Nova." in user
+        assert "Pip" not in user.replace(j["reply"], "")

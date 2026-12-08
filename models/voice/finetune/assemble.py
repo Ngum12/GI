@@ -32,6 +32,10 @@ MAX_SAME_REPLY = 4
 # above 20% of the replies.
 MAX_OPENER_SHARE = 0.15
 MAX_ENDING_SHARE = 0.20
+# "Keep it for you" (review v0.2): at most 10% of all replies. Only five moves may use it, so
+# each of those cells takes at most this share of keep replies (about 7% overall).
+MAX_KEEP_CELL_SHARE = 0.3
+MAX_KEEP_SHARE = 0.10
 # Share of each (language, move) cell taken from paraphrases when there are enough.
 PARAPHRASE_SHARE = 0.6
 REVIEW_PER_LANG = 50
@@ -100,7 +104,7 @@ def filter_candidates(cands: list[dict], pf: PairFilter) -> tuple[list[dict], Co
             reasons["duplicate"] += 1
             continue
         seen.add(k)
-        kept.append(rec)
+        kept.append({**rec, "keep": pf.has_keep(rec["reply"], rec["lang"])})
     return kept, reasons
 
 
@@ -138,6 +142,8 @@ def balance(
         n_para = min(len(para), round(n * PARAPHRASE_SHARE))
         max_opener = max(1, math.floor(n * MAX_OPENER_SHARE))
         max_ending = max(1, math.floor(n * MAX_ENDING_SHARE))
+        max_keep = math.floor(n * MAX_KEEP_CELL_SHARE)
+        n_keep = 0
         openers: Counter = Counter()
         endings: Counter = Counter()
         picked: list[dict] = []
@@ -153,6 +159,7 @@ def balance(
                     or reply_count[rk] >= MAX_SAME_REPLY
                     or openers[ok] >= max_opener
                     or endings[ek] >= max_ending
+                    or (r.get("keep") and n_keep >= max_keep)
                 ):
                     continue
                 picked.append(r)
@@ -160,6 +167,7 @@ def balance(
                 reply_count[rk] += 1
                 openers[ok] += 1
                 endings[ek] += 1
+                n_keep += bool(r.get("keep"))
         if len(picked) < n:
             shortfall["/".join(cell)] = n - len(picked)
         chosen += picked
@@ -298,11 +306,14 @@ def main() -> None:
         "by_move": Counter(r["move"] for r in chosen),
         "by_source": Counter(r["source"] for r in chosen),
         "back_off": sum(bool(r.get("back_off")) for r in chosen),
+        "keep_share": round(sum(bool(r.get("keep")) for r in chosen) / max(1, len(chosen)), 3),
         "unique_replies": len({fold(r["reply"]) for r in chosen}),
         "shortfall": shortfall,
         "rejections": dict(reasons.most_common()),
         "variety": var,
     }
+    if stats["keep_share"] > MAX_KEEP_SHARE:
+        raise SystemExit(f"keep-it-for-you share {stats['keep_share']} is over {MAX_KEEP_SHARE}")
     if not args.review_only:
         data = chosen + human
         rng.shuffle(data)

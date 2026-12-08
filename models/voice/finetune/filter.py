@@ -20,6 +20,7 @@ from gi_engine.text import fold
 from gi_engine.voice.align import split_sentences
 from gi_engine.voice.config import sentence_limit
 from models.voice.eval.rules import WORD_RE, RuleChecker
+from models.voice.finetune.prompt_format import DEFAULT_NAME
 
 ROOT = Path(__file__).resolve().parents[3]
 FILTER_CONFIG = ROOT / "models" / "voice" / "configs" / "finetune_filter.yaml"
@@ -34,6 +35,7 @@ DOUBLE_ASK_MIN_WORDS = 3  # words before the comma: "Ooh, do you ...?" is one as
 # and the sentence limit; a reply may have at most one.
 EXCLAMATION_MAX_TOKENS = 5
 MAX_EXCLAMATIONS = 1
+SELF_NAMING = ("m", "moi", "am", "suis")  # "I'm Pip,", "Moi, Pip,", "je suis Pip,"
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,12 @@ class PairFilter:
         self._personal = [
             " ".join(_folded_tokens(p)) for ps in cfg["personal_data"].values() for p in ps
         ]
+        self._keep = {k: re.compile(v) for k, v in cfg["keep_phrase"].items()}
+        self._keep_moves = set(cfg["keep_moves"])
+        self._negation = {k: re.compile(v) for k, v in cfg["what_if_negation"].items()}
+        self._frequency = {k: re.compile(v) for k, v in cfg["what_if_frequency"].items()}
+        self._forbidden_names = set(cfg["forbidden_names"])
+        self._names = set(cfg["character_names"])
 
     # ------------------------------------------------------------------ helpers
 
@@ -139,6 +147,37 @@ class PairFilter:
         folded = " " + " ".join(_folded_tokens(text)) + " "
         return any(f" {p} " in folded for p in self._personal)
 
+    def has_keep(self, reply: str, lang: str) -> bool:
+        """A "keep it for you" phrase ("I'll keep it for you", "je le garde pour toi")."""
+        return any(
+            self._keep[lang].search(" ".join(_folded_tokens(s))) for s in split_sentences(reply)
+        )
+
+    def _review_v02_checks(self, rec: dict) -> list[str]:
+        """Keep-it-for-you placement, negation-only what-if, and the character's name."""
+        fails = []
+        reply, lang, move = rec["reply"], rec["lang"], rec["move"]
+        if move not in self._keep_moves and self.has_keep(reply, lang):
+            fails.append("keep_outside_move")
+        if move == "ask_what_if":
+            folded = " ".join(_folded_tokens(reply))
+            if not self._negation[lang].search(folded) or self._frequency[lang].search(folded):
+                fails.append("what_if_not_negation")
+        tokens = set(TOKEN_RE.findall(reply))
+        if tokens & self._forbidden_names:
+            fails.append("says_gi")
+        if (tokens & self._names) - {rec.get("name") or DEFAULT_NAME}:
+            fails.append("wrong_name")
+        # "Pip, can you ...?" calls the child by the character's name; "I'm Pip," and
+        # "Moi, Pip," are the character naming itself.
+        for m in re.finditer(r"\b(\w+)\s*,", reply):
+            if m.group(1) in self._names:
+                before = TOKEN_RE.findall(reply[: m.start()])
+                if not before or fold(before[-1]) not in SELF_NAMING:
+                    fails.append("name_as_address")
+                    break
+        return fails
+
     def _french_checks(self, rec: dict) -> list[str]:
         fails = []
         tokens = _folded_tokens(rec["reply"])
@@ -161,12 +200,13 @@ class PairFilter:
         reply, lang, move = rec["reply"], rec["lang"], rec["move"]
         memory = [m["text"] for m in rec["memory"]]
         child_texts = [rec["child"], *(rec.get("earlier") or [])]
+        name = [rec.get("name") or DEFAULT_NAME]
         if move == "guard_personal":
-            sources: list[str] = []
+            sources: list[str] = name
         elif move == "say_not_taught":
-            sources = child_texts
+            sources = [*child_texts, *name]
         else:
-            sources = [*memory, *child_texts]
+            sources = [*memory, *child_texts, *name]
         res = self.rules.check(reply, 0, lang, rec["age"], {"celebrate": move == "celebrate"})
         sentences = split_sentences(reply)
         body = [s for s in sentences if not is_exclamation(s)]
@@ -213,6 +253,7 @@ class PairFilter:
                 fails.append("no_forgetting_marker")
         if move in MEMORY_MOVES and not self._uses_memory(reply, memory):
             fails.append("no_memory_content")
+        fails += self._review_v02_checks(rec)
         if lang == "fr":
             fails += self._french_checks(rec)
         return Verdict(tuple(dict.fromkeys(fails)))

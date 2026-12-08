@@ -2,7 +2,7 @@
 # voice_words: GI's own voice words that carry no subject knowledge. They may appear in any
 # reply even when neither memory nor the child said them. Never put topic words here.
 voice_words:
-  en: [keyoŋe, keyone, taught, teach, teacher, teaching, learn, learned, learnt, learning, remind,
+  en: [keyoŋe, keyone, stay, stays, taught, teach, teacher, teaching, learn, learned, learnt, learning, remind,
     forgot, forget, forgotten, memory, confused, mixed, muddled, tangled, explain, explained,
     clearly, example, examples, steps, step, answer, work, worked, show, showed, wonder,
     curious, happen, happens, happened, changed, change, nobody, anybody, someone, walk,
@@ -17,7 +17,7 @@ voice_words:
     yet, one, please, not, don, didn, haven, hasn, isn, wasn, weren, can, nothing, anything,
     want, only, wait, going, shall, ll, gi, enjoy, enjoys, exactly, ever, end, wonder, time,
     finally, clear, everything, clicked, great, earlier, remember]
-  fr: [keyoŋe, keyone, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
+  fr: [keyoŋe, keyone, accord, reste, restent, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
     maitre, maitresse, enseigner, enseigne, explique, expliquer, expliques, expliquerais,
     reexpliquer, reexpliques, perdu, perdue, sur, sure, oublie, oubliee, oublier, souvenir,
     memoire, exemple, exemples, etapes, etape, reponse, trouve, trouver, montrer, montres,
@@ -76,3 +76,19 @@ personal_data:
     "quel age j ai", "j ai quel age", "mon age", "mon nom", "nom complet", "prenom de",
     "mon adresse", "mon ecole", "quelle ecole", "nom de ma", "nom de mon", "ma rue",
     "ou habite", "s appelle mon", "s appelle ma", "ou est ma maison"]
+# "Keep it for you" (review v0.2): only after the child taught or explained something.
+# Regexes over the folded reply; assemble also caps the share of such replies.
+keep_phrase:
+  en: '\b(keep|keeping|kept|remember)\b[^.!?]*\bfor you\b'
+  fr: '\b(garde|garder|range|souvenir)\b[^.!?]*\bpour toi\b'
+keep_moves: [ask_how, ask_why, celebrate, compare, explain_smaller]
+# what-if changes the child's fact only by negation, never by a frequency word.
+what_if_negation:
+  en: '\b(not|never)\b|n t\b'
+  fr: '\b(ne|n|pas|jamais|plus)\b'
+what_if_frequency:
+  en: '\b(always|every day|everyday|all the time|every time|often|sometimes)\b'
+  fr: '\b(toujours|tous les jours|tout le temps|chaque fois|souvent|parfois)\b'
+# The character's name is a variable; a reply never says "GI" and never uses another name.
+forbidden_names: [GI]
+character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]

@@ -19,28 +19,38 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 
 - Verifier stage done (claude-haiku-5-5; 323 live calls, about $0.12; recorded in data/cassettes/voice_baseline/verify_haiku.json). Block rates are 50-79% of claim sentences, far above the 0.15 target, because the base models add their own knowledge. Full table and samples: data/baselines/voice-1b/report.md.
 
-## Fine-tune data, step 1 (templates v0.2, waiting for review)
+## Fine-tune data, step 1 (templates v0.3; paraphrases running)
 - Base model: Qwen3-0.6B; backup Granite 4.0 1B.
-- 16 moves × EN/FR × ages 6-11. New moves: try_it_out, stuck_halfway, compare, explain_smaller, coach_quiz, guard_personal. Memory comes only from our seeds and teacher-script claims, never from pack text.
+- 16 moves x EN/FR x ages 6-11. Memory comes only from our seeds and teacher-script claims, never from pack text.
 - Data rules, enforced by the offline filter (models/voice/finetune/filter.py, configs/finetune_filter.yaml):
-  - one question per reply (react, recall_point and celebrate may have none), no double asks;
+  - one question per reply (recall_point, celebrate and guard_personal may have none), no double asks;
+  - 6-12 words per sentence; one short exclamation of 1-5 words ("Whoa!", "3!") is outside that rule and the sentence limit;
   - no echo of 5+ child words; the why-question matches the fact type;
-  - what-if changes only by negation or frequency; numbers and content words must be grounded;
-  - French: "ça" at most once, gender agreement by GI's gender, "montrer" only in ask_clarify.
-- Balance: about 3,000 pairs, 1/3 not-taught, 3% personal-data guard. No opener over 15% and no ending over 20% per cell; only fr/recall_point is short (n=57 of 68).
+  - what-if changes the child's fact only by negation (facts already negated get no what-if);
+  - "keep it for you" only in ask_how, ask_why, celebrate, compare, explain_smaller, at most 10% of replies (6% now);
+  - the character's name is a prompt variable (default Pip; Nova, Tiko, Lumi, Bobo, Zia in 30% of pairs so the model reads it); never "GI", never used to address the child;
+  - numbers and content words must be grounded;
+  - French: "ça" at most once, gender agreement, "montrer" only in ask_clarify, no "je propose que".
+- Openers follow the move's feeling: surprise (wow, whoa, ooh) for new knowledge, examples, try_it_out; calm (hmm, oh, okay) for guard, clarify, not-taught, forgetting.
+- Back-off after two "I don't know"s: recall_point only, with no new question.
+- Balance: about 3,000 pairs, 1/3 not-taught, 3% personal-data guard. No opener over 15% and no ending over 20% per cell.
 - Guard child lines come from the user's seeds/personal_guard.yaml; GI only deflects.
-- Human style lines: data/finetune/human/dionne_lines.md (move | lang | age_band | GI line). Every line goes to train. The rule checks are reported in stats.json and do not drop lines.
-- Review file: data/finetune/v0-templates/review.md (30 EN + 30 FR). Recorded tests for the new moves: tests/voice/fixtures/finetune_new_moves.jsonl.
-- Paraphrases: moved from Kaggle to the VPS (llama.cpp, Qwen3-1.7B Q4, in tmux with logs), same prompts and filters. They start after the review is approved.
-- Kaggle GPU smoke test (gi-gpu-smoke, nvidia-smi only): pushed 13:00 UTC, still QUEUED at 13:31 UTC. Training goes to Colab free or the VPS CPU instead, as the user decides.
+- Human style lines: data/finetune/human/dionne_lines.md. Every line goes to train; rule checks are reported in stats.json.
+- Paraphrases: VPS, llama-server with our Qwen3-1.7B Q4_K_M (tmux para-server / para-run, logs in ~/voice/logs). 1,440 jobs, 3 rewrites each, same filter. Moves that carry the child's facts (notice_clash, recall_point, coach_quiz, try_it_out, stuck_halfway, compare) stay templates only: in the smoke test the small model swapped the sides of a clash. About 44% of new rewrites passed the filter in the last smoke test.
+
+## LoRA training plan (VPS CPU; not started)
+- Kaggle smoke test queued for 30+ minutes; deleted. Training runs on the VPS CPU in tmux.
+- Benchmark (Qwen3-0.6B, fp32, LoRA r=16 on all linear layers, gradient checkpointing, ~100 tokens per pair): about 5 s per pair at batch 1-2 once warm; steady memory 3.1-3.2 GB, 4.8 GB peak at load. Batch 4 without checkpointing reached 7 GB and was killed.
+- Estimate for ~2,850 training pairs: about 4 h per epoch; 2 epochs about 8 h, 3 epochs about 12 h. The paraphrase run must finish first (both need the CPU and memory).
+- Granite 4.0 1B would need about twice the time and more than 5 GB in fp32.
 
 ## Engine rules for move choice (step 3, not training data)
 - Hard moves (try_it_out, stuck_halfway, coach_quiz) are used at most every third turn.
-- try_it_out only when the child gave a case earlier.
-- After two "I don't know"s, back off kindly and switch to an easy move.
+- try_it_out only when the child gave a case earlier; what-if only for facts that can take a negation.
+- After two "I don't know"s, back off kindly to recall_point (or a celebrate/react), never a hard ask.
 - Fact type tags are not model input (runtime memory has none); the model learns the right why-question from the fact text.
 
 ## Next
-1. After review approval: paraphrases on the VPS, assemble 3,000 pairs, then a 50 + 50 review.
-2. LoRA training (Colab free or VPS CPU), Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
+1. Paraphrases finish; assemble 3,000 pairs; 50 EN + 50 FR review; stop for the user.
+2. LoRA training on the VPS CPU (after the user's go on the time estimate), Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
 3. Latency: shorter persona, keep the persona prefix cached.

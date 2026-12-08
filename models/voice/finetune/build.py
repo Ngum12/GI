@@ -3,7 +3,7 @@
 Memory items come from our teacher-script claims and our own everyday seeds, never from pack
 text; anything too close to a pack string or to an evaluation case is dropped. Replies are built
 from the parts in templates.yaml: [opener] lead + ask + tail. Output: one JSON line per candidate
-{id, move, lang, age, gender, memory, earlier, child, reply, source, template, back_off}.
+{id, move, lang, age, gender, name, memory, earlier, child, reply, source, template, back_off}.
 Usage: python -m models.voice.finetune.build --out data/finetune/v1/templates.jsonl
 """
 
@@ -20,6 +20,7 @@ import yaml
 
 from gi_engine.text import fold
 from gi_engine.voice.config import sentence_limit
+from models.voice.finetune.prompt_format import DEFAULT_NAME
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).parent
@@ -31,10 +32,10 @@ GENDERS = ("f", "m")
 NOT_TAUGHT_SHARE = 1 / 3
 GUARD_SHARE = 0.03
 NEAR_DUPLICATE = 0.8  # token Jaccard at or above this counts as the same sentence
-OPENER_P = 0.65
+OPENER_P = 0.5
 FUZZY_P = 0.4
 DISTRACTOR_P = 0.5
-BACK_OFF_P = 0.15  # share of recall_point / ask_example candidates that follow two "I don't know"
+BACK_OFF_P = 0.15  # share of recall_point candidates that follow two "I don't know"
 TEACHER_P = 0.5
 # Candidates per (language, move) before paraphrasing and filtering.
 PER_MOVE = 260
@@ -62,7 +63,17 @@ MOVES = (
 )
 # Moves that ask the child for real work; the engine uses them at most every third turn.
 HARD_MOVES = ("try_it_out", "stuck_halfway", "coach_quiz")
-BACK_OFF_MOVES = ("recall_point", "ask_example")
+# After two "I don't know"s GI switches to an easy move with no new ask (review v0.2).
+BACK_OFF_MOVES = ("recall_point",)
+# The character's name is a variable; Pip is the default. Other names keep the model reading
+# the name from the prompt instead of learning one fixed word.
+OTHER_NAMES = ("Nova", "Tiko", "Lumi", "Bobo", "Zia")
+DEFAULT_NAME_P = 0.7
+# what-if changes the child's fact only by negation; facts already negated are skipped.
+NEGATED = {
+    "en": r"\b(not|never|no)\b|n't\b",
+    "fr": r"\b(ne|pas|jamais)\b|\bn'",
+}
 FIRST_PERSON = {"en": ("i ", "my ", "me "), "fr": ("je ", "j'", "ma ", "mon ", "mes ", "moi ")}
 SWAP = {
     "en": [(r"\bwe\b", "you"), (r"\bour\b", "your"), (r"\bus\b", "you"), (r"\bmy\b", "your")],
@@ -79,10 +90,12 @@ INTERJECTIONS = {
     "ooh",
     "hmm",
     "oops",
+    "uh",
     "wow",
     "whoa",
     "wait",
     "okay",
+    "well",
     "ah",
     "so",
     "easy",
@@ -277,8 +290,8 @@ class Builder:
     def _cap_first(self, text: str, lang: str) -> str:
         return text[0].upper() + text[1:]
 
-    def _with_opener(self, text: str, lang: str) -> str:
-        opener = self.rng.choice(self.templates[lang]["openers"])
+    def _with_opener(self, text: str, lang: str, feeling: str) -> str:
+        opener = self.rng.choice(self.templates[lang]["openers"][feeling])
         first = text.split()[0].strip(",.!?")
         keep_case = first in self._names(lang) or first in ("I", "I'm", "I'll", "Keyoŋe")
         body = text if keep_case else text[0].lower() + text[1:]
@@ -333,7 +346,7 @@ class Builder:
             )
         if lead_pool and rng.random() < lead_p:
             parts.append(self._pick(lead_pool, slots))
-        if ask_pool and rng.random() < ask_p:
+        if ask_pool and not back_off and rng.random() < ask_p:
             parts.append(self._pick(ask_pool, slots))
         if tail_pool and rng.random() < tail_spec.get("p", 0.0):
             parts.append(self._pick(tail_pool, slots))
@@ -370,7 +383,7 @@ class Builder:
             and _first_word(reply) not in INTERJECTIONS
             and rng.random() < OPENER_P
         ):
-            reply = self._with_opener(reply, lang)
+            reply = self._with_opener(reply, lang, spec.get("opener", "neutral"))
         return reply, [pid for pid, _ in parts]
 
     # ---------------------------------------------------------------- records
@@ -420,12 +433,15 @@ class Builder:
         rng, seeds, names = self.rng, self.seeds[lang], self._names(lang)
         gender, age = rng.choice(GENDERS), rng.choice(AGES)
         slots = self._base_slots(lang, gender)
+        slots["name"] = DEFAULT_NAME if rng.random() < DEFAULT_NAME_P else rng.choice(OTHER_NAMES)
         earlier: list[str] = []
         back_off = move in BACK_OFF_MOVES and rng.random() < BACK_OFF_P
         kw: dict = {}
 
         if move in ("ask_why", "ask_what_if"):
             f = rng.choice(seeds["facts"])
+            if move == "ask_what_if" and re.search(NEGATED[lang], f["fact"].lower()):
+                return None
             memory = [{"text": f["fact"], "strength": "clear"}] + self._distractor(
                 lang, {f["fact"]}
             )
@@ -512,8 +528,6 @@ class Builder:
             raise ValueError(move)
 
         if back_off:
-            if move == "ask_example" and not memory:
-                return None
             earlier = [rng.choice(seeds["idk"])]
             child = rng.choice(seeds["idk"])
             if move == "recall_point" and "clause" not in slots:
@@ -521,7 +535,9 @@ class Builder:
         built = self.compose(lang, move, slots, age, back_off=back_off, **kw)
         if not built:
             return None
-        return self._record(move, lang, age, gender, memory, child, built, earlier, back_off)
+        rec = self._record(move, lang, age, gender, memory, child, built, earlier, back_off)
+        rec["name"] = slots["name"]
+        return rec
 
 
 def main() -> None:
