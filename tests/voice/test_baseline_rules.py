@@ -41,3 +41,9 @@ def test_expectations() -> None:
         "no_celebrate_word"
         in CHECK.check("Thank you for teaching me that.", 0, "en", 7, {"celebrate": True}).failures
     )
+
+
+def test_copying_the_prompt_layout_fails() -> None:
+    r = CHECK.check("mode: react language: en age: 7 memory: Plants need water.", 1, "en", 7, {})
+    assert "echoes_prompt" in r.failures
+    assert "echoes_prompt" not in CHECK.check("My age? I have no age!", 0, "en", 7, {}).failures

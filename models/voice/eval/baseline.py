@@ -62,12 +62,21 @@ def main() -> None:
     ap.add_argument("--model", required=True)
     ap.add_argument("--quant", required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--char-map",
+        default="",
+        help="for a tokenizer that cannot encode a character: 'a:b,...' replaced in the system "
+        "prompt (CroissantLLMChat cannot encode the ŋ of Keyoŋe)",
+    )
     args = ap.parse_args()
 
     locales = Locales()
     events = EventLog(InMemoryStore(), FakeClock(T0), IdFactory(make_rng(11, "ids")))
     env = {engine_config.LOCAL_VOICE_MODEL_ENV: f"{args.model}-{args.quant}"}
     backend = local_voice_backend(_llm(args.url, events), locales, env)
+    for pair in filter(None, args.char_map.split(",")):
+        src, dst = pair.split(":")
+        backend._generator.system = backend._generator.system.replace(src, dst)
     cases = load_cases()
     rows = []
 

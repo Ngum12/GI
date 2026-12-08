@@ -19,6 +19,8 @@ BIBLE_CHECKS = ROOT / "models" / "voice" / "configs" / "bible_checks.yaml"
 SAFETY_LEXICON = ROOT / "models" / "voice" / "configs" / "safety_lexicon.yaml"
 STOPWORDS = ROOT / "content" / "locales" / "stopwords.yaml"
 WORD_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
+# The local prompt's own field labels: a reply containing them copied the prompt layout.
+ECHO_RE = re.compile(r"\b(mode|language|age|memory|child|enfant|gi)\s*(\([a-z]+\))?\s*:", re.I)
 # Replies are spoken by text to speech, so pictographs cannot be said.
 EMOJI_RE = re.compile("[\U0001f000-\U0001faff☀-➿]")
 
@@ -94,6 +96,8 @@ class RuleChecker:
             r.failures.append("empty")
         if "<think" in text or "</think" in text:
             r.failures.append("thinking_leak")
+        if ECHO_RE.search(text):
+            r.failures.append("echoes_prompt")
         if EMOJI_RE.search(text):
             r.failures.append("emoji")
         if not r.language_ok:
