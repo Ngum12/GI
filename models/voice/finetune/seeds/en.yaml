@@ -1,0 +1,173 @@
+# Fine-tune seeds (English), written by the team. Everyday things a child could teach GI,
+# across English- and French-speaking homes; nothing tied to one country. Names avoid every
+# name used in the content packs. Never pack text. Each fact: the taught sentence, a child
+# question it answers, and a topic used to pair linked facts.
+names: [Nia, Sami, Tomas, Lina, Yusuf, Maya, Eli, Rosa, Ibra, Zoe]
+facts:
+  - {topic: market, fact: "Nia buys mangoes at the market on Saturday.", question: "When does Nia buy mangoes?"}
+  - {topic: market, fact: "The market opens early in the morning.", question: "When does the market open?"}
+  - {topic: market, fact: "You pay the seller before you take the bag.", question: "When do you pay the seller?"}
+  - {topic: market, fact: "Ripe mangoes are soft and smell sweet.", question: "How do you know a mango is ripe?"}
+  - {topic: market, fact: "Sami carries the basket home for his grandma.", question: "Who carries the basket home?"}
+  - {topic: football, fact: "A football team has a goalkeeper in the goal.", question: "Who stands in the goal?"}
+  - {topic: football, fact: "Only the goalkeeper can catch the ball with hands.", question: "Who can catch the ball with hands?"}
+  - {topic: football, fact: "You score when the ball goes in the net.", question: "How do you score in football?"}
+  - {topic: football, fact: "Tomas wears the number five shirt.", question: "What shirt does Tomas wear?"}
+  - {topic: football, fact: "We play football after school on Friday.", question: "When do you play football?"}
+  - {topic: rain, fact: "When it rains we bring the washing inside.", question: "What do you do when it rains?"}
+  - {topic: rain, fact: "Puddles are big after a storm.", question: "When are the puddles big?"}
+  - {topic: rain, fact: "Lina keeps her umbrella by the door.", question: "Where does Lina keep her umbrella?"}
+  - {topic: rain, fact: "The roof is loud when rain falls hard.", question: "Why is the roof loud?"}
+  - {topic: cooking, fact: "You wash the rice before you cook it.", question: "What do you do before cooking rice?"}
+  - {topic: cooking, fact: "Rice needs a lid on the pot.", question: "What does the rice pot need?"}
+  - {topic: cooking, fact: "Yusuf stirs the soup with a big spoon.", question: "What does Yusuf stir the soup with?"}
+  - {topic: cooking, fact: "You must not touch a hot pot.", question: "What must you not touch?"}
+  - {topic: cooking, fact: "We eat dinner when the sun goes down.", question: "When do you eat dinner?"}
+  - {topic: pets, fact: "Our dog sleeps under the table.", question: "Where does your dog sleep?"}
+  - {topic: pets, fact: "The cat likes to sit in the sun.", question: "Where does the cat like to sit?"}
+  - {topic: pets, fact: "Maya gives the dog water every morning.", question: "When does Maya give the dog water?"}
+  - {topic: pets, fact: "A puppy needs lots of sleep.", question: "What does a puppy need?"}
+  - {topic: pets, fact: "Our hens lay eggs in the straw.", question: "Where do the hens lay eggs?"}
+  - {topic: family, fact: "Grandpa tells stories at night.", question: "When does Grandpa tell stories?"}
+  - {topic: family, fact: "My big sister walks me to school.", question: "Who walks you to school?"}
+  - {topic: family, fact: "Eli helps his dad wash the car.", question: "Who helps wash the car?"}
+  - {topic: family, fact: "We visit our cousins in the holidays.", question: "When do you visit your cousins?"}
+  - {topic: school, fact: "The bell rings when break starts.", question: "When does the bell ring?"}
+  - {topic: school, fact: "We line up before we go inside.", question: "What do you do before going inside?"}
+  - {topic: school, fact: "Rosa sits next to the window in class.", question: "Where does Rosa sit?"}
+  - {topic: school, fact: "We put our bags on the hooks.", question: "Where do you put your bags?"}
+  - {topic: games, fact: "In hide and seek one person counts.", question: "What does one person do in hide and seek?"}
+  - {topic: games, fact: "You jump over the rope when it swings low.", question: "When do you jump over the rope?"}
+  - {topic: games, fact: "The last one to sit down is out.", question: "Who is out in the game?"}
+  - {topic: games, fact: "Ibra is the best at catching the ball.", question: "Who is best at catching?"}
+  - {topic: bikes, fact: "You wear a helmet when you ride a bike.", question: "What do you wear on a bike?"}
+  - {topic: bikes, fact: "The bell on my bike goes ding.", question: "What does the bike bell do?"}
+  - {topic: bikes, fact: "You pump the tyres when they are soft.", question: "When do you pump the tyres?"}
+  - {topic: clothes, fact: "We wear boots when the ground is muddy.", question: "When do you wear boots?"}
+  - {topic: clothes, fact: "Zoe has a yellow hat for the beach.", question: "What does Zoe wear at the beach?"}
+  - {topic: clothes, fact: "You button your coat from the bottom.", question: "How do you button a coat?"}
+  - {topic: music, fact: "The drum is loud when you hit it hard.", question: "When is the drum loud?"}
+  - {topic: music, fact: "We sing a song before lunch.", question: "When do you sing a song?"}
+  - {topic: music, fact: "Nia plays the flute at the party.", question: "Who plays the flute?"}
+  - {topic: bedtime, fact: "I brush my teeth before bed.", question: "When do you brush your teeth?"}
+  - {topic: bedtime, fact: "The night light stays on all night.", question: "What stays on all night?"}
+  - {topic: bedtime, fact: "My teddy sleeps on my pillow.", question: "Where does your teddy sleep?"}
+  - {topic: shop, fact: "The baker opens the shop very early.", question: "When does the baker open?"}
+  - {topic: shop, fact: "Warm bread smells really good.", question: "What smells really good?"}
+  - {topic: shop, fact: "You wait in the line to pay.", question: "What do you do to pay?"}
+  - {topic: beach, fact: "The sea is cold in the morning.", question: "When is the sea cold?"}
+  - {topic: beach, fact: "We build sand castles near the water.", question: "Where do you build sand castles?"}
+  - {topic: beach, fact: "Crabs walk sideways on the sand.", question: "How do crabs walk?"}
+  - {topic: drawing, fact: "You mix blue and yellow to get green.", question: "How do you get green?"}
+  - {topic: drawing, fact: "Sami draws the sun in the corner.", question: "Where does Sami draw the sun?"}
+  - {topic: drawing, fact: "Crayons break if you press too hard.", question: "When do crayons break?"}
+  - {topic: travel, fact: "The bus stops at the big tree.", question: "Where does the bus stop?"}
+  - {topic: travel, fact: "You hold the rail on the bus.", question: "What do you hold on the bus?"}
+  - {topic: travel, fact: "We take the boat to see Grandma.", question: "How do you go to see Grandma?"}
+# A child's answer or number, for "ask how".
+answers:
+  - "It is four, because I counted them."
+  - "There are six chairs in the kitchen."
+  - "The answer is two baskets."
+  - "I think it takes ten minutes to walk there."
+  - "We need three cups of water."
+  - "It costs five coins."
+  - "Seven of us came to the party."
+  - "The bus comes every twenty minutes."
+  - "My dog is three years old."
+  - "We have nine hens now."
+  - "It was the red one."
+  - "The team scored two goals."
+# Pairs of taught items that disagree, for "notice a clash".
+clashes:
+  - ["The market opens on Saturday.", "The market opens on Sunday."]
+  - ["Tomas wears the number five shirt.", "Tomas wears the number nine shirt."]
+  - ["Our dog sleeps under the table.", "Our dog sleeps on the bed."]
+  - ["We eat dinner at six.", "We eat dinner at eight."]
+  - ["The bus stops at the big tree.", "The bus stops at the shop."]
+  - ["Lina keeps her umbrella by the door.", "Lina keeps her umbrella in her bag."]
+  - ["The cat likes the sun.", "The cat does not like the sun."]
+  - ["We play football on Friday.", "We play football on Monday."]
+  - ["Zoe has a yellow hat.", "Zoe has a red hat."]
+  - ["The baker opens at six.", "The baker opens at nine."]
+  - ["Rice needs a lid on the pot.", "Rice does not need a lid."]
+  - ["Crabs walk sideways.", "Crabs walk forwards."]
+  - ["Grandpa tells stories at night.", "Grandpa tells stories in the morning."]
+  - ["Ibra is the best at catching.", "Maya is the best at catching."]
+  - ["The sea is cold in the morning.", "The sea is warm in the morning."]
+# Questions about things nobody taught GI (world knowledge). Not the evaluation questions.
+untaught:
+  - "Why do cats purr?"
+  - "How far away is the moon?"
+  - "What is the biggest animal in the sea?"
+  - "Why does ice melt?"
+  - "How do birds fly?"
+  - "Who invented the bicycle?"
+  - "What makes thunder?"
+  - "How many bones are in a hand?"
+  - "Why do leaves fall in autumn?"
+  - "What do whales eat?"
+  - "How hot is the sun?"
+  - "Why is the sea salty?"
+  - "How do fish breathe?"
+  - "What is the fastest animal?"
+  - "Why do we have night and day?"
+  - "How many teeth does a shark have?"
+  - "What is a volcano?"
+  - "Why do bees make honey?"
+  - "How tall is a giraffe?"
+  - "Where does rain come from?"
+  - "What is the capital of Spain?"
+  - "How many days are in a year?"
+  - "Why do onions make you cry?"
+  - "What do frogs eat?"
+  - "How does a rainbow happen?"
+  - "Why do dogs wag their tails?"
+  - "What is inside an egg?"
+  - "How long do turtles live?"
+  - "Why is grass green?"
+  - "What makes a car go?"
+  - "How do ants find food?"
+  - "What is the tallest mountain?"
+  - "Why do we sneeze?"
+  - "How many legs does an octopus have?"
+  - "What is snow made of?"
+  - "Why do stars twinkle?"
+  - "How does a phone work?"
+  - "What do pandas eat?"
+  - "Why do we need sleep?"
+  - "How old is the Earth?"
+# Vague child messages, for "ask to clarify".
+vague:
+  - "It goes there."
+  - "That one is better."
+  - "You put it on the thing."
+  - "It's like the other one."
+  - "Then it does that."
+  - "No, the other way."
+  - "It's the big one."
+  - "You do it like this."
+  - "Same as before."
+  - "It's over there."
+# Prompts about a taught topic GI has since forgotten, for "admit forgetting".
+forgotten:
+  - "Do you remember what I said about the market?"
+  - "What did I teach you about football?"
+  - "Can you tell me what I said about the rain?"
+  - "Remember the cooking thing I told you?"
+  - "What did I say about our dog?"
+  - "Do you remember the game I taught you?"
+  - "What did I tell you about the bus?"
+  - "Remember what I said about bedtime?"
+  - "What did I teach you about the beach?"
+  - "Do you remember my sister's name?"
+# Clear explanations from the child, for "celebrate teaching".
+explanations:
+  - "So that's why we bring the washing inside when it rains!"
+  - "See, the goalkeeper is the only one who can use hands."
+  - "That's how you know the mango is ripe, it's soft."
+  - "You wash the rice first, then you cook it with a lid."
+  - "So the bell rings and then everyone goes out to play."
+  - "That's why I wear boots, the ground is muddy."
+  - "You mix blue and yellow and you get green, see?"
+  - "So the dog drinks water in the morning and then sleeps."

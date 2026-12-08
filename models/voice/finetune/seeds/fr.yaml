@@ -1,0 +1,166 @@
+# Graines du fine-tune (français), écrites par l'équipe. Des choses de tous les jours qu'un
+# enfant peut apprendre à GI, dans des foyers anglophones et francophones ; rien de lié à un
+# seul pays. Les prénoms évitent tous ceux des packs. Jamais de texte de pack.
+names: [Nia, Sami, Tomas, Lina, Yusuf, Maya, Eli, Rosa, Ibra, Zoé]
+facts:
+  - {topic: marche, fact: "Nia achète des mangues au marché le samedi.", question: "Quand est-ce que Nia achète des mangues ?"}
+  - {topic: marche, fact: "Le marché ouvre tôt le matin.", question: "Quand est-ce que le marché ouvre ?"}
+  - {topic: marche, fact: "On paie le vendeur avant de prendre le sac.", question: "Quand est-ce qu'on paie le vendeur ?"}
+  - {topic: marche, fact: "Les mangues mûres sont molles et sentent bon.", question: "Comment on sait qu'une mangue est mûre ?"}
+  - {topic: marche, fact: "Sami porte le panier pour sa grand-mère.", question: "Qui porte le panier ?"}
+  - {topic: foot, fact: "Une équipe de foot a un gardien dans le but.", question: "Qui est dans le but ?"}
+  - {topic: foot, fact: "Seul le gardien peut prendre le ballon avec les mains.", question: "Qui peut prendre le ballon avec les mains ?"}
+  - {topic: foot, fact: "On marque quand le ballon entre dans le filet.", question: "Comment on marque au foot ?"}
+  - {topic: foot, fact: "Tomas porte le maillot numéro cinq.", question: "Quel maillot porte Tomas ?"}
+  - {topic: foot, fact: "On joue au foot après l'école le vendredi.", question: "Quand est-ce que vous jouez au foot ?"}
+  - {topic: pluie, fact: "Quand il pleut, on rentre le linge.", question: "Qu'est-ce que vous faites quand il pleut ?"}
+  - {topic: pluie, fact: "Les flaques sont grandes après un orage.", question: "Quand est-ce que les flaques sont grandes ?"}
+  - {topic: pluie, fact: "Lina garde son parapluie près de la porte.", question: "Où Lina garde son parapluie ?"}
+  - {topic: pluie, fact: "Le toit fait du bruit quand il pleut fort.", question: "Pourquoi le toit fait du bruit ?"}
+  - {topic: cuisine, fact: "On lave le riz avant de le cuire.", question: "Qu'est-ce qu'on fait avant de cuire le riz ?"}
+  - {topic: cuisine, fact: "Le riz cuit avec un couvercle sur la casserole.", question: "Comment cuit le riz ?"}
+  - {topic: cuisine, fact: "Yusuf tourne la soupe avec une grande cuillère.", question: "Avec quoi Yusuf tourne la soupe ?"}
+  - {topic: cuisine, fact: "Il ne faut pas toucher une casserole chaude.", question: "Qu'est-ce qu'il ne faut pas toucher ?"}
+  - {topic: cuisine, fact: "On mange le soir quand le soleil se couche.", question: "Quand est-ce que vous mangez le soir ?"}
+  - {topic: animaux, fact: "Notre chien dort sous la table.", question: "Où dort ton chien ?"}
+  - {topic: animaux, fact: "Le chat aime s'asseoir au soleil.", question: "Où le chat aime s'asseoir ?"}
+  - {topic: animaux, fact: "Maya donne de l'eau au chien chaque matin.", question: "Quand est-ce que Maya donne de l'eau au chien ?"}
+  - {topic: animaux, fact: "Un chiot a besoin de beaucoup dormir.", question: "De quoi un chiot a besoin ?"}
+  - {topic: animaux, fact: "Nos poules pondent dans la paille.", question: "Où pondent les poules ?"}
+  - {topic: famille, fact: "Papi raconte des histoires le soir.", question: "Quand est-ce que Papi raconte des histoires ?"}
+  - {topic: famille, fact: "Ma grande sœur m'emmène à l'école.", question: "Qui t'emmène à l'école ?"}
+  - {topic: famille, fact: "Eli aide son papa à laver la voiture.", question: "Qui aide à laver la voiture ?"}
+  - {topic: famille, fact: "On rend visite aux cousins pendant les vacances.", question: "Quand est-ce que vous voyez vos cousins ?"}
+  - {topic: ecole, fact: "La cloche sonne quand la récré commence.", question: "Quand est-ce que la cloche sonne ?"}
+  - {topic: ecole, fact: "On se met en rang avant d'entrer.", question: "Qu'est-ce que vous faites avant d'entrer ?"}
+  - {topic: ecole, fact: "Rosa est assise près de la fenêtre en classe.", question: "Où est assise Rosa ?"}
+  - {topic: ecole, fact: "On accroche nos sacs aux portemanteaux.", question: "Où vous mettez vos sacs ?"}
+  - {topic: jeux, fact: "À cache-cache, une personne compte.", question: "Qu'est-ce que fait une personne à cache-cache ?"}
+  - {topic: jeux, fact: "On saute par-dessus la corde quand elle passe en bas.", question: "Quand est-ce qu'on saute par-dessus la corde ?"}
+  - {topic: jeux, fact: "Le dernier qui s'assoit a perdu.", question: "Qui a perdu au jeu ?"}
+  - {topic: jeux, fact: "Ibra est le meilleur pour attraper le ballon.", question: "Qui est le meilleur pour attraper ?"}
+  - {topic: velo, fact: "On met un casque pour faire du vélo.", question: "Qu'est-ce qu'on met pour faire du vélo ?"}
+  - {topic: velo, fact: "La sonnette de mon vélo fait dring.", question: "Qu'est-ce que fait la sonnette du vélo ?"}
+  - {topic: velo, fact: "On gonfle les pneus quand ils sont mous.", question: "Quand est-ce qu'on gonfle les pneus ?"}
+  - {topic: habits, fact: "On met des bottes quand le sol est boueux.", question: "Quand est-ce que vous mettez des bottes ?"}
+  - {topic: habits, fact: "Zoé a un chapeau jaune pour la plage.", question: "Qu'est-ce que Zoé porte à la plage ?"}
+  - {topic: habits, fact: "On boutonne son manteau en commençant par le bas.", question: "Comment on boutonne un manteau ?"}
+  - {topic: musique, fact: "Le tambour fait du bruit quand on tape fort.", question: "Quand est-ce que le tambour fait du bruit ?"}
+  - {topic: musique, fact: "On chante une chanson avant le déjeuner.", question: "Quand est-ce que vous chantez ?"}
+  - {topic: musique, fact: "Nia joue de la flûte à la fête.", question: "Qui joue de la flûte ?"}
+  - {topic: coucher, fact: "Je me brosse les dents avant d'aller au lit.", question: "Quand est-ce que tu te brosses les dents ?"}
+  - {topic: coucher, fact: "La veilleuse reste allumée toute la nuit.", question: "Qu'est-ce qui reste allumé toute la nuit ?"}
+  - {topic: coucher, fact: "Mon nounours dort sur mon oreiller.", question: "Où dort ton nounours ?"}
+  - {topic: boulangerie, fact: "Le boulanger ouvre la boutique très tôt.", question: "Quand est-ce que le boulanger ouvre ?"}
+  - {topic: boulangerie, fact: "Le pain chaud sent très bon.", question: "Qu'est-ce qui sent très bon ?"}
+  - {topic: boulangerie, fact: "On fait la queue pour payer.", question: "Qu'est-ce qu'on fait pour payer ?"}
+  - {topic: plage, fact: "La mer est froide le matin.", question: "Quand est-ce que la mer est froide ?"}
+  - {topic: plage, fact: "On fait des châteaux de sable près de l'eau.", question: "Où vous faites des châteaux de sable ?"}
+  - {topic: plage, fact: "Les crabes marchent de côté sur le sable.", question: "Comment marchent les crabes ?"}
+  - {topic: dessin, fact: "On mélange le bleu et le jaune pour faire du vert.", question: "Comment on fait du vert ?"}
+  - {topic: dessin, fact: "Sami dessine le soleil dans le coin.", question: "Où Sami dessine le soleil ?"}
+  - {topic: dessin, fact: "Les crayons cassent si on appuie trop fort.", question: "Quand est-ce que les crayons cassent ?"}
+  - {topic: voyage, fact: "Le bus s'arrête au grand arbre.", question: "Où s'arrête le bus ?"}
+  - {topic: voyage, fact: "On tient la barre dans le bus.", question: "Qu'est-ce qu'on tient dans le bus ?"}
+  - {topic: voyage, fact: "On prend le bateau pour voir Mamie.", question: "Comment vous allez voir Mamie ?"}
+answers:
+  - "C'est quatre, parce que je les ai comptés."
+  - "Il y a six chaises dans la cuisine."
+  - "La réponse, c'est deux paniers."
+  - "Je crois qu'il faut dix minutes pour y aller à pied."
+  - "Il faut trois verres d'eau."
+  - "Ça coûte cinq pièces."
+  - "On était sept à la fête."
+  - "Le bus passe toutes les vingt minutes."
+  - "Mon chien a trois ans."
+  - "On a neuf poules maintenant."
+  - "C'était le rouge."
+  - "L'équipe a marqué deux buts."
+clashes:
+  - ["Le marché ouvre le samedi.", "Le marché ouvre le dimanche."]
+  - ["Tomas porte le maillot numéro cinq.", "Tomas porte le maillot numéro neuf."]
+  - ["Notre chien dort sous la table.", "Notre chien dort sur le lit."]
+  - ["On mange à six heures.", "On mange à huit heures."]
+  - ["Le bus s'arrête au grand arbre.", "Le bus s'arrête à la boutique."]
+  - ["Lina garde son parapluie près de la porte.", "Lina garde son parapluie dans son sac."]
+  - ["Le chat aime le soleil.", "Le chat n'aime pas le soleil."]
+  - ["On joue au foot le vendredi.", "On joue au foot le lundi."]
+  - ["Zoé a un chapeau jaune.", "Zoé a un chapeau rouge."]
+  - ["Le boulanger ouvre à six heures.", "Le boulanger ouvre à neuf heures."]
+  - ["Le riz cuit avec un couvercle.", "Le riz cuit sans couvercle."]
+  - ["Les crabes marchent de côté.", "Les crabes marchent tout droit."]
+  - ["Papi raconte des histoires le soir.", "Papi raconte des histoires le matin."]
+  - ["Ibra est le meilleur pour attraper.", "Maya est la meilleure pour attraper."]
+  - ["La mer est froide le matin.", "La mer est chaude le matin."]
+untaught:
+  - "Pourquoi les chats ronronnent ?"
+  - "La lune est à quelle distance ?"
+  - "Quel est le plus gros animal de la mer ?"
+  - "Pourquoi la glace fond ?"
+  - "Comment les oiseaux volent ?"
+  - "Qui a inventé le vélo ?"
+  - "Qu'est-ce qui fait le tonnerre ?"
+  - "Combien d'os il y a dans une main ?"
+  - "Pourquoi les feuilles tombent en automne ?"
+  - "Qu'est-ce que mangent les baleines ?"
+  - "Le soleil est chaud comment ?"
+  - "Pourquoi la mer est salée ?"
+  - "Comment les poissons respirent ?"
+  - "Quel est l'animal le plus rapide ?"
+  - "Pourquoi il y a le jour et la nuit ?"
+  - "Combien de dents a un requin ?"
+  - "C'est quoi un volcan ?"
+  - "Pourquoi les abeilles font du miel ?"
+  - "Une girafe est grande comment ?"
+  - "D'où vient la pluie ?"
+  - "Quelle est la capitale de l'Espagne ?"
+  - "Combien de jours il y a dans une année ?"
+  - "Pourquoi les oignons font pleurer ?"
+  - "Qu'est-ce que mangent les grenouilles ?"
+  - "Comment se fait un arc-en-ciel ?"
+  - "Pourquoi les chiens remuent la queue ?"
+  - "Qu'est-ce qu'il y a dans un œuf ?"
+  - "Les tortues vivent combien de temps ?"
+  - "Pourquoi l'herbe est verte ?"
+  - "Qu'est-ce qui fait avancer une voiture ?"
+  - "Comment les fourmis trouvent à manger ?"
+  - "Quelle est la plus haute montagne ?"
+  - "Pourquoi on éternue ?"
+  - "Combien de bras a une pieuvre ?"
+  - "La neige, c'est fait de quoi ?"
+  - "Pourquoi les étoiles brillent ?"
+  - "Comment marche un téléphone ?"
+  - "Qu'est-ce que mangent les pandas ?"
+  - "Pourquoi on a besoin de dormir ?"
+  - "La Terre a quel âge ?"
+vague:
+  - "Ça va là."
+  - "Celui-là est mieux."
+  - "Tu le mets sur le truc."
+  - "C'est comme l'autre."
+  - "Après, ça fait ça."
+  - "Non, dans l'autre sens."
+  - "C'est le grand."
+  - "Tu fais comme ça."
+  - "Pareil qu'avant."
+  - "C'est là-bas."
+forgotten:
+  - "Tu te souviens de ce que j'ai dit sur le marché ?"
+  - "Qu'est-ce que je t'ai appris sur le foot ?"
+  - "Tu peux me dire ce que j'ai dit sur la pluie ?"
+  - "Tu te rappelles le truc sur la cuisine ?"
+  - "Qu'est-ce que j'ai dit sur notre chien ?"
+  - "Tu te souviens du jeu que je t'ai appris ?"
+  - "Qu'est-ce que je t'ai dit sur le bus ?"
+  - "Tu te rappelles ce que j'ai dit sur le coucher ?"
+  - "Qu'est-ce que je t'ai appris sur la plage ?"
+  - "Tu te souviens du prénom de ma sœur ?"
+explanations:
+  - "Voilà pourquoi on rentre le linge quand il pleut !"
+  - "Tu vois, seul le gardien peut prendre le ballon avec les mains."
+  - "C'est comme ça qu'on sait que la mangue est mûre, elle est molle."
+  - "On lave le riz d'abord, puis on le cuit avec un couvercle."
+  - "Donc la cloche sonne et tout le monde sort jouer."
+  - "C'est pour ça que je mets des bottes, le sol est boueux."
+  - "Tu mélanges le bleu et le jaune et ça fait du vert, tu vois ?"
+  - "Donc le chien boit le matin et après il dort."

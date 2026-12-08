@@ -1,0 +1,143 @@
+import json
+import random
+
+from models.voice.finetune.assemble import (
+    PARAPHRASE_SOURCE,
+    balance,
+    clean_rewrite,
+    filter_candidates,
+    load_candidates,
+)
+from models.voice.finetune.filter import PairFilter
+from models.voice.finetune.prompt_format import SYSTEM, to_messages
+
+PF = PairFilter()
+
+
+def rec(move: str, reply: str, *, lang: str = "en", memory=(), child: str = "hi there") -> dict:
+    return {
+        "id": "x1",
+        "move": move,
+        "lang": lang,
+        "age": 10,
+        "gender": "f",
+        "memory": [{"text": t, "strength": "clear"} for t in memory],
+        "child": child,
+        "reply": reply,
+        "source": "template",
+        "template": "t",
+    }
+
+
+def test_grounded_recall_passes() -> None:
+    r = rec(
+        "recall_point",
+        "I remember, you told me that hens lay eggs in straw!",
+        memory=["Our hens lay eggs in the straw."],
+    )
+    assert PF.check(r).passed
+
+
+def test_outside_fact_is_ungrounded() -> None:
+    r = rec(
+        "recall_point",
+        "You taught me that hens lay eggs and chlorophyll is green!",
+        memory=["Our hens lay eggs in the straw."],
+    )
+    assert "ungrounded_word" in PF.check(r).failures
+
+
+def test_not_taught_may_only_reuse_child_words() -> None:
+    memory = ["Plants make food in their leaves."]
+    ok = rec(
+        "say_not_taught",
+        "Nobody has taught me about volcanoes yet. Will you teach me about them?",
+        memory=memory,
+        child="what is a volcano?",
+    )
+    leak = rec(
+        "say_not_taught",
+        "Nobody has taught me that, but leaves make food. Will you teach me about it?",
+        memory=memory,
+        child="what is a volcano?",
+    )
+    assert PF.check(ok).passed
+    assert "ungrounded_word" in PF.check(leak).failures
+
+
+def test_not_taught_statement_needs_marker() -> None:
+    r = rec("say_not_taught", "Volcanoes are very hot and very big mountains.", child="volcano?")
+    assert "not_taught_claim" in PF.check(r).failures
+
+
+def test_numbers_must_come_from_sources() -> None:
+    r = rec(
+        "recall_point",
+        "You taught me that Nia buys 6 mangoes on Saturday!",
+        memory=["Nia buys mangoes on Saturday."],
+    )
+    assert "ungrounded_number" in PF.check(r).failures
+
+
+def test_keyone_only_in_celebrate_and_celebrate_starts_with_it() -> None:
+    bad = rec("ask_how", "Keyoŋe, how did you work that out, can you show me?")
+    assert "keyone_outside_celebrate" in PF.check(bad).failures
+    late = rec("celebrate", "Thank you so much, now I really get it, Keyoŋe!")
+    assert "no_celebrate_word" in PF.check(late).failures
+    good = rec("celebrate", "Keyoŋe, now I really get it, thank you so much!")
+    assert PF.check(good).passed
+
+
+def test_sentence_length_and_questions() -> None:
+    short = rec("ask_example", "Show me. Can you give me an example, please?")
+    assert "sentence_length" in PF.check(short).failures
+    two = rec("ask_clarify", "Which one do you mean here? Can you show me that one?")
+    assert "too_many_questions" in PF.check(two).failures
+
+
+def test_forgetting_needs_marker() -> None:
+    r = rec("admit_forgetting", "Oh no, can you teach me that one again, please?")
+    assert "no_forgetting_marker" in PF.check(r).failures
+
+
+def test_french_gender_words_and_language() -> None:
+    r = rec(
+        "notice_clash",
+        "Hmm, tu m'as dit que le bus part tôt. Maintenant tu dis tard, je suis perdue !",
+        lang="fr",
+        memory=["Le bus part tôt.", "Le bus part tard."],
+        child="le bus part tard",
+    )
+    assert PF.check(r).passed
+    assert "language" in PF.check({**r, "lang": "en"}).failures
+
+
+def test_clean_rewrite() -> None:
+    assert clean_rewrite(' "Can you show me an example"  ') == "Can you show me an example."
+    assert clean_rewrite("Why is that?") == "Why is that?"
+
+
+def test_load_filter_balance(tmp_path) -> None:
+    good = rec("ask_how", "Ooh, how did you work that out, can you show me?")
+    tmpl = tmp_path / "t.jsonl"
+    tmpl.write_text(json.dumps(good) + "\n", encoding="utf-8")
+    jobs = tmp_path / "j.jsonl"
+    jobs.write_text(json.dumps({"id": "x1"}) + "\n", encoding="utf-8")
+    para = tmp_path / "p.jsonl"
+    rewrites = ["How did you work that answer out, will you show me?", "Show me 7 ways"]
+    para.write_text(json.dumps({"job": "x1", "rewrites": rewrites}) + "\n", encoding="utf-8")
+    cands = load_candidates(tmpl, jobs, para)
+    assert [c["source"] for c in cands] == ["template", PARAPHRASE_SOURCE, PARAPHRASE_SOURCE]
+    kept, reasons = filter_candidates(cands + [dict(good)], PF)
+    assert len(kept) == 2 and reasons["duplicate"] == 1
+    chosen, shortfall = balance(kept, random.Random(0))
+    assert {c["id"] for c in chosen} == {"x1", "x1p0"}
+    assert shortfall["en/ask_how"] > 0
+
+
+def test_messages_layout() -> None:
+    r = rec("recall_point", "You taught me that it rains!", memory=["It rains a lot."])
+    m = to_messages(r)
+    assert m[0] == {"role": "system", "content": SYSTEM}
+    assert m[1]["content"].startswith("move: recall_point\nen | age 10 | gi: f\nmemory:\n- [clear]")
+    assert m[2]["content"] == r["reply"]

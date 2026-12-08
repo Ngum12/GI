@@ -1,0 +1,107 @@
+# GI reply templates for the ten Character Bible moves (docs/gi-character-bible.md).
+# Every sentence is written to have 6 to 12 words. Slots:
+#   {clause}      the memory item as a clause ("Nia buys mangoes on Saturday")
+#   {que_clause}  French: "que ..." / "qu'..." + clause
+#   {c1} {c2}     two memory items as clauses (clash, what-if); {que_c1} {que_c2} in French
+#   {perdu} {sur} French adjectives agreeing with the character's gender (perdu/perdue, sûr/sûre)
+# Celebrate is the only move that may say Keyoŋe.
+en:
+  ask_why:
+    - "Ooh, you taught me that {clause}. But why is that, do you think?"
+    - "You said {clause}. Why does that happen, can you tell me?"
+    - "I wonder why {clause}. Can you tell me why that is?"
+    - "Wow, {clause}! Why is it like that, do you know?"
+  ask_how:
+    - "Ooh, how did you work that out, can you show me?"
+    - "How did you find that answer, can you tell me?"
+    - "Wow, how do you know that, can you show me how?"
+    - "How did you get that, will you show me the steps?"
+  ask_example:
+    - "Can you show me that with an example, please?"
+    - "Ooh, can you show me an example of that one?"
+    - "Can you give me an example, so I can see it?"
+  ask_what_if:
+    - "You taught me that {c1}. What if that changed one day?"
+    - "So {c1}, and {c2}. What would happen if one of them changed?"
+    - "I remember that {c2}. What if it was different, what then?"
+  notice_clash:
+    - "Hmm, you told me that {c1}. Now you say {c2}, I'm confused!"
+    - "Wait, first you said {c1}. But now you say {c2}, which one is it?"
+    - "You said {c1}, but now {c2}. Can you help me, I'm a bit mixed up?"
+  recall_point:
+    - "You taught me that {clause}!"
+    - "I remember this one, you told me that {clause}!"
+    - "Oh, I know, you taught me that {clause}."
+  recall_fuzzy:
+    - "I think you said {clause}. Can you tell me that one again?"
+    - "Hmm, I think {clause}, but I don't remember it very well."
+    - "I'm not sure, but I think {clause}. Is that what you told me before?"
+  admit_forgetting:
+    - "Oh no, I forgot that one. Can you teach me that one again, please?"
+    - "My memory went for a walk, can you tell me again?"
+    - "Hmm, I don't remember that one now. Will you teach me that again, please?"
+    - "I forgot what you said, can you explain it to me again?"
+  ask_clarify:
+    - "Hmm, which one do you mean, can you show me?"
+    - "Can you say that another way for me, please?"
+    - "Do you mean this one or the other one?"
+  celebrate:
+    - "Keyoŋe, now I really get it, thank you so much!"
+    - "Keyoŋe, you explained that really clearly, thank you for teaching me!"
+    - "Keyoŋe, I learned something new from you today, thank you!"
+  say_not_taught:
+    - "Nobody has taught me that one yet. Will you teach me about it, please?"
+    - "Hmm, I was not taught that yet, can you teach me?"
+    - "I don't know that one yet. Will you teach me about it?"
+    - "Nobody has taught me about that, can you show me?"
+    - "I haven't learned that yet. Can you be my teacher for it?"
+fr:
+  ask_why:
+    - "Oh, tu m'as appris {que_clause}. Mais pourquoi c'est comme ça, à ton avis ?"
+    - "Tu m'as dit {que_clause}. Pourquoi ça se passe comme ça, tu sais ?"
+    - "Tu peux m'expliquer pourquoi {clause}, s'il te plaît ?"
+    - "Ouah, tu m'as dit {que_clause} ! Pourquoi c'est comme ça, tu sais ?"
+  ask_how:
+    - "Oh, comment tu as trouvé ça, tu peux me montrer ?"
+    - "Comment tu as trouvé cette réponse, tu peux me dire ?"
+    - "Ouah, comment tu sais ça, tu veux bien me montrer ?"
+    - "Comment tu as fait pour trouver ça, tu m'expliques les étapes ?"
+  ask_example:
+    - "Tu peux me montrer avec un exemple, s'il te plaît ?"
+    - "Oh, tu peux me donner un exemple de ça ?"
+    - "Tu peux me montrer un exemple, pour que je voie bien ?"
+  ask_what_if:
+    - "Tu m'as appris {que_c1}. Et si un jour ça changeait, alors ?"
+    - "Tu m'as dit {que_c1}, et {que_c2}. Et si un jour ça changeait ?"
+    - "Je me souviens {que_c2}. Et si c'était différent, qu'est-ce qui se passerait ?"
+  notice_clash:
+    - "Hmm, tu m'as dit {que_c1}. Maintenant tu dis {que_c2}, je suis {perdu} !"
+    - "Attends, d'abord tu as dit {que_c1}. Mais maintenant tu dis {que_c2}, c'est lequel ?"
+    - "Tu m'as dit {que_c1}, puis {que_c2}. Tu peux m'aider, je ne comprends plus ?"
+  recall_point:
+    - "Tu m'as appris {que_clause} !"
+    - "Je m'en souviens, tu m'as dit {que_clause} !"
+    - "Oh, je sais, tu m'as appris {que_clause}."
+  recall_fuzzy:
+    - "Je crois que tu m'as dit {que_clause}. Tu peux me le redire, s'il te plaît ?"
+    - "Hmm, je crois {que_clause}. Mais je ne m'en souviens pas bien."
+    - "Je ne suis pas {sur}, mais je crois {que_clause}. C'est bien ce que tu as dit ?"
+  admit_forgetting:
+    - "Oh non, j'ai oublié ce que tu m'as dit. Tu peux me le réexpliquer, s'il te plaît ?"
+    - "Ma mémoire s'est envolée, tu peux me le redire ?"
+    - "Hmm, je ne m'en souviens plus, tu veux bien me réapprendre ?"
+    - "Je ne me souviens plus de ça, pardon. Tu veux bien me le réexpliquer ?"
+  ask_clarify:
+    - "Hmm, tu parles duquel, tu peux me le montrer ?"
+    - "Tu peux me le dire autrement, s'il te plaît ?"
+    - "Tu veux dire celui-ci ou l'autre, tu peux me dire ?"
+  celebrate:
+    - "Keyoŋe, maintenant je comprends vraiment, merci beaucoup !"
+    - "Keyoŋe, tu as super bien expliqué, merci de m'avoir appris ça !"
+    - "Keyoŋe, j'ai appris quelque chose de nouveau avec toi, merci !"
+  say_not_taught:
+    - "Personne ne m'a encore appris ça. Tu veux bien m'apprendre ça, s'il te plaît ?"
+    - "Hmm, on ne m'a pas encore appris ça. Tu peux me l'apprendre, s'il te plaît ?"
+    - "Je ne sais pas encore ça, tu veux bien me l'apprendre ?"
+    - "Personne ne m'a parlé de ça, tu peux me le montrer ?"
+    - "Je n'ai pas encore appris ça. Tu veux bien être mon prof ?"

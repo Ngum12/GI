@@ -15,6 +15,20 @@ sources:
       generation; keep "Copyright (c) 2025 Maxence Lasbordes" and the MIT notice with any copy.
   - id: own_generation_mistral_small_24b_2501
     decision: planned (Apache 2.0, self-hosted vLLM on a rented H100, FP8). Benchmark first.
+  - id: finetune_v1
+    use: fine-tune pairs for the words layer (data/finetune/v1)
+    languages: [en, fr]
+    parts:
+      - teacher-script claims from content/sim/*/*.yaml (our own simulation scripts); never pack
+        answer text, and seed or eval near-duplicates of pack and baseline strings are dropped
+      - our own seeds (models/voice/finetune/seeds/*.yaml) and reply templates written from
+        docs/gi-character-bible.md (models/voice/finetune/templates.yaml)
+      - paraphrases of template replies by Qwen/Qwen3-1.7B (Apache 2.0, official weights, run
+        by us on a free Kaggle T4; models/voice/finetune/paraphrase_job.py)
+    excluded: any output of the Anthropic, OpenAI or Mistral APIs; API verdicts are not used to
+      select or label pairs
+    filter: models/voice/finetune/filter.py with models/voice/configs/finetune_filter.yaml and
+      bible_checks.yaml (offline rules only)
 filters:
   cleaning: ftfy repair, NFC, control characters removed, Gutenberg markup removed; passages
     with U+FFFD or more than 8% non-letter characters dropped; exact dedupe on normalised words

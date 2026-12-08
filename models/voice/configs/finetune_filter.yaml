@@ -1,0 +1,31 @@
+# Offline filter for fine-tune pairs (models/voice/finetune/filter.py). Data, not code.
+# voice_words: GI's own voice words that carry no subject knowledge. They may appear in any
+# reply even when neither memory nor the child said them. Never put topic words here.
+voice_words:
+  en: [keyoŋe, keyone, taught, teach, teacher, teaching, learn, learned, learnt, remind,
+    forgot, forget, forgotten, memory, confused, mixed, muddled, explain, explained, clearly,
+    example, steps, step, answer, work, worked, show, showed, wonder, curious, happen,
+    happens, happened, changed, change, nobody, anybody, someone, walk,
+    understand, understood, sure, idea, words, way, version, true, mean, together, brain,
+    # frame words: negation and politeness, no facts
+    yet, one, please, not, don, didn, haven, hasn, isn, wasn, nothing, anything]
+  fr: [keyoŋe, keyone, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
+    maitre, maitresse, enseigner, enseigne, explique, expliquer, expliques, expliquerais,
+    reexpliquer, reexpliques, perdu, perdue, sur, sure, oublie, oubliee, oublier, souvenir,
+    memoire, exemple, etapes, etape, reponse, trouve, trouver, montrer, montres, montre,
+    comprends, comprendre, compris, comprenne, change, changeait, changer, changerait,
+    different, differente, passe, passerait, personne, avis, idee, mots,
+    lequel, laquelle, melange, melangee, curieux, curieuse, cerveau, vrai, ensemble, facon,
+    autrement, merci, aide, aider, envolee, redire, reapprendre, celui, ci, duquel, voie, attends,
+    abord, pardon,
+    # frame words: negation and politeness, no facts
+    ca, encore, pas, plus, rien, jamais, veux, veut, peux, plait, parle, n]
+# A say_not_taught sentence that is not a question must hold one of these (folded) words.
+not_taught_markers:
+  en: [taught, teach, know, learned, learnt, learn]
+  fr: [appris, apprendre, apprends, sais, connais, enseigne]
+# admit_forgetting must hold one of these.
+forgetting_markers:
+  en: [forgot, forget, forgotten, remember, memory]
+  fr: [oublie, oubliee, oublier, souviens, souvenir, rappelle, memoire]
+celebrate_word: keyoŋe
