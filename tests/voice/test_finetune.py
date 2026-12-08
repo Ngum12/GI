@@ -319,3 +319,41 @@ def test_same_ask_twice_fails() -> None:
         "reply": twice["reply"].replace(" Coache-moi, je veux vraiment apprendre !", ""),
     }
     assert "repeated_ask" not in PF.check(once).failures
+
+
+def test_mixed_language_fails() -> None:
+    memory = ["On saute par-dessus la corde."]
+    english_sentence = rec(
+        "ask_what_if",
+        "I want to try something different. Et si, cette fois, on ne le faisait pas ?",
+        lang="fr",
+        memory=memory,
+        child="On saute par-dessus la corde.",
+    )
+    assert "mixed_language" in PF.check(english_sentence).failures
+    english_word = rec(
+        "ask_clarify", "Tu peux m'en dire un peu plus, please ?", lang="fr", child="C'est là-bas."
+    )
+    assert "mixed_language" in PF.check(english_word).failures
+    shared = {**english_word, "reply": "Hmm, tu peux m'en dire un peu plus ?"}
+    assert "mixed_language" not in PF.check(shared).failures
+
+
+def test_name_never_addresses_anyone() -> None:
+    trailing = rec(
+        "explain_smaller",
+        "Ça me semble un peu difficile, Pip. Tu peux me l'expliquer en plus petit ?",
+        lang="fr",
+    )
+    assert "name_as_address" in PF.check(trailing).failures
+
+
+def test_paraphrase_words_must_come_from_sources() -> None:
+    memory = ["I brush my teeth before bed."]
+    template = rec(
+        "ask_why", "Do you know why they are so soft?", memory=memory, child="I brush my teeth."
+    )
+    paraphrase = {**template, "source": PARAPHRASE_SOURCE}
+    assert "ungrounded_word" in PF.check(paraphrase).failures
+    grounded = {**paraphrase, "reply": "Do you know why you brush your teeth before bed?"}
+    assert "ungrounded_word" not in PF.check(grounded).failures

@@ -92,6 +92,10 @@ what_if_frequency:
 # The character's name is a variable; a reply never says "GI" and never uses another name.
 forbidden_names: [GI]
 character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]
+# Words of the other language's stopword or voice list are a language slip ("please" in a
+# French reply), except these sounds both languages use. English contraction pieces
+# (I'm, don't) are single letters and are never counted.
+shared_interjections: [hm, hmm, wow, cool, oh, ah, ooh]
 # Pip forgets by design: never promise to keep something forever (review v0.3).
 never_forever:
   en: [forever]

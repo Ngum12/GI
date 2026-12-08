@@ -19,7 +19,7 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 
 - Verifier stage done (claude-haiku-5-5; 323 live calls, about $0.12; recorded in data/cassettes/voice_baseline/verify_haiku.json). Block rates are 50-79% of claim sentences, far above the 0.15 target, because the base models add their own knowledge. Full table and samples: data/baselines/voice-1b/report.md.
 
-## Fine-tune data, step 1 (templates v0.3; paraphrases running)
+## Fine-tune data v1 (assembled; awaiting the 50 + 50 review)
 - Base model: Qwen3-0.6B; backup Granite 4.0 1B.
 - 16 moves x EN/FR x ages 6-11. Memory comes only from our seeds and teacher-script claims, never from pack text.
 - Data rules, enforced by the offline filter (models/voice/finetune/filter.py, configs/finetune_filter.yaml):
@@ -29,7 +29,8 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
   - what-if changes the child's fact only by negation (facts already negated get no what-if);
   - "keep it for you" only in ask_how, ask_why, celebrate, compare, explain_smaller, at most 10% of replies (6% now);
   - the character's name is a prompt variable (default Pip; Nova, Tiko, Lumi, Bobo, Zia in 30% of pairs so the model reads it); never "GI", never used to address the child;
-  - numbers and content words must be grounded;
+  - numbers and content words must be grounded; paraphrases are checked strictly (everyday words count too), since unrelated words came from the model;
+  - one language per reply: no sentence or word of the other language (shared sounds like hm, wow, cool are fine);
   - French: "ça" at most once, gender agreement, "montrer" only in ask_clarify, no "je propose que".
 - Openers follow the move's feeling: surprise (wow, whoa, ooh) for new knowledge, examples, try_it_out; calm (hmm, oh, okay) for guard, clarify, not-taught, forgetting.
 - Back-off after two "I don't know"s: recall_point only, with no new question.
@@ -37,11 +38,15 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - Guard child lines come from the user's seeds/personal_guard.yaml; GI only deflects.
 - Human style lines: data/finetune/human/dionne_lines.md. Every line goes to train; rule checks are reported in stats.json.
 - Paraphrases: VPS, llama-server with our Qwen3-1.7B Q4_K_M (tmux para-server / para-run, logs in ~/voice/logs). 1,440 jobs, 3 rewrites each, same filter. Moves that carry the child's facts (notice_clash, recall_point, coach_quiz, try_it_out, stuck_halfway, compare) stay templates only: in the smoke test the small model swapped the sides of a clash. About 44% of new rewrites passed the filter in the last smoke test.
+- Paraphrase run done: 1,440 jobs, 4,304 rewrites. llama-server's default 8 GB prompt cache grew to 6.8 GB mid-run; restarted with --cache-ram 0 (2.5 GB). Always start it that way on the VPS.
+- Assembled set (data/finetune/v1): 3,000 pairs (1,500 EN, 1,500 FR), 2,851 train and 150 val (one human line always in train), 1,000 not-taught (33%), 1,024 paraphrases and 1,976 templates, 2,503 unique replies, keep share 5.9%, 36 back-offs, no shortfall. Review: data/finetune/v1/review.md.
+- Known slips the rules cannot catch, left for the human review: a what-if that changes the subject, and the odd French meaning slip ("plus de tout" for "plus du tout").
 
-## LoRA training plan (VPS CPU; not started)
+## LoRA training plan (VPS CPU; starts on review approval)
 - Kaggle smoke test queued for 30+ minutes; deleted. Training runs on the VPS CPU in tmux.
 - Benchmark (Qwen3-0.6B, fp32, LoRA r=16 on all linear layers, gradient checkpointing, ~100 tokens per pair): about 5 s per pair at batch 1-2 once warm; steady memory 3.1-3.2 GB, 4.8 GB peak at load. Batch 4 without checkpointing reached 7 GB and was killed.
 - Estimate for ~2,850 training pairs: about 4 h per epoch; 2 epochs about 8 h, 3 epochs about 12 h. The paraphrase run must finish first (both need the CPU and memory).
+- Smoke test (20 pairs, 10 steps, checkpoint at step 5, resume to 10): works; loss logged, samples written, resume continues the schedule. Peak RSS 4.81 GB (a short spike at model load), 3.05 GB while training. Test checkpoint deleted.
 - Granite 4.0 1B would need about twice the time and more than 5 GB in fp32.
 
 ## Engine rules for move choice (step 3, not training data)
@@ -51,6 +56,6 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - Fact type tags are not model input (runtime memory has none); the model learns the right why-question from the fact text.
 
 ## Next
-1. Paraphrases finish; assemble 3,000 pairs; 50 EN + 50 FR review; stop for the user.
-2. LoRA training on the VPS CPU (after the user's go on the time estimate), Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
+1. The user reviews data/finetune/v1/review.md (50 EN + 50 FR).
+2. On approval: LoRA training on the VPS CPU (2 epochs, about 8 h, samples at step 300), Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
 3. Latency: shorter persona, keep the persona prefix cached.

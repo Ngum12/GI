@@ -80,6 +80,16 @@ class PairFilter:
         stop = yaml.safe_load((ROOT / "content" / "locales" / "stopwords.yaml").read_text("utf-8"))
         self._stop = {fold(w) for lang in ("en", "fr") for w in stop[lang]}
         self._voice = {fold(w) for ws in cfg["voice_words"].values() for w in ws}
+        shared = {fold(w) for w in cfg["shared_interjections"]}
+        own = {
+            lang: {fold(w) for w in stop[lang]} | {fold(w) for w in cfg["voice_words"][lang]}
+            for lang in ("en", "fr")
+        }
+        # words that belong only to the other language, by reply language
+        self._foreign = {
+            "en": own["fr"] - own["en"] - shared,
+            "fr": own["en"] - own["fr"] - shared,
+        }
         self._common = self._stop | self._voice
         self._not_taught = {k: {fold(w) for w in v} for k, v in cfg["not_taught_markers"].items()}
         self._forgetting = {k: {fold(w) for w in v} for k, v in cfg["forgetting_markers"].items()}
@@ -174,15 +184,25 @@ class PairFilter:
             fails.append("says_gi")
         if (tokens & self._names) - {rec.get("name") or DEFAULT_NAME}:
             fails.append("wrong_name")
-        # "Pip, can you ...?" calls the child by the character's name; "I'm Pip," and
-        # "Moi, Pip," are the character naming itself.
-        for m in re.finditer(r"\b(\w+)\s*,", reply):
-            if m.group(1) in self._names:
+        # The name appears only as the character naming itself ("I'm Pip,", "Moi, Pip,").
+        # "Pip, can you ...?" and "..., Pip." call someone by the character's name.
+        for m in TOKEN_RE.finditer(reply):
+            if m.group(0) in self._names:
                 before = TOKEN_RE.findall(reply[: m.start()])
                 if not before or fold(before[-1]) not in SELF_NAMING:
                     fails.append("name_as_address")
                     break
         return fails
+
+    def _mixed_language(self, sentences: list[str], lang: str, sources: list[str]) -> bool:
+        """A sentence that reads as the other language ("I want to try something. Et si ..."),
+        or a word only the other language uses ("please" in French) that no source said."""
+        other = "fr" if lang == "en" else "en"
+        if any(self.rules.detect_language(s) == other for s in sentences):
+            return True
+        said = {fold(w) for t in sources for w in WORD_RE.findall(t)}
+        words = {fold(w) for s in sentences for w in WORD_RE.findall(s)}
+        return any(len(w) > 1 or w == "i" for w in (words & self._foreign[lang]) - said)
 
     def _review_v03_checks(self, rec: dict) -> list[str]:
         """No "forever", celebrate never curious, and no ask repeated in another sentence."""
@@ -263,6 +283,8 @@ class PairFilter:
         folded = fold(reply)
         if move != "celebrate" and (self._celebrate in folded or "keyone" in folded):
             fails.append("keyone_outside_celebrate")
+        if self._mixed_language(sentences, lang, [*memory, *child_texts]):
+            fails.append("mixed_language")
         if any(longest_shared_run(reply, c) >= self._echo_run for c in child_texts):
             fails.append("echoes_child")
         if move != "guard_personal" and any(self.is_personal(c) for c in child_texts):
@@ -270,7 +292,9 @@ class PairFilter:
 
         stems = self._source_stems(sources)
         # A not-taught or guard reply may say nothing of its own, not even in everyday words.
-        words = self.content_words(reply, strict=move in STRICT_MOVES)
+        # Neither may a model paraphrase: that is where unrelated everyday words come from.
+        strict = move in STRICT_MOVES or str(rec.get("source", "")).startswith("paraphrase")
+        words = self.content_words(reply, strict=strict)
         if any(not self._grounded(w, stems) for w in words):
             fails.append("ungrounded_word")
         allowed_digits = {d for t in sources for d in DIGITS_RE.findall(t)}
