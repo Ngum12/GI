@@ -49,7 +49,7 @@ facts:
   - {topic: velo, type: event, subj: ta sonnette, pro: elle, vp: "fait dring", fact: "La sonnette de mon vélo fait dring.", question: "Qu'est-ce que fait la sonnette du vélo ?"}
   - {topic: velo, type: action, subj: "on", pro: "on", vp: "gonfle les pneus", fact: "On gonfle les pneus quand ils sont mous.", question: "Quand est-ce qu'on gonfle les pneus ?"}
   - {topic: habits, type: action, subj: "on", pro: "on", vp: "met des bottes", fact: "On met des bottes quand le sol est boueux.", question: "Quand est-ce que vous mettez des bottes ?"}
-  - {topic: habits, type: action, subj: Zoé, pro: elle, vp: "a un chapeau jaune", fact: "Zoé a un chapeau jaune pour la plage.", question: "Qu'est-ce que Zoé porte à la plage ?"}
+  - {topic: habits, type: description, subj: Zoé, pro: elle, vp: "a un chapeau jaune", fact: "Zoé a un chapeau jaune pour la plage.", question: "Qu'est-ce que Zoé porte à la plage ?"}
   - {topic: habits, type: action, subj: "on", pro: "on", vp: "commence par le bas", fact: "On boutonne son manteau en commençant par le bas.", question: "Comment on boutonne un manteau ?"}
   - {topic: musique, type: event, subj: le tambour, pro: il, vp: "fait du bruit", fact: "Le tambour fait du bruit quand on tape fort.", question: "Quand est-ce que le tambour fait du bruit ?"}
   - {topic: musique, type: action, subj: "on", pro: "on", vp: "chante avant le déjeuner", fact: "On chante une chanson avant le déjeuner.", question: "Quand est-ce que vous chantez ?"}
@@ -70,20 +70,20 @@ facts:
   - {topic: voyage, type: action, subj: "on", pro: "on", vp: "tient la barre", fact: "On tient la barre dans le bus.", question: "Qu'est-ce qu'on tient dans le bus ?"}
   - {topic: voyage, type: action, subj: "on", pro: "on", vp: "prend le bateau", fact: "On prend le bateau pour voir Mamie.", question: "Comment vous allez voir Mamie ?"}
 answers:
+  - {text: "C'est 3 !", short: "3"}
+  - {text: "La moitié de 6, c'est 3.", short: "3"}
   - {text: "C'est quatre, parce que je les ai comptés.", short: quatre}
-  - {text: "Il y a six chaises dans la cuisine.", short: six chaises}
-  - {text: "La réponse, c'est deux paniers.", short: deux paniers}
-  - {text: "Je crois qu'il faut dix minutes pour y aller à pied.", short: dix minutes}
-  - {text: "Il faut trois verres d'eau.", short: trois verres}
-  - {text: "Ça coûte cinq pièces.", short: cinq pièces}
-  - {text: "On était sept à la fête.", short: sept}
-  - {text: "Le bus passe toutes les vingt minutes.", short: vingt minutes}
-  - {text: "Il faut deux heures en bateau.", short: deux heures}
-  - {text: "On a neuf poules maintenant.", short: neuf poules}
-  - {text: "C'était le rouge.", short: le rouge}
-  - {text: "L'équipe a marqué deux buts.", short: deux buts}
-  - {text: "3 !", short: "3"}
   - {text: "C'est 12, j'ai tout additionné.", short: "12"}
+  - {text: "J'ai compté les chaises, il y en a six.", short: six}
+  - {text: "Il faut deux paniers, j'ai calculé.", short: deux paniers}
+  - {text: "On était sept, j'ai compté.", short: sept}
+  - {text: "J'ai calculé, ça fait dix minutes.", short: dix minutes}
+  - {text: "Trois verres, un pour chaque personne.", short: trois verres}
+  - {text: "Cinq pièces, je les ai additionnées.", short: cinq pièces}
+  - {text: "Neuf poules, je les ai comptées dans la cour.", short: neuf poules}
+  - {text: "Deux heures, j'ai additionné les temps.", short: deux heures}
+  - {text: "La réponse, c'est 8, j'ai enlevé 2.", short: "8"}
+  - {text: "10, parce que 5 et 5 font 10.", short: "10"}
 clashes:
   - {facts: ["Le marché ouvre le samedi.", "Le marché ouvre le dimanche."], diff: [le samedi, le dimanche]}
   - {facts: ["Tomas porte le maillot numéro cinq.", "Tomas porte le maillot numéro neuf."], diff: [cinq, neuf]}

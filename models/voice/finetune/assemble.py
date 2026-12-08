@@ -74,6 +74,13 @@ def ending_key(rec: dict) -> str:
     return " ".join(fold(w) for w in WORD_RE.findall(rec["reply"])[-3:])
 
 
+def _input_key(rec: dict) -> tuple:
+    """Language, move, child line and ask kind ("ask.action" in "en.ask_why:ask.action.2")."""
+    parts = rec["template"].split(":", 1)[-1].split("+")
+    ask = next((".".join(p.split(".")[:2]) for p in parts if p.startswith("ask.")), "")
+    return rec["lang"], rec["move"], rec["child"], ask
+
+
 def load_candidates(
     templates: Path,
     jobs: Path | None,
@@ -87,12 +94,17 @@ def load_candidates(
     if para_base:
         base = [json.loads(x) for x in para_base.read_text(encoding="utf-8").splitlines()]
     by_id = {r["id"]: r for r in base}
+    # A paraphrase is used only if the current seeds still make its input and ask kind: a
+    # child line removed from the seeds or a fact retyped since the jobs ran drops it.
+    current = {_input_key(r) for r in rows}
     out = list(rows)
     if jobs and paraphrases and paraphrases.exists():
         job_ids = {json.loads(x)["id"] for x in jobs.read_text(encoding="utf-8").splitlines()}
         for line in paraphrases.read_text(encoding="utf-8").splitlines():
             p = json.loads(line)
             if p["job"] not in job_ids or p["job"] not in by_id:
+                continue
+            if _input_key(by_id[p["job"]]) not in current:
                 continue
             for k, rw in enumerate(p["rewrites"]):
                 reply = clean_rewrite(rw)

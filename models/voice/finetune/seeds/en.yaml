@@ -49,7 +49,7 @@ facts:
   - {topic: bikes, type: event, subj: your bike bell, pro: it, do: "go ding", fact: "The bell on my bike goes ding.", question: "What does the bike bell do?"}
   - {topic: bikes, type: action, subj: you, pro: you, do: "pump them", fact: "You pump the tyres when they are soft.", question: "When do you pump the tyres?"}
   - {topic: clothes, type: action, subj: you, pro: you, do: "wear boots then", fact: "We wear boots when the ground is muddy.", question: "When do you wear boots?"}
-  - {topic: clothes, type: action, subj: Zoe, pro: she, do: "have a yellow hat", fact: "Zoe has a yellow hat for the beach.", question: "What does Zoe wear at the beach?"}
+  - {topic: clothes, type: description, subj: Zoe, pro: she, do: "have a yellow hat", fact: "Zoe has a yellow hat for the beach.", question: "What does Zoe wear at the beach?"}
   - {topic: clothes, type: action, subj: you, pro: you, do: "button it from the bottom", fact: "You button your coat from the bottom.", question: "How do you button a coat?"}
   - {topic: music, type: description, subj: the drum, pro: it, adj: loud, fact: "The drum is loud when you hit it hard.", question: "When is the drum loud?"}
   - {topic: music, type: action, subj: you, pro: you, do: "sing before lunch", fact: "We sing a song before lunch.", question: "When do you sing a song?"}
@@ -71,20 +71,20 @@ facts:
   - {topic: travel, type: action, subj: you, pro: you, do: "take the boat", fact: "We take the boat to see Grandma.", question: "How do you go to see Grandma?"}
 # A child's answer or number, for "ask how"; short: how GI echoes it in one or two words.
 answers:
+  - {text: "It's 3!", short: "3"}
+  - {text: "Half of 6 is 3.", short: "3"}
   - {text: "It is four, because I counted them.", short: four}
-  - {text: "There are six chairs in the kitchen.", short: six chairs}
-  - {text: "The answer is two baskets.", short: two baskets}
-  - {text: "I think it takes ten minutes to walk there.", short: ten minutes}
-  - {text: "We need three cups of water.", short: three cups}
-  - {text: "It costs five coins.", short: five coins}
-  - {text: "Seven of us came to the party.", short: seven}
-  - {text: "The bus comes every twenty minutes.", short: twenty minutes}
-  - {text: "It takes two hours by boat.", short: two hours}
-  - {text: "We have nine hens now.", short: nine hens}
-  - {text: "It was the red one.", short: the red one}
-  - {text: "The team scored two goals.", short: two goals}
-  - {text: "3!", short: "3"}
   - {text: "It's 12, I added them up.", short: "12"}
+  - {text: "I counted the chairs and there are six.", short: six chairs}
+  - {text: "We need two baskets, I worked it out.", short: two baskets}
+  - {text: "Seven of us came, I counted everyone.", short: seven}
+  - {text: "I worked it out, it takes ten minutes.", short: ten minutes}
+  - {text: "Three cups, because each glass needs one.", short: three cups}
+  - {text: "Five coins, I added them all.", short: five coins}
+  - {text: "Nine hens, I counted them in the yard.", short: nine hens}
+  - {text: "Two hours, I added up the times.", short: two hours}
+  - {text: "The answer is 8, I took away 2.", short: "8"}
+  - {text: "10, because 5 and 5 make 10.", short: "10"}
 # Pairs of taught items that disagree, for "notice a clash"; diff: the two parts that differ.
 clashes:
   - {facts: ["The market opens on Saturday.", "The market opens on Sunday."], diff: [Saturday, Sunday]}

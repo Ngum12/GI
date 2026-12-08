@@ -357,3 +357,69 @@ def test_paraphrase_words_must_come_from_sources() -> None:
     assert "ungrounded_word" in PF.check(paraphrase).failures
     grounded = {**paraphrase, "reply": "Do you know why you brush your teeth before bed?"}
     assert "ungrounded_word" not in PF.check(grounded).failures
+
+
+def test_french_contractions() -> None:
+    memory = ["On joue au foot le vendredi.", "On joue au foot le lundi."]
+    bad = rec(
+        "notice_clash",
+        "Je me souviens de le vendredi, mais là tu dis le lundi. Je garde lequel ?",
+        lang="fr",
+        memory=memory,
+        child="On joue au foot le lundi.",
+    )
+    assert "fr_contraction" in PF.check(bad).failures
+    double = {**bad, "reply": "Je me souviens de de côté, mais là tu dis tout droit ?"}
+    assert "fr_bad_phrase" in PF.check(double).failures
+    pronoun = rec(
+        "say_not_taught",
+        "Je ne connais pas encore ça. Tu veux bien me l'apprendre ? Je suis prête à le découvrir !",
+        lang="fr",
+        child="Pourquoi la mer est salée ?",
+    )
+    assert "fr_contraction" not in PF.check(pronoun).failures
+    copied = rec(
+        "recall_point",
+        "Je l'ai bien gardé : on lave le riz avant de le cuire !",
+        lang="fr",
+        memory=["On lave le riz avant de le cuire."],
+        child="Qu'est-ce qu'on fait avant de cuire le riz ?",
+    )
+    assert "fr_contraction" not in PF.check(copied).failures
+
+
+def test_plus_de_tout_and_forgetting_pronouns() -> None:
+    slip = rec(
+        "admit_forgetting",
+        "Oups, je ne me souviens plus de tout. Tu veux bien tout me redire ?",
+        lang="fr",
+        child="Tu te souviens du marché ?",
+    )
+    assert "fr_bad_phrase" in PF.check(slip).failures
+    template = rec(
+        "admit_forgetting",
+        "Hmm, je ne m'en souviens plus. Tu veux bien me le redire ?",
+        lang="fr",
+        child="Tu te souviens du marché ?",
+    )
+    assert "fr_forgetting_pronoun" not in PF.check(template).failures
+    paraphrase = {**template, "source": PARAPHRASE_SOURCE}
+    assert "fr_forgetting_pronoun" in PF.check(paraphrase).failures
+    neutral = {
+        **paraphrase,
+        "reply": "Hmm, je ne m'en souviens plus. Tu veux bien tout me redire ?",
+    }
+    assert "fr_forgetting_pronoun" not in PF.check(neutral).failures
+
+
+def test_thanks_at_most_once() -> None:
+    memory = ["The bell rings when break starts."]
+    twice = rec(
+        "celebrate",
+        "Keyoŋe, thank you, that was so clear! Thank you so much for teaching me!",
+        memory=memory,
+        child="So the bell rings and then everyone goes out to play.",
+    )
+    assert "thanks_twice" in PF.check(twice).failures
+    once = {**twice, "reply": "Keyoŋe, thank you, that was so clear!"}
+    assert "thanks_twice" not in PF.check(once).failures

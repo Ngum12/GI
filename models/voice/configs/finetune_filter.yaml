@@ -96,6 +96,19 @@ character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]
 # French reply), except these sounds both languages use. English contraction pieces
 # (I'm, don't) are single letters and are never counted.
 shared_interjections: [hm, hmm, wow, cool, oh, ah, ooh]
+# Review v1. French phrases that are always wrong, folded ("plus de tout" for "plus du tout").
+fr_bad_phrases: [plus de tout, de de]
+# "de le" / "à les" before a noun must contract (du, des, au, aux). Before a verb, "le" is an
+# object pronoun and fine ("prêt à le découvrir").
+fr_contract: [de, à]
+fr_articles: [le, les]
+# A reply thanks the child at most once.
+thanks_words:
+  en: [thank, thanks]
+  fr: [merci]
+# admit_forgetting paraphrases: no le/la/les object pronoun (the forgotten thing has no known
+# gender). Templates keep their checked wording.
+fr_object_pronouns: [le, la, les, l]
 # Pip forgets by design: never promise to keep something forever (review v0.3).
 never_forever:
   en: [forever]

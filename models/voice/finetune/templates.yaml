@@ -346,6 +346,9 @@ fr:
           - "Quelles étapes tu as suivies, toi ?"
           - "Tu as fait comment pour trouver {short} ?"
           - "Tu me racontes comment tu as trouvé ?"
+          - "Tu as fait comment, dis-moi ?"
+          - "Tu m'expliques ta façon de faire ?"
+          - "Comment tu as su ça, toi ?"
       tail: {p: 0.6, lines: ["@keep", "Je veux apprendre ta façon de faire.", "Ta façon de penser m'intéresse beaucoup !"]}
       playful: {ask: ["Comment tu as résolu cette énigme ?", "C'était quoi ton astuce magique ?"]}
     ask_example:
@@ -384,7 +387,7 @@ fr:
       tail: {p: 0.4, lines: ["C'est amusant de se poser la question !", "J'aime bien imaginer des choses avec toi."]}
       playful: {tail: ["Mon cerveau s'amuse avec ce genre de casse-tête !"]}
     notice_clash:
-      lead: {p: 1.0, lines: ["Hmm, d'abord tu as dit {a}, et maintenant {b}.", "Avant tu m'as dit {a}, maintenant {b}.", "Attends, j'avais {a}, et maintenant {b}.", "Oh, avant c'était {a}, maintenant {b}.", "Je me souviens de {a}, mais là tu dis {b}.", "Tiens, tu as dit {a}, puis {b}."]}
+      lead: {p: 1.0, lines: ["Hmm, d'abord tu as dit {a}, et maintenant {b}.", "Avant tu m'as dit {a}, maintenant {b}.", "Attends, j'avais {a}, et maintenant {b}.", "Oh, avant c'était {a}, maintenant {b}.", "Tu m'as dit {a}, mais là tu dis {b}.", "Tiens, tu as dit {a}, puis {b}."]}
       ask:
         any:
           - "Alors, c'était {a} ou {b} ?"
@@ -428,6 +431,9 @@ fr:
           - "Tu me le réexpliques encore une fois ?"
           - "Tu peux me le répéter, s'il te plaît ?"
           - "Tu veux bien me rappeler comment on fait ?"
+          - "Tu veux bien tout me redire ?"
+          - "Tu peux m'apprendre encore une fois ?"
+          - "Tu me racontes encore une fois, s'il te plaît ?"
       tail: {p: 0.3, lines: ["Ma mémoire s'endort parfois, pardon !", "Cette fois, je vais bien m'accrocher."]}
     ask_clarify:
       opener: calm

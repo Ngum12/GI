@@ -37,6 +37,8 @@ EXCLAMATION_MAX_TOKENS = 5
 MAX_EXCLAMATIONS = 1
 ASK_STEM = 5  # letters compared when looking for the same asking verb twice
 SELF_NAMING = ("m", "moi", "am", "suis")  # "I'm Pip,", "Moi, Pip,", "je suis Pip,"
+INFINITIVE_RE = re.compile(r"(er|ir|re)$")  # folded French infinitive endings
+OBJECT_LEADS = ("me", "m", "te", "t", "nous", "vous")  # "me le", "te la" before a verb
 
 
 @dataclass(frozen=True)
@@ -115,6 +117,11 @@ class PairFilter:
         }
         self._ask_verbs = {fold(w)[:ASK_STEM] for w in cfg["ask_verbs"]}
         self._celebrate_not = {k: {fold(w) for w in v} for k, v in cfg["celebrate_not"].items()}
+        self._fr_bad = [" ".join(_folded_tokens(p)) for p in cfg["fr_bad_phrases"]]
+        self._fr_contract = {w.lower() for w in cfg["fr_contract"]}
+        self._fr_articles = {w.lower() for w in cfg["fr_articles"]}
+        self._thanks = {k: {fold(w) for w in v} for k, v in cfg["thanks_words"].items()}
+        self._fr_obj = {fold(w) for w in cfg["fr_object_pronouns"]}
 
     # ------------------------------------------------------------------ helpers
 
@@ -237,8 +244,44 @@ class PairFilter:
                 return True
         return False
 
-    def _french_checks(self, rec: dict) -> list[str]:
+    def _bad_contraction(self, reply: str, sources: list[str]) -> bool:
+        """ "de le vendredi", "à les enfants": a preposition and article that must contract.
+        "de le" before a verb is an object pronoun ("prêt à le découvrir") and stays, and so
+        does a phrase copied whole from memory ("avant de le cuire")."""
+        said = " ".join(" ".join(WORD_RE.findall(s.lower())) for s in sources)
+        words = WORD_RE.findall(reply.lower())
+        for i in range(len(words) - 2):
+            prep, art, nxt = words[i : i + 3]
+            if prep not in self._fr_contract or art not in self._fr_articles:
+                continue
+            if f"{prep} {art} {nxt}" in said:
+                continue
+            if f"{art} {nxt}" in said or not INFINITIVE_RE.search(fold(nxt)):
+                return True
+        return False
+
+    def _forgetting_pronoun(self, reply: str) -> bool:
+        """ "Tu peux me le redire ?": le/la/les standing for the forgotten thing."""
+        words = [fold(w) for w in WORD_RE.findall(reply)]
+        for i, w in enumerate(words):
+            if w not in self._fr_obj:
+                continue
+            before = words[i - 1] if i else ""
+            after = words[i + 1] if i + 1 < len(words) else ""
+            if before in OBJECT_LEADS or INFINITIVE_RE.search(after):
+                return True
+        return False
+
+    def _french_checks(self, rec: dict, sources: list[str]) -> list[str]:
         fails = []
+        folded = " " + " ".join(_folded_tokens(rec["reply"])) + " "
+        if any(f" {p} " in folded for p in self._fr_bad):
+            fails.append("fr_bad_phrase")
+        if self._bad_contraction(rec["reply"], sources):
+            fails.append("fr_contraction")
+        is_para = str(rec.get("source", "")).startswith("paraphrase")
+        if is_para and rec["move"] == "admit_forgetting" and self._forgetting_pronoun(rec["reply"]):
+            fails.append("fr_forgetting_pronoun")
         tokens = _folded_tokens(rec["reply"])
         if any(tokens.count(w) > 1 for w in self._fr_once):
             fails.append("fr_repeat_ca")
@@ -318,6 +361,8 @@ class PairFilter:
             fails.append("no_memory_content")
         fails += self._review_v02_checks(rec)
         fails += self._review_v03_checks(rec)
+        if sum(fold(w) in self._thanks[lang] for w in WORD_RE.findall(reply)) > 1:
+            fails.append("thanks_twice")
         if lang == "fr":
-            fails += self._french_checks(rec)
+            fails += self._french_checks(rec, [*memory, *child_texts])
         return Verdict(tuple(dict.fromkeys(fails)))
