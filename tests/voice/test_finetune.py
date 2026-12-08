@@ -205,3 +205,16 @@ def test_recorded_new_moves_reject_invented_words_and_numbers() -> None:
         assert "ungrounded_number" in PF.check({**r, "reply": f"{number} {r['reply']}"}).failures, (
             r["id"]
         )
+
+
+def test_one_short_exclamation_is_outside_length_and_sentence_rules() -> None:
+    young = {"age": 6}
+    one = rec("ask_how", "Whoa! How did you work that out, I wonder?", child="2 plus 1 is 3")
+    assert PF.check({**one, **young}).passed
+    number = rec("ask_how", "3! How did you work that out, I wonder?", child="2 plus 1 is 3")
+    assert PF.check(number).passed
+    two = rec("ask_how", "Whoa! Wow! How did you work that out, I wonder?")
+    assert "too_many_exclamations" in PF.check(two).failures
+    # the exemption covers only the exclamation: a 5-word question still breaks 6-12
+    short_q = rec("ask_how", "Oh wow, here we go! How did you get it?")
+    assert "sentence_length" in PF.check(short_q).failures

@@ -329,19 +329,22 @@ fr:
       lead: {p: 0.3, lines: ["Je vais imaginer quelque chose de drôle.", "Laisse-moi réfléchir un tout petit peu."]}
       ask:
         action:
+          # French what-if uses negation only: time words like "tous les jours" read oddly
+          # next to the child's own time words ("très tôt", "le matin").
           - "Et si {pro} ne {faisait_p} jamais ça ?"
-          - "Et si {pro} {faisait_p} ça tous les jours ?"
           - "Et si un jour {pro} ne le {faisait_p} pas ?"
-          - "Et si {pro} le {faisait_p} toujours ?"
+          - "Et si {pro} ne le {faisait_p} plus du tout ?"
+          - "Et si, cette fois, {pro} ne le {faisait_p} pas ?"
         event:
           - "Et si ça n'arrivait jamais ?"
-          - "Et si ça arrivait tous les jours ?"
           - "Et si un jour ça n'arrivait pas ?"
-          - "Et si ça arrivait tout le temps ?"
+          - "Et si ça n'arrivait plus du tout ?"
+          - "Et si, cette fois, ça n'arrivait pas ?"
         description:
           - "Et si {pro} n'{etait_p} jamais {adj} ?"
-          - "Et si {pro} {etait_p} toujours {adj} ?"
           - "Et si un jour {pro} n'{etait_p} pas {adj} ?"
+          - "Et si {pro} n'{etait_p} plus du tout {adj} ?"
+          - "Et si, cette fois, {pro} n'{etait_p} pas {adj} ?"
       tail: {p: 0.4, lines: ["@keep", "C'est amusant de se poser la question !"]}
       playful: {tail: ["Mon cerveau s'amuse avec ce genre de casse-tête !"]}
     notice_clash:

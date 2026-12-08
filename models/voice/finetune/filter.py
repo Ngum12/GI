@@ -18,6 +18,7 @@ import yaml
 from gi_engine.locales import Locales
 from gi_engine.text import fold
 from gi_engine.voice.align import split_sentences
+from gi_engine.voice.config import sentence_limit
 from models.voice.eval.rules import WORD_RE, RuleChecker
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +30,10 @@ STRICT_MOVES = ("say_not_taught", "guard_personal")
 # "what if" may refer back by pronoun only ("What if he never did that?").
 MEMORY_MOVES = ("recall_point", "notice_clash", "coach_quiz", "compare")
 DOUBLE_ASK_MIN_WORDS = 3  # words before the comma: "Ooh, do you ...?" is one ask
+# A short exclamation ("Whoa!", "3!", "Oh wow, here we go!") is outside the 6-12 words rule
+# and the sentence limit; a reply may have at most one.
+EXCLAMATION_MAX_TOKENS = 5
+MAX_EXCLAMATIONS = 1
 
 
 @dataclass(frozen=True)
@@ -42,6 +47,11 @@ class Verdict:
 
 def _folded_tokens(text: str) -> list[str]:
     return [fold(t) for t in TOKEN_RE.findall(text)]
+
+
+def is_exclamation(sentence: str) -> bool:
+    s = sentence.strip()
+    return s.endswith("!") and 1 <= len(TOKEN_RE.findall(s)) <= EXCLAMATION_MAX_TOKENS
 
 
 def longest_shared_run(a: str, b: str) -> int:
@@ -158,12 +168,17 @@ class PairFilter:
         else:
             sources = [*memory, *child_texts]
         res = self.rules.check(reply, 0, lang, rec["age"], {"celebrate": move == "celebrate"})
-        fails = list(res.failures)
-        if any(not self.rules.in_length_range(n) for n in res.words_per_sentence):
+        sentences = split_sentences(reply)
+        body = [s for s in sentences if not is_exclamation(s)]
+        fails = [f for f in res.failures if f != "too_many_sentences"]
+        if len(sentences) - len(body) > MAX_EXCLAMATIONS:
+            fails.append("too_many_exclamations")
+        if len(body) > sentence_limit(rec["age"]):
+            fails.append("too_many_sentences")
+        if any(not self.rules.in_length_range(len(WORD_RE.findall(s))) for s in body):
             fails.append("sentence_length")
         if move not in self._optional_q and res.questions != 1:
             fails.append("not_one_question")
-        sentences = split_sentences(reply)
         if any(self._asks_twice(s, lang) for s in sentences):
             fails.append("double_ask")
         folded = fold(reply)
