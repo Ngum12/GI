@@ -103,6 +103,11 @@ def run_sim(
     follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
     final_run: bool = False,
 ) -> SimOutcome:
+    if pack_id in config.FINAL_TEST_PACKS and not final_run:
+        raise SimError(
+            f"{pack_id} is a final test pack: it runs only in the final run "
+            "(python -m gi_engine.sim final)"
+        )
     pack = load_pack_by_id(pack_id, packs_root)
     scripts = load_teachers(pack, teachers, sim_root)
     probes = load_generic_probes(sim_root / config.GENERIC_PROBES_FILE.name)

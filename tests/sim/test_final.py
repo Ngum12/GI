@@ -73,3 +73,12 @@ def test_cli_final_estimate_needs_no_api_key(
     out = capsys.readouterr().out
     assert all(p in out for p in config.FINAL_PACKS)
     assert config.FINAL_SEEDS == (7, 11, 13)
+
+
+def test_final_test_pack_runs_only_in_the_final_run(tmp_path: Path) -> None:
+    from gi_engine.sim.simulate import SimError, run_sim
+
+    final = next(iter(config.FINAL_TEST_PACKS))
+    assert final in config.FINAL_PACKS
+    with pytest.raises(SimError, match="final test pack"):
+        run_sim(pack_id=final, teachers="all", seed=7, out=tmp_path, llm_mode="replay")

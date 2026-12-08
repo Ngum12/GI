@@ -16,8 +16,8 @@ QUESTION_SETS_FILE = SIM_DIR / "question_sets.yaml"
 OLD_QUESTION_SET = "phase1"
 # Misconception probes tagged transfer (left out of faithfulness v2).
 FAITHFULNESS_ITEMS_FILE = SIM_DIR / "faithfulness_items.yaml"
-# Final test packs: never used for tuning. The retrieval tools refuse their cases; they are
-# only scored by full sim runs once settings are fixed.
+# Final test packs: never used for tuning. The retrieval tools refuse their cases, and a
+# single sim run refuses them: they run only in the final run (all FINAL_SEEDS).
 FINAL_TEST_PACKS = frozenset({"english.reading.story"})
 # Retrieval sweep (gi_engine.sim.retrieval_sweep): dense similarity floors tried.
 # Phase 1.3 reranker rule (fixed before the run): on plants, the reranker (with link
