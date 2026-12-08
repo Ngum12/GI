@@ -20,6 +20,11 @@ FAITHFULNESS_ITEMS_FILE = SIM_DIR / "faithfulness_items.yaml"
 # only scored by full sim runs once settings are fixed.
 FINAL_TEST_PACKS = frozenset({"english.reading.story"})
 # Retrieval sweep (gi_engine.sim.retrieval_sweep): dense similarity floors tried.
+# Phase 1.3 reranker rule (fixed before the run): on plants, the reranker (with link
+# following, the current recall) is adopted only if its Hit@8 is higher than the current
+# recall's and its generic-probe retrievals stay at or below this many (the Phase 1.2
+# baseline's 25/100).
+RERANK_GENERIC_LIMIT = 25
 SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"
 CASSETTE_DIR = PROJECT_ROOT / "data" / "cassettes"

@@ -77,4 +77,6 @@ RERANK_DENSE_MIN_SIMILARITY = 0.40
 # Chosen 2026-12-08 on plants labels (rule: best Hit@8 with generic-probe hits no higher than
 # BM25): 0.05 gave Hit@8 0.729 and 0/20 generic; every higher threshold lost hits.
 RERANK_MIN_SCORE = 0.05
+# Phase 1.3 check (data/retrieval_cases/phase1.3/reranker_check.md): with link following on,
+# floor 0.40 + reranker fell from Hit@8 0.950 to 0.674 on plants, so it is not adopted.
 RECALL_RERANK = False

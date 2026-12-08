@@ -248,6 +248,61 @@ def choose_option(scores: dict[Option, SweepScores]) -> Option:
     return min(allowed, key=lambda o: (-scores[o].hits, OPTIONS.index(o)))
 
 
+CURRENT_RECALL = Option("current (links on)", True, False)
+RERANK_CANDIDATE = Option("floor 0.40 + reranker (links on)", True, True)
+
+
+def reranker_passes(current: SweepScores, candidate: SweepScores) -> bool:
+    """Adopt the reranker only if its Hit@k is higher than the current recall's and its
+    generic-probe retrievals are at most RERANK_GENERIC_LIMIT."""
+    return candidate.hits > current.hits and candidate.generic_hits <= config.RERANK_GENERIC_LIMIT
+
+
+def run_reranker_check(
+    select: Path,
+    held_out: Path,
+    embedder: Embedder,
+    reranker: Reranker,
+    locales: Locales | None = None,
+    k: int = memory_config.RECALL_TOP_K,
+) -> tuple[bool, str]:
+    """Decide on the select cases, then (only then) score the held-out cases once."""
+    locales = locales or Locales()
+
+    def score(path: Path) -> dict[Option, SweepScores]:
+        both = compare_options(load_cases(path), embedder, reranker, locales, k)
+        return {CURRENT_RECALL: both[OPTIONS[1]], RERANK_CANDIDATE: both[OPTIONS[3]]}
+
+    chosen_on = score(select)
+    passed = reranker_passes(chosen_on[CURRENT_RECALL], chosen_on[RERANK_CANDIDATE])
+    chosen = RERANK_CANDIDATE if passed else CURRENT_RECALL
+    held = score(held_out)
+    rule = " ".join((reranker_passes.__doc__ or "").split()).replace(
+        "RERANK_GENERIC_LIMIT", f"{config.RERANK_GENERIC_LIMIT}/100"
+    )
+    text = "\n".join(
+        [
+            "# Reranker check (Phase 1.3)",
+            "",
+            f"Decided on: {select.as_posix()}. Held out: {held_out.as_posix()}.",
+            f"Rule (fixed before the run): {rule}",
+            f"Reranker: {reranker.model_name}, floor {memory_config.RERANK_DENSE_MIN_SIMILARITY}"
+            f", threshold {memory_config.RERANK_MIN_SCORE}.",
+            f"Result: {'passes, adopted' if passed else 'fails, not adopted'}.",
+            "",
+            "## Selection cases",
+            "",
+            options_table(chosen_on, k, chosen),
+            "",
+            "## Held-out cases (scored once, after the decision)",
+            "",
+            options_table(held, k, chosen),
+            "",
+        ]
+    )
+    return passed, text
+
+
 def options_table(scores: dict[Option, SweepScores], k: int, chosen: Option | None) -> str:
     lines = [
         f"| Option | Hit@{k} | Recall@{k} | MRR | Not retrieved recovered | Lost | "
@@ -358,8 +413,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="compare recall options (baseline, links, reranker, both) instead of floors",
     )
+    parser.add_argument(
+        "--reranker-check",
+        action="store_true",
+        help="Phase 1.3: adopt floor 0.40 + reranker over the current recall or not",
+    )
     args = parser.parse_args(argv)
-    if args.options:
+    if args.reranker_check:
+        _, text = run_reranker_check(args.select, args.held_out, LocalEmbedder(), LocalReranker())
+    elif args.options:
         _, text = run_options(args.select, args.held_out, LocalEmbedder(), LocalReranker())
     else:
         _, text = run(args.select, args.held_out, LocalEmbedder())

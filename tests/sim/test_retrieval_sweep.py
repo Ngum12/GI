@@ -119,3 +119,9 @@ def test_tuning_tools_refuse_the_final_test_pack(tmp_path: Path) -> None:
     labels.write_text(yaml.safe_dump({"teachers": {f"{final}/deep_en": {}}}), encoding="utf-8")
     with pytest.raises(FinalTestPackError):
         load_labels(labels)
+
+
+def test_reranker_is_adopted_only_with_more_hits_and_few_generic_retrievals() -> None:
+    assert sweep.reranker_passes(scores(5, 25), scores(6, 25))
+    assert not sweep.reranker_passes(scores(5, 25), scores(5, 0))  # a tie is not a pass
+    assert not sweep.reranker_passes(scores(5, 25), scores(9, 26))
