@@ -15,7 +15,7 @@ This model and the memory engine are the core of our invention. The memory engin
 ## Model
 - Decoder-only transformer built from scratch with Hugging Face transformers (LlamaConfig: RMSNorm, RoPE, SwiGLU), so it can later be exported to ONNX or GGUF for phones.
 - Sizes to train and compare: about 20M, 60M and 150M parameters. Context 1024 tokens.
-- Our own SentencePiece BPE tokenizer trained on the bilingual corpus, vocabulary 16k, French accents preserved.
+- Our own SentencePiece BPE tokenizer trained on the bilingual corpus, French accents preserved. Vocabulary 8k for models up to 20M parameters, 16k above.
 - Code: models/voice/ (data, tokenizer, train, finetune, eval, serve). Configs in YAML, seeds fixed, every run logged.
 
 ## Stage 1: the knowledge-poor bilingual corpus (models/voice/data/)
@@ -26,7 +26,7 @@ Sources, each recorded in data/manifest.yaml with licence, size and filters appl
 3. CHILDES transcripts in English and French. Follow TalkBank's terms of use and citation rules.
 4. Public-domain children's stories in English and French (for example Project Gutenberg).
 5. Our own written child dialogues and stories, by the team.
-6. Synthetic stories only if the generator's licence allows training on its outputs. Check the provider's terms first and record the decision in the manifest. Prefer open-weight models with permissive licences or our own writing.
+6. Synthetic stories only from open-weight models whose licence allows training on their outputs (for example Mistral-Small-24B-Instruct-2501, Apache 2.0), self-hosted by us. Record the model, licence and prompts in the manifest.
 
 Ignorance by construction (models/voice/data/filter.py). Remove school knowledge from the corpus:
 - Build a block lexicon from every content pack's concept labels, descriptions, answers and misconception statements, in both languages, plus general subject lexicons (science, maths facts, geography, history, named people and places).
@@ -68,6 +68,7 @@ Build examples from templates over the teacher scripts' claims and new synthetic
 
 ## Rules
 - Every data source and filter decision goes in data/manifest.yaml. No unlicensed data.
+- Training data rule: no output from proprietary APIs (OpenAI, Anthropic, Mistral API or any other hosted model) in any training data, whatever the dataset's own licence says. Only public domain, permissive open licences, or open-weight models whose licence allows it. Excluded so far: SimpleStories (gpt-4o-mini), LeCarnet (Mistral API). See docs/voice-licences.md.
 - Fixed seeds, saved configs and a model card for every released checkpoint.
 - Never train on real children's data until consent flows exist and the team decides to.
 - Keep this repository private until the team has decided on patents and publication.
