@@ -101,6 +101,7 @@ def run_sim(
     retriever: str = "bm25",
     embedder: Embedder | None = None,
     follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
+    final_run: bool = False,
 ) -> SimOutcome:
     pack = load_pack_by_id(pack_id, packs_root)
     scripts = load_teachers(pack, teachers, sim_root)
@@ -108,6 +109,9 @@ def run_sim(
     models = models_from_env()
     locales = Locales()
     notes: list[str] = []
+    if final_run:
+        seeds = ", ".join(map(str, config.FINAL_SEEDS))
+        notes.append(f"Part of a final run (seeds {seeds}); see final.md two folders up.")
     # One retriever for all teachers: its embedding cache is keyed by text only.
     search = build_retriever(locales.stopwords(), retriever, embedder, locales.query_framing())
 

@@ -26,8 +26,17 @@ FINAL_TEST_PACKS = frozenset({"english.reading.story"})
 # baseline's 25/100).
 RERANK_GENERIC_LIMIT = 25
 SWEEP_FLOORS = (0.40, 0.45, 0.50, 0.55)
+# Final runs (python -m gi_engine.sim final): every final pack with every seed, reported as
+# mean and min to max. Their recordings have their own folder; tagged ones are never touched.
+FINAL_PACKS = ("math.fractions.intro", "science.plants.needs", "english.reading.story")
+FINAL_SEEDS = (7, 11, 13)
+# Cost estimate before recording: mean cost of one teacher run in this recorded reference,
+# plus a margin for longer answers and judge retries.
+COST_REFERENCE_DIR = PROJECT_ROOT / "data" / "baselines" / "phase1.1"
+COST_ESTIMATE_MARGIN = 0.25
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"
 CASSETTE_DIR = PROJECT_ROOT / "data" / "cassettes"
+FINAL_CASSETTE_DIR = CASSETTE_DIR / "final"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
 # Day 0 of every simulated child. Quizzes and probes run in the morning, before any

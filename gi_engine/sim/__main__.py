@@ -11,6 +11,7 @@ from pathlib import Path
 from gi_engine.env import api_key_present, key_status
 from gi_engine.memory.config import DEFAULT_RETRIEVER, RECALL_FOLLOW_LINKS, RETRIEVER_ENV
 from gi_engine.sim import config
+from gi_engine.sim.final import estimate, run_final
 from gi_engine.sim.simulate import SimError, run_sim
 from gi_engine.voice import backend_name
 
@@ -47,7 +48,19 @@ def main(argv: list[str] | None = None) -> int:
         default="on" if RECALL_FOLLOW_LINKS else "off",
         help="link-following recall (off replays recordings made before Phase 1.3)",
     )
+    final = sub.add_parser(
+        "final", help="every final pack with every final seed; mean and min to max"
+    )
+    final.add_argument("--packs", default=",".join(config.FINAL_PACKS))
+    final.add_argument("--seeds", default=",".join(map(str, config.FINAL_SEEDS)))
+    final.add_argument("--out", type=Path, default=None)
+    final.add_argument(
+        "--estimate", action="store_true", help="print the API cost estimate and stop"
+    )
+    final.add_argument("--replay", action="store_true", help="use recorded responses only")
     args = parser.parse_args(argv)
+    if args.command == "final":
+        return _final(args)
 
     llm_mode = (
         "replay"
@@ -87,6 +100,36 @@ def main(argv: list[str] | None = None) -> int:
     print(f"report: {outcome.report}")
     m = outcome.metrics
     print(f"cost per child turn: {m.cost_per_child_turn}")
+    return 0
+
+
+def _final(args: argparse.Namespace) -> int:
+    packs = [p for p in args.packs.split(",") if p]
+    seeds = [int(s) for s in args.seeds.split(",") if s]
+    if args.estimate:
+        print(estimate(packs, seeds))
+        return 0
+    if not args.replay and not api_key_present():
+        print(key_status(), file=sys.stderr)
+        print("Set ANTHROPIC_API_KEY in .env, or use --replay.", file=sys.stderr)
+        return 2
+    started = datetime.now(UTC)
+    out = args.out or config.REPORTS_DIR / f"{started.strftime('%Y%m%d-%H%M%S')}-final"
+    try:
+        path = run_final(
+            packs,
+            seeds,
+            out,
+            llm_mode="replay" if args.replay else "record",
+            run=run_sim,
+            voice_backend=backend_name(),
+            retriever=os.environ.get(RETRIEVER_ENV, DEFAULT_RETRIEVER),
+            started_at=started.isoformat(timespec="seconds"),
+        )
+    except SimError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"final report: {path}")
     return 0
 
 
