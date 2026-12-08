@@ -13,6 +13,7 @@ from gi_engine.clock import Clock
 from gi_engine.events import EventKind, EventLog
 from gi_engine.memory import config
 from gi_engine.memory.fsrs_adapter import Fsrs, Grade
+from gi_engine.memory.links import with_links
 from gi_engine.memory.models import (
     AGENT_COLLECTION,
     MEMORY_COLLECTION,
@@ -116,6 +117,7 @@ class MemoryEngine:
         clock: Clock,
         retriever: Retriever,
         stopwords: Iterable[str] = (),
+        follow_links: bool = config.RECALL_FOLLOW_LINKS,
     ) -> None:
         self._items = Collection(store, MEMORY_COLLECTION, MemoryItem)
         self._agents = Collection(store, AGENT_COLLECTION, AgentMemoryState)
@@ -124,6 +126,7 @@ class MemoryEngine:
         self._clock = clock
         self._retriever = retriever
         self._stopwords = tuple(stopwords)
+        self.follow_links = follow_links
         self.fsrs = Fsrs()
 
     # ------------------------------------------------------------------ access
@@ -416,6 +419,16 @@ class MemoryEngine:
 
     # ------------------------------------------------------------------ recall
 
+    def r_effs(self, agent_id: str, now: datetime | None = None) -> dict[str, float]:
+        """R_eff of every recallable item at now (diagnostics; changes nothing)."""
+        now = now or self._clock.now()
+        by_id = self._by_id(agent_id)
+        return {
+            i.id: effective_retrievability(i, by_id, self.fsrs, now)
+            for i in by_id.values()
+            if i.recallable
+        }
+
     def recall(
         self,
         agent_id: str,
@@ -428,9 +441,16 @@ class MemoryEngine:
             raise ValueError("recall needs an injected seeded rng")
         now = now or self._clock.now()
         by_id = self._by_id(agent_id)
-        candidates = self._retriever.search(
-            cue, [i for i in by_id.values() if i.recallable], config.RECALL_TOP_K
-        )
+        recallable = {i.id: i for i in by_id.values() if i.recallable}
+        candidates = self._retriever.search(cue, list(recallable.values()), config.RECALL_TOP_K)
+        found = {i.id for i in candidates}
+        if self.follow_links:
+            candidates = with_links(
+                candidates,
+                recallable,
+                lambda i: effective_retrievability(i, by_id, self.fsrs, now),
+                config.RECALL_TOP_K,
+            )
         # Compute every R_eff before any review changes the cards.
         r_effs = [effective_retrievability(i, by_id, self.fsrs, now) for i in candidates]
 
@@ -454,9 +474,11 @@ class MemoryEngine:
                 if session is not None:
                     session.failed.add(item.id)
                 outcome = "failed"
-            attempts.append(
-                {"item_id": item.id, "r_eff": round(r_eff, 6), "u": round(u, 6), "outcome": outcome}
-            )
+            attempt = {"item_id": item.id, "r_eff": round(r_eff, 6), "u": round(u, 6)}
+            attempt["outcome"] = outcome
+            if item.id not in found:
+                attempt["via"] = "link"
+            attempts.append(attempt)
         self._events.append(
             EventKind.RECALL,
             {"cue": cue, "attempts": attempts},

@@ -41,6 +41,8 @@ class CaseItem:
     id: str
     claim: str
     child_words: str
+    links: list[list[str]] = field(default_factory=list)  # [target id, kind], as stored
+    r_eff: float | None = None  # just before the recall
 
 
 @dataclass
@@ -70,8 +72,20 @@ class RetrievalCase:
         return cls(**data)
 
 
-def case_items(items: Sequence[MemoryItem]) -> list[CaseItem]:
-    return [CaseItem(i.id, i.claim, i.child_words) for i in items]
+def case_items(
+    items: Sequence[MemoryItem], r_effs: dict[str, float] | None = None
+) -> list[CaseItem]:
+    r_effs = r_effs or {}
+    return [
+        CaseItem(
+            i.id,
+            i.claim,
+            i.child_words,
+            [[link.target_id, link.kind.value] for link in i.links],
+            round(r_effs[i.id], 6) if i.id in r_effs else None,
+        )
+        for i in items
+    ]
 
 
 def write_cases(path: Path, cases: Sequence[RetrievalCase]) -> None:

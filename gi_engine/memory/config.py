@@ -11,6 +11,10 @@ ALPHA = 0.4
 
 # Recall
 RECALL_TOP_K = 8
+# Link-following recall (gi_engine/memory/links.py): items the search found bring their
+# linked items (one hop, link weight x the linked item's R_eff) into the places left free.
+# Chosen offline on plants only (python -m gi_engine.sim.retrieval_sweep).
+RECALL_FOLLOW_LINKS = False
 CLEAR_THRESHOLD = 0.75
 
 # Consolidation ("sleep")

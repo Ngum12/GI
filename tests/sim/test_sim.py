@@ -483,3 +483,10 @@ def test_leakage_is_reported_under_old_and_new_definitions(run: Run) -> None:
     outcome = run()
     assert all(len(p.support_v1) == len(p.claims) for p in outcome.results[0].probes)
     assert "### Old and new leak definitions" in outcome.report.read_text(encoding="utf-8")
+
+
+def test_retrieval_cases_keep_links_and_r_eff_before_the_recall(run: Run) -> None:
+    r = run().results[0]
+    case = next(c for c in r.retrieval_cases if c.items)
+    assert all(i.r_eff is not None and 0.0 <= i.r_eff <= 1.0 for i in case.items)
+    assert all(isinstance(i.links, list) for i in case.items)

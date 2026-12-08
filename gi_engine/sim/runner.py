@@ -275,6 +275,7 @@ class TeacherRun:
         self._taught: dict[str, tuple[str, str]] = {}
         self._conversation: list[Turn] = []
         self._last_question: str | None = None
+        self._r_before: dict[str, float] = {}
 
     # ------------------------------------------------------------------ schedule
 
@@ -429,6 +430,7 @@ class TeacherRun:
         """One assessment question, asked fresh (no conversation carried over)."""
         self._tick(session)
         self._conversation = []
+        self._r_before = self.memory.r_effs(self.agent_id)  # for the retrieval case
         recalled = self.memory.recall(self.agent_id, prompt, rng=self.rng, session=session)
         return self._say(session, prompt, recalled, Mode.ANSWER_QUESTION), recalled
 
@@ -452,7 +454,7 @@ class TeacherRun:
             question_id=question_id,
             scored=scored,
             cue=cue,
-            items=case_items(items),
+            items=case_items(items, self._r_before),
             relevant=relevant,
             retrieved=self._last_retrieved(),
             rankings=[r for r in self.search.explain(cue, items) if r.item_id in wanted],
