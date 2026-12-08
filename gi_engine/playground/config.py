@@ -13,6 +13,8 @@ STATIC_DIR_NAME = "static"
 # design/characters/concepts/gi-char-pip-expressions-v1.png.
 PIP_DIR_NAME = "pip"
 PIP_POSES = ("listening", "thinking", "confused", "celebrating", "forgetting", "pointing")
+# Per-stage timings of a turn: stage -> LLM role (retrieval and embedding is timed apart).
+STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "judge": "judge"}
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Age band -> child age given to the voice (it sets sentence limits).

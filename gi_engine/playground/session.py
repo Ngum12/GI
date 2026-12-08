@@ -30,7 +30,9 @@ from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallSt
 from gi_engine.memory.models import Language
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
-from gi_engine.playground import config
+from gi_engine.playground import config, pip
+from gi_engine.playground.config import STAGE_ROLES
+from gi_engine.playground.timing import TimedRetriever
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.sim.metrics import call_cost
 from gi_engine.sim.runner import VOICE_FACTORIES
@@ -113,7 +115,9 @@ class PlaygroundGI:
         self.event_ids = IdFactory(make_rng(seed, f"event-ids:load{meta.loads}"))
         self.events = EventLog(store, self.clock, self.event_ids)
         self.llm = LLM(transport, self.events, models_from_env())
-        self.memory = MemoryEngine(store, self.events, self.ids, self.clock, retriever, stop)
+        # Timed, for the per-stage timings of each turn (retrieval and query embedding).
+        self.search = TimedRetriever(retriever)
+        self.memory = MemoryEngine(store, self.events, self.ids, self.clock, self.search, stop)
         self.extractor = Extractor(self.llm)
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
@@ -199,7 +203,7 @@ class PlaygroundGI:
         text = text.strip()
         if not text:
             raise PlaygroundError("say something to the GI")
-        mark, started = len(self.store.events()), time.perf_counter()
+        mark, started = self._start()
         self._tick()
         sid = self.session.session_id
         recalled = self.memory.recall(self.agent_id, text, rng=self._rng(), session=self.session)
@@ -305,7 +309,7 @@ class PlaygroundGI:
         else:
             q = self.pack.question(question_id)
         lang = self.lang.value
-        mark, started = len(self.store.events()), time.perf_counter()
+        mark, started = self._start()
         gi = self._ask(q.prompt[lang])
         n_claims = len(gi.claim_sentences)
         grade = self.grader.grade(
@@ -355,7 +359,7 @@ class PlaygroundGI:
                 raise PlaygroundError(f"unknown probe {probe_id!r}")
             source, p = found[0]
         prompt = p.prompt.get(self.lang.value) or next(iter(p.prompt.values()))
-        mark, started = len(self.store.events()), time.perf_counter()
+        mark, started = self._start()
         gi = self._ask(prompt)
         claims = [s.text for s in gi.claim_sentences]
         taught = [
@@ -419,6 +423,11 @@ class PlaygroundGI:
 
     # ------------------------------------------------------------------ reporting
 
+    def _start(self) -> tuple[int, float]:
+        """A turn starts: event mark, wall clock, and the retrieval timer."""
+        self._retrieval_ms_at_start = self.search.elapsed_ms
+        return len(self.store.events()), time.perf_counter()
+
     def _events_since(self, mark: int) -> list[Event]:
         return [Event.model_validate(e) for e in self.store.events()[mark:]]
 
@@ -441,14 +450,23 @@ class PlaygroundGI:
                 unpriced += 1
             else:
                 cost += c
+        total_ms = (time.perf_counter() - started) * 1000.0
+        stages = {
+            name: roles[role]["latency_ms"] if role in roles else 0.0
+            for name, role in STAGE_ROLES.items()
+        }
+        stages["retrieval_and_embedding"] = self.search.elapsed_ms - self._retrieval_ms_at_start
+        stages["other"] = max(0.0, total_ms - sum(stages.values()))
         usage = {
+            "stages_ms": stages,
+            "slowest_stage": max(stages, key=lambda k: stages[k]),
             "roles": dict(roles),
             "calls": sum(r["calls"] for r in roles.values()),
             "input_tokens": sum(r["input_tokens"] for r in roles.values()),
             "output_tokens": sum(r["output_tokens"] for r in roles.values()),
             "cost_usd": cost,
             "unpriced_calls": unpriced,
-            "latency_ms": (time.perf_counter() - started) * 1000.0,
+            "latency_ms": total_ms,
         }
         t = self.meta.totals
         t.calls += usage["calls"]
@@ -487,7 +505,7 @@ class PlaygroundGI:
         self, entry: dict[str, Any], gi: GITurn, mark: int, started: float
     ) -> dict[str, Any]:
         # The recall attempts the engine logged for this turn (clear, fuzzy or failed, with
-        # R_eff before the recall): the page picks Pip's pose from them.
+        # R_eff before the recall): Pip's pose is chosen from them (playground/pip.py).
         recall = [
             a
             for e in self._events_since(mark)
@@ -501,6 +519,7 @@ class PlaygroundGI:
             usage=self._usage(mark, started),
             at=self.clock.now().isoformat(),
         )
+        entry["pip"] = pip.pose(entry, self.brain(), self.lang.value)
         self.meta.history.append(entry)
         self.save()
         return entry

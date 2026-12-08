@@ -36,7 +36,7 @@
   #pipBox { align-items: center; justify-content: flex-start; padding: 16px 10px 12px; }
   .pip-stage { position: relative; width: 100%; aspect-ratio: 46 / 47; transform-origin: 50% 95%; }
   .pip-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-                   opacity: 0; transition: opacity .35s ease; }
+                   opacity: 0; transition: opacity .35s ease; mix-blend-mode: multiply; }
   .pip-stage img.on { opacity: 1; }
   @media (max-width: 900px) { .pip-stage { width: 170px; } }
   .pip-label { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
@@ -51,10 +51,18 @@
   .pip-stage.pointing { animation: pip-lean .6s ease-out forwards; }  /* toward the Brain panel */
   /* Talking: a layer inside the stage, so the squash stacks on the pose's own motion. */
   .pip-talk { position: absolute; inset: 0; transform-origin: 50% 95%; }
-  .pip-talk.word { animation: pip-word .24s ease-out; }
-  .pip-talk.steady { animation: pip-word .34s ease-in-out infinite; }
+  .pip-talk.word { animation: pip-word .28s ease-out; }
+  .pip-talk.steady { animation: pip-word .36s ease-in-out infinite; }
+  /* Each word: a squash, then a hop of about 8 px with a 7% stretch, then back. */
   @keyframes pip-word { 0%, 100% { transform: none; }
-                        35% { transform: translateY(-4px) scale(1.03, .95); } }
+                        20% { transform: translateY(0) scale(1.07, .93); }
+                        55% { transform: translateY(-8px) scale(.95, 1.07); } }
+  /* While speaking: a soft pulsing glow behind Pip (under the images, which multiply over it). */
+  .pip-aura { position: absolute; left: 6%; right: 6%; top: 10%; bottom: 4%; border-radius: 50%;
+              background: radial-gradient(closest-side, rgba(255, 190, 80, .75), rgba(255, 190, 80, 0));
+              opacity: 0; transition: opacity .3s ease; }
+  #pipBox.speaking .pip-aura { opacity: 1; animation: pip-aura 1.1s ease-in-out infinite; }
+  @keyframes pip-aura { 0%, 100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
   @keyframes pip-lean { to { transform: translateX(10px) rotate(5deg); } }
   .item.glow { animation: mem-glow 2s ease-out; }
   @keyframes mem-glow { 0%, 60% { box-shadow: 0 0 0 3px rgba(47, 111, 79, .55), 0 0 14px rgba(47, 111, 79, .45);
@@ -71,7 +79,8 @@
   @keyframes pip-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-1deg); }
                          40% { transform: translateX(5px) rotate(1deg); } 60% { transform: translateX(-3px); }
                          80% { transform: translateX(3px); } }
-  @media (prefers-reduced-motion: reduce) { .pip-stage, .pip-talk, .item.glow { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .pip-stage, .pip-talk, .item.glow, #pipBox.speaking .pip-aura {
+                                              animation: none !important; }
                                             .item.glow { outline: 3px solid var(--accent); }
                                             .pip-stage img { transition: none; } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
@@ -138,6 +147,7 @@
   <section id="pipBox" aria-live="polite">
     <div class="pip-stage listening" id="pipStage">
       <div class="pip-talk" id="pipTalk">
+        <div class="pip-aura"></div>
         <img id="pipA" class="on" alt="">
         <img id="pipB" alt="">
       </div>
@@ -179,7 +189,6 @@
 const $ = (id) => document.getElementById(id);
 let busy = false;
 let active = false;  // a GI is started or loaded
-let pipCues = { celebrate_words: [], praise: {} };
 let language = "en";
 
 function el(tag, attrs = {}, ...children) {
@@ -209,9 +218,8 @@ async function api(path, body) {
 const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSel", "probe"];
 
 // ---------------------------------------------------------------- Pip
-// The pose comes only from what the server already returns for a turn: the reply's
-// sentences and the memory ids they cite, the engine's recall attempts (clear, fuzzy or
-// failed), the not-taught fallback, the grade, a clarification flag, and the brain.
+// The server chooses the pose for each turn (gi_engine/playground/pip.py) from what the
+// turn already returns; the page shows it, and thinking / listening between turns.
 let pipFront = "pipA";
 let pipPose = "";
 
@@ -270,6 +278,7 @@ function talkWord() {
 
 function endTalk() {
   clearTimeout(steadyTimer);
+  $("pipBox").classList.remove("speaking");
   $("pipTalk").classList.remove("word", "steady");
 }
 
@@ -290,6 +299,7 @@ function speak(text, lang) {
   u.rate = 0.9;
   let boundaries = false;
   u.onstart = () => {
+    if (speaking === u) $("pipBox").classList.add("speaking");
     // Some voices send no word boundaries: then Pip talks with a steady rhythm instead.
     steadyTimer = setTimeout(() => { if (!boundaries && speaking === u) $("pipTalk").classList.add("steady"); }, 700);
   };
@@ -340,40 +350,6 @@ function toggleMic() {
   setMic(true);
 }
 
-function chooseBubblePose(e, brain) {
-  if (!e || e.kind === "sleep") return ["listening", "waiting for the child"];
-  const text = (e.gi || "").toLowerCase();
-  const word = (pipCues.celebrate_words || []).find((w) => text.includes(w));
-  if (word) return ["celebrating", `reply says "${word}"`];
-  const praise = ((pipCues.praise || {})[language] || []).find((w) => text.includes(w));
-  if (praise) return ["celebrating", `reply praises being taught ("${praise}")`];
-
-  const d = e.details || { sentences: [], fallback_used: false };
-  const cited = new Set(d.sentences.filter((s) => s.type === "claim").flatMap((s) => s.memory_ids));
-  const outcome = new Map((e.recall || []).map((a) => [a.item_id, a]));
-  const fuzzy = [...cited].filter((id) => outcome.get(id)?.outcome === "fuzzy");
-  if (fuzzy.length) {
-    const a = outcome.get(fuzzy[0]);
-    return ["forgetting", `fuzzy recall of ${fuzzy[0]} (R_eff ${a.r_eff.toFixed(2)})`];
-  }
-  const failed = (e.recall || []).filter((a) => a.outcome === "failed");
-  if (!cited.size && failed.length) {
-    return ["forgetting", `forgot ${failed.map((a) => `${a.item_id} (R_eff ${a.r_eff.toFixed(2)})`).join(", ")}`];
-  }
-
-  if (d.fallback_used) return ["confused", "not taught (fallback)"];
-  if (e.grade === "not_taught") return ["confused", "graded not taught"];
-  const fresh = new Set((e.extracted || []).map((x) => x.item_id).filter(Boolean));
-  const clash = (brain || []).find((i) => fresh.has(i.id) && i.conflicts_with.length);
-  if (clash) return ["confused", `clash: ${clash.id} conflicts with ${clash.conflicts_with.join(", ")}`];
-  if (e.needs_clarification) return ["confused", "asks to clarify: " + e.needs_clarification];
-
-  const clear = [...cited].filter((id) => outcome.get(id)?.outcome === "clear");
-  if (clear.length) return ["pointing", `clear recall of ${clear.join(", ")}`, clear];
-  if (cited.size) return ["listening", "reply repeats what was just taught"];
-  return ["listening", "no recall cue in the reply"];
-}
-
 function setBusy(on) {
   busy = on;
   for (const id of ["new", "load"]) $(id).disabled = on;
@@ -404,6 +380,17 @@ function usageLine(u) {
   const unpriced = u.unpriced_calls ? `, ${u.unpriced_calls} unpriced` : "";
   return `${money(u.cost_usd)} · ${ms(u.latency_ms)} · ${u.input_tokens}+${u.output_tokens} tokens` +
          (roles ? ` · calls: ${roles}` : "") + unpriced;
+}
+
+const STAGE_LABEL = { extraction: "extraction", retrieval_and_embedding: "retrieval + embedding",
+  voice: "voice", verify: "verify", judge: "judge (system)", other: "other" };
+
+function stagesLine(u) {
+  if (!u || !u.stages_ms) return null;
+  const parts = Object.entries(u.stages_ms).map(([k, v]) =>
+    `${STAGE_LABEL[k] || k} ${(v / 1000).toFixed(1)} s`);
+  return el("div", { class: "meta" }, "Stages: " + parts.join(" · ") +
+    ` · slowest: ${STAGE_LABEL[u.slowest_stage] || u.slowest_stage}`);
 }
 
 function detailsBox(d) {
@@ -465,6 +452,8 @@ function renderEntry(e) {
   }
   gi.append(detailsBox(e.details));
   gi.append(el("div", { class: "meta" }, usageLine(e.usage)));
+  gi.append(stagesLine(e.usage));
+  if (e.pip) gi.append(el("div", { class: "meta" }, `Pip: ${e.pip.pose} (${e.pip.why})`));
   chat.append(gi);
 }
 
@@ -529,7 +518,9 @@ function render(state, fresh = false) {
   renderSystem(state.system);
   if (fresh) {
     const last = state.history[state.history.length - 1];
-    showPip(...chooseBubblePose(last, state.brain));
+    const p = last && last.pip ? last.pip :
+      { pose: "listening", why: "waiting for the child", memory_ids: [] };
+    showPip(p.pose, p.why, p.memory_ids);
     if (last && last.kind !== "sleep") speak(last.gi, language);
   }
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
@@ -546,7 +537,6 @@ async function refreshOptions() {
   fillSelect($("pack"), [["", "none"], ...o.packs.map((p) => [p.id, `${p.id} ${p.version}`])], $("pack").value);
   fillSelect($("saved"), o.saved.map((s) => [s.gi_id, `${s.gi_id} (${s.language}, ${s.pack_id || "no pack"}, ${s.turns} turns)`]));
   if (!o.api_key_present) $("error").textContent = "API key present: no. Model calls will fail.";
-  if (o.pip) pipCues = o.pip.cues || pipCues;
   if (o.active) render(await api("/api/state"));
 }
 

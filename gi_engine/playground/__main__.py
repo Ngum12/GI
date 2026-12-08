@@ -24,8 +24,10 @@ def main(argv: list[str] | None = None) -> int:
     from gi_engine.playground.app import create_app
 
     print(key_status())
+    print("Loading the recall models once (hybrid recall: the embedding model)...")
+    app = create_app(retriever_kind=args.retriever, warm_up=True)
     print(f"GI playground: http://{config.HOST}:{args.port}/")
-    uvicorn.run(create_app(retriever_kind=args.retriever), host=config.HOST, port=args.port)
+    uvicorn.run(app, host=config.HOST, port=args.port)
     return 0
 
 

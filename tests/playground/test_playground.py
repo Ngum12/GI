@@ -222,3 +222,54 @@ def test_page_has_pips_speaker_and_a_testing_only_mic(client: TestClient) -> Non
     pip_files = [page, config.PIP_CUES_FILE.read_text(encoding="utf-8")]
     for text in pip_files:
         assert not re.search(r"\b(he|him|his|himself)\b", text, re.IGNORECASE)
+
+
+def test_each_turn_has_pips_pose_and_stage_timings(client: TestClient) -> None:
+    _new(client)
+    entry = client.post("/api/teach", json={"text": "plants need water"}).json()["entry"]
+    assert entry["pip"]["pose"] in config.PIP_POSES and entry["pip"]["why"]
+    stages = entry["usage"]["stages_ms"]
+    assert set(stages) == {
+        "extraction",
+        "retrieval_and_embedding",
+        "voice",
+        "verify",
+        "judge",
+        "other",
+    }
+    assert all(v >= 0 for v in stages.values())
+    roles = entry["usage"]["roles"]
+    assert stages["extraction"] == roles["extract"]["latency_ms"]
+    assert stages["voice"] == roles["voice"]["latency_ms"]
+    assert entry["usage"]["slowest_stage"] == max(stages, key=lambda k: stages[k])
+
+
+def test_embedding_model_loads_once_at_startup(
+    tmp_path: Path, factory: FakeFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gi_engine.playground import app as app_module
+
+    from ..memory.test_retrieval import FakeEmbedder
+
+    made: list[FakeEmbedder] = []
+
+    class Counting(FakeEmbedder):
+        def __init__(self) -> None:
+            super().__init__()
+            made.append(self)
+
+    monkeypatch.setattr(app_module, "LocalEmbedder", Counting)
+    client = TestClient(
+        create_app(
+            data_dir=tmp_path,
+            transport_factory=factory,
+            retriever_kind="hybrid",
+            clock=lambda: T0,
+            warm_up=True,
+        )
+    )
+    assert len(made) == 1 and made[0].calls == ["warm up"]  # loaded before any turn
+    _new(client)
+    client.post("/api/teach", json={"text": "plants need water"})
+    client.post("/api/teach", json={"text": "plants need light"})
+    assert len(made) == 1  # one model for every turn

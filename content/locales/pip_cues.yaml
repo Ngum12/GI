@@ -11,3 +11,13 @@ praise:
     "merci de m'avoir montré", "merci de me l'avoir dit", "j'adore apprendre",
     "j'adore quand tu m'apprends", "tu es un super prof", "tu es une super prof",
     "tu es un bon prof", "tu es une bonne prof", "tu expliques bien"]
+# Backup for Pip's confused pose: the reply says it was not taught. The engine's own result
+# comes first (gi_engine/playground/pip.py); the locale's not_taught line is added in code.
+not_taught:
+  en: ["i don't remember anything about", "i do not remember anything about", "nobody taught me",
+    "no one taught me", "nobody has taught me", "you haven't taught me", "you have not taught me",
+    "you didn't teach me", "i wasn't taught", "i haven't learned", "i haven't learnt",
+    "i don't know anything about", "not taught me"]
+  fr: ["je n'ai pas encore appris", "je n'ai rien appris sur", "personne ne m'a appris",
+    "on ne m'a pas appris", "tu ne m'as pas appris", "tu ne m'as pas encore appris",
+    "je ne me souviens de rien sur", "je ne sais rien sur", "je ne connais rien"]

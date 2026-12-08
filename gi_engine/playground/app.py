@@ -3,6 +3,7 @@ server's environment: no endpoint returns it or any other env value."""
 
 from __future__ import annotations
 
+import os
 import re
 import threading
 from collections.abc import Callable
@@ -18,8 +19,9 @@ from pydantic import BaseModel
 from gi_engine.env import api_key_present
 from gi_engine.llm import AnthropicTransport, LLMError, Transport
 from gi_engine.locales import Locales
+from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
-from gi_engine.memory.retrieval import Embedder, build_retriever
+from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import config
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
@@ -62,9 +64,16 @@ def create_app(
     retriever_kind: str | None = None,
     embedder: Embedder | None = None,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    warm_up: bool = False,
 ) -> FastAPI:
+    """warm_up: load the local embedding model now (hybrid recall), not on the first turn
+    that searches a memory: that load took over 30 s inside a turn."""
     app = FastAPI(title="GI playground", docs_url=None, redoc_url=None, openapi_url=None)
     locales = Locales()
+    kind = (retriever_kind or os.environ.get(RETRIEVER_ENV) or DEFAULT_RETRIEVER).lower()
+    if warm_up and kind == "hybrid" and embedder is None:
+        embedder = LocalEmbedder()
+        embedder.embed(["warm up"])
     retriever = build_retriever(
         locales.stopwords(), retriever_kind, embedder, locales.query_framing()
     )
