@@ -27,6 +27,19 @@ No output from proprietary APIs (OpenAI, Anthropic, Mistral API or any other hos
 - The dataset's commit history was squashed into one commit on 2026-08-10, so earlier card versions cannot be checked.
 - The code repo https://github.com/MaxLSB/le-carnet is MIT, "Copyright (c) 2025 Maxence Lasbordes". Its prompts and vocabulary lists can be reused, with the MIT notice kept in our copy.
 
+## Base models for the words layer (checked 2026-12-08, from model cards)
+
+| Model | Licence | Commercial use, fine-tune, redistribution | Notes |
+|---|---|---|---|
+| Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B | Apache-2.0 (Qwen3-1.7B LICENSE file verified) | Allowed | Keep the licence and notices; mark modified files |
+| Qwen/Qwen2.5-0.5B-Instruct, Qwen2.5-1.5B-Instruct | Apache-2.0 (card) | Allowed | Qwen2.5 3B and larger are under other licences: excluded unless checked |
+| ibm-granite/granite-4.0-1b, granite-4.0-h-1b | Apache-2.0 (card) | Allowed | |
+| utter-project/EuroLLM-1.7B-Instruct | Apache-2.0 (card) | Allowed | Gated on Hugging Face (accept and share contact info) |
+| croissantllm/CroissantLLMChat-v0.1 | MIT (card) | Allowed | Keep copyright and MIT notice |
+| HuggingFaceTB/SmolLM2-360M-Instruct, SmolLM3-3B | Apache-2.0 (card) | Allowed | SmolLM2 is English only |
+
+Excluded by licence: Gemma (Gemma terms), Llama (community licence), Qwen research-licence models. Fine-tune data follows the training data rule above.
+
 ## Recording
 
 Every source and decision goes into models/voice/data/manifest.yaml when the corpus pipeline is built.
