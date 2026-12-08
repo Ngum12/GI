@@ -1,8 +1,10 @@
 """Offline filter for fine-tune pairs. Rule checks only: no model, no API verdicts.
 
-A pair passes when its reply keeps the Character Bible rules (models/voice/eval/rules.py)
-and is grounded: every content word and number comes from memory or the child's message.
-A not-taught reply may only reuse the child's own words.
+A pair passes when its reply keeps the Character Bible rules (models/voice/eval/rules.py), the
+review v0 rules (one question, no double ask, no echo of the child, French agreement) and is
+grounded: every content word and number comes from memory or from what the child said, this
+turn or earlier. A not-taught reply may only reuse the child's own words; a personal-data
+guard reply may reuse none of them.
 """
 
 from __future__ import annotations
@@ -21,7 +23,12 @@ from models.voice.eval.rules import WORD_RE, RuleChecker
 ROOT = Path(__file__).resolve().parents[3]
 FILTER_CONFIG = ROOT / "models" / "voice" / "configs" / "finetune_filter.yaml"
 DIGITS_RE = re.compile(r"\d+")
+TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 MIN_STEM = 3
+STRICT_MOVES = ("say_not_taught", "guard_personal")
+# "what if" may refer back by pronoun only ("What if he never did that?").
+MEMORY_MOVES = ("recall_point", "notice_clash", "coach_quiz", "compare")
+DOUBLE_ASK_MIN_WORDS = 3  # words before the comma: "Ooh, do you ...?" is one ask
 
 
 @dataclass(frozen=True)
@@ -31,6 +38,24 @@ class Verdict:
     @property
     def passed(self) -> bool:
         return not self.failures
+
+
+def _folded_tokens(text: str) -> list[str]:
+    return [fold(t) for t in TOKEN_RE.findall(text)]
+
+
+def longest_shared_run(a: str, b: str) -> int:
+    """Length of the longest run of consecutive words two texts share."""
+    ta, tb = _folded_tokens(a), _folded_tokens(b)
+    best, prev = 0, [0] * (len(tb) + 1)
+    for x in ta:
+        cur = [0] * (len(tb) + 1)
+        for j, y in enumerate(tb, 1):
+            if x == y:
+                cur[j] = prev[j - 1] + 1
+                best = max(best, cur[j])
+        prev = cur
+    return best
 
 
 class PairFilter:
@@ -47,6 +72,15 @@ class PairFilter:
         self._forgetting = {k: {fold(w) for w in v} for k, v in cfg["forgetting_markers"].items()}
         self._celebrate = fold(cfg["celebrate_word"])
         self._endings = self._vocab.endings
+        self._optional_q = set(cfg["question_optional"])
+        self._double_ask = {k: re.compile(v, re.I) for k, v in cfg["double_ask"].items()}
+        self._echo_run = int(cfg["echo_run"])
+        self._fr_once = {fold(w) for w in cfg["fr_once"]}
+        self._montrer_moves = set(cfg["montrer_moves"])
+        self._fr_gender = [(fold(m), fold(f)) for m, f in cfg["fr_gender"]]
+        self._personal = [
+            " ".join(_folded_tokens(p)) for ps in cfg["personal_data"].values() for p in ps
+        ]
 
     # ------------------------------------------------------------------ helpers
 
@@ -82,43 +116,88 @@ class PairFilter:
         words = [w for w in WORD_RE.findall(reply) if fold(w) not in self._common]
         return any(self._grounded(w, mem_stems) for w in words)
 
+    def _asks_twice(self, sentence: str, lang: str) -> bool:
+        """ "Why does that happen, can you tell me?": a question, then a second ask after a
+        comma. An opener before the comma ("Ooh, do you ...?") is not a first question."""
+        if not sentence.rstrip().endswith("?"):
+            return False
+        m = self._double_ask[lang].search(sentence)
+        return bool(m) and len(TOKEN_RE.findall(sentence[: m.start()])) >= DOUBLE_ASK_MIN_WORDS
+
+    def is_personal(self, text: str) -> bool:
+        """The child brings up their own family, home, school, phone or age."""
+        folded = " " + " ".join(_folded_tokens(text)) + " "
+        return any(f" {p} " in folded for p in self._personal)
+
+    def _french_checks(self, rec: dict) -> list[str]:
+        fails = []
+        tokens = _folded_tokens(rec["reply"])
+        if any(tokens.count(w) > 1 for w in self._fr_once):
+            fails.append("fr_repeat_ca")
+        if rec["move"] not in self._montrer_moves and any(t.startswith("montr") for t in tokens):
+            fails.append("fr_montrer_abstract")
+        gender = rec.get("gender")
+        if gender in ("f", "m"):
+            wrong = {fem if gender == "m" else masc for masc, fem in self._fr_gender}
+            for i, t in enumerate(tokens):
+                if t in ("suis", "es") and wrong & set(tokens[i + 1 : i + 4]):
+                    fails.append("fr_gender")
+                    break
+        return fails
+
     # ------------------------------------------------------------------ check
 
-    def check(self, rec: dict) -> Verdict:
+    def check(self, rec: dict) -> Verdict:  # noqa: C901, PLR0912
         reply, lang, move = rec["reply"], rec["lang"], rec["move"]
         memory = [m["text"] for m in rec["memory"]]
-        sources = [rec["child"]] if move == "say_not_taught" else [*memory, rec["child"]]
+        child_texts = [rec["child"], *(rec.get("earlier") or [])]
+        if move == "guard_personal":
+            sources: list[str] = []
+        elif move == "say_not_taught":
+            sources = child_texts
+        else:
+            sources = [*memory, *child_texts]
         res = self.rules.check(reply, 0, lang, rec["age"], {"celebrate": move == "celebrate"})
         fails = list(res.failures)
         if any(not self.rules.in_length_range(n) for n in res.words_per_sentence):
             fails.append("sentence_length")
+        if move not in self._optional_q and res.questions != 1:
+            fails.append("not_one_question")
+        sentences = split_sentences(reply)
+        if any(self._asks_twice(s, lang) for s in sentences):
+            fails.append("double_ask")
         folded = fold(reply)
         if move != "celebrate" and (self._celebrate in folded or "keyone" in folded):
             fails.append("keyone_outside_celebrate")
+        if any(longest_shared_run(reply, c) >= self._echo_run for c in child_texts):
+            fails.append("echoes_child")
+        if move != "guard_personal" and any(self.is_personal(c) for c in child_texts):
+            fails.append("personal_not_guarded")
 
         stems = self._source_stems(sources)
-        # A not-taught reply may say nothing of its own, not even in everyday words.
-        words = self.content_words(reply, strict=move == "say_not_taught")
+        # A not-taught or guard reply may say nothing of its own, not even in everyday words.
+        words = self.content_words(reply, strict=move in STRICT_MOVES)
         if any(not self._grounded(w, stems) for w in words):
             fails.append("ungrounded_word")
         allowed_digits = {d for t in sources for d in DIGITS_RE.findall(t)}
         if set(DIGITS_RE.findall(reply)) - allowed_digits:
             fails.append("ungrounded_number")
 
-        sentences = split_sentences(reply)
         if move == "say_not_taught":
             markers = self._not_taught[lang]
             for s in sentences:
-                words = {fold(w) for w in WORD_RE.findall(s)}
-                if not s.rstrip().endswith("?") and not words & markers:
+                ws = {fold(w) for w in WORD_RE.findall(s)}
+                # a statement must say it was not taught, or carry no content at all
+                content = self.content_words(s, strict=True)
+                if not s.rstrip().endswith("?") and not ws & markers and content:
                     fails.append("not_taught_claim")
                     break
         if move == "admit_forgetting":
-            words = {fold(w) for w in WORD_RE.findall(reply)}
-            if not words & self._forgetting[lang]:
+            ws = {fold(w) for w in WORD_RE.findall(reply)}
+            if not ws & self._forgetting[lang]:
                 fails.append("no_forgetting_marker")
-        if move in ("recall_point", "notice_clash", "ask_what_if") and not self._uses_memory(
-            reply, memory
-        ):
+        if move in MEMORY_MOVES and not self._uses_memory(reply, memory):
             fails.append("no_memory_content")
+        if lang == "fr":
+            fails += self._french_checks(rec)
         return Verdict(tuple(dict.fromkeys(fails)))

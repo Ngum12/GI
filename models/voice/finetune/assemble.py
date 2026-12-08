@@ -1,4 +1,4 @@
-"""Templates + Qwen3-1.7B paraphrases -> offline filter -> balanced fine-tune set.
+"""Templates + paraphrases + hand-written lines -> offline filter -> balanced fine-tune set.
 
 Usage:
 python -m models.voice.finetune.assemble --templates data/finetune/v1/templates.jsonl
@@ -10,14 +10,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from gi_engine.text import fold
-from models.voice.finetune.build import MOVES, NOT_TAUGHT_SHARE
+from models.voice.finetune.build import GUARD_SHARE, HARD_MOVES, MOVES, NOT_TAUGHT_SHARE
 from models.voice.finetune.filter import PairFilter
+from models.voice.finetune.human import load_human_lines
 from models.voice.finetune.prompt_format import to_messages
 
 SEED = 11
@@ -26,11 +28,17 @@ VAL_SHARE = 0.05
 # The same reply text may appear at most this often, so generic moves do not collapse onto
 # one sentence.
 MAX_SAME_REPLY = 4
+# Variety (review v0): within one (language, move), no opener above 15% and no closing form
+# above 20% of the replies.
+MAX_OPENER_SHARE = 0.15
+MAX_ENDING_SHARE = 0.20
 # Share of each (language, move) cell taken from paraphrases when there are enough.
 PARAPHRASE_SHARE = 0.6
 REVIEW_PER_LANG = 50
+REVIEW_FIRST = (*HARD_MOVES, "compare", "explain_smaller", "guard_personal")
 PARAPHRASE_SOURCE = "paraphrase:Qwen/Qwen3-1.7B"
 QUOTES = "\"'«»“”‘’ "
+WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 def clean_rewrite(text: str) -> str:
@@ -43,6 +51,21 @@ def clean_rewrite(text: str) -> str:
 
 def _key(rec: dict) -> tuple:
     return (rec["lang"], rec["move"], fold(rec["child"]), fold(rec["reply"]))
+
+
+def opener_key(reply: str) -> str:
+    """First word; for celebrate, whose first word is always Keyoŋe, the word after it."""
+    words = [fold(w) for w in WORD_RE.findall(reply)]
+    if words and words[0] in ("keyoŋe", "keyone") and len(words) > 1:
+        return words[1]
+    return words[0] if words else ""
+
+
+def ending_key(rec: dict) -> str:
+    """The closing form: the last template part, or the last three words of other text."""
+    if rec["source"] == "template" and rec.get("ending"):
+        return rec["ending"]
+    return " ".join(fold(w) for w in WORD_RE.findall(rec["reply"])[-3:])
 
 
 def load_candidates(templates: Path, jobs: Path | None, paraphrases: Path | None) -> list[dict]:
@@ -83,30 +106,40 @@ def filter_candidates(cands: list[dict], pf: PairFilter) -> tuple[list[dict], Co
 
 def _targets(langs: tuple[str, ...]) -> dict[tuple[str, str], int]:
     per_lang = TOTAL // len(langs)
-    not_taught = round(per_lang * NOT_TAUGHT_SHARE)
-    others = [m for m in MOVES if m != "say_not_taught"]
-    base, extra = divmod(per_lang - not_taught, len(others))
+    fixed = {
+        "say_not_taught": round(per_lang * NOT_TAUGHT_SHARE),
+        "guard_personal": round(per_lang * GUARD_SHARE),
+    }
+    others = [m for m in MOVES if m not in fixed]
+    base, extra = divmod(per_lang - sum(fixed.values()), len(others))
     t = {}
     for lang in langs:
-        t[(lang, "say_not_taught")] = not_taught
+        for m, n in fixed.items():
+            t[(lang, m)] = n
         for i, m in enumerate(others):
             t[(lang, m)] = base + (1 if i < extra else 0)
     return t
 
 
-def balance(kept: list[dict], rng: random.Random) -> tuple[list[dict], dict]:
+def balance(
+    kept: list[dict], rng: random.Random, targets: dict | None = None
+) -> tuple[list[dict], dict]:
     cells: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in kept:
         cells[(r["lang"], r["move"])].append(r)
     reply_count: Counter = Counter()
     chosen, shortfall = [], {}
-    for cell, n in _targets(("en", "fr")).items():
+    for cell, n in (targets or _targets(("en", "fr"))).items():
         pool = cells.get(cell, [])
         para = [r for r in pool if r["source"] != "template"]
         tmpl = [r for r in pool if r["source"] == "template"]
         rng.shuffle(para)
         rng.shuffle(tmpl)
         n_para = min(len(para), round(n * PARAPHRASE_SHARE))
+        max_opener = max(1, math.floor(n * MAX_OPENER_SHARE))
+        max_ending = max(1, math.floor(n * MAX_ENDING_SHARE))
+        openers: Counter = Counter()
+        endings: Counter = Counter()
         picked: list[dict] = []
         picked_ids: set[str] = set()
         for src, want in ((para, n_para), (tmpl, n), (para, n)):
@@ -114,19 +147,46 @@ def balance(kept: list[dict], rng: random.Random) -> tuple[list[dict], dict]:
                 if len(picked) >= want:
                     break
                 rk = (r["lang"], fold(r["reply"]))
-                if r["id"] in picked_ids or reply_count[rk] >= MAX_SAME_REPLY:
+                ok, ek = opener_key(r["reply"]), ending_key(r)
+                if (
+                    r["id"] in picked_ids
+                    or reply_count[rk] >= MAX_SAME_REPLY
+                    or openers[ok] >= max_opener
+                    or endings[ek] >= max_ending
+                ):
                     continue
                 picked.append(r)
                 picked_ids.add(r["id"])
                 reply_count[rk] += 1
+                openers[ok] += 1
+                endings[ek] += 1
         if len(picked) < n:
             shortfall["/".join(cell)] = n - len(picked)
         chosen += picked
     return chosen, shortfall
 
 
+def variety(chosen: list[dict]) -> dict[str, dict]:
+    """Per language and move: distinct closing forms and the largest opener and ending share."""
+    cells: dict[str, list[dict]] = defaultdict(list)
+    for r in chosen:
+        cells[f"{r['lang']}/{r['move']}"].append(r)
+    out = {}
+    for cell, rs in sorted(cells.items()):
+        o = Counter(opener_key(r["reply"]) for r in rs)
+        e = Counter(ending_key(r) for r in rs)
+        out[cell] = {
+            "n": len(rs),
+            "endings": len(e),
+            "max_ending_share": round(max(e.values()) / len(rs), 2),
+            "max_opener_share": round(max(o.values()) / len(rs), 2),
+        }
+    return out
+
+
 def _review_counts(per_lang: int, not_taught: int) -> dict[str, int]:
-    others = [m for m in MOVES if m != "say_not_taught"]
+    others = [m for m in REVIEW_FIRST if m in MOVES]
+    others += [m for m in MOVES if m not in others and m != "say_not_taught"]
     base, extra = divmod(per_lang - not_taught, len(others))
     counts = {m: base + (1 if i < extra else 0) for i, m in enumerate(others)}
     counts["say_not_taught"] = not_taught
@@ -135,7 +195,7 @@ def _review_counts(per_lang: int, not_taught: int) -> dict[str, int]:
 
 def _spread(pool: list[dict], n: int, rng: random.Random) -> list[dict]:
     """n records, cycling over template ids and skipping repeated replies, so a small sample
-    still shows every template."""
+    still shows many templates."""
     by_tid: dict[str, list[dict]] = defaultdict(list)
     for r in rng.sample(pool, len(pool)):
         by_tid[r["template"]].append(r)
@@ -169,28 +229,38 @@ def review_sample(
     return out
 
 
-def review_markdown(sample: list[dict], title: str) -> str:
+def review_markdown(sample: list[dict], title: str, var: dict | None = None) -> str:
     lines = [
         f"# {title}",
         "",
         "Check each reply: natural for a 6-11 year old, keeps the Character Bible, says",
         "nothing the memory or the child did not say. French: gender agreement with `gi`.",
-        "Mark problems next to the number. The template id (e.g. en.ask_why.2) is the line",
-        "in models/voice/finetune/templates.yaml.",
+        "Mark problems next to the number. The template line shows the parts used",
+        "(lead / ask / tail / keep / playful / backoff) in models/voice/finetune/templates.yaml.",
         "",
     ]
     for i, r in enumerate(sample, 1):
         mem = "; ".join(f"[{m['strength']}] {m['text']}" for m in r["memory"]) or "(none)"
-        src = "template" if r["source"] == "template" else "paraphrase"
+        src = "template" if r["source"] == "template" else r["source"]
+        tags = " · back-off" if r.get("back_off") else ""
+        lines.append(f"## {i}. {r['lang']} · {r['move']} · age {r['age']} · gi {r['gender']}{tags}")
+        lines.append(f"- source: {src} `{r['template']}`")
+        lines.append(f"- memory: {mem}")
+        lines += [f"- earlier: {e}" for e in r.get("earlier") or []]
+        lines += [f"- child: {r['child']}", f"- **GI: {r['reply']}**", ""]
+    if var:
         lines += [
-            f"## {i}. {r['lang']} · {r['move']} · age {r['age']} · gi {r['gender']} · "
-            f"{src} of {r['template']}",
-            f"- memory: {mem}",
-            f"- child: {r['child']}",
-            f"- **GI: {r['reply']}**",
+            "## Variety in the balanced set (per language and move)",
             "",
+            "| cell | replies | closing forms | largest ending share | largest opener share |",
+            "|---|---|---|---|---|",
         ]
-    return "\n".join(lines)
+        lines += [
+            f"| {c} | {v['n']} | {v['endings']} | {v['max_ending_share']:.0%} | "
+            f"{v['max_opener_share']:.0%} |"
+            for c, v in var.items()
+        ]
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -199,48 +269,56 @@ def main() -> None:
     ap.add_argument("--jobs", type=Path)
     ap.add_argument("--paraphrases", type=Path)
     ap.add_argument("--out-dir", type=Path, required=True)
-    ap.add_argument("--review-only", action="store_true", help="write only review.md")
+    ap.add_argument("--review-only", action="store_true", help="write review.md and stats only")
     ap.add_argument("--review-per-lang", type=int, default=REVIEW_PER_LANG)
     ap.add_argument("--review-not-taught", type=int, default=REVIEW_PER_LANG // len(MOVES))
     ap.add_argument("--title", default="Fine-tune review sample (v1)")
     args = ap.parse_args()
     rng = random.Random(SEED)
+    pf = PairFilter()
     cands = load_candidates(args.templates, args.jobs, args.paraphrases)
-    kept, reasons = filter_candidates(cands, PairFilter())
-    if args.review_only:
-        review = review_sample(kept, rng, args.review_per_lang, args.review_not_taught)
-        args.out_dir.mkdir(parents=True, exist_ok=True)
-        md = review_markdown(review, args.title)
-        (args.out_dir / "review.md").write_text(md, encoding="utf-8")
-        print(json.dumps({"review": len(review), "kept": len(kept)}))
-        return
+    kept, reasons = filter_candidates(cands, pf)
     chosen, shortfall = balance(kept, rng)
-    rng.shuffle(chosen)
-    n_val = round(len(chosen) * VAL_SHARE)
-    splits = {"val": chosen[:n_val], "train": chosen[n_val:]}
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    for name, recs in splits.items():
-        with (args.out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
-            for r in recs:
-                f.write(json.dumps({**r, "messages": to_messages(r)}, ensure_ascii=False) + "\n")
+    human = load_human_lines()
+    human_notes = {h["id"]: list(pf.check(h).failures) for h in human}
+    var = variety(chosen)
     review = review_sample(chosen, rng, args.review_per_lang, args.review_not_taught)
-    (args.out_dir / "review.md").write_text(review_markdown(review, args.title), encoding="utf-8")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    md = review_markdown(review, args.title, var)
+    (args.out_dir / "review.md").write_text(md, encoding="utf-8")
     stats = {
         "candidates": len(cands),
         "paraphrase_candidates": sum(r["source"] != "template" for r in cands),
         "kept": len(kept),
         "chosen": len(chosen),
-        "train": len(splits["train"]),
-        "val": n_val,
+        "human_lines": len(human),
+        # hand-written lines go in as written; these are the rules they break, for review
+        "human_rule_notes": human_notes,
         "by_lang": Counter(r["lang"] for r in chosen),
         "by_move": Counter(r["move"] for r in chosen),
         "by_source": Counter(r["source"] for r in chosen),
+        "back_off": sum(bool(r.get("back_off")) for r in chosen),
         "unique_replies": len({fold(r["reply"]) for r in chosen}),
         "shortfall": shortfall,
         "rejections": dict(reasons.most_common()),
+        "variety": var,
     }
+    if not args.review_only:
+        data = chosen + human
+        rng.shuffle(data)
+        n_val = round(len(chosen) * VAL_SHARE)
+        # hand-written lines always train; validation comes from generated pairs only
+        val = [r for r in data if r["source"] != "human:dionne"][:n_val]
+        val_ids = {r["id"] for r in val}
+        splits = {"val": val, "train": [r for r in data if r["id"] not in val_ids]}
+        for name, recs in splits.items():
+            with (args.out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
+                for r in recs:
+                    row = {**r, "messages": to_messages(r)}
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        stats.update(train=len(splits["train"]), val=len(val))
     (args.out_dir / "stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
-    print(json.dumps(stats, indent=1))
+    print(json.dumps({k: v for k, v in stats.items() if k != "variety"}, indent=1))
 
 
 if __name__ == "__main__":

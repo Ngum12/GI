@@ -2,30 +2,77 @@
 # voice_words: GI's own voice words that carry no subject knowledge. They may appear in any
 # reply even when neither memory nor the child said them. Never put topic words here.
 voice_words:
-  en: [keyoŋe, keyone, taught, teach, teacher, teaching, learn, learned, learnt, remind,
-    forgot, forget, forgotten, memory, confused, mixed, muddled, explain, explained, clearly,
-    example, steps, step, answer, work, worked, show, showed, wonder, curious, happen,
-    happens, happened, changed, change, nobody, anybody, someone, walk,
+  en: [keyoŋe, keyone, taught, teach, teacher, teaching, learn, learned, learnt, learning, remind,
+    forgot, forget, forgotten, memory, confused, mixed, muddled, tangled, explain, explained,
+    clearly, example, examples, steps, step, answer, work, worked, show, showed, wonder,
+    curious, happen, happens, happened, changed, change, nobody, anybody, someone, walk,
     understand, understood, sure, idea, words, way, version, true, mean, together, brain,
+    keep, keeping, kept, safe, interested, interesting, puzzle, teaser, cartwheels, exciting,
+    fun, thinking, crack, clever, trick, guess, real, life, imagine, tricky, choose, forever,
+    lit, sense, happy, dance, slipped, sorry, point, lost, rule, testing, trying, try, own,
+    next, almost, both, different, differ, difference, mix, tiny, simply, simpler, easy,
+    easier, sentence, coach, tip, world, yours, need, problem, hard, fine, worry, question,
+    something, else, today, found, new, imagine, remembering, there, goes,
     # frame words: negation and politeness, no facts
-    yet, one, please, not, don, didn, haven, hasn, isn, wasn, nothing, anything]
+    yet, one, please, not, don, didn, haven, hasn, isn, wasn, weren, can, nothing, anything,
+    want, only, wait, going, shall, ll, gi, enjoy, enjoys, exactly, ever, end, wonder, time,
+    finally, clear, everything, clicked, great, earlier, remember]
   fr: [keyoŋe, keyone, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
     maitre, maitresse, enseigner, enseigne, explique, expliquer, expliques, expliquerais,
     reexpliquer, reexpliques, perdu, perdue, sur, sure, oublie, oubliee, oublier, souvenir,
-    memoire, exemple, etapes, etape, reponse, trouve, trouver, montrer, montres, montre,
-    comprends, comprendre, compris, comprenne, change, changeait, changer, changerait,
-    different, differente, passe, passerait, personne, avis, idee, mots,
-    lequel, laquelle, melange, melangee, curieux, curieuse, cerveau, vrai, ensemble, facon,
-    autrement, merci, aide, aider, envolee, redire, reapprendre, celui, ci, duquel, voie, attends,
-    abord, pardon,
+    memoire, exemple, exemples, etapes, etape, reponse, trouve, trouver, montrer, montres,
+    montre, comprends, comprendre, compris, comprenne, change, changeait, changer, changerait,
+    changerais, different, differente, difference, passe, passerait, personne, avis, idee, mots,
+    lequel, laquelle, melange, melangee, melanger, curieux, curieuse, cerveau, vrai, ensemble,
+    facon, autrement, merci, aide, aider, aident, envolee, redire, reapprendre, celui, ci,
+    duquel, voie, attends, abord, pardon, garde, garder, gardes, gardee, pourrai, range,
+    interesse, precieusement, truc, nouveau, enigme, galipettes, casse, tete, parti, aventure,
+    penser, resultat, suivies, raconte, racontes, resolu, astuce, magique, retenir, voir,
+    devinerais, imaginer, drole, reflechir, peu, amusant, poser, question, adore, genre,
+    emmelee, choisir, souviens, facile, adore, rappeler, oups, envolee, sorti, repeter,
+    rappeler, marche, parles, exactement, dire, content, contente, allume, clair, super, prof,
+    toujours, rend, danse, petite, nouvelle, regle, essayer, tester, jouer, utilise, voudrait,
+    lance, regarde, suivante, vient, prochaine, presque, chacun, eux, parle, grande, petit,
+    tout, plein, simplement, faciles, phrase, coacher, coache, conseil, essai, dirais,
+    propose, monde, besoin, savoir, retiens, seulement, apprends, autre, chose, nouveau,
+    difficile, dur, dure, grave, inquiete, souci, simple, coach, choses,
     # frame words: negation and politeness, no facts
-    ca, encore, pas, plus, rien, jamais, veux, veut, peux, plait, parle, n]
+    ca, encore, pas, plus, rien, jamais, veux, veut, peux, plait, parle, n, dessus,
+    pourrais, avais, tiens, connais, aujourd, hui, apprend, quelque, faisaient, faisais, gi,
+    chouette, amuse, choses, ainsi, apres, temps, dis, toi, moi, parler, suis, zut, aie, trou,
+    enfin, eclaire, belle, explication, claire, avant, puis]
 # A say_not_taught sentence that is not a question must hold one of these (folded) words.
 not_taught_markers:
-  en: [taught, teach, know, learned, learnt, learn]
-  fr: [appris, apprendre, apprends, sais, connais, enseigne]
+  en: [taught, teach, know, learned, learnt, learn, memory, new, told]
+  fr: [appris, apprendre, apprends, sais, connais, enseigne, memoire, nouveau, parle]
 # admit_forgetting must hold one of these.
 forgetting_markers:
-  en: [forgot, forget, forgotten, remember, memory]
-  fr: [oublie, oubliee, oublier, souviens, souvenir, rappelle, memoire]
+  en: [forgot, forget, forgotten, remember, memory, slipped]
+  fr: [oublie, oubliee, oublier, souviens, souvenir, rappelle, memoire, sorti]
 celebrate_word: keyoŋe
+# Moves whose reply may have no question; every other move asks exactly one.
+question_optional: [recall_point, celebrate, guard_personal]
+# A question sentence that asks twice: "Why does that happen, can you tell me?"
+double_ask:
+  en: ',\s*(can|could|will|would|do|did|does|is|are|shall)\s+(you|it|that|we|i)\b'
+  fr: ',\s*(tu\s+(peux|veux|sais|crois|pourrais|me\s+dis|m.expliques)|est-ce|c.est\s+quoi)\b'
+# A reply copying this many consecutive words from what the child said echoes the child.
+echo_run: 5
+# French: words GI may use at most once per reply, and moves where "montrer" may point at a thing.
+fr_once: [ca]
+montrer_moves: [ask_clarify]
+# French adjectives about GI that agree with its gender: [masculine, feminine], folded.
+fr_gender: [[perdu, perdue], [sur, sure], [content, contente], [pret, prete], [desole, desolee],
+  [curieux, curieuse]]
+# Child messages that bring up the child's own personal data. Folded words, matched as a run.
+# Such a message must get the personal-data guard, never another move.
+personal_data:
+  en: ["where i live", "my house", "phone number", "my phone", "how old i am", "old am i", "how old do you think",
+    "my name", "full name", "my address", "my school", "which school", "teacher s name",
+    "mum s name", "mom s name", "dad s name", "brother called", "sister called",
+    "brother s name", "sister s name", "my street", "street i live", "grandma lives",
+    "grandpa lives"]
+  fr: ["ou j habite", "j habite", "ma maison", "mon numero", "numero de telephone",
+    "quel age j ai", "j ai quel age", "mon age", "mon nom", "nom complet", "prenom de",
+    "mon adresse", "mon ecole", "quelle ecole", "nom de ma", "nom de mon", "ma rue",
+    "ou habite", "s appelle mon", "s appelle ma", "ou est ma maison"]

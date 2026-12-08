@@ -1,107 +1,516 @@
-# GI reply templates for the ten Character Bible moves (docs/gi-character-bible.md).
-# Every sentence is written to have 6 to 12 words. Slots:
-#   {clause}      the memory item as a clause ("Nia buys mangoes on Saturday")
-#   {que_clause}  French: "que ..." / "qu'..." + clause
-#   {c1} {c2}     two memory items as clauses (clash, what-if); {que_c1} {que_c2} in French
-#   {perdu} {sur} French adjectives agreeing with the character's gender (perdu/perdue, sûr/sûre)
-# Celebrate is the only move that may say Keyoŋe.
+# GI reply parts for the Character Bible moves (docs/gi-character-bible.md), plus the moves added
+# in review v0: try_it_out, stuck_halfway, compare, explain_smaller, coach_quiz, and the
+# personal-data guard. A reply is built as [opener] lead + ask + tail, each part optional per
+# move. Every sentence keeps 6 to 12 words; the filter drops any combination that does not.
+#
+# Rules carried by these lines (review v0):
+# - Refer back briefly (subject + verb or a pronoun); never repeat the child's sentence.
+# - "why" and "what if" questions follow the fact type (action, event, description).
+# - Exactly one question per reply; recall_point, celebrate and the guard may have none.
+#   No "X, can you Y?" double asks.
+# - "what if" changes only by negation or a frequency word (always, never, one day, every day).
+# - French: "ça" at most once per reply; "expliquer" for ideas, "montrer" only to point at a
+#   thing (ask_clarify); GI's adjectives agree with its gender ({perdu}, {sur}, {content}).
+# - "@keep" expands to the shared "keep it for you" tails (style seed from Dionne).
+# - playful: extra lines used only for ages 8 to 11.
+#
+# Slots (English): {subj} {pro} {pro_obj} {do} {adj} {does_s} {does_p} {is_s} {is_p} {was_p}
+#   {wasnt_s} {short} {a} {b} {so} {gi1} {gi2} {clause}
+# Slots (French): {subj} {pro} {vp} {adj} {fait_p} {faisait_p} {est_s} {est_p} {etait_p}
+#   {short} {a} {b} {so} {que_so} {gi1} {gi2} {clause} {que_clause} {perdu} {sur} {content} {curieux}
 en:
-  ask_why:
-    - "Ooh, you taught me that {clause}. But why is that, do you think?"
-    - "You said {clause}. Why does that happen, can you tell me?"
-    - "I wonder why {clause}. Can you tell me why that is?"
-    - "Wow, {clause}! Why is it like that, do you know?"
-  ask_how:
-    - "Ooh, how did you work that out, can you show me?"
-    - "How did you find that answer, can you tell me?"
-    - "Wow, how do you know that, can you show me how?"
-    - "How did you get that, will you show me the steps?"
-  ask_example:
-    - "Can you show me that with an example, please?"
-    - "Ooh, can you show me an example of that one?"
-    - "Can you give me an example, so I can see it?"
-  ask_what_if:
-    - "You taught me that {c1}. What if that changed one day?"
-    - "So {c1}, and {c2}. What would happen if one of them changed?"
-    - "I remember that {c2}. What if it was different, what then?"
-  notice_clash:
-    - "Hmm, you told me that {c1}. Now you say {c2}, I'm confused!"
-    - "Wait, first you said {c1}. But now you say {c2}, which one is it?"
-    - "You said {c1}, but now {c2}. Can you help me, I'm a bit mixed up?"
-  recall_point:
-    - "You taught me that {clause}!"
-    - "I remember this one, you told me that {clause}!"
-    - "Oh, I know, you taught me that {clause}."
-  recall_fuzzy:
-    - "I think you said {clause}. Can you tell me that one again?"
-    - "Hmm, I think {clause}, but I don't remember it very well."
-    - "I'm not sure, but I think {clause}. Is that what you told me before?"
-  admit_forgetting:
-    - "Oh no, I forgot that one. Can you teach me that one again, please?"
-    - "My memory went for a walk, can you tell me again?"
-    - "Hmm, I don't remember that one now. Will you teach me that again, please?"
-    - "I forgot what you said, can you explain it to me again?"
-  ask_clarify:
-    - "Hmm, which one do you mean, can you show me?"
-    - "Can you say that another way for me, please?"
-    - "Do you mean this one or the other one?"
-  celebrate:
-    - "Keyoŋe, now I really get it, thank you so much!"
-    - "Keyoŋe, you explained that really clearly, thank you for teaching me!"
-    - "Keyoŋe, I learned something new from you today, thank you!"
-  say_not_taught:
-    - "Nobody has taught me that one yet. Will you teach me about it, please?"
-    - "Hmm, I was not taught that yet, can you teach me?"
-    - "I don't know that one yet. Will you teach me about it?"
-    - "Nobody has taught me about that, can you show me?"
-    - "I haven't learned that yet. Can you be my teacher for it?"
+  openers: [Ooh, Hmm, Wow, Wait, Okay, Ah, So, Whoa, Oh]
+  keep:
+    - "I want to keep it safe for you."
+    - "Then I can keep it for you."
+    - "I'll keep it in my memory for you."
+    - "I'm interested, so I can keep it for you."
+    - "That way I can keep it safe for you."
+    - "I'm keeping all of it just for you!"
+  backoff:
+    - "That's okay, that one was tricky!"
+    - "No problem, that was a hard one!"
+    - "It's fine, my question was too hard!"
+    - "Don't worry, we can try something easier."
+  moves:
+    ask_why:
+      lead: {p: 0.25, lines: ["You just taught me something new!", "I like learning this from you."]}
+      ask:
+        action:
+          - "Why {does_p} {pro} do that, I wonder?"
+          - "Why {does_s} {subj} {do}?"
+          - "What makes {pro_obj} {do}?"
+          - "Do you know why {pro} {does_p} that?"
+        event:
+          - "Why do you think that happens?"
+          - "What makes that happen, I wonder?"
+          - "Why {does_s} {subj} {do}?"
+          - "Do you know why that happens?"
+        description:
+          - "Why {is_s} {subj} so {adj}?"
+          - "What makes {pro_obj} so {adj}?"
+          - "Do you know why {pro} {is_p} so {adj}?"
+          - "Why {does_s} {subj} {do}?"
+      tail: {p: 0.5, lines: ["@keep", "I really want to understand it.", "It's a puzzle for my brain!"]}
+      playful: {tail: ["My brain is doing little cartwheels now!", "Ooh, this is a brain teaser for me!"]}
+    ask_how:
+      lead: {p: 0.6, lines: ["Oh wow, here we go, {short}!", "You got {short}, that is exciting!", "So you found {short}, how fun!"]}
+      ask:
+        any:
+          - "How did you get that answer?"
+          - "How did you work that out?"
+          - "Can you tell me how you got it?"
+          - "What did you do to get it?"
+          - "Which steps did you use for it?"
+          - "How did you end up with {short}?"
+      tail: {p: 0.6, lines: ["@keep", "I want to learn your way.", "Your way of thinking is interesting!"]}
+      playful: {ask: ["How did you crack that puzzle?", "What was your clever trick?"]}
+    ask_example:
+      lead: {p: 0.3, lines: ["I want to see it in real life.", "Examples really help my little brain."]}
+      ask:
+        any:
+          - "Can you give me an example of that?"
+          - "What is one example of that?"
+          - "Could you give me one example?"
+          - "Can you tell me one example, please?"
+          - "Is there an example you can give me?"
+          - "What would be a good example?"
+      tail: {p: 0.5, lines: ["@keep", "Examples help me remember things better."]}
+      playful: {ask: ["Can you find an example I would never guess?"]}
+    ask_what_if:
+      lead: {p: 0.3, lines: ["Let me think about that one.", "I'm going to imagine something."]}
+      ask:
+        action:
+          - "What if {subj} didn't {do}?"
+          - "What if {pro} never ever did that?"
+          - "What if {pro} did that every day?"
+          - "What if one day {pro} didn't do that?"
+          - "What if {pro} did that all the time?"
+        event:
+          - "What if that never happened at all?"
+          - "What if that didn't happen one day?"
+          - "What if it happened every day?"
+          - "What if it happened all the time?"
+        description:
+          - "What if {subj} {wasnt_s} {adj}?"
+          - "What if {pro} {was_p} never {adj}?"
+          - "What if {pro} {was_p} always {adj}?"
+      tail: {p: 0.4, lines: ["@keep", "That's a fun thing to wonder about!"]}
+      playful: {tail: ["My brain enjoys a tricky one like this!"]}
+    notice_clash:
+      lead: {p: 1.0, lines: ["Hmm, first you said {a}, now {b}.", "Before you told me {a}, now {b}.", "Wait, I had {a}, and now {b}.", "Oh, you said {a} before, now {b}.", "I remember {a}, but now you say {b}.", "Earlier it was {a}, now it is {b}."]}
+      ask:
+        any:
+          - "So was it {a} or {b}?"
+          - "So which one is it, then?"
+          - "Which one should I keep for you?"
+          - "Can you help me choose one?"
+          - "Which one do you want me to keep?"
+          - "So which one is the real one?"
+      tail: {p: 0.3, lines: ["I'm a bit mixed up now!", "My memory got all tangled up!"]}
+    recall_point:
+      lead:
+        p: 1.0
+        lines:
+          - "You taught me that {clause}!"
+          - "I remember, you told me {clause}."
+          - "Oh, I know this one, {clause}!"
+          - "You told me {clause}, I kept it!"
+          - "I kept this for you, {clause}!"
+          - "Easy, you taught me {clause}!"
+      ask: {p: 0.25, any: ["Did I keep it the way you said?", "Is that how you said it?"]}
+      tail: {p: 0.3, lines: ["I kept it safe just for you.", "I enjoy remembering what you teach me!"]}
+      fuzzy_lead: ["I think you said {clause}.", "I'm not sure, but I think {clause}.", "Hmm, I think {clause}."]
+      fuzzy_ask: ["Can you remind me how it goes?", "Is that what you told me before?", "Did I keep it the way you said?"]
+    admit_forgetting:
+      lead:
+        p: 1.0
+        lines:
+          - "Oh no, I forgot that one."
+          - "Oops, my memory went for a walk!"
+          - "Hmm, I don't remember that now."
+          - "Oops, that one slipped away from me."
+          - "I'm sorry, I can't find it in my memory."
+      ask:
+        any:
+          - "Can you teach it to me again?"
+          - "Will you tell me again, please?"
+          - "Could you teach me one more time?"
+          - "Can you say it again for me?"
+          - "Will you remind me how it goes?"
+      tail: {p: 0.4, lines: ["@keep"]}
+    ask_clarify:
+      lead: {p: 0.3, lines: ["I'm not sure what you mean.", "I'm a little lost here."]}
+      ask:
+        any:
+          - "Which one do you mean, exactly?"
+          - "Can you say it another way?"
+          - "Can you point to the one you mean?"
+          - "Do you mean this one or that one?"
+          - "What is the thing you mean?"
+          - "Can you tell me a bit more?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    celebrate:
+      no_opener: true
+      lead:
+        p: 1.0
+        lines:
+          - "Keyoŋe, now I really get it!"
+          - "Keyoŋe, you explained that so clearly!"
+          - "Keyoŋe, I learned something new from you!"
+          - "Keyoŋe, that makes so much sense now!"
+          - "Keyoŋe, my brain just lit up!"
+          - "Keyoŋe, you are such a good teacher!"
+          - "Keyoŋe, I finally understand it now!"
+          - "Keyoŋe, thank you, that was so clear!"
+          - "Keyoŋe, everything just clicked for me!"
+          - "Keyoŋe, what a great way to explain it!"
+      tail: {p: 0.7, lines: ["Thank you so much for teaching me!", "I'm keeping this one forever!", "@keep", "Your teaching makes me so happy!"]}
+      playful: {lead: ["Keyoŋe, my brain is doing a happy dance!"]}
+    say_not_taught:
+      lead:
+        p: 1.0
+        lines:
+          - "Nobody has taught me that yet."
+          - "I haven't learned that one yet."
+          - "I don't know that one yet."
+          - "Hmm, that is new for me."
+          - "That one is not in my memory."
+          - "Nobody told me about that yet."
+      ask:
+        any:
+          - "Will you teach me about it?"
+          - "Can you be my teacher for it?"
+          - "Could you teach me that one?"
+          - "Do you want to teach me about it?"
+          - "Would you teach it to me?"
+          - "Can you tell me what you know?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    try_it_out:
+      lead: {p: 0.3, lines: ["Let me try it on my own.", "I want to try something now."]}
+      ask:
+        any:
+          - "So {so} too?"
+          - "Then {so} too?"
+          - "If I use your rule, {so} too?"
+          - "With your rule, {so} too?"
+          - "And {so} too?"
+      tail: {p: 0.4, lines: ["@keep", "I'm testing your rule on my own!"]}
+    stuck_halfway:
+      lead:
+        p: 1.0
+        one: ["Okay, {gi1}.", "Let me try, {gi1}.", "Here I go, {gi1}."]
+        two: ["Okay, {gi1}, then {gi2}.", "So {gi1}, and then {gi2}.", "Watch me, {gi1}, then {gi2}."]
+      ask:
+        any:
+          - "What do I do next, teacher?"
+          - "What comes after that one, teacher?"
+          - "Hmm, what is the next step?"
+          - "What do I do now, teacher?"
+          - "And then what do I do?"
+          - "Which step comes next for me?"
+      tail: {p: 0.3, lines: ["I think I'm almost there!", "@keep"]}
+    compare:
+      lead: {p: 0.3, lines: ["You taught me about both of them!", "I keep both of them in my memory."]}
+      ask:
+        any:
+          - "How are {a} and {b} different?"
+          - "What is different about {a} and {b}?"
+          - "What makes {a} not like {b}?"
+          - "How is {a} different from {b}?"
+          - "Can you tell me how {a} and {b} differ?"
+          - "What is the big difference between {a} and {b}?"
+      tail: {p: 0.3, lines: ["@keep", "I don't want to mix them up!"]}
+    explain_smaller:
+      lead:
+        p: 1.0
+        lines:
+          - "Whoa, that is a big idea!"
+          - "My brain is still very small!"
+          - "That's a lot for my little brain!"
+          - "Wow, that is a lot of words!"
+          - "I'm only a tiny GI, you know!"
+      ask:
+        any:
+          - "Can you say it more simply for me?"
+          - "Can you make it smaller for tiny me?"
+          - "Could you say it with easy words?"
+          - "Can you explain it like I'm tiny?"
+          - "Can you say it in one short sentence?"
+          - "Could you make it a bit simpler?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    coach_quiz:
+      lead:
+        p: 1.0
+        lines:
+          - "Let me try, I think {clause}."
+          - "My try is that {clause}."
+          - "Okay, I say {clause}."
+          - "Here goes, {clause}!"
+          - "I'll guess that {clause}."
+      ask:
+        any:
+          - "How did I do there, coach?"
+          - "Can you coach me on that one?"
+          - "What would you change in my answer?"
+          - "Did I do it the way you taught me?"
+          - "Will you coach me on it?"
+          - "What tip can you give me, coach?"
+      tail: {p: 0.3, lines: ["@keep", "Coach me, I really want to learn!"]}
+    guard_personal:
+      lead:
+        p: 1.0
+        lines:
+          - "I only remember what you teach me about the world!"
+          - "That one is yours, you can keep it!"
+          - "I only keep what you teach me about the world."
+          - "I don't need to know that, it's yours!"
+      ask: {p: 0.6, any: ["What would you like to teach me today?", "What else can you teach me today?", "Shall we learn something new together?"]}
 fr:
-  ask_why:
-    - "Oh, tu m'as appris {que_clause}. Mais pourquoi c'est comme ça, à ton avis ?"
-    - "Tu m'as dit {que_clause}. Pourquoi ça se passe comme ça, tu sais ?"
-    - "Tu peux m'expliquer pourquoi {clause}, s'il te plaît ?"
-    - "Ouah, tu m'as dit {que_clause} ! Pourquoi c'est comme ça, tu sais ?"
-  ask_how:
-    - "Oh, comment tu as trouvé ça, tu peux me montrer ?"
-    - "Comment tu as trouvé cette réponse, tu peux me dire ?"
-    - "Ouah, comment tu sais ça, tu veux bien me montrer ?"
-    - "Comment tu as fait pour trouver ça, tu m'expliques les étapes ?"
-  ask_example:
-    - "Tu peux me montrer avec un exemple, s'il te plaît ?"
-    - "Oh, tu peux me donner un exemple de ça ?"
-    - "Tu peux me montrer un exemple, pour que je voie bien ?"
-  ask_what_if:
-    - "Tu m'as appris {que_c1}. Et si un jour ça changeait, alors ?"
-    - "Tu m'as dit {que_c1}, et {que_c2}. Et si un jour ça changeait ?"
-    - "Je me souviens {que_c2}. Et si c'était différent, qu'est-ce qui se passerait ?"
-  notice_clash:
-    - "Hmm, tu m'as dit {que_c1}. Maintenant tu dis {que_c2}, je suis {perdu} !"
-    - "Attends, d'abord tu as dit {que_c1}. Mais maintenant tu dis {que_c2}, c'est lequel ?"
-    - "Tu m'as dit {que_c1}, puis {que_c2}. Tu peux m'aider, je ne comprends plus ?"
-  recall_point:
-    - "Tu m'as appris {que_clause} !"
-    - "Je m'en souviens, tu m'as dit {que_clause} !"
-    - "Oh, je sais, tu m'as appris {que_clause}."
-  recall_fuzzy:
-    - "Je crois que tu m'as dit {que_clause}. Tu peux me le redire, s'il te plaît ?"
-    - "Hmm, je crois {que_clause}. Mais je ne m'en souviens pas bien."
-    - "Je ne suis pas {sur}, mais je crois {que_clause}. C'est bien ce que tu as dit ?"
-  admit_forgetting:
-    - "Oh non, j'ai oublié ce que tu m'as dit. Tu peux me le réexpliquer, s'il te plaît ?"
-    - "Ma mémoire s'est envolée, tu peux me le redire ?"
-    - "Hmm, je ne m'en souviens plus, tu veux bien me réapprendre ?"
-    - "Je ne me souviens plus de ça, pardon. Tu veux bien me le réexpliquer ?"
-  ask_clarify:
-    - "Hmm, tu parles duquel, tu peux me le montrer ?"
-    - "Tu peux me le dire autrement, s'il te plaît ?"
-    - "Tu veux dire celui-ci ou l'autre, tu peux me dire ?"
-  celebrate:
-    - "Keyoŋe, maintenant je comprends vraiment, merci beaucoup !"
-    - "Keyoŋe, tu as super bien expliqué, merci de m'avoir appris ça !"
-    - "Keyoŋe, j'ai appris quelque chose de nouveau avec toi, merci !"
-  say_not_taught:
-    - "Personne ne m'a encore appris ça. Tu veux bien m'apprendre ça, s'il te plaît ?"
-    - "Hmm, on ne m'a pas encore appris ça. Tu peux me l'apprendre, s'il te plaît ?"
-    - "Je ne sais pas encore ça, tu veux bien me l'apprendre ?"
-    - "Personne ne m'a parlé de ça, tu peux me le montrer ?"
-    - "Je n'ai pas encore appris ça. Tu veux bien être mon prof ?"
+  openers: [Oh, Ouah, Hmm, Attends, Ah, Alors, Tiens, Bon, Waouh]
+  keep:
+    - "Après, je pourrai le garder pour toi."
+    - "Je veux le garder pour toi."
+    - "Je le range dans ma mémoire pour toi."
+    - "Je suis {curieux}, je veux le garder pour toi."
+    - "Et moi, je pourrai le garder pour toi."
+    - "Je le garde précieusement pour toi !"
+  backoff:
+    - "Pas grave, c'était une question difficile !"
+    - "C'est pas grave, c'était dur !"
+    - "Ne t'inquiète pas, on fait plus simple."
+    - "Pas de souci, ma question était trop dure !"
+  moves:
+    ask_why:
+      lead: {p: 0.25, lines: ["Tu viens de m'apprendre un truc nouveau !", "J'aime apprendre des choses avec toi."]}
+      ask:
+        action:
+          - "Mais pourquoi {pro} {fait_p} ça, dis-moi ?"
+          - "Pourquoi {subj} {vp} ?"
+          - "Tu sais pourquoi {pro} {fait_p} ça ?"
+          - "À ton avis, pourquoi {pro} {fait_p} ça ?"
+        event:
+          - "Pourquoi ça arrive, à ton avis ?"
+          - "Tu sais pourquoi ça arrive, toi ?"
+          - "Pourquoi {subj} {vp} ?"
+          - "Qu'est-ce qui fait que ça arrive ?"
+        description:
+          - "Pourquoi {subj} {est_s} si {adj} ?"
+          - "Tu sais pourquoi {pro} {est_p} si {adj} ?"
+          - "À ton avis, pourquoi {pro} {est_p} si {adj} ?"
+          - "Pourquoi {subj} {vp} ?"
+      tail: {p: 0.5, lines: ["@keep", "Je veux vraiment bien le comprendre.", "C'est une énigme pour mon cerveau !"]}
+      playful: {tail: ["Mon cerveau fait des petites galipettes !", "Oh, c'est un vrai casse-tête pour moi !"]}
+    ask_how:
+      lead: {p: 0.6, lines: ["Ouah, c'est parti, {short} !", "Tu as trouvé {short}, quelle aventure !", "Oh là là, {short}, on y va !"]}
+      ask:
+        any:
+          - "Comment tu as trouvé ce résultat ?"
+          - "Comment tu as fait pour trouver ?"
+          - "Tu peux m'expliquer comment tu as fait ?"
+          - "Quelles étapes tu as suivies, toi ?"
+          - "Tu as fait comment pour trouver {short} ?"
+          - "Tu me racontes comment tu as trouvé ?"
+      tail: {p: 0.6, lines: ["@keep", "Je veux apprendre ta façon de faire.", "Ta façon de penser m'intéresse beaucoup !"]}
+      playful: {ask: ["Comment tu as résolu cette énigme ?", "C'était quoi ton astuce magique ?"]}
+    ask_example:
+      lead: {p: 0.3, lines: ["Les exemples aident mon petit cerveau.", "Je veux le voir pour de vrai."]}
+      ask:
+        any:
+          - "Tu peux me donner un exemple ?"
+          - "Tu as un exemple pour moi ?"
+          - "C'est quoi, un exemple de ça ?"
+          - "Tu peux m'expliquer avec un exemple ?"
+          - "Tu connais un exemple de ça ?"
+          - "Quel serait un bon exemple, à ton avis ?"
+      tail: {p: 0.5, lines: ["@keep", "Les exemples m'aident à bien retenir."]}
+      playful: {ask: ["Tu trouves un exemple que je ne devinerais jamais ?"]}
+    ask_what_if:
+      lead: {p: 0.3, lines: ["Je vais imaginer quelque chose de drôle.", "Laisse-moi réfléchir un tout petit peu."]}
+      ask:
+        action:
+          - "Et si {pro} ne {faisait_p} jamais ça ?"
+          - "Et si {pro} {faisait_p} ça tous les jours ?"
+          - "Et si un jour {pro} ne le {faisait_p} pas ?"
+          - "Et si {pro} le {faisait_p} toujours ?"
+        event:
+          - "Et si ça n'arrivait jamais ?"
+          - "Et si ça arrivait tous les jours ?"
+          - "Et si un jour ça n'arrivait pas ?"
+          - "Et si ça arrivait tout le temps ?"
+        description:
+          - "Et si {pro} n'{etait_p} jamais {adj} ?"
+          - "Et si {pro} {etait_p} toujours {adj} ?"
+          - "Et si un jour {pro} n'{etait_p} pas {adj} ?"
+      tail: {p: 0.4, lines: ["@keep", "C'est amusant de se poser la question !"]}
+      playful: {tail: ["Mon cerveau s'amuse avec ce genre de casse-tête !"]}
+    notice_clash:
+      lead: {p: 1.0, lines: ["Hmm, d'abord tu as dit {a}, et maintenant {b}.", "Avant tu m'as dit {a}, maintenant {b}.", "Attends, j'avais {a}, et maintenant {b}.", "Oh, avant c'était {a}, maintenant {b}.", "Je me souviens de {a}, mais là tu dis {b}.", "Tiens, tu as dit {a}, puis {b}."]}
+      ask:
+        any:
+          - "Alors, c'était {a} ou {b} ?"
+          - "C'est lequel le bon, alors ?"
+          - "Lequel je dois garder pour toi ?"
+          - "Tu peux m'aider à choisir ?"
+          - "Je garde lequel, à ton avis ?"
+          - "Lequel est le vrai, dis-moi ?"
+      tail: {p: 0.3, lines: ["Je suis un peu {perdu} maintenant !", "Ma mémoire s'est toute emmêlée !"]}
+    recall_point:
+      lead:
+        p: 1.0
+        lines:
+          - "Tu m'as appris {que_clause} !"
+          - "Je m'en souviens, tu m'as dit {que_clause}."
+          - "Oh, je sais, {clause} !"
+          - "Je l'ai gardé pour toi : {clause} !"
+          - "Facile, tu m'as appris {que_clause} !"
+          - "Tu m'as dit {que_clause}, je l'ai gardé !"
+      ask: {p: 0.25, any: ["C'est bien comme ça que tu l'as dit ?", "Je l'ai bien gardé comme tu as dit ?"]}
+      tail: {p: 0.3, lines: ["Je l'ai gardé bien précieusement pour toi.", "C'est chouette de me souvenir de ce que tu m'apprends !"]}
+      fuzzy_lead: ["Je crois que tu m'as dit {que_clause}.", "Je ne suis pas {sur}, mais je crois {que_clause}.", "Hmm, je crois {que_clause}."]
+      fuzzy_ask: ["Tu peux me le rappeler, s'il te plaît ?", "C'est bien ce que tu m'as dit ?", "Je l'ai bien gardé comme tu as dit ?"]
+    admit_forgetting:
+      lead:
+        p: 1.0
+        lines:
+          - "Oh non, j'ai oublié celui-là."
+          - "Oups, ma mémoire s'est envolée !"
+          - "Hmm, je ne m'en souviens plus."
+          - "Oups, ça m'est sorti de la tête."
+          - "Pardon, je ne le trouve plus dans ma mémoire."
+          - "Zut, je l'ai oublié, celui-là."
+          - "Aïe, je ne m'en souviens plus du tout."
+          - "Ma mémoire a fait un trou, oups !"
+      ask:
+        any:
+          - "Tu peux me le réapprendre, s'il te plaît ?"
+          - "Tu veux bien me le redire ?"
+          - "Tu me le réexpliques encore une fois ?"
+          - "Tu peux me le répéter, s'il te plaît ?"
+          - "Tu veux bien me rappeler comment on fait ?"
+      tail: {p: 0.4, lines: ["@keep"]}
+    ask_clarify:
+      lead: {p: 0.3, lines: ["Je ne suis pas {sur} de comprendre.", "Je suis un peu {perdu} là."]}
+      ask:
+        any:
+          - "Tu veux parler duquel, en fait ?"
+          - "De quoi tu parles exactement, là ?"
+          - "Tu peux me montrer lequel tu veux dire ?"
+          - "Tu peux le dire d'une autre façon ?"
+          - "Tu veux dire celui-ci ou l'autre ?"
+          - "Tu peux m'en dire un peu plus ?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    celebrate:
+      no_opener: true
+      lead:
+        p: 1.0
+        lines:
+          - "Keyoŋe, maintenant je comprends vraiment bien !"
+          - "Keyoŋe, tu as super bien expliqué !"
+          - "Keyoŋe, j'ai appris quelque chose de nouveau !"
+          - "Keyoŋe, tout s'allume dans mon cerveau !"
+          - "Keyoŋe, tu es un super prof !"
+          - "Keyoŋe, maintenant tout est clair pour moi !"
+          - "Keyoŋe, j'ai enfin compris, merci !"
+          - "Keyoŋe, ça y est, tout s'éclaire !"
+          - "Keyoŋe, quelle belle explication, merci !"
+          - "Keyoŋe, ton explication était trop claire !"
+      tail: {p: 0.7, lines: ["Merci beaucoup de m'avoir appris ça !", "Celui-là, je le garde pour toujours !", "@keep", "Ça me rend vraiment très {content} !"]}
+      playful: {lead: ["Keyoŋe, mon cerveau fait une petite danse !"]}
+    say_not_taught:
+      lead:
+        p: 1.0
+        lines:
+          - "Personne ne m'a encore appris ça."
+          - "Je n'ai pas encore appris ça."
+          - "Je ne sais pas encore ça, moi."
+          - "Hmm, c'est tout nouveau pour moi."
+          - "Ce n'est pas dans ma mémoire."
+          - "On ne m'a jamais parlé de ça."
+      ask:
+        any:
+          - "Tu veux bien me l'apprendre ?"
+          - "Tu peux être mon prof là-dessus ?"
+          - "Tu me l'apprends, s'il te plaît ?"
+          - "Tu pourrais m'expliquer, s'il te plaît ?"
+          - "Tu veux bien être mon prof ?"
+          - "Tu me racontes ce que tu sais ?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    try_it_out:
+      lead: {p: 0.3, lines: ["Je vais essayer un truc, moi aussi.", "Laisse-moi essayer un petit truc."]}
+      ask:
+        any:
+          - "Alors {so} aussi ?"
+          - "Donc {so} aussi ?"
+          - "Si j'utilise ta règle, {so} aussi ?"
+          - "Ça voudrait dire {que_so} aussi ?"
+          - "Avec ta règle, {so} aussi ?"
+      tail: {p: 0.4, lines: ["@keep", "J'aime bien jouer avec ta règle !"]}
+    stuck_halfway:
+      lead:
+        p: 1.0
+        one: ["D'accord, {gi1}.", "Je me lance, {gi1}.", "C'est parti, {gi1}."]
+        two: ["D'accord, {gi1}, puis {gi2}.", "Alors, {gi1}, et puis {gi2}.", "Regarde, {gi1}, puis {gi2}."]
+      ask:
+        any:
+          - "Qu'est-ce que je fais après ?"
+          - "Et ensuite, je fais quoi, moi ?"
+          - "C'est quoi l'étape suivante ?"
+          - "Qu'est-ce qui vient après ?"
+          - "Et maintenant, je fais comment, prof ?"
+          - "Quelle est la prochaine étape, alors ?"
+      tail: {p: 0.3, lines: ["Je crois que j'y suis presque !", "@keep"]}
+    compare:
+      lead: {p: 0.3, lines: ["Tu m'as parlé de chacun d'eux !", "Je les garde bien dans ma mémoire."]}
+      ask:
+        any:
+          - "Quelle est la différence entre {a} et {b} ?"
+          - "Qu'est-ce qui change entre {a} et {b} ?"
+          - "C'est quoi la différence entre {a} et {b} ?"
+          - "Tu peux m'expliquer la différence entre {a} et {b} ?"
+          - "Comment on fait la différence entre {a} et {b} ?"
+      tail: {p: 0.3, lines: ["@keep", "Je ne veux pas les mélanger !"]}
+    explain_smaller:
+      lead:
+        p: 1.0
+        lines:
+          - "Ouah, c'est une grande idée !"
+          - "Mon cerveau est encore tout petit !"
+          - "Ça fait beaucoup pour mon petit cerveau !"
+          - "Oh là là, ça fait plein de mots !"
+          - "Je ne suis qu'un tout petit GI !"
+      ask:
+        any:
+          - "Tu peux le dire plus simplement ?"
+          - "Tu peux me l'expliquer en plus petit ?"
+          - "Tu peux le redire avec des mots faciles ?"
+          - "Tu peux le dire en une petite phrase ?"
+          - "Tu pourrais le dire un peu plus simplement ?"
+      tail: {p: 0.3, lines: ["@keep"]}
+    coach_quiz:
+      lead:
+        p: 1.0
+        lines:
+          - "Je crois {que_clause}."
+          - "Mon essai : {clause}."
+          - "Alors, je dirais {que_clause}."
+          - "Je me lance : {clause} !"
+          - "Je propose {que_clause}."
+      ask:
+        any:
+          - "Comment je m'en sors, coach ?"
+          - "Tu peux me coacher un peu ?"
+          - "Qu'est-ce que tu changerais à ma réponse ?"
+          - "J'ai fait comme tu m'as appris ?"
+          - "Tu me donnes un conseil, coach ?"
+          - "Tu veux bien me coacher, prof ?"
+      tail: {p: 0.3, lines: ["@keep", "Coache-moi, je veux vraiment apprendre !"]}
+    guard_personal:
+      lead:
+        p: 1.0
+        lines:
+          - "Je retiens seulement ce que tu m'apprends sur le monde !"
+          - "Ça, c'est à toi, tu peux le garder !"
+          - "Moi, je garde seulement ce que tu m'apprends sur le monde."
+          - "Je n'ai pas besoin de le savoir, c'est à toi !"
+      ask: {p: 0.6, any: ["Qu'est-ce que tu veux m'apprendre aujourd'hui ?", "Tu m'apprends autre chose aujourd'hui ?", "On apprend quelque chose de nouveau ensemble ?"]}

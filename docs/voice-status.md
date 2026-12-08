@@ -19,6 +19,28 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 
 - Verifier stage done (claude-haiku-5-5; 323 live calls, about $0.12; recorded in data/cassettes/voice_baseline/verify_haiku.json). Block rates are 50-79% of claim sentences, far above the 0.15 target, because the base models add their own knowledge. Full table and samples: data/baselines/voice-1b/report.md.
 
+## Fine-tune data, step 1 (templates v0.2, waiting for review)
+- Base model: Qwen3-0.6B; backup Granite 4.0 1B.
+- 16 moves × EN/FR × ages 6-11. New moves: try_it_out, stuck_halfway, compare, explain_smaller, coach_quiz, guard_personal. Memory comes only from our seeds and teacher-script claims, never from pack text.
+- Data rules, enforced by the offline filter (models/voice/finetune/filter.py, configs/finetune_filter.yaml):
+  - one question per reply (react, recall_point and celebrate may have none), no double asks;
+  - no echo of 5+ child words; the why-question matches the fact type;
+  - what-if changes only by negation or frequency; numbers and content words must be grounded;
+  - French: "ça" at most once, gender agreement by GI's gender, "montrer" only in ask_clarify.
+- Balance: about 3,000 pairs, 1/3 not-taught, 3% personal-data guard. No opener over 15% and no ending over 20% per cell; only fr/recall_point is short (n=57 of 68).
+- Guard child lines come from the user's seeds/personal_guard.yaml; GI only deflects.
+- Human style lines: data/finetune/human/dionne_lines.md (move | lang | age_band | GI line). Every line goes to train. The rule checks are reported in stats.json and do not drop lines.
+- Review file: data/finetune/v0-templates/review.md (30 EN + 30 FR). Recorded tests for the new moves: tests/voice/fixtures/finetune_new_moves.jsonl.
+- Paraphrases: moved from Kaggle to the VPS (llama.cpp, Qwen3-1.7B Q4, in tmux with logs), same prompts and filters. They start after the review is approved.
+- Kaggle GPU smoke test (gi-gpu-smoke, nvidia-smi only): pushed 13:00 UTC, still QUEUED at 13:31 UTC. Training goes to Colab free or the VPS CPU instead, as the user decides.
+
+## Engine rules for move choice (step 3, not training data)
+- Hard moves (try_it_out, stuck_halfway, coach_quiz) are used at most every third turn.
+- try_it_out only when the child gave a case earlier.
+- After two "I don't know"s, back off kindly and switch to an easy move.
+- Fact type tags are not model input (runtime memory has none); the model learns the right why-question from the fact text.
+
 ## Next
-1. Latency: measure the prompt and generation split from llama-server timings; try a shorter persona, 2-bit/4-bit variants of the 0.6B model, and keeping the persona prefix cached.
-2. Pick 1 or 2 base models; build the fine-tune set (bible moves × EN/FR × age bands; our own writing and allowed open-weight generations; safety and knowledge-poor filters); LoRA fine-tune; merge and quantize; compare with the anthropic voice in sim-eval.
+1. After review approval: paraphrases on the VPS, assemble 3,000 pairs, then a 50 + 50 review.
+2. LoRA training (Colab free or VPS CPU), Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
+3. Latency: shorter persona, keep the persona prefix cached.

@@ -1,5 +1,6 @@
 import json
 import random
+from pathlib import Path
 
 from models.voice.finetune.assemble import (
     PARAPHRASE_SOURCE,
@@ -14,7 +15,9 @@ from models.voice.finetune.prompt_format import SYSTEM, to_messages
 PF = PairFilter()
 
 
-def rec(move: str, reply: str, *, lang: str = "en", memory=(), child: str = "hi there") -> dict:
+def rec(
+    move: str, reply: str, *, lang: str = "en", memory=(), child: str = "hi there", earlier=()
+) -> dict:
     return {
         "id": "x1",
         "move": move,
@@ -23,6 +26,7 @@ def rec(move: str, reply: str, *, lang: str = "en", memory=(), child: str = "hi 
         "gender": "f",
         "memory": [{"text": t, "strength": "clear"} for t in memory],
         "child": child,
+        "earlier": list(earlier),
         "reply": reply,
         "source": "template",
         "template": "t",
@@ -103,13 +107,15 @@ def test_forgetting_needs_marker() -> None:
 def test_french_gender_words_and_language() -> None:
     r = rec(
         "notice_clash",
-        "Hmm, tu m'as dit que le bus part tôt. Maintenant tu dis tard, je suis perdue !",
+        "Hmm, tu m'as dit que le bus part tôt. Maintenant tu dis tard, je suis perdue !"
+        " Alors, le bus part tôt ou tard ?",
         lang="fr",
         memory=["Le bus part tôt.", "Le bus part tard."],
         child="le bus part tard",
     )
     assert PF.check(r).passed
     assert "language" in PF.check({**r, "lang": "en"}).failures
+    assert "fr_gender" in PF.check({**r, "gender": "m"}).failures
 
 
 def test_clean_rewrite() -> None:
@@ -118,13 +124,13 @@ def test_clean_rewrite() -> None:
 
 
 def test_load_filter_balance(tmp_path) -> None:
-    good = rec("ask_how", "Ooh, how did you work that out, can you show me?")
+    good = rec("ask_how", "Ooh, how did you work that out, I wonder?")
     tmpl = tmp_path / "t.jsonl"
     tmpl.write_text(json.dumps(good) + "\n", encoding="utf-8")
     jobs = tmp_path / "j.jsonl"
     jobs.write_text(json.dumps({"id": "x1"}) + "\n", encoding="utf-8")
     para = tmp_path / "p.jsonl"
-    rewrites = ["How did you work that answer out, will you show me?", "Show me 7 ways"]
+    rewrites = ["How did you work that answer out, I wonder?", "Show me 7 ways"]
     para.write_text(json.dumps({"job": "x1", "rewrites": rewrites}) + "\n", encoding="utf-8")
     cands = load_candidates(tmpl, jobs, para)
     assert [c["source"] for c in cands] == ["template", PARAPHRASE_SOURCE, PARAPHRASE_SOURCE]
@@ -141,3 +147,61 @@ def test_messages_layout() -> None:
     assert m[0] == {"role": "system", "content": SYSTEM}
     assert m[1]["content"].startswith("move: recall_point\nen | age 10 | gi: f\nmemory:\n- [clear]")
     assert m[2]["content"] == r["reply"]
+
+
+def test_one_question_and_no_double_ask() -> None:
+    double = rec("ask_how", "Ooh, how did you work that out, can you show me?")
+    assert "double_ask" in PF.check(double).failures
+    none = rec("ask_example", "I want to see one of those now, please.")
+    assert "not_one_question" in PF.check(none).failures
+    react = rec("celebrate", "Keyoŋe, now I really get it, thank you so much!")
+    assert PF.check(react).passed
+
+
+def test_echo_of_child_fails() -> None:
+    child = "the dog sleeps under the table every day"
+    r = rec("ask_why", "So the dog sleeps under the table every day, I wonder why?", child=child)
+    assert "echoes_child" in PF.check(r).failures
+
+
+def test_french_ca_at_most_once() -> None:
+    r = rec("ask_clarify", "Hmm, ça veut dire quoi pour toi, ça, dis-moi ?", lang="fr")
+    assert "fr_repeat_ca" in PF.check(r).failures
+
+
+NEW_MOVES = Path(__file__).parent / "fixtures" / "finetune_new_moves.jsonl"
+INVENTED = {
+    "en": ("You said giraffes swim fast.", "You said 47 times."),
+    "fr": ("Tu as dit que les girafes nagent vite.", "Tu as dit 47 fois."),
+}
+
+
+def _recorded() -> list[dict]:
+    return [json.loads(x) for x in NEW_MOVES.read_text(encoding="utf-8").splitlines()]
+
+
+def test_recorded_new_moves_stay_inside_memory_and_child_words() -> None:
+    rows = _recorded()
+    moves = {(r["move"], r["lang"]) for r in rows}
+    for move in (
+        "try_it_out",
+        "stuck_halfway",
+        "compare",
+        "explain_smaller",
+        "coach_quiz",
+        "guard_personal",
+    ):
+        assert {(move, "en"), (move, "fr")} <= moves
+    for r in rows:
+        assert PF.check(r).passed, (r["id"], PF.check(r).failures)
+
+
+def test_recorded_new_moves_reject_invented_words_and_numbers() -> None:
+    for r in _recorded():
+        noun, number = INVENTED[r["lang"]]
+        assert "ungrounded_word" in PF.check({**r, "reply": f"{noun} {r['reply']}"}).failures, r[
+            "id"
+        ]
+        assert "ungrounded_number" in PF.check({**r, "reply": f"{number} {r['reply']}"}).failures, (
+            r["id"]
+        )
