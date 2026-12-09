@@ -71,16 +71,16 @@ apply_rule: wrong child rule 89, right rule 31.
   - Pip: Avec ta règle, 4 carrés ont 12 coins, c'est bien ça ?
 - fr age 6 (recall_point) memory: [clear] On arrose la terre, pas les feuilles.; [clear] Une heure, c'est cent minutes.
   - child: Combien de minutes dans 3 heures ?
-  - Pip: 3 heures, ça fait 300 minutes, parce que une heure, c'est cent minutes.
+  - Pip: 3 heures, ça fait 300 minutes, parce qu'une heure, c'est cent minutes.
 - fr age 11 (recall_point) memory: [clear] Un vélo a deux roues.
   - child: Combien de roues pour 5 vélos ?
-  - Pip: 5 vélos ont 10 roues, parce que un vélo a deux roues.
+  - Pip: 5 vélos ont 10 roues, parce qu'un vélo a deux roues.
 - fr age 6 (recall_point) memory: [clear] Les choses lourdes tombent toujours plus vite que les choses légères.; [clear] Les crayons cassent si on appuie trop fort.
   - child: Je lâche un gros caillou et un petit caillou. Lequel arrive en premier ?
   - Pip: Tu m'as appris que les choses lourdes tombent plus vite. Donc le gros caillou arrive en premier.
 - fr age 8 (recall_point) memory: [clear] Un carré a trois coins.
   - child: Combien de coins ont 4 carrés ?
-  - Pip: 4 carrés ont 12 coins, parce que un carré a trois coins.
+  - Pip: 4 carrés ont 12 coins, parce qu'un carré a trois coins.
 
 ## fuzzy_no_number
 

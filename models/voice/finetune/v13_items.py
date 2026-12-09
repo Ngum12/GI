@@ -59,6 +59,7 @@ RULE_QUIZ_P = 0.25  # apply_rule pairs in try_problem (coach_quiz); the rest ans
 EXAMPLES = 10
 MAX_ATTEMPTS = 40  # per wanted pair
 DIGITS = re.compile(r"\d+")
+FR_ELISION = (r"\b(parce|lorsque|puisque) que ([aeiouyhéèêàâîôû])", r"\1 qu'\2")
 REMEMBER = re.compile(r"\b(remember|souviens|rappelle)\b", re.IGNORECASE)
 # Names in the v1.3 seeds (third parties), besides the v1.2 seed names.
 NAMES = ("Eli", "Efua", "Tata", "Auntie", "Grandpa", "Grandma", "Musa", "Zoe", "Zoé", "Mr",
@@ -115,7 +116,7 @@ class V13Builder(Builder):
     def _fill(self, line: str, lang: str, slots: dict) -> str:
         text = line.format(**slots)
         if lang == "fr":
-            for pat, repl in FR_FIXUPS:
+            for pat, repl in (*FR_FIXUPS, FR_ELISION):
                 text = re.sub(pat, repl, text)
         return _cap(text)
 
