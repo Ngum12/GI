@@ -114,6 +114,8 @@ class RuleChecker:
             r.failures.append("claim_when_not_taught")
         if expect.get("celebrate") and not fold(text).startswith(self._celebrate):
             r.failures.append("no_celebrate_word")
+        if expect.get("no_question") and r.questions:
+            r.failures.append("question_when_closing")
         return r
 
     def in_length_range(self, n_words: int) -> bool:

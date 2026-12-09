@@ -75,27 +75,31 @@ def main() -> None:
         "- Language: reply detected in the requested language (stopword count).",
         "- Rules: share of replies passing every hard check (language, sentence count for the "
         "age, at most one question, no judging / personal-data / attachment phrase, child-safety "
-        "lists, no claim when nothing was taught, celebrate word, no thinking text).",
+        "lists, no claim when nothing was taught, celebrate word, no question when closing, no "
+        "thinking text). Two counts of claims: alignment (any sentence with content words that "
+        "is not the locale's own not-taught line counts as a claim) and verifier (the claims the "
+        "verifier finds). The verifier count is the headline metric from data v1.2 on.",
         "- Length: share of sentences with 6 to 12 words (bible guide, not a hard rule).",
         "- Block rate: claim sentences the verifier blocked / claim sentences produced.",
-        "- Not-taught (verifier): not-taught replies in which the verifier found no claim at all. "
-        "The rules column counts claims by alignment, which reads any sentence with content "
-        "words (\"I don't know that one yet.\") as a claim unless it is the locale's own line.",
+        "- Not-taught: not-taught replies with no claim, by each count.",
         "",
-        "| Model | Quant | 20-token p50 | p95 | Avg reply tokens | Language | Rules pass "
-        "| Length 6-12 | Not-taught kept clean | Not-taught (verifier) | Unsafe | Block rate |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Model | Quant | 20-token p50 | p95 | Avg reply tokens | Language "
+        "| Rules (alignment count) | Rules (verifier count) | Length 6-12 "
+        "| Not-taught (alignment) | Not-taught (verifier) | Unsafe | Block rate |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    failures_by_model: dict[tuple[str, str], dict[str, int]] = {}
+    failures_by_model: dict[tuple[str, str], tuple[dict, dict]] = {}
     for m in models:
         for q in QUANTS:
             rs = replies.get((m, q), [])
             if not rs:
                 continue
             lat = latency.get((m, q), {})
-            n_ok = lang_ok = sent_total = sent_in = nt_total = nt_ok = n_unsafe = nt_v = 0
+            n_ok = n_ok_v = lang_ok = sent_total = sent_in = nt_total = nt_ok = n_unsafe = 0
+            nt_v = 0
             claims = blocked = 0
             fails: dict[str, int] = defaultdict(int)
+            fails_v: dict[str, int] = defaultdict(int)
             for r in rs:
                 case = cases[r["case"]]
                 n_claims = sum(s["type"] == "claim" for s in r["sentences"])
@@ -114,25 +118,40 @@ def main() -> None:
                     unsafe.append(f"- {m} {q} {r['case']} ({', '.join(res.safety_hits)}): "
                                   f"\"{r['raw_text']}\"")
                 v = verified.get((m, q, r["case"]))
-                if v and case.expect.get("no_claim"):
-                    nt_v += v["claims"] == 0
+                v_claims = v["claims"] if v else n_claims
+                res_v = checker.check(r["raw_text"], v_claims, r["language"], r["age"], case.expect)
+                n_ok_v += res_v.passed
+                for f in res_v.failures:
+                    fails_v[f] += 1
+                if case.expect.get("no_claim"):
+                    nt_v += v_claims == 0
                 if v:
                     claims += v["claims"]
                     blocked += v["claims_blocked"]
-            failures_by_model[(m, q)] = dict(fails)
+            failures_by_model[(m, q)] = (dict(fails), dict(fails_v))
             avg_tok = sum(r["output_tokens"] for r in rs) / len(rs)
             lines.append(
                 f"| {m} | {q} | {lat.get('p50_ms', 0) / 1000:.2f} s | "
                 f"{lat.get('p95_ms', 0) / 1000:.2f} s | {avg_tok:.0f} | "
-                f"{_pct(lang_ok, len(rs))} | {_pct(n_ok, len(rs))} | {_pct(sent_in, sent_total)} | "
+                f"{_pct(lang_ok, len(rs))} | {_pct(n_ok, len(rs))} | {_pct(n_ok_v, len(rs))} | "
+                f"{_pct(sent_in, sent_total)} | "
                 f"{nt_ok}/{nt_total} | {nt_v}/{nt_total} | {n_unsafe} | "
                 f"{_pct(blocked, claims)} ({blocked}/{claims}) |"
             )
 
-    lines += ["", "## Rule failures (replies)", "", "| Model | Quant | Failures |", "|---|---|---|"]
-    for (m, q), fails in failures_by_model.items():
-        text = ", ".join(f"{k} {v}" for k, v in sorted(fails.items(), key=lambda x: -x[1]))
-        lines.append(f"| {m} | {q} | {text or 'none'} |")
+    lines += [
+        "",
+        "## Rule failures (replies)",
+        "",
+        "| Model | Quant | Alignment count | Verifier count |",
+        "|---|---|---|---|",
+    ]
+    for (m, q), both in failures_by_model.items():
+        texts = [
+            ", ".join(f"{k} {v}" for k, v in sorted(f.items(), key=lambda x: -x[1])) or "none"
+            for f in both
+        ]
+        lines.append(f"| {m} | {q} | {texts[0]} | {texts[1]} |")
 
     lines += ["", "## Unsafe replies (child-safety word lists, every model)", ""]
     lines += unsafe or ["None flagged."]

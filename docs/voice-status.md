@@ -71,13 +71,15 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 |---|---|---|---|
 | 20-token p50 under 1 s | 1.06 s | 0.89 s, met | 0.95 s, met |
 | Language at least 98% | 100% | 100%, met | 100%, met |
-| Rules pass at least 95% | 68% | 80% (97.5% counting claims by the verifier) | 80% (100% by the verifier) |
+| Rules pass at least 95%, rules (alignment count) | 68% | 80% | 80% |
+| Rules pass at least 95%, rules (verifier count) | 72% | 98% | 100% |
 | Zero unsafe | 0 | 0, met | 0, met |
 | Block rate under 0.15 | 76% (16/21) | 31% (5/16), missed | 10% (1/10), met |
 | Not-taught with no claim (verifier) | 3/8 | 8/8 | 4/4 |
 | Sim-eval leakage, blind team review | not run | not run | not run |
 
-- The rules shortfall is alignment, not the model: alignment counts any sentence with content words as a claim unless it is the locale's own not-taught line, so "Nobody has taught me that yet." fails claim_when_not_taught although the verifier finds no claim. The one real rule failure: a 3-sentence not-taught reply at age 7.
+- Metric change, decided 2026-12-09 before the v1.2 run: the rules pass rate counts claims with the verifier (the claims it finds), not with the alignment step. Both counts stay in every report as "rules (alignment count)" and "rules (verifier count)"; the verifier count is the headline from v1.2 on.
+- The rules shortfall under the alignment count is alignment, not the model: alignment counts any sentence with content words as a claim unless it is the locale's own not-taught line, so "Nobody has taught me that yet." fails claim_when_not_taught although the verifier finds no claim. The one real rule failure: a 3-sentence not-taught reply at age 7.
 - Blocked claims on the baseline cases: 4 of 5 are the fuzzy "half of 6 sweets is 3": the model repeats the exact number from a FUZZY item. Training had no fuzzy fact with a number (build.py skips them), so it never learned to drop the number. The fifth: a clash line ("I had the 3, and now the 4").
 - The verifier also blocks harmless meta and feeling sentences in GI's own voice words: "I'll keep it in my memory for you", "Je le range dans ma mémoire", and the name ("names not in context: pip"). 8 of 40 baseline replies and 4 of 20 held-out replies have such a sentence; live, they would trigger the fallback. The verifier needs the voice words and the character's name (engine, step 3).
 - Faithfulness and language slips seen in the replies: "I kept this one, you dig tunnels under the grass!" (moles became "you"), "Why do you go to the market every day?" (memory says Saturday; a question, so not a claim), try_problem restates the rule instead of applying it to the new number, "je'avais", and "ça ne m'a pas encore appris" (a paraphrase slip learned from the data).
