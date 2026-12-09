@@ -3,7 +3,8 @@
 // timed by the browser's speechSynthesis word boundaries. fromPhonemes() is the slot for
 // Piper's phoneme timings later: same track, better timing.
 
-export const VISEMES = ["rest", "MBP", "FV", "TH", "L", "A", "E", "I", "O", "U"];
+// "closed" is the resting mouth between words; "rest" (full lips) is not used for gaps.
+export const VISEMES = ["closed", "rest", "MBP", "FV", "TH", "L", "A", "E", "I", "O", "U"];
 
 // Letter rules: longest match first. [pattern, viseme or null (silent), weight].
 const RULES = {
@@ -28,7 +29,7 @@ const RULES = {
     ["w", ["U"]], ["r", ["I"]], ["j", ["E"]],
   ],
 };
-const WEIGHT = { A: 1, E: 0.9, I: 0.8, O: 1, U: 1, MBP: 0.75, FV: 0.7, TH: 0.7, L: 0.6, rest: 0.6 };
+const WEIGHT = { A: 1.15, E: 0.9, I: 0.75, O: 1.1, U: 0.95, MBP: 0.4, FV: 0.7, TH: 0.7, L: 0.6, rest: 0.6 };
 const CONSONANT = "I";  // t d n s z k g c h x: teeth almost closed
 
 // Silent letters at the end of a word.
@@ -71,13 +72,13 @@ export function words(text) {
   return out;
 }
 
-// Spread a word's visemes over `ms` starting at `at`, then close the lips briefly.
+// Spread a word's visemes over `ms` starting at `at`, then close the lips until the next word.
 export function scheduleWord(track, word, lang, at, ms) {
   const vis = wordVisemes(word, lang);
   const total = vis.reduce((s, v) => s + v[1], 0) || 1;
   let t = at;
   for (const [v, w] of vis) { track.push({ time: t, viseme: v }); t += (ms * 0.88 * w) / total; }
-  track.push({ time: at + ms * 0.9, viseme: "rest" });
+  track.push({ time: at + ms * 0.9, viseme: "closed" });
 }
 
 // The duration of a word at a speech rate (rate 1: about 13 characters a second).
@@ -85,7 +86,7 @@ export const wordMs = (word, rate = 1) => (90 + 62 * word.length) / rate;
 
 // A whole-text estimate, for voices that send no word boundaries.
 export function estimateTrack(text, lang, rate = 1) {
-  const track = [];
+  const track = [{ time: 0, viseme: "closed" }];
   let t = 120;
   for (const w of words(text)) {
     const ms = wordMs(w.text, rate);
@@ -106,7 +107,7 @@ const PHONEME = {
 };
 export function fromPhonemes(list) {
   const track = list.map(({ time, phoneme }) => ({
-    time, viseme: phoneme === "_" || phoneme === " " ? "rest" : PHONEME[phoneme] || PHONEME[phoneme?.[0]] || CONSONANT,
+    time, viseme: phoneme === "_" || phoneme === " " ? "closed" : PHONEME[phoneme] || PHONEME[phoneme?.[0]] || CONSONANT,
   }));
   if (track.length) track.push({ time: track[track.length - 1].time + 120, viseme: null });
   return track;
@@ -164,7 +165,7 @@ export class Speaker {
     return new Promise((done) => {
       u.onstart = () => {
         if (this.utterance !== u) return;
-        this.start = performance.now(); this.speaking = true; this.track = [];
+        this.start = performance.now(); this.speaking = true; this.track = [{ time: 0, viseme: "closed" }];
         // No boundaries within 400 ms: fall back to the whole-text estimate.
         setTimeout(() => {
           if (this.utterance === u && !boundaries) this.track = estimateTrack(text, lang, this.rate);

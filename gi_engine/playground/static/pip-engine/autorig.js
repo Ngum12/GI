@@ -75,9 +75,20 @@ function rowSpan(shape, y) {
   return a < 0 ? null : [a * shape.sx, (b + 1) * shape.sx];
 }
 
+// A limb's mean thickness: its area over its length (image pixels).
+function thickness(shape, a, b) {
+  let n = 0;
+  for (let i = 0; i < shape.mask.length; i++) n += shape.mask[i];
+  return (n * shape.sx * shape.sy) / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
+}
+
 export function guessPivot(shape, how) {
   if (how === "top") return extreme(shape, [0, -1], 0.14);
   if (how === "bottom") return extreme(shape, [0, 1], 0.12);
+  if (how === "wrist") {  // inside the wrist stub, so the stub tucks under the forearm
+    const p = extreme(shape, [0, 1], 0.1);
+    return [p[0], p[1] - 0.07 * shape.h];
+  }
   if (Array.isArray(how)) return extreme(shape, norm(how), 0.1);
   return points(shape);  // centre, mouth
 }
@@ -159,8 +170,14 @@ export function autoRig(shapes) {
     put("arm_upper", "body", sh, au - axisOf("arm_upper"), sa);
     const elbow = toWorld("arm_upper", limbEnd("arm_upper"));
     put("arm_lower", "arm_upper", elbow, al - axisOf("arm_lower"), sa);
-    const wrist = toWorld("arm_lower", limbEnd("arm_lower"));
-    put("hand", "arm_lower", wrist, Math.PI, 0.24);  // relaxed hand hanging, fingers down
+    // The wrist sits a little inside the forearm's end (the hand is drawn behind it), and the
+    // hand is sized to the forearm: about twice its thickness across.
+    const end = extreme(shapes.arm_lower, [0, 1], 0.12);
+    const wrist = toWorld("arm_lower", lerp2(pivots.arm_lower, end, 0.84));
+    const hand = shapes.hand_relaxed;
+    const hb = hand ? bbox(hand) : [0, 0, 200, 200];
+    const hs = (2.1 * thickness(shapes.arm_lower, pivots.arm_lower, end) * sa) / (hb[2] - hb[0]);
+    put("hand", "arm_lower", wrist, al + Math.PI / 2, hs);  // the hand continues the forearm
   }
 
   // Leg: hip inside the body near the bottom, standing; foot flat.
@@ -185,16 +202,17 @@ export function autoRig(shapes) {
   // Face: eyes, pupils, blush, cheek lift; the face art shares one scale.
   if (shapes.eye) {
     const es = 0.4;
-    put("eye", "body", [RIGHT * 0.16 * W, wy(0.5)], 0, es);
+    // The kit's _r face art is drawn for the viewer's right (see skeleton.js): place it there.
+    put("eye", "body", [-RIGHT * 0.16 * W, wy(0.5)], 0, es);
     const eh = shapes.eye.h;
     if (shapes.pupil) put("pupil", "eye", toWorld("eye", [pivots.eye[0], pivots.eye[1] + 0.04 * eh]), 0, es * 0.8);
-    if (shapes.cheek) put("cheek", "body", [RIGHT * 0.17 * W, wy(0.5) + 0.62 * eh * es], 0, es);
+    if (shapes.cheek) put("cheek", "body", [-RIGHT * 0.17 * W, wy(0.5) + 0.62 * eh * es], 0, es);
     parts.brow = { pivot: [0, 0], pos: [0, r2([0, -0.72 * eh])[1]], rot: 0, scale: 1, set_by_hand: false };
     parts.lid_upper = { pivot: [0, 0], pos: [0, r2([0, -0.42 * eh])[1]], rot: 0, scale: 1, set_by_hand: false };
     parts.lid_lower = { pivot: [0, 0], pos: [0, r2([0, 0.44 * eh])[1]], rot: 0, scale: 1, set_by_hand: false };
     parts.eye_closed = { pivot: [0, 0], pos: [0, r2([0, 0.05 * eh])[1]], rot: 0, scale: 1, set_by_hand: false };
   }
-  if (shapes.blush) put("blush", "body", [RIGHT * 0.29 * W, wy(0.64)], 0, 0.3);
+  if (shapes.blush) put("blush", "body", [-RIGHT * 0.29 * W, wy(0.64)], 0, 0.3);
   const mouthScale = 0.3;
   parts.mouth = { pivot: [0, 0], pos: r2([0, wy(0.67)]), rot: 0, scale: mouthScale, set_by_hand: false };
   // The resting mouth comes from another parts set, drawn at its own size: match it to the
@@ -211,9 +229,12 @@ export function autoRig(shapes) {
   return { version: 1, parts };
 }
 
-// Fill parts missing from a saved rig with the automatic guess (new kit art, old rig file).
+// A saved rig, completed with the automatic guess: parts it lacks (new kit art) and parts
+// still marked as the guess (set_by_hand false) take the current guess.
 export function completeRig(saved, auto) {
   const parts = { ...auto.parts };
-  for (const [id, p] of Object.entries(saved.parts || {})) parts[id] = { ...parts[id], ...p };
+  for (const [id, p] of Object.entries(saved.parts || {})) {
+    if (p.set_by_hand || !parts[id]) parts[id] = { ...parts[id], ...p };
+  }
   return { version: 1, parts };
 }

@@ -60,7 +60,7 @@ export const PARTS = {
 
 // Variant parts: "<family>_<variant>", own pivot, placed by the family part.
 export const FAMILIES = {
-  hand: HANDS.map((v) => [v, "hands", `pip_hand_${HAND_FILES[v]}.png`, "bottom"]),
+  hand: HANDS.map((v) => [v, "hands", `pip_hand_${HAND_FILES[v]}.png`, "wrist"]),
   mouth: MOUTHS.map((v) => [v, "mouth", `pip_mouth_${MOUTH_FILES[v]}.png`, "mouth"]),
   brow: BROWS.map((v) => [v, "face", `pip_face_brow_${v}_r.png`, "centre"]),
   lid_upper: LIDS_UPPER.map((v) => [v, "face", `pip_face_lid_upper_${v}_r.png`, "centre"]),

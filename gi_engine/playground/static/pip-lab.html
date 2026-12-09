@@ -14,7 +14,8 @@
   header a { color: var(--accent); }
   #fps { font: 600 13px ui-monospace, monospace; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); }
   #fps.low { color: #b3261e; border-color: #b3261e; }
-  #rigNote { color: var(--muted); font-size: 12px; }
+  #rigNote, .doing { color: var(--muted); font-size: 12px; }
+  .doing { font-family: ui-monospace, monospace; min-width: 150px; }
   #rigNote.warn { color: #b3261e; }
   main { flex: 1; display: flex; min-height: 0; }
   #stage { flex: 1; min-width: 0; position: relative; touch-action: none; }
@@ -36,6 +37,7 @@
 <header>
   <h1>Pip lab</h1>
   <span id="fps">-- fps</span>
+  <span id="doing" class="doing">doing: -</span>
   <span id="rigNote">loading…</span>
   <a href="/rig">rig editor</a>
   <a href="/">playground</a>
@@ -45,7 +47,7 @@
   <aside>
     <h2>Actions</h2>
     <div class="grid" id="actions"></div>
-    <p class="hint">Click the stage to move the target (point, look). Draw on the board to give "write" a path.</p>
+    <p class="hint">Pip follows the mouse; tap near Pip to startle it. Click the stage to move the target (point, listen). Draw on the board to give "write" a path. Type in the speak box and Pip watches you type. Leave it alone and it does its own small things (a yawn after 30 s).</p>
     <h2>Expressions</h2>
     <div class="grid" id="expressions"></div>
     <h2>Speak</h2>

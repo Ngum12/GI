@@ -21,6 +21,7 @@ try {
   fit();
   app.renderer.on("resize", fit);
   app.ticker.add((tk) => pip.update(tk.deltaMS / 1000));
+  pip.warmUp(app.renderer);
 
   // A panel's centre in canvas pixels (it may lie outside the canvas: a direction is enough).
   const centreOf = (sel) => {
@@ -34,15 +35,30 @@ try {
     return (greetings[lang] || []).some((g) => t === g || t.startsWith(g + " ") || t.startsWith(g + ",") || t.startsWith(g + "!"));
   };
 
+  // Awareness: Pip follows the pointer and the last tap anywhere on the page, and watches
+  // the chat box while the child types (Pip ignores typing while it speaks).
+  const toCanvas = (e) => {
+    const c = app.canvas.getBoundingClientRect();
+    return [e.clientX - c.left, e.clientY - c.top];
+  };
+  window.addEventListener("pointermove", (e) => pip.pointer(...toCanvas(e)), { passive: true });
+  window.addEventListener("pointerdown", (e) => pip.tap(...toCanvas(e)), { passive: true });
+  const sayBox = document.getElementById("say");
+  if (sayBox) sayBox.addEventListener("input", (e) => pip.typing(centreOf("#say"), e.data || ""));
+  const placeBoard = () => pip.setBoard(centreOf("#brain"));
+  placeBoard();
+  window.addEventListener("resize", placeBoard);
+
   window.pipEngine = {
     pip,
     show(pose, why, memoryIds, childText, lang = "en") {
+      pip.lookAt(null);
+      // Waiting, typing or speaking into the mic: the awareness layer reacts, no action.
       if (pose === "listening" && /typing|speaking|waiting/.test(why || "")) {
         pip.calm();
-        pip.lookAt(centreOf("#say"));
-        return pip.play("listen", { target: centreOf("#chat"), dur: 4 });
+        if (/speaking/.test(why)) pip.typing(centreOf("#say"), " ");
+        return Promise.resolve();
       }
-      pip.lookAt(null);
       return actForTurn(pip, { pose, why }, {
         greeting: greeting(childText, lang),
         memoryTarget: centreOf("#brain"),

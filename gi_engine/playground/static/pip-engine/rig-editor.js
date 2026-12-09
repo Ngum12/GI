@@ -5,6 +5,7 @@
 import { Graphics, Point } from "../vendor/pixi-8.23.0.min.mjs";
 import { loadKit, loadRig, createStage, Pip } from "./pip.js";
 import { PARTS, FAMILIES } from "./parts.js";
+import { FACE_BASE } from "./skeleton.js";
 
 const $ = (id) => document.getElementById(id);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -22,7 +23,9 @@ status(loaded.saved ? "rig loaded from design/characters/pip-rig.json" : "no rig
 let dirty = false;
 
 // Editable parts, Pip's right side only. node(): the node, sprite(): the image the pivot is on.
-const sk = pip.sk, eye = sk.eyes[0], arm = sk.arms[0], leg = sk.legs[0];
+// Limbs are edited on Pip's right (the viewer's left), the face on the side its _r art is
+// drawn for (the viewer's right); the other side mirrors them.
+const sk = pip.sk, eye = sk.eyes[FACE_BASE], arm = sk.arms[0], leg = sk.legs[0];
 const EDIT = {
   body: { node: () => sk.body, sprite: () => sk.mesh },
   stem: { part: () => sk.stem }, leaf_left: { part: () => sk.leafL }, leaf_right: { part: () => sk.leafR },
@@ -41,7 +44,7 @@ for (const e of Object.values(EDIT)) {
 }
 const variantOf = {};  // family -> variant shown
 for (const fam of Object.keys(FAMILIES)) variantOf[fam] = FAMILIES[fam][0][0];
-variantOf.hand = "relaxed"; variantOf.mouth = "closed"; variantOf.lid_upper = "open"; variantOf.lid_lower = "smile";
+variantOf.hand = "chin"; variantOf.mouth = "closed"; variantOf.lid_upper = "open"; variantOf.lid_lower = "smile";
 let selected = "arm_upper";
 
 // ---- layout and drawing -------------------------------------------------------------------

@@ -1,7 +1,9 @@
 // /pip-lab: a button for every action and expression, a speak box, speed and energy, fps.
+// Pip follows the mouse (or the last touch), reacts to taps near it and to typing in the
+// speak box, and does its own small things when nobody is doing anything.
 
 import { Graphics, RenderTexture, Sprite } from "../vendor/pixi-8.23.0.min.mjs";
-import { loadKit, loadRig, createStage, Pip, EXPRESSIONS, ACTION_NAMES } from "./pip.js";
+import { loadKit, loadRig, createStage, Pip, EXPRESSION_NAMES, ACTION_NAMES } from "./pip.js";
 
 const $ = (id) => document.getElementById(id);
 const stageEl = $("stage");
@@ -10,6 +12,7 @@ const kit = await loadKit();
 const { rig, saved } = await loadRig(kit);
 const pip = new Pip(kit, rig, { seed: 11 });
 window.pip = pip;
+window.pipApp = app;
 
 $("rigNote").textContent = saved ? "rig: design/characters/pip-rig.json" : "no rig saved yet: showing the automatic guess (fix it in the rig editor)";
 $("rigNote").classList.toggle("warn", !saved);
@@ -41,6 +44,7 @@ function layout() {
   board.clear()
     .roundRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h, 10).fill(0x2f4a3a)
     .roundRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h, 10).stroke({ width: 6, color: 0x9a6b3f });
+  pip.setBoard({ x: boardRect.x + boardRect.w / 2, y: boardRect.y + boardRect.h / 2 });
   if (!target) setTarget({ x: boardRect.x + boardRect.w * 0.3, y: boardRect.y + boardRect.h * 0.5 });
   inkTex.destroy(true);
   inkTex = RenderTexture.create({ width: w, height: h, resolution: app.renderer.resolution });
@@ -71,6 +75,7 @@ app.stage.eventMode = "static";
 app.stage.hitArea = app.screen;
 app.stage.on("pointerdown", (e) => {
   const p = { x: e.global.x, y: e.global.y };
+  pip.tap(p.x, p.y);
   if (inBoard(p)) { drawing = [p]; drawn.clear(); clearInk(); }
   else setTarget(p);
 });
@@ -107,7 +112,7 @@ for (const name of ACTION_NAMES) {
   };
   $("actions").append(b);
 }
-for (const name of Object.keys(EXPRESSIONS)) {
+for (const name of EXPRESSION_NAMES) {
   const b = document.createElement("button");
   b.textContent = name.replace("_", " ");
   b.onclick = () => {
@@ -126,13 +131,20 @@ $("energy").oninput = (e) => { pip.setEnergy(+e.target.value); showEnergy(e.targ
 $("calm").onclick = () => { pip.calm(); showEnergy(0.3); };
 $("excited").onclick = () => { pip.excited(); showEnergy(1); };
 $("lookOff").onclick = () => pip.lookAt(null);
-$("stage").addEventListener("pointerdown", () => pip.lookAt(target));
+
+// Awareness: the pointer anywhere on the page (in canvas pixels), typing in the speak box.
+const toCanvas = (e) => { const r = app.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+window.addEventListener("pointermove", (e) => { const p = toCanvas(e); pip.pointer(p.x, p.y); });
+const boxCentre = (el) => toCanvas({ clientX: el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2, clientY: el.getBoundingClientRect().top + 12 });
+$("line").addEventListener("input", (e) => pip.typing(boxCentre($("line")), e.data || ""));
 
 // Frame loop and fps (also kept on window for the throttled test).
-let frames = 0, acc = 0, worst = 0;
+let frames = 0, acc = 0, worst = 0, lastDoing = "";
 window.pipFps = { fps: 0, worstMs: 0 };
 app.ticker.add((tk) => {
   pip.update(tk.deltaMS / 1000);
+  const doing = pip.actions.map((a) => a.name).join(", ") || "-";
+  if (doing !== lastDoing) { $("doing").textContent = `doing: ${doing}`; lastDoing = doing; }
   frames++; acc += tk.deltaMS; worst = Math.max(worst, tk.deltaMS);
   if (acc >= 500) {
     const fps = (frames * 1000) / acc;
@@ -143,5 +155,6 @@ app.ticker.add((tk) => {
   }
 });
 layout();
+pip.warmUp(app.renderer);
 app.renderer.on("resize", layout);
 window.pipReady = true;
