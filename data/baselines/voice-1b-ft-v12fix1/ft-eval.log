@@ -1,0 +1,6 @@
+[15:56:46] serve Qwen3-0.6B-GI-v1.2 Q4_K_M (finetuned)
+[15:56:48] cases closing-fresh
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 12, "p50_ms": 287.8, "p95_ms": 332.3, "max_ms": 549.9}
+[15:56:55] done closing-fresh, peak rss 904448 KB
+[15:56:55] ALL DONE
+EXIT 0
