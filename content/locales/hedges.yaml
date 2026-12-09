@@ -2,5 +2,6 @@
 # counts as hedged; otherwise the voice prefixes the locale's fuzzy_prefix. Lowercase.
 en: ["i think", "maybe", "was it", "i'm not sure", "i am not sure", "perhaps", "i guess",
   "i remember a bit", "not sure", "did you say", "it might be", "kind of"]
-fr: ["je crois", "je pense", "peut-être", "c'était", "je ne suis pas sûr", "je ne suis pas sûre",
-  "il me semble", "pas sûr", "pas sûre", "tu as dit", "on dirait", "un peu"]
+# French: gender-free hedges only (GI is neutral; "pas sûr / sûre" would make it gendered).
+fr: ["je crois", "je pense", "peut-être", "c'était", "il me semble", "je ne sais plus trop",
+  "je ne sais plus", "tu as dit", "on dirait", "un peu"]
