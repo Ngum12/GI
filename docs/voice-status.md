@@ -117,6 +117,11 @@ From the GI-voice-v1.2-fix1 review. Each is a fault the guards or the verifier n
 - The six fresh closing lines are now marked seen (the types were written knowing them).
 - Rerun of the six seen lines (data/baselines/voice-1b-ft-v12fix1/report-closing-seen.md; fix1 GGUF, engine 6634146): close detected 6/6, rules 6/6, each reply thanks the child and says goodbye with no question. Seen, so not a clean score; waiting for six new lines.
 
+## Frozen: GI-voice-v1.2-fix2 (git tag GI-voice-v1.2-fix2)
+- Model: unchanged from fix1. Qwen3-0.6B-GI-v1.2, Q4_K_M GGUF sha256 bf32fed75e504270a64fa133d4600bafec5b7236670bb4fdabfa280a69228d3e (f16 GGUF 04535a1cea7bde934120125dcf4c458e85384df1f43c78b04f1b8931592d5538; LoRA adapter_model.safetensors f032e8f952a20bb031ea710273817508897cbae45099838505d1f51215f5cc21).
+- Engine: commit e9e8705: the fix1 engine plus everything under "After the freeze" (echo rule in the fuzzy guard, conditional French voice words, closing types, gender-free French hedges).
+- Every test from here on runs fix2: fresh closing set 2 (the clean closing score) and the sim leakage test. fix1 results are not rescored.
+
 ## Frozen: GI-voice-v1.2-fix1 (git tag GI-voice-v1.2-fix1)
 - Model: Qwen3-0.6B-GI-v1.2, Q4_K_M GGUF sha256 bf32fed75e504270a64fa133d4600bafec5b7236670bb4fdabfa280a69228d3e (f16 GGUF 04535a1cea7bde934120125dcf4c458e85384df1f43c78b04f1b8931592d5538; LoRA adapter_model.safetensors f032e8f952a20bb031ea710273817508897cbae45099838505d1f51215f5cc21). Trained on data/finetune/v1.2. On the VPS: ~/voice/models/Qwen3-0.6B-GI-v1.2/.
 - Engine: commit a4bdc2e, the code of the rerun below (gi_engine/ and content/ unchanged up to the tagged commit). Results: data/baselines/voice-1b-ft-v12fix/ (commit 8f54304).
