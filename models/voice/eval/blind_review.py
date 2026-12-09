@@ -1,14 +1,19 @@
 """Blind team review of the voice: two models' replies to the same cases, shuffled and unlabelled.
 
 build: per language, take cases in the order of the given sets (first set first) that have a
-  reply from both models, up to --per-lang cases, so each language gets 2 x per-lang items. The
-  items are shuffled with a fixed seed and numbered; which model wrote each goes only to the
-  answer key (private/answer_key.csv), never to a form. One offline HTML form per rater
-  (forms/<rater>.html) shows child age, child line and the reply; the rater answers Natural?
-  and Understandable for a 6-11 year old? (yes/no) with an optional comment, and saves a CSV.
+  reply from both models, up to --per-lang cases, so each language gets 2 x per-lang items,
+  numbered after a shuffle with a fixed seed. Each rater gets an own order from an own fixed seed
+  (recorded in the key): the two replies of a case are at least MIN_CASE_GAP items apart, and
+  REPEATS items are shown a second time, at least REPEAT_GAP items after the first showing, to
+  measure self-agreement. Forms number items by position only; which model wrote each, and
+  which items are repeats, goes only to the answer key (private/answer_key.csv, one row per
+  rater and position). One offline HTML form per rater (forms/<rater>.html) shows child age,
+  child line and the reply; the rater answers Natural? and Understandable for a 6-11 year old?
+  (yes/no) with an optional comment, and saves a CSV.
   --placeholder builds the kit from the case files alone, with placeholder replies.
 score: unblinds the returned CSVs with the key: yes % per model and language for each question,
-  and agreement between raters (percent agreement, Cohen's kappa per pair, Fleiss' kappa).
+  agreement between raters (percent agreement, Cohen's kappa per pair, Fleiss' kappa) and each
+  rater's self-agreement on the repeats. Repeats are left out of every other number.
 
 Usage:
 python -m models.voice.eval.blind_review build --out-dir data/eval/blind-review \\
@@ -45,6 +50,16 @@ LABELS = {"new": "v1.2", "base": "base-persona"}
 QUESTIONS = ("natural", "understandable")
 ANSWERS = ("yes", "no")
 PLACEHOLDER = "(placeholder: the real reply is filled in after step 6)"
+MIN_CASE_GAP = 30  # positions between any two showings of the same case, per rater
+REPEATS = 6  # items shown twice per rater, split evenly over the rater's languages
+REPEAT_GAP = 50  # positions between an item and its repeat
+ORDER_ATTEMPTS = 500
+BLINDING_NOTE = (
+    "Blinding is partial: the base model's style (the long persona prompt gives it a "
+    "recognisable way of talking) can be told apart from v1.2 after a few items, so raters "
+    "may in effect know which model they are rating. Read the gap between the models with "
+    "that in mind."
+)
 
 
 @dataclass(frozen=True)
@@ -106,6 +121,77 @@ def shuffle_and_number(items: list[Item], seed: int = SEED) -> list[Item]:
     return out
 
 
+@dataclass(frozen=True)
+class Shown:
+    """One position in one rater's form."""
+
+    rater: str
+    seed: int
+    shown: str  # the id the rater sees: the position, 001, 002, ...
+    item: Item
+    repeat: bool
+
+
+def rater_seed(rater: str, seed: int = SEED) -> int:
+    return int(hashlib.sha256(f"{seed}:{rater}".encode()).hexdigest()[:8], 16)
+
+
+def _place(block: list[Item], repeats: int, rng: random.Random) -> list[tuple[Item, bool]] | None:
+    """One try at an order for one language block. Greedy: at each position take, among the
+    cases allowed there, one with the most showings left (ties at random), which spreads each
+    case's showings; None at a dead end."""
+    by_case: dict[tuple, list[Item]] = defaultdict(list)
+    for it in block:
+        by_case[(it.set, it.case)].append(it)
+    queues: dict[tuple, list[tuple[Item, bool]]] = {}
+    for c, its in by_case.items():
+        its = its[:]
+        rng.shuffle(its)
+        queues[c] = [(it, False) for it in its]
+    for c in rng.sample(sorted(by_case), repeats):
+        queues[c].append((rng.choice(by_case[c]), True))
+    last: dict[tuple, int] = {}
+    first_at: dict[Item, int] = {}
+    order: list[tuple[Item, bool]] = []
+    for pos in range(sum(len(q) for q in queues.values())):
+        ok = []
+        for c, q in queues.items():
+            if not q or (c in last and pos - last[c] < MIN_CASE_GAP):
+                continue
+            it, rep = q[0]
+            if rep and (it not in first_at or pos - first_at[it] < REPEAT_GAP):
+                continue
+            ok.append(c)
+        if not ok:
+            return None
+        most = max(len(queues[c]) for c in ok)
+        c = rng.choice(sorted(c for c in ok if len(queues[c]) == most))
+        it, rep = queues[c].pop(0)
+        last[c] = pos
+        first_at.setdefault(it, pos)
+        order.append((it, rep))
+    return order
+
+
+def rater_order(items: list[Item], rater: str, langs: tuple[str, ...]) -> list[Shown]:
+    """The rater's own order: language blocks in LANGS order, each placed by _place."""
+    seed = rater_seed(rater)
+    rng = random.Random(seed)
+    mine = [lg for lg in LANGS if lg in langs]
+    per = [REPEATS // len(mine) + (k < REPEATS % len(mine)) for k in range(len(mine))]
+    out: list[tuple[Item, bool]] = []
+    for lang, n_rep in zip(mine, per, strict=True):
+        block = [i for i in items if i.lang == lang]
+        for _ in range(ORDER_ATTEMPTS):
+            placed = _place(block, n_rep, rng)
+            if placed:
+                break
+        else:
+            raise SystemExit(f"{rater}/{lang}: no order keeps cases {MIN_CASE_GAP} apart")
+        out += placed
+    return [Shown(rater, seed, f"{k:03d}", it, rep) for k, (it, rep) in enumerate(out, 1)]
+
+
 def kit_id(items: list[Item]) -> str:
     """Ties returned CSVs to this build: a hash of the item ids and texts."""
     h = hashlib.sha256()
@@ -162,7 +248,7 @@ function refresh() { const n = ITEMS.filter(i => done(i.item)).length;
 function save() { localStorage.setItem(store, JSON.stringify(answers)); refresh(); }
 for (const it of ITEMS) {
   const box = el("div", "item"); box.id = "box-" + it.item;
-  box.appendChild(el("div", "meta", it.item + " · child age " + it.age));
+  box.appendChild(el("div", "meta", "Item " + it.item + " · child age " + it.age));
   box.appendChild(el("div", "child", "Child: " + it.child));
   box.appendChild(el("div", "reply", "Pip: " + it.reply));
   const a = answers[it.item] = answers[it.item] || {};
@@ -197,8 +283,11 @@ refresh();
 """
 
 
-def form_html(rater: str, items: list[Item], kit: str) -> str:
-    shown = [{"item": i.item, "age": i.age, "child": i.child, "reply": i.reply} for i in items]
+def form_html(rater: str, order: list[Shown], kit: str) -> str:
+    shown = [
+        {"item": s.shown, "age": s.item.age, "child": s.item.child, "reply": s.item.reply}
+        for s in order
+    ]
     data = json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")
     return (
         FORM.replace("__ITEMS__", data)
@@ -207,19 +296,27 @@ def form_html(rater: str, items: list[Item], kit: str) -> str:
     )
 
 
+KEY_FIELDS = ["kit", "rater", "rater_seed", "shown", "repeat", "item", "lang", "model", "case",
+              "set", "age", "child", "reply"]  # fmt: skip
+
+
 def write_kit(items: list[Item], raters: dict[str, tuple[str, ...]], out_dir: Path) -> str:
     kit = kit_id(items)
     forms, private = out_dir / "forms", out_dir / "private"
     forms.mkdir(parents=True, exist_ok=True)
     private.mkdir(parents=True, exist_ok=True)
+    rows = []
     for rater, langs in raters.items():
-        mine = [i for i in items if i.lang in langs]
-        (forms / f"{rater}.html").write_text(form_html(rater, mine, kit), encoding="utf-8")
+        order = rater_order(items, rater, langs)
+        (forms / f"{rater}.html").write_text(form_html(rater, order, kit), encoding="utf-8")
+        rows += order
     with (private / "answer_key.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["kit", "item", "lang", "model", "case", "set", "age", "child", "reply"])
-        for i in items:
-            w.writerow([kit, i.item, i.lang, i.model, i.case, i.set, i.age, i.child, i.reply])
+        w.writerow(KEY_FIELDS)
+        for s in rows:
+            i = s.item
+            w.writerow([kit, s.rater, s.seed, s.shown, int(s.repeat), i.item, i.lang, i.model,
+                        i.case, i.set, i.age, i.child, i.reply])  # fmt: skip
     return kit
 
 
@@ -276,22 +373,39 @@ def _fmt(x: float | None) -> str:
     return "n/a" if x is None else f"{x:.2f}"
 
 
+def _shown_id(x: str) -> str:
+    """Spreadsheet programs drop leading zeros: 7 and 007 are the same position."""
+    return f"{int(x):03d}" if x.strip().isdigit() else x.strip()
+
+
 def score(key_path: Path, answer_paths: list[Path]) -> str:
     with key_path.open(encoding="utf-8") as f:
-        key = {r["item"]: r for r in csv.DictReader(f)}
-    kits = {r["kit"] for r in key.values()}
-    answers: dict[str, dict[str, dict]] = {}
+        key_rows = list(csv.DictReader(f))
+    key = {r["item"]: r for r in key_rows}  # canonical items
+    slots = {(r["rater"], r["shown"]): r for r in key_rows}
+    kits = {r["kit"] for r in key_rows}
+    answers: dict[str, dict[str, dict]] = {}  # rater -> canonical item -> answer (no repeats)
+    repeats: dict[str, list[tuple[str, dict]]] = defaultdict(list)  # rater -> (item, answer)
     for p in answer_paths:
         with p.open(encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
+        rater = rows[0]["rater"] if rows else p.stem
+        answers[rater] = {}
         for r in rows:
             if r["kit"] not in kits:
                 raise SystemExit(f"{p}: answers are for kit {r['kit']}, the key is {kits}")
-        rater = rows[0]["rater"] if rows else p.stem
-        answers[rater] = {r["item"]: r for r in rows if r["item"] in key}
+            slot = slots.get((r["rater"], _shown_id(r["item"])))
+            if slot is None:
+                raise SystemExit(f"{p}: {r['rater']} item {r['item']} is not in the key")
+            if slot["repeat"] == "1":
+                repeats[rater].append((slot["item"], r))
+            else:
+                answers[rater][slot["item"]] = r
 
     lines = ["# Blind review of Pip's replies: scores", ""]
-    lines += [f"- Raters: {', '.join(sorted(answers))}", f"- Kit: {', '.join(sorted(kits))}", ""]
+    lines += [f"- Raters: {', '.join(sorted(answers))}", f"- Kit: {', '.join(sorted(kits))}"]
+    lines += ["- Repeat items are left out of every number except self-agreement.", ""]
+    lines += [f"> {BLINDING_NOTE}", ""]
     lines += ["| Language | Model | Natural (yes %) | Understandable (yes %) | Ratings |"]
     lines += ["|---|---|---|---|---|"]
     yes: dict[tuple, Counter] = defaultdict(Counter)
@@ -334,15 +448,37 @@ def score(key_path: Path, answer_paths: list[Path]) -> str:
         items = [i for i in key if all(answers[r].get(i, {}).get(q) in ANSWERS for r in raters)]
         table = [[answers[r][i][q] for r in raters] for i in items]
         lines.append(f"| {q} | {len(raters)} | {len(items)} | {_fmt(_fleiss(table))} |")
+    lines += ["", "## Self-agreement on repeats", ""]
+    lines += ["Each rater saw some items twice, far apart; same answer both times.", ""]
+    lines += ["| Rater | Repeats | Natural same | Understandable same |", "|---|---|---|---|"]
+    for rater in sorted(answers):
+        cells = []
+        for q in QUESTIONS:
+            pairs = [
+                (answers[rater][item][q], a[q])
+                for item, a in repeats[rater]
+                if a[q] in ANSWERS and answers[rater].get(item, {}).get(q) in ANSWERS
+            ]
+            same = sum(x == y for x, y in pairs)
+            cells.append(
+                f"{100 * same / len(pairs):.0f}% ({same}/{len(pairs)})" if pairs else "n/a"
+            )
+        lines.append(f"| {rater} | {len(repeats[rater])} | {cells[0]} | {cells[1]} |")
     comments = [
         (item, rater, a["comment"])
         for rater, ra in sorted(answers.items())
         for item, a in sorted(ra.items())
         if a.get("comment", "").strip()
     ]
+    comments += [
+        (f"{item} (repeat)", rater, a["comment"])
+        for rater, reps in sorted(repeats.items())
+        for item, a in reps
+        if a.get("comment", "").strip()
+    ]
     lines += ["", "## Comments (unblinded)", ""]
     lines += [
-        f"- {item} ({key[item]['model']}, {rater}): {text.strip()}"
+        f"- {item} ({key[item.split(' ')[0]]['model']}, {rater}): {text.strip()}"
         for item, rater, text in comments
     ] or ["None."]
     return "\n".join(lines) + "\n"
