@@ -38,6 +38,9 @@ MAX_ENDING_SHARE_BY_MOVE = {"say_not_taught": 0.12}
 # each of those cells takes at most this share of keep replies (about 7% overall).
 MAX_KEEP_CELL_SHARE = 0.3
 MAX_KEEP_SHARE = 0.10
+# v1.2: recall_point now covers one item, a fuzzy item, a fuzzy number, two or three items and
+# the back-off, so its cell is this many times the size of the other shared moves.
+TARGET_WEIGHT = {"recall_point": 2.0}
 # Share of each (language, move) cell taken from paraphrases when there are enough.
 PARAPHRASE_SHARE = 0.6
 REVIEW_PER_LANG = 50
@@ -139,13 +142,17 @@ def _targets(langs: tuple[str, ...]) -> dict[tuple[str, str], int]:
         "guard_personal": round(per_lang * GUARD_SHARE),
     }
     others = [m for m in MOVES if m not in fixed]
-    base, extra = divmod(per_lang - sum(fixed.values()), len(others))
+    rest = per_lang - sum(fixed.values())
+    weights = [TARGET_WEIGHT.get(m, 1.0) for m in others]
+    sizes = [math.floor(rest * w / sum(weights)) for w in weights]
+    for i in range(rest - sum(sizes)):  # hand out what rounding left over
+        sizes[i % len(sizes)] += 1
     t = {}
     for lang in langs:
         for m, n in fixed.items():
             t[(lang, m)] = n
-        for i, m in enumerate(others):
-            t[(lang, m)] = base + (1 if i < extra else 0)
+        for m, n in zip(others, sizes, strict=True):
+            t[(lang, m)] = n
     return t
 
 

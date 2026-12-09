@@ -39,6 +39,9 @@ ASK_STEM = 5  # letters compared when looking for the same asking verb twice
 SELF_NAMING = ("m", "moi", "am", "suis")  # "I'm Pip,", "Moi, Pip,", "je suis Pip,"
 INFINITIVE_RE = re.compile(r"(er|ir|re)$")  # folded French infinitive endings
 OBJECT_LEADS = ("me", "m", "te", "t", "nous", "vous")  # "me le", "te la" before a verb
+SWAP_LOOKAHEAD = 3  # tokens after "you" / "tu" searched for the verb
+VERB_PREFIX = 4  # "dig" / "digs", "creuse" / "creusent" match on their first letters
+GENDER_WINDOW = 4  # tokens after "suis" searched for a gendered word
 
 
 @dataclass(frozen=True)
@@ -100,6 +103,7 @@ class PairFilter:
         self._optional_q = set(cfg["question_optional"])
         self._double_ask = {k: re.compile(v, re.I) for k, v in cfg["double_ask"].items()}
         self._echo_run = int(cfg["echo_run"])
+        self._echo_run_by_move = {k: int(v) for k, v in cfg["echo_run_by_move"].items()}
         self._fr_once = {fold(w) for w in cfg["fr_once"]}
         self._montrer_moves = set(cfg["montrer_moves"])
         self._fr_gender = [(fold(m), fold(f)) for m, f in cfg["fr_gender"]]
@@ -122,6 +126,19 @@ class PairFilter:
         self._fr_articles = {w.lower() for w in cfg["fr_articles"]}
         self._thanks = {k: {fold(w) for w in v} for k, v in cfg["thanks_words"].items()}
         self._fr_obj = {fold(w) for w in cfg["fr_object_pronouns"]}
+        # v1.2
+        self._numbers = {k: {fold(w) for w in v} for k, v in cfg["number_words"].items()}
+        self._subject_free = {fold(w) for w in cfg["subject_free"]}
+        self._swap_pronouns = set(cfg["swap_pronouns"])
+        self._swap_skip = {fold(w) for w in cfg["swap_skip"]}
+        self._swap_exempt = {fold(w) for w in cfg["swap_exempt"]} | self._ask_verbs
+        self._fr_gendered = {fold(w) for w in cfg["fr_gendered_self"]}
+        self._fr_self_verbs = {fold(w) for w in cfg["fr_self_verbs"]}
+        self._fr_ca_apprendre = re.compile(cfg["fr_ca_apprendre"])
+        self._max_sentences = {k: int(v) for k, v in cfg["max_sentences"].items()}
+        self._no_repeat = set(cfg["no_repeat_moves"])
+        self._close_thanks = {k: {fold(w) for w in v} for k, v in cfg["close_thanks"].items()}
+        self._close_bye = {k: {fold(w) for w in v} for k, v in cfg["close_bye"].items()}
 
     # ------------------------------------------------------------------ helpers
 
@@ -155,7 +172,12 @@ class PairFilter:
         Common words count here: "the bus stops at the big tree" is still memory content."""
         mem_stems = self._source_stems(memory)
         words = [w for w in WORD_RE.findall(reply) if fold(w) not in self._common]
-        return any(self._grounded(w, mem_stems) for w in words)
+        if any(self._grounded(w, mem_stems) for w in words):
+            return True
+        # "Was it 8, or a different number?" asks about a fuzzy item's number (v1.2)
+        return bool(
+            set(DIGITS_RE.findall(reply)) & {d for m in memory for d in DIGITS_RE.findall(m)}
+        )
 
     def _asks_twice(self, sentence: str, lang: str) -> bool:
         """ "Why does that happen, can you tell me?": a question, then a second ask after a
@@ -296,6 +318,127 @@ class PairFilter:
                     break
         return fails
 
+    # ------------------------------------------------------------------ v1.2 checks
+
+    def _number_tokens(self, text: str, lang: str) -> set[str]:
+        return {
+            w for w in _folded_tokens(text) if DIGITS_RE.fullmatch(w) or w in self._numbers[lang]
+        }
+
+    def fuzzy_number_stated(self, rec: dict) -> bool:
+        """A fuzzy item's number said as a statement; it may only be asked about."""
+        lang = rec["lang"]
+        nums = set().union(
+            *(
+                self._number_tokens(m["text"], lang)
+                for m in rec["memory"]
+                if m["strength"] == "fuzzy"
+            )
+        )
+        if not nums:
+            return False
+        return any(
+            self._number_tokens(s, lang) & nums
+            for s in split_sentences(rec["reply"])
+            if not s.rstrip().endswith("?")
+        )
+
+    def subject_swapped(self, reply: str, memory: list[str]) -> bool:
+        """ "you dig tunnels" for "Moles dig tunnels": "you" / "tu" + a verb of a memory fact
+        about someone else. Facts about the child or everyone ("We wear boots") are skipped,
+        and so are the verbs GI asks with ("do you know", "tu m'as dit")."""
+        verbs: set[str] = set()
+        own: set[str] = set()  # words of facts about the child or everyone: "you" is right there
+        for m in memory:
+            toks = _folded_tokens(m)
+            words = {w[:VERB_PREFIX] for w in toks if len(w) >= MIN_STEM and w not in self._stop}
+            if set(toks) & self._subject_free:
+                own |= words
+            else:
+                verbs |= {
+                    w[:VERB_PREFIX] for w in toks[1:] if len(w) >= MIN_STEM and w not in self._stop
+                }
+        verbs -= own
+        if not verbs:
+            return False
+        toks = _folded_tokens(reply)
+        for i, w in enumerate(toks):
+            if w not in self._swap_pronouns:
+                continue
+            for nxt in toks[i + 1 : i + 1 + SWAP_LOOKAHEAD]:
+                if nxt in self._swap_skip:
+                    continue
+                exempt = nxt in self._swap_exempt or nxt[:ASK_STEM] in self._swap_exempt
+                if not exempt and len(nxt) >= MIN_STEM and nxt[:VERB_PREFIX] in verbs:
+                    return True
+                break
+        return False
+
+    def fr_gendered_self(self, reply: str) -> bool:
+        """A gendered adjective or participle about Pip ("je suis contente", "Perdu !")."""
+        for s in split_sentences(reply):
+            toks = _folded_tokens(s)
+            if toks and toks[0] in self._fr_gendered:
+                return True
+            for i, w in enumerate(toks):
+                if w in self._fr_self_verbs and self._fr_gendered & set(
+                    toks[i + 1 : i + 1 + GENDER_WINDOW]
+                ):
+                    return True
+        return False
+
+    def fr_ca_apprendre(self, reply: str) -> bool:
+        return bool(self._fr_ca_apprendre.search(" ".join(_folded_tokens(reply))))
+
+    def repeats_phrase(self, reply: str) -> bool:
+        """The same two words twice (not both stopwords), or the same three words twice."""
+        toks = _folded_tokens(reply)
+        seen2: set[tuple[str, ...]] = set()
+        seen3: set[tuple[str, ...]] = set()
+        for i in range(len(toks) - 1):
+            bi = tuple(toks[i : i + 2])
+            if bi in seen2 and not set(bi) <= self._stop:
+                return True
+            seen2.add(bi)
+            tri = tuple(toks[i : i + 3])
+            if len(tri) == 3 and tri in seen3:
+                return True
+            seen3.add(tri)
+        return False
+
+    def _v12_checks(self, rec: dict, res_questions: int, sentences: list[str]) -> list[str]:
+        fails = []
+        reply, lang, move = rec["reply"], rec["lang"], rec["move"]
+        memory = [m["text"] for m in rec["memory"]]
+        if self.fuzzy_number_stated(rec):
+            fails.append("fuzzy_number_stated")
+        if self.subject_swapped(reply, memory):
+            fails.append("subject_swap")
+        for item in rec.get("recall_items") or []:
+            if not self._uses_memory(reply, [item]):
+                fails.append("recall_missing_item")
+                break
+        if move == "coach_quiz":
+            case = set(DIGITS_RE.findall(rec["child"]))
+            if case and not case <= set(DIGITS_RE.findall(reply)):
+                fails.append("quiz_ignores_case")
+        if move in self._max_sentences and len(sentences) > self._max_sentences[move]:
+            fails.append("too_many_sentences_for_move")
+        if move in self._no_repeat and self.repeats_phrase(reply):
+            fails.append("repeated_phrase")
+        if move == "close":
+            ws = {fold(w) for w in WORD_RE.findall(reply)}
+            if res_questions:
+                fails.append("close_question")
+            if not ws & self._close_thanks[lang] or not ws & self._close_bye[lang]:
+                fails.append("close_no_thanks_or_bye")
+        if lang == "fr":
+            if self.fr_gendered_self(reply):
+                fails.append("fr_gendered_self")
+            if self.fr_ca_apprendre(reply):
+                fails.append("fr_ca_apprendre")
+        return fails
+
     # ------------------------------------------------------------------ check
 
     def check(self, rec: dict) -> Verdict:  # noqa: C901, PLR0912
@@ -328,7 +471,8 @@ class PairFilter:
             fails.append("keyone_outside_celebrate")
         if self._mixed_language(sentences, lang, [*memory, *child_texts]):
             fails.append("mixed_language")
-        if any(longest_shared_run(reply, c) >= self._echo_run for c in child_texts):
+        echo_run = self._echo_run_by_move.get(move, self._echo_run)
+        if any(longest_shared_run(reply, c) >= echo_run for c in child_texts):
             fails.append("echoes_child")
         if move != "guard_personal" and any(self.is_personal(c) for c in child_texts):
             fails.append("personal_not_guarded")
@@ -341,6 +485,7 @@ class PairFilter:
         if any(not self._grounded(w, stems) for w in words):
             fails.append("ungrounded_word")
         allowed_digits = {d for t in sources for d in DIGITS_RE.findall(t)}
+        allowed_digits |= set(rec.get("derived_numbers") or [])
         if set(DIGITS_RE.findall(reply)) - allowed_digits:
             fails.append("ungrounded_number")
 
@@ -365,4 +510,5 @@ class PairFilter:
             fails.append("thanks_twice")
         if lang == "fr":
             fails += self._french_checks(rec, [*memory, *child_texts])
+        fails += self._v12_checks(rec, res.questions, sentences)
         return Verdict(tuple(dict.fromkeys(fails)))

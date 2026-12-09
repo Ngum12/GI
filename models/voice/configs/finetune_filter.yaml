@@ -16,7 +16,10 @@ voice_words:
     # frame words: negation and politeness, no facts
     yet, one, please, not, don, didn, haven, hasn, isn, wasn, weren, can, nothing, anything,
     want, only, wait, going, shall, ll, gi, enjoy, enjoys, exactly, ever, end, wonder, time,
-    finally, clear, everything, clicked, great, earlier, remember]
+    finally, clear, everything, clicked, great, earlier, remember,
+    # v1.2: fuzzy numbers, rules, closing
+    number, fuzzy, still, lovely, lesson, goodbye, bye, soon, favourite, here, come, back,
+    right, using, means, get, now, so, much, being, went, else, really, different]
   fr: [keyoŋe, keyone, accord, aimerais, place, pret, prete, decouvrir, hate, tellement, chaud, air, reste, restent, appris, apprendre, apprends, apprenne, apprenais, prof, professeur,
     maitre, maitresse, enseigner, enseigne, explique, expliquer, expliques, expliquerais,
     reexpliquer, reexpliques, perdu, perdue, sur, sure, oublie, oubliee, oublier, souvenir,
@@ -40,7 +43,11 @@ voice_words:
     ca, encore, pas, plus, rien, jamais, veux, veut, peux, plait, parle, n, dessus,
     pourrais, avais, tiens, connais, aujourd, hui, apprend, quelque, faisaient, faisais, gi,
     chouette, amuse, choses, ainsi, apres, temps, dis, toi, moi, parler, suis, zut, aie, trou,
-    enfin, eclaire, belle, explication, claire, avant, puis]
+    enfin, eclaire, belle, explication, claire, avant, puis,
+    # v1.2: nombres flous, règles, fin de séance
+    nombre, flou, echappe, efface, trompe, lecon, revoir, bientot, prochaine, salut, reviens,
+    reviendras, vite, serai, la, journee, passe, juste, trouve, voudrait, dirais, apres, regle,
+    vide, instant, plaisir, envie, perds, interesse, avais, bon, maintenant, aussi, garde]
 # A say_not_taught sentence that is not a question must hold one of these (folded) words.
 not_taught_markers:
   en: [taught, teach, know, learned, learnt, learn, memory, new, told]
@@ -51,13 +58,15 @@ forgetting_markers:
   fr: [oublie, oubliee, oublier, souviens, souvenir, rappelle, memoire, sorti]
 celebrate_word: keyoŋe
 # Moves whose reply may have no question; every other move asks exactly one.
-question_optional: [recall_point, celebrate, guard_personal]
+question_optional: [recall_point, celebrate, guard_personal, close]
 # A question sentence that asks twice: "Why does that happen, can you tell me?"
 double_ask:
   en: ',\s*(can|could|will|would|do|did|does|is|are|shall)\s+(you|it|that|we|i)\b'
   fr: ',\s*(tu\s+(peux|veux|sais|crois|pourrais|me\s+dis|m.expliques)|est-ce|c.est\s+quoi)\b'
 # A reply copying this many consecutive words from what the child said echoes the child.
 echo_run: 5
+# v1.2: applying a rule repeats the child's case ("un de plus que 12"), so a longer run.
+echo_run_by_move: {coach_quiz: '8'}
 # French: words GI may use at most once per reply, and moves where "montrer" may point at a thing.
 fr_once: [ca]
 montrer_moves: [ask_clarify]
@@ -121,3 +130,46 @@ celebrate_not:
 # reply is a repeated ask ("Tu peux me coacher ? Coache-moi !"). Matched on 5 letters.
 ask_verbs: [teach, teaching, coach, explain, remind, repeat, apprendre, apprends, coacher,
   expliquer, raconter, redire, rappeler, repeter, reapprendre]
+# ---- Data v1.2 (review of voice v1) ----
+# Number words, folded: a fuzzy memory item's number is never stated, only asked about.
+number_words:
+  en: [two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, twenty, thirty,
+    forty, fifty, hundred]
+  fr: [deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze, vingt, trente,
+    quarante, cinquante, cent]
+# The subject stays the memory's subject: "you" + a verb of a memory fact is a swap
+# ("you dig tunnels" for "Moles dig tunnels"). Facts holding one of these words are about the
+# child or everyone and are skipped.
+subject_free: [you, we, i, our, my, your, us, on, nous, je, j, tu, vous, mon, ma, mes, notre,
+  nos, ton, ta, tes, il, faut]
+swap_pronouns: [you, tu, vous]
+# Words between the pronoun and its verb, and verbs GI asks or refers back with.
+swap_skip: [also, always, just, really, still, ne, n, can, could, ll, will, don, t, do, did,
+  m, me, te, l, le, la, les, y, en, as, avais, a, aussi, bien]
+swap_exempt: [know, knew, tell, told, teach, taught, say, said, think, thought, mean, meant,
+  give, help, show, find, found, remind, explain, have, had, get, got, want, like, need, see,
+  saw, go, come, keep, kept, try, work, worked, do, did, use, used, wonder, remember, guess,
+  make, end, next, parle, donner, donne, dire, redire, rappeler, expliquer, montrer,
+  sais, savais, dis, dit, dire, peux, pourrais, veux, voulais, crois, penses, pensais,
+  connais, apprends, appris, apprenais, expliques, racontes, as, avais, es, parles, trouves,
+  trouve, fais, faisais, fait, donnes, aides, montres, rappelles, souviens, vois, utilises,
+  mets, mettais]
+# French: Pip is neutral (v1.2). No gendered adjective or participle about Pip, either form,
+# after "suis / sens" or opening a sentence. Folded.
+fr_gendered_self: [perdu, perdue, sur, sure, content, contente, curieux, curieuse, pret, prete,
+  desole, desolee, interesse, interessee, ravi, ravie, heureux, heureuse, fier, fiere, etonne,
+  etonnee, surpris, surprise, embrouille, embrouillee, certain, certaine, fatigue, fatiguee,
+  impatient, impatiente, emmele, emmelee, perdus]
+fr_self_verbs: [suis, sens, deviens, serai, etais]
+# "ça" as the subject of apprendre ("ça ne m'a pas encore appris"), over folded tokens.
+fr_ca_apprendre: '\bca (ne |n )?((m|me|t|te|l|le|nous|vous) )*(a |as |avait |va |peut )?((pas|jamais|encore|deja|rien) )*(appri|apprend|enseign)'
+# Moves with at most this many sentences, and no phrase twice.
+max_sentences: {say_not_taught: '2', close: '2'}
+no_repeat_moves: [say_not_taught, close]
+# close: thanks once and goodbye, no question.
+close_thanks:
+  en: [thank, thanks]
+  fr: [merci]
+close_bye:
+  en: [bye, goodbye, see, soon, back]
+  fr: [revoir, bientot, prochaine, salut, reviendras, reviens]

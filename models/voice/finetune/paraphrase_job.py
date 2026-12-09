@@ -39,11 +39,12 @@ TEMPLATE_ONLY = (
     "try_it_out",
     "stuck_halfway",
     "compare",
+    "close",
 )
 CHARACTER_NAMES = (DEFAULT_NAME, *OTHER_NAMES)
 LANG_NAME = {"en": "English", "fr": "French"}
 KEEP_MOVES = ("ask_how", "ask_why", "celebrate", "compare", "explain_smaller")
-QUESTION_OPTIONAL = ("recall_point", "celebrate", "guard_personal")
+QUESTION_OPTIONAL = ("recall_point", "celebrate", "guard_personal", "close")
 CALM_MOVES = ("guard_personal", "ask_clarify", "say_not_taught", "admit_forgetting")
 SURPRISE_MOVES = ("ask_why", "ask_how", "ask_example", "try_it_out")
 MAX_STYLE_EXAMPLES = 8
@@ -58,6 +59,7 @@ MOVE_MEANING = {
     "recall_point": "says back what the child taught",
     "admit_forgetting": "says it forgot and asks the child to teach it again",
     "ask_clarify": "did not understand and asks what the child means",
+    "close": "thanks the child once and says goodbye, with no question",
     "celebrate": "celebrates that it understood the child's explanation",
     "say_not_taught": "says nobody taught it that yet and asks the child to teach it",
     "try_it_out": "tries the child's rule on a case and asks if that is right",

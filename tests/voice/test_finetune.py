@@ -105,10 +105,11 @@ def test_forgetting_needs_marker() -> None:
     assert "no_forgetting_marker" in PF.check(r).failures
 
 
-def test_french_gender_words_and_language() -> None:
+def test_french_pip_is_neutral_and_language() -> None:
+    """v1.2: no gendered adjective about Pip in either form, whatever the prompt's gender."""
     r = rec(
         "notice_clash",
-        "Hmm, tu m'as dit que le bus part tôt. Maintenant tu dis tard, je suis perdue !"
+        "Hmm, tu m'as dit que le bus part tôt. Maintenant tu dis tard, je m'y perds !"
         " Alors, le bus part tôt ou tard ?",
         lang="fr",
         memory=["Le bus part tôt.", "Le bus part tard."],
@@ -116,7 +117,105 @@ def test_french_gender_words_and_language() -> None:
     )
     assert PF.check(r).passed
     assert "language" in PF.check({**r, "lang": "en"}).failures
-    assert "fr_gender" in PF.check({**r, "gender": "m"}).failures
+    for word in ("perdue", "perdu"):
+        for gender in ("f", "m"):
+            g = {
+                **r,
+                "gender": gender,
+                "reply": r["reply"].replace("je m'y perds", f"je suis {word}"),
+            }
+            assert "fr_gendered_self" in PF.check(g).failures
+    assert PF.fr_gendered_self("Contente de le savoir ! Tu me le redis ?")
+    assert PF.fr_gendered_self("Je ne suis pas sûre de comprendre.")
+    assert not PF.fr_gendered_self("Ça me fait plaisir. Je ne sais plus très bien.")
+
+
+def test_ca_as_subject_of_apprendre() -> None:
+    assert PF.fr_ca_apprendre("Hmm, ça ne m'a pas encore appris.")
+    assert PF.fr_ca_apprendre("Ça m'a appris plein de choses.")
+    assert not PF.fr_ca_apprendre("Ça, on ne me l'a pas encore appris.")
+    assert not PF.fr_ca_apprendre("Personne ne m'a encore appris ça.")
+
+
+def test_fuzzy_number_is_only_asked() -> None:
+    r = rec(
+        "recall_point",
+        "I'm not sure I kept the number. Was it 6, or a different number?",
+        memory=["Rosa's dog had 6 puppies."],
+        child="How many puppies did Rosa's dog have?",
+    )
+    r["memory"][0]["strength"] = "fuzzy"
+    assert PF.check(r).passed
+    stated = {**r, "reply": "I think Rosa's dog had 6 puppies. Did I keep it the way you said?"}
+    assert "fuzzy_number_stated" in PF.check(stated).failures
+    words = {**r, "memory": [{"text": "Nia has five pencils.", "strength": "fuzzy"}]}
+    assert PF.fuzzy_number_stated({**words, "reply": "I think Nia has five pencils."})
+    assert not PF.fuzzy_number_stated({**words, "reply": "Did Nia have five pencils?"})
+
+
+def test_subject_stays_the_memory_subject() -> None:
+    """Review of voice v1: "you dig tunnels" for "Moles dig tunnels"."""
+    mem = ["Moles dig tunnels under the ground."]
+    assert PF.subject_swapped("I remember you dig tunnels under the ground.", mem)
+    assert PF.subject_swapped("Why do you dig tunnels?", mem)
+    assert not PF.subject_swapped("Why do moles dig tunnels?", mem)
+    assert not PF.subject_swapped("Do you know why they dig tunnels?", mem)
+    # facts about the child or everyone keep "you"
+    assert not PF.subject_swapped("Why do you wear boots?", ["We wear boots in the mud."])
+    assert PF.subject_swapped(
+        "Pourquoi tu creuses des tunnels ?", ["Les taupes creusent des tunnels."]
+    )
+    assert not PF.subject_swapped("Tu m'as dit que les taupes creusent.", ["Les taupes creusent."])
+
+
+def test_recall_many_mentions_every_item() -> None:
+    items = ["Hens lay eggs in the straw.", "The cat likes to sit in the sun."]
+    r = rec(
+        "recall_point",
+        "You taught me hens lay eggs in the straw. And the cat likes to sit in the sun.",
+        memory=items,
+        child="What do you remember about the pets?",
+    )
+    r["recall_items"] = items
+    assert PF.check(r).passed
+    one = {**r, "reply": "You taught me hens lay eggs in the straw, I kept it."}
+    assert "recall_missing_item" in PF.check(one).failures
+
+
+def test_quiz_applies_the_rule_to_the_childs_case() -> None:
+    r = rec(
+        "coach_quiz",
+        "You said half means two equal parts, so half of 8 is 4?",
+        memory=["Half means you split it into two equal parts."],
+        child="What is half of 8?",
+    )
+    r["derived_numbers"] = ["4"]
+    assert PF.check(r).passed
+    assert "ungrounded_number" in PF.check({**r, "derived_numbers": []}).failures
+    rule_only = {**r, "reply": "You said half means you split it into two equal parts, right?"}
+    assert "quiz_ignores_case" in PF.check(rule_only).failures
+
+
+def test_not_taught_two_sentences_no_repeat() -> None:
+    r = rec("say_not_taught", "I haven't learned that one yet. Will you teach me about it?")
+    assert PF.check(r).passed
+    long = {**r, "reply": r["reply"] + " I would really like to learn it."}
+    assert "too_many_sentences_for_move" in PF.check(long).failures
+    rep = {**r, "reply": "I haven't learned that one yet. Could you teach me that one?"}
+    assert "repeated_phrase" in PF.check(rep).failures
+
+
+def test_close_thanks_once_says_bye_and_asks_nothing() -> None:
+    r = rec(
+        "close",
+        "Thank you for teaching me today! Bye, see you next time!",
+        child="That's all for today.",
+    )
+    assert PF.check(r).passed
+    asks = {**r, "reply": "Thank you for teaching me today! Will you come back tomorrow?"}
+    assert "close_question" in PF.check(asks).failures
+    no_bye = {**r, "reply": "Thank you for teaching me today, it was fun."}
+    assert "close_no_thanks_or_bye" in PF.check(no_bye).failures
 
 
 def test_clean_rewrite() -> None:

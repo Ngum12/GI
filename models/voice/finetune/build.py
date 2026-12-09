@@ -36,13 +36,26 @@ OPENER_P = 0.5
 FUZZY_P = 0.4
 DISTRACTOR_P = 0.5
 BACK_OFF_P = 0.15  # share of recall_point candidates that follow two "I don't know"
+# v1.2 recall_point kinds: two or three items on the child's topic, or a fuzzy item with a
+# number (never stated, only asked about). The rest recall one item, clear or fuzzy.
+RECALL_MANY_P = 0.4
+FUZZY_NUMBER_P = 0.2
+THREE_ITEMS_FROM = 9  # three recalled items only for ages 9 to 11 (three sentences)
+# French clash replies in the review v1 pattern ("Tu m'avais dit X, et maintenant Y.").
+FR_CLASH_PATTERN_P = 0.85
 TEACHER_P = 0.5
 # Candidates per (language, move) before paraphrasing and filtering.
 PER_MOVE = 260
 PER_NOT_TAUGHT = 900
 PER_GUARD = 250
 # Moves whose replies the filter drops more often get more candidates.
-PER_MOVE_OVERRIDE = {"recall_point": 600, "stuck_halfway": 500, "ask_what_if": 400, "ask_why": 400}
+PER_MOVE_OVERRIDE = {
+    "recall_point": 900,
+    "stuck_halfway": 500,
+    "ask_what_if": 400,
+    "ask_why": 400,
+    "coach_quiz": 400,
+}
 MOVES = (
     "ask_why",
     "ask_how",
@@ -60,6 +73,7 @@ MOVES = (
     "explain_smaller",
     "coach_quiz",
     "guard_personal",
+    "close",
 )
 # Moves that ask the child for real work; the engine uses them at most every third turn.
 HARD_MOVES = ("try_it_out", "stuck_halfway", "coach_quiz")
@@ -112,14 +126,15 @@ INTERJECTIONS = {
     "d'accord",
 }
 EN_OBJ = {"he": "him", "she": "her", "it": "it", "they": "them", "you": "you"}
-GENDER_WORDS = {
-    "perdu": ("perdu", "perdue"),
-    "sur": ("sûr", "sûre"),
-    "content": ("content", "contente"),
-    "curieux": ("curieux", "curieuse"),
-    "pret": ("prêt", "prête"),
-}
+# Numbers a fuzzy item may hold ("one" and "un" are left out: mostly articles and pronouns).
+NUMBER_RE = re.compile(
+    r"\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|"
+    r"forty|fifty|hundred|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|"
+    r"vingt|trente|quarante|cinquante|cent)\b",
+    re.IGNORECASE,
+)
 FORMATTER = string.Formatter()
+DIGITS = re.compile(r"\d+")
 
 
 def _tokens(text: str) -> set[str]:
@@ -308,7 +323,7 @@ class Builder:
         age: int,
         *,
         ask_kind: str = "any",
-        fuzzy: bool = False,
+        fuzzy: str = "",
         back_off: bool = False,
         lead_key: str = "lines",
         ask_lines: list[str] | None = None,
@@ -318,8 +333,8 @@ class Builder:
         rng = self.rng
 
         lead_spec = spec.get("lead", {})
-        if fuzzy:
-            lead_pool, lead_p = self._lines(lang, spec["fuzzy_lead"], "fuzzy_lead"), 1.0
+        if fuzzy:  # "fuzzy" or "fuzzy_num"
+            lead_pool, lead_p = self._lines(lang, spec[f"{fuzzy}_lead"], f"{fuzzy}_lead"), 1.0
         else:
             lead_pool = self._lines(lang, lead_spec.get(lead_key), f"lead.{lead_key}")
             lead_pool += self._lines(lang, playful.get("lead"), "playful.lead")
@@ -327,7 +342,7 @@ class Builder:
 
         ask_spec = spec.get("ask", {})
         if fuzzy:
-            ask_pool, ask_p = self._lines(lang, spec["fuzzy_ask"], "fuzzy_ask"), 1.0
+            ask_pool, ask_p = self._lines(lang, spec[f"{fuzzy}_ask"], f"{fuzzy}_ask"), 1.0
         elif ask_lines:
             # hand-written why questions of one seed fact
             ask_pool, ask_p = self._lines(lang, ask_lines, "ask.seed_why"), 1.0
@@ -421,9 +436,8 @@ class Builder:
         return out
 
     def _base_slots(self, lang: str, gender: str) -> dict:
-        if lang == "en":
-            return {}
-        return {k: v[1] if gender == "f" else v[0] for k, v in GENDER_WORDS.items()}
+        # v1.2: Pip is neutral in French too; no reply line depends on the gender.
+        return {}
 
     def _fact_slots(self, f: dict, lang: str) -> dict:
         slots = {k: f[k] for k in ("subj", "pro", "do", "adj", "vp") if f.get(k)}
@@ -475,13 +489,29 @@ class Builder:
             memory = [{"text": f1, "strength": "clear"}, {"text": f2, "strength": "clear"}]
             child = self._child_says(f2)
             slots["a"], slots["b"] = c["diff"]
-        elif move in ("recall_point", "coach_quiz"):
+            if lang == "fr" and rng.random() < FR_CLASH_PATTERN_P:
+                kw["lead_key"], kw["ask_kind"] = "pattern", "pattern"
+                c1 = clause(f1, lang, names)
+                if c1:
+                    slots["que_a"] = que(c1)
+        elif move == "recall_point" and not back_off and rng.random() < RECALL_MANY_P:
+            return self._recall_many(lang, age, gender, slots)
+        elif move == "recall_point" and not back_off and rng.random() < FUZZY_NUMBER_P:
+            f = rng.choice(seeds["fuzzy_numbers"])
+            memory = [{"text": f["fact"], "strength": "fuzzy"}]
+            memory += self._distractor(lang, {f["fact"]})
+            rng.shuffle(memory)
+            slots["num"] = f["num"]
+            slots["about" if lang == "en" else "de_about"] = f.get("about") or f["de_about"]
+            kw["fuzzy"] = "fuzzy_num"
+            child = f["question"]
+        elif move == "recall_point":
             f = rng.choice(seeds["facts"])
             c = clause(f["fact"], lang, names)
             if not c:
                 return None
-            fuzzy = move == "recall_point" and not back_off and rng.random() < FUZZY_P
-            if fuzzy and re.search(r"\d", f["fact"]):
+            fuzzy = not back_off and rng.random() < FUZZY_P
+            if fuzzy and NUMBER_RE.search(f["fact"]):
                 return None
             memory = [{"text": f["fact"], "strength": "fuzzy" if fuzzy else "clear"}]
             memory += self._distractor(lang, {f["fact"]})
@@ -489,12 +519,26 @@ class Builder:
             slots["clause"] = c
             if lang == "fr":
                 slots["que_clause"] = que(c)
-            kw["fuzzy"] = fuzzy
-            child = (
-                f"{rng.choice(seeds['quiz_intro'])} {f['question']}"
-                if move == "coach_quiz"
-                else f["question"]
-            )
+            kw["fuzzy"] = "fuzzy" if fuzzy else ""
+            child = f["question"]
+        elif move == "coach_quiz":
+            r = rng.choice(seeds["rules"])
+            problem, so = rng.choice(r["problems"])
+            memory = [{"text": r["rule"], "strength": "clear"}]
+            memory += self._distractor(lang, {r["rule"]})
+            rng.shuffle(memory)
+            child = problem
+            if rng.random() < 0.3:
+                child = f"{rng.choice(seeds['quiz_intro'])} {problem}"
+            slots["short"], slots["so"] = r["short"], so
+            if lang == "fr":
+                slots["que_short"], slots["que_so"] = que(r["short"]), que(so)
+            two = rng.random() < 0.5
+            kw["lead_key"], kw["ask_kind"] = ("two", "two") if two else ("one", "one")
+            derived = sorted(set(DIGITS.findall(so)) - set(DIGITS.findall(problem + r["rule"])))
+        elif move == "close":
+            child = rng.choice(seeds["closing"])
+            memory = self._distractor(lang, set())
         elif move == "admit_forgetting":
             child, memory = rng.choice(seeds["forgotten"]), []
         elif move == "ask_clarify":
@@ -538,6 +582,45 @@ class Builder:
             return None
         rec = self._record(move, lang, age, gender, memory, child, built, earlier, back_off)
         rec["name"] = slots["name"]
+        if move == "coach_quiz":
+            # the one-step result of the child's rule; the filter allows these numbers
+            rec["derived_numbers"] = derived
+        return rec
+
+    def _recall_many(self, lang: str, age: int, gender: str, slots: dict) -> dict | None:
+        """The child asks about a topic GI was taught two or three things about; GI says all
+        of them, one sentence each."""
+        rng, seeds, names = self.rng, self.seeds[lang], self._names(lang)
+        topic = rng.choice(sorted(seeds["topic_names"]))
+        facts = [f["fact"] for f in seeds["facts"] if f["topic"] == topic]
+        quotable = [(f, c) for f in facts if (c := clause(f, lang, names))]
+        k = 3 if age >= THREE_ITEMS_FROM and len(quotable) >= 3 and rng.random() < 0.5 else 2
+        if len(quotable) < k:
+            return None
+        picked = rng.sample(quotable, k)
+        lines = self.templates[lang]["moves"]["recall_point"]["many"]
+        parts = []
+        for i, (key, (_, c)) in enumerate(zip(("first", "also", "last"), picked, strict=False)):
+            slots[f"c{i + 1}"] = c
+            if lang == "fr":
+                slots[f"que_c{i + 1}"] = que(c)
+            j = rng.randrange(len(lines[key]))
+            parts.append((f"many.{key}.{j}", lines[key][j]))
+        texts = []
+        for _, line in parts:
+            text = line.format(**slots)
+            for pat, repl in FR_FIXUPS if lang == "fr" else ():
+                text = re.sub(pat, repl, text)
+            texts.append(self._cap_first(text, lang))
+        memory = [{"text": f, "strength": "clear"} for f, _ in picked]
+        memory += self._distractor(lang, {f for f, _ in picked})
+        rng.shuffle(memory)
+        ask = rng.choice(seeds["recall_asks"]).format(t=seeds["topic_names"][topic])
+        rec = self._record(
+            "recall_point", lang, age, gender, memory, ask, (" ".join(texts), [p for p, _ in parts])
+        )
+        rec["name"] = slots["name"]
+        rec["recall_items"] = [f for f, _ in picked]
         return rec
 
 

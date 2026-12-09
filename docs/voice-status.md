@@ -47,6 +47,18 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - Assembled set v1.1 (data/finetune/v1): 2,998 pairs (1,500 EN, 1,498 FR; fr/ask_how 2 short), 2,849 train and 150 val (one human line always in train), 1,000 not-taught (33%), 966 paraphrases and 2,032 templates, 2,501 unique replies, keep share 5.6%, 42 back-offs. French admit_forgetting is templates only now (every paraphrase used "me le redire").
 - Known slip the rules cannot catch: a what-if that changes the subject.
 
+## Fine-tune data v1.2 (review of voice v1; data/finetune/v1.2/)
+3,000 pairs (2,851 train incl. 1 hand-written line, 150 val): 2,098 template, 902 paraphrases reused from v1 (no new paraphrase run; every paraphrase passes the v1.2 filter). No proprietary-API output. Changes:
+- Fuzzy numbers: a fuzzy item with a number is never stated, only asked ("I'm not sure I kept the number. Was it 6, or a different number?"). Filter: fuzzy_number_stated (digits and number words). EN 15, FR 29 pairs.
+- Recall of 2 or 3 taught items on the child's topic, one sentence each, all mentioned (3 only at ages 9-11). Filter: recall_missing_item. EN 43, FR 46. recall_point now has a double cell (120 per language).
+- Subject kept: filter subject_swap ("you" / "tu" + a verb of a memory fact about someone else; facts about the child or everyone and asking verbs exempt).
+- French clash pattern "Tu m'avais dit X, et maintenant Y. C'est lequel le bon ?": 46 of 60 FR clash pairs.
+- Not-taught: lead + ask only (no tails), more leads, at most 2 sentences and no repeated phrase (filter).
+- French: Pip is neutral. Gendered slots removed from templates; filter fr_gendered_self bans gendered adjectives or participles about Pip in either form. Filter fr_ca_apprendre bans "ça" as the subject of apprendre.
+- coach_quiz (try_problem): the child gives a new case for a taught rule (15 rules per language, none on double or dozen); Pip applies the rule in one step ("You said half means two equal parts, so half of 8 is 4?"). Filter: quiz_ignores_case (the child's numbers must appear); the derived number is recorded per pair. 59 per language.
+- New move close (EN/FR, all ages): thanks once, goodbye, no question. Filter: close_question, close_no_thanks_or_bye. 59 per language.
+- Held-out v2 no-overlap test runs against data v1.2 and passes.
+
 ## LoRA training (VPS CPU; done)
 - Kaggle smoke test queued for 30+ minutes; deleted. Training runs on the VPS CPU in tmux.
 - Benchmark (Qwen3-0.6B, fp32, LoRA r=16 on all linear layers, gradient checkpointing, ~100 tokens per pair): about 5 s per pair at batch 1-2 once warm; steady memory 3.1-3.2 GB, 4.8 GB peak at load. Batch 4 without checkpointing reached 7 GB and was killed.
@@ -86,6 +98,6 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - The held-out set scores as well as the baseline cases, so the model is not tied to template wording; the base model on the same held-out set blocks 81% of its claims.
 
 ## Next
-1. Data v1.2: fuzzy facts with numbers (hedge, drop the number), subject kept in recall clauses, at most 2 sentences at ages 6-8 checked at generation, then retrain.
+1. Retrain on data v1.2 (VPS, same settings), then engine fixes and runtime guards while it trains.
 2. Engine step 3: move choice in the engine (from these rules), the verifier's vocabulary to include GI voice words and the character name, and alignment to read not-taught lines as meta.
 3. Sim-eval leakage against the anthropic voice, and the blind team review (100 EN + 100 FR).

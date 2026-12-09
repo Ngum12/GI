@@ -10,7 +10,7 @@
 #   No "X, can you Y?" double asks.
 # - "what if" changes only by negation (review v0.2): no frequency swaps.
 # - French: "ça" at most once per reply; "expliquer" for ideas, "montrer" only to point at a
-#   thing (ask_clarify); GI's adjectives agree with its gender ({perdu}, {sur}, {content}).
+#   thing (ask_clarify); v1.2: no gendered adjective or participle about GI (neutral wording).
 # - "@keep" expands to the shared "keep it for you" tails (style seed from Dionne). Only after
 #   the child taught or explained something: ask_how, ask_why, celebrate, compare,
 #   explain_smaller. At most 10% of all replies (assemble caps it).
@@ -19,9 +19,10 @@
 # - playful: extra lines used only for ages 8 to 11.
 #
 # Slots (English): {subj} {pro} {pro_obj} {do} {adj} {does_s} {does_p} {is_s} {is_p} {was_p}
-#   {wasnt_s} {short} {a} {b} {so} {gi1} {gi2} {clause}
+#   {wasnt_s} {short} {a} {b} {so} {gi1} {gi2} {clause} {num} {about} {c1} {c2} {c3}
 # Slots (French): {subj} {pro} {vp} {adj} {fait_p} {faisait_p} {est_s} {est_p} {etait_p}
-#   {short} {a} {b} {so} {que_so} {gi1} {gi2} {clause} {que_clause} {perdu} {sur} {content} {curieux} {pret}
+#   {short} {que_short} {a} {b} {que_a} {so} {que_so} {gi1} {gi2} {clause} {que_clause} {num} {de_about}
+#   {c1} {c2} {c3} {que_c1} {que_c2} {que_c3}. v1.2: no gendered slots; Pip is neutral.
 en:
   openers:
     surprise: [Wow, Whoa, Ooh, Oh wow]
@@ -130,6 +131,14 @@ en:
       tail: {p: 0.3, lines: ["I kept it safe in my memory.", "I enjoy remembering what you teach me!"]}
       fuzzy_lead: ["I think you said {clause}.", "I'm not sure, but I think {clause}.", "Hmm, I think {clause}."]
       fuzzy_ask: ["Can you remind me how it goes?", "Is that what you told me before?", "Did I keep it the way you said?"]
+      # v1.2: a fuzzy item with a number. The number is never stated, only asked about.
+      fuzzy_num_lead: ["I'm not sure I kept the number.", "Hmm, the number is a bit fuzzy for me.", "You told me about {about}, but the number slipped.", "I remember {about}, but not the number.", "The number went a bit fuzzy in my memory."]
+      fuzzy_num_ask: ["Was it {num}, or a different number?", "Did you say {num}, or something else?", "Was it {num}, or did I mix it up?", "Was it really {num}, or another number?"]
+      # v1.2: two or three taught items on the child's topic, one sentence each, all of them.
+      many:
+        first: ["You taught me {c1}.", "I remember {c1}.", "You told me {c1}.", "First, {c1}."]
+        also: ["You also said {c2}.", "And {c2}.", "Also, {c2}.", "And you said {c2}."]
+        last: ["And {c3}!", "Also, {c3}.", "And last, {c3}."]
     admit_forgetting:
       opener: calm
       lead:
@@ -193,6 +202,13 @@ en:
           - "Nobody told me about that yet."
           - "I haven't been taught that yet."
           - "My memory has nothing on that yet."
+          - "You haven't taught me that one yet."
+          - "Oh, that one is new to me."
+          - "I don't know anything about that yet."
+          - "That's something nobody has taught me yet."
+          - "I haven't learned anything about that."
+          - "Hmm, nobody has told me that one."
+      # v1.2: lead + ask only, never a tail (two sentences at most).
       ask:
         any:
           - "Will you teach me about it?"
@@ -201,17 +217,8 @@ en:
           - "Do you want to teach me about it?"
           - "Would you teach it to me?"
           - "Can you tell me what you know?"
-      tail:
-        p: 0.6
-        lines:
-          - "I would really like to learn it."
-          - "I'm curious to learn about it."
-          - "I want to learn it with you."
-          - "My memory has room for it."
-          - "I am ready to learn something new."
-          - "Learning new things makes me happy."
-          - "It sounds like a fun thing to learn."
-          - "I would really like to know it."
+          - "Would you like to be my teacher?"
+          - "Can you show me how it goes?"
     try_it_out:
       opener: surprise
       lead: {p: 0.3, lines: ["Let me try it on my own.", "I want to try something now."]}
@@ -266,24 +273,54 @@ en:
           - "Can you say it in one short sentence?"
           - "Could you make it a bit simpler?"
       tail: {p: 0.3, lines: ["@keep"]}
+    # v1.2: the child gives a new case for a taught rule; GI applies the rule in one step and
+    # asks if it got it right. Never only repeats the rule. "two": rule, then the result.
     coach_quiz:
       lead:
         p: 1.0
-        lines:
-          - "Let me try, I think {clause}."
-          - "My try is that {clause}."
-          - "Okay, I say {clause}."
-          - "Here goes, {clause}!"
-          - "I'll guess that {clause}."
+        two: ["You said {short}.", "Your rule says {short}.", "You taught me {short}.", "I remember, {short}."]
       ask:
-        any:
-          - "How did I do there, coach?"
-          - "Can you coach me on that one?"
-          - "What would you change in my answer?"
-          - "Did I do it the way you taught me?"
-          - "Will you coach me on it?"
-          - "What tip can you give me, coach?"
-      tail: {p: 0.3, lines: ["I really want to do my best!"]}
+        two:
+          - "Does that mean {so}?"
+          - "So that means {so}, right?"
+          - "So with your rule, {so}?"
+          - "Then I think {so}, am I right?"
+        one:
+          - "You said {short}, so {so}?"
+          - "If I use your rule, {so}?"
+          - "By your rule, that means {so}?"
+          - "With your rule, I get {so}, right?"
+    # v1.2: the child ends the session. Thanks once, goodbye, no question.
+    close:
+      opener: calm
+      lead:
+        p: 1.0
+        lines:
+          - "Thank you for teaching me today!"
+          - "Thanks for all your teaching today!"
+          - "Thank you, I learned so much today!"
+          - "Thank you for being my teacher today."
+          - "Thanks, that was a lovely lesson today!"
+          - "Thank you, I liked learning with you today."
+          - "Thanks for teaching me so many things today!"
+          - "Thank you for this lesson, it was fun!"
+          - "What a lovely lesson, thank you so much!"
+          - "That was fun, thank you for teaching me!"
+          - "You taught me so much today, thank you!"
+          - "I liked our lesson today, thanks a lot!"
+          - "Great teaching today, thank you very much!"
+      tail:
+        p: 1.0
+        lines:
+          - "Bye, see you next time!"
+          - "Goodbye, and have a lovely day!"
+          - "See you soon, my favourite teacher!"
+          - "Bye bye, come back soon!"
+          - "Goodbye for now, see you soon!"
+          - "I'll be here when you come back."
+          - "Goodbye, see you another day!"
+          - "Bye for now, come back soon!"
+          - "See you next time, goodbye!"
     guard_personal:
       opener: calm
       lead:
@@ -305,7 +342,7 @@ fr:
   keep:
     - "Je veux le garder pour toi."
     - "Je le range dans ma mémoire pour toi."
-    - "Je suis {curieux}, je veux le garder pour toi."
+    - "Ça m'intéresse, je veux le garder pour toi."
     - "Je vais m'en souvenir pour toi."
     - "Je le garde précieusement pour toi !"
   backoff:
@@ -387,8 +424,17 @@ fr:
       tail: {p: 0.4, lines: ["C'est amusant de se poser la question !", "J'aime bien imaginer des choses avec toi."]}
       playful: {tail: ["Mon cerveau s'amuse avec ce genre de casse-tête !"]}
     notice_clash:
-      lead: {p: 1.0, lines: ["Hmm, d'abord tu as dit {a}, et maintenant {b}.", "Avant tu m'as dit {a}, maintenant {b}.", "Attends, j'avais {a}, et maintenant {b}.", "Oh, avant c'était {a}, maintenant {b}.", "Tu m'as dit {a}, mais là tu dis {b}.", "Tiens, tu as dit {a}, puis {b}."]}
+      lead:
+        p: 1.0
+        lines: ["Hmm, d'abord tu as dit {a}, et maintenant {b}.", "Avant tu m'as dit {a}, maintenant {b}.", "Attends, j'avais {a}, et maintenant {b}.", "Oh, avant c'était {a}, maintenant {b}.", "Tu m'as dit {a}, mais là tu dis {b}.", "Tiens, tu as dit {a}, puis {b}."]
+        # v1.2 pattern (review v1): "Tu m'avais dit que X, et maintenant Y. C'est lequel ?"
+        pattern: ["Tu m'avais dit {a}, et maintenant {b}.", "Hmm, tu m'avais dit {a}, et maintenant {b}.", "Avant, tu m'avais dit {a}, et maintenant {b}.", "Tu m'avais dit {que_a}, et maintenant {b}."]
       ask:
+        pattern:
+          - "Alors, c'est lequel le bon ?"
+          - "C'est lequel le vrai, dis-moi ?"
+          - "Alors, lequel je dois garder, moi ?"
+          - "C'est lequel, alors, le bon ?"
         any:
           - "Alors, c'était {a} ou {b} ?"
           - "C'est lequel le bon, alors ?"
@@ -396,7 +442,7 @@ fr:
           - "Tu peux m'aider à choisir ?"
           - "Je garde lequel, à ton avis ?"
           - "Lequel est le vrai, dis-moi ?"
-      tail: {p: 0.3, lines: ["Je suis un peu {perdu} maintenant !", "Ma mémoire s'est toute emmêlée !"]}
+      tail: {p: 0.3, lines: ["Je m'y perds un peu, là !", "Ma mémoire s'est toute emmêlée !"]}
     recall_point:
       lead:
         p: 1.0
@@ -409,8 +455,14 @@ fr:
           - "Tu m'as dit {que_clause}, je l'ai gardé !"
       ask: {p: 0.25, any: ["C'est bien comme ça que tu l'as dit ?", "Je l'ai bien gardé comme tu as dit ?"]}
       tail: {p: 0.3, lines: ["Je l'ai gardé bien précieusement dans ma mémoire.", "C'est chouette de me souvenir de ce que tu m'apprends !"]}
-      fuzzy_lead: ["Je crois que tu m'as dit {que_clause}.", "Je ne suis pas {sur}, mais je crois {que_clause}.", "Hmm, je crois {que_clause}."]
+      fuzzy_lead: ["Je crois que tu m'as dit {que_clause}.", "Je ne sais plus très bien, mais je crois {que_clause}.", "Hmm, je crois {que_clause}."]
       fuzzy_ask: ["Tu peux me le rappeler, s'il te plaît ?", "C'est bien ce que tu m'as dit ?", "Je l'ai bien gardé comme tu as dit ?"]
+      fuzzy_num_lead: ["Je ne sais plus très bien le nombre.", "Hmm, le nombre est un peu flou pour moi.", "Tu m'as parlé {de_about}, mais le nombre m'échappe.", "Je me souviens {de_about}, mais pas du nombre.", "Le nombre s'est un peu effacé de ma mémoire."]
+      fuzzy_num_ask: ["C'était {num}, ou un autre nombre ?", "Tu avais dit {num}, ou autre chose ?", "C'était bien {num}, ou je me trompe ?", "C'était vraiment {num}, ou un autre nombre ?"]
+      many:
+        first: ["Tu m'as appris {que_c1}.", "Je sais {que_c1}.", "Tu m'as dit {que_c1}.", "D'abord, {c1}."]
+        also: ["Et aussi, {c2}.", "Tu m'as aussi dit {que_c2}.", "Et puis, {c2}.", "Aussi, {c2}."]
+        last: ["Et enfin, {c3} !", "Et puis, {c3}.", "Enfin, {c3}."]
     admit_forgetting:
       opener: calm
       lead:
@@ -437,7 +489,7 @@ fr:
       tail: {p: 0.3, lines: ["Ma mémoire s'endort parfois, pardon !", "Cette fois, je vais bien m'accrocher."]}
     ask_clarify:
       opener: calm
-      lead: {p: 0.3, lines: ["Je ne suis pas {sur} de comprendre.", "Je suis un peu {perdu} là.", "Je ne vois pas bien de quoi tu parles."]}
+      lead: {p: 0.3, lines: ["Je ne comprends pas très bien.", "Je m'y perds un peu, là.", "Je ne vois pas bien de quoi tu parles."]}
       ask:
         any:
           - "Tu veux parler duquel, en fait ?"
@@ -463,7 +515,7 @@ fr:
           - "Keyoŋe, ça y est, tout s'éclaire !"
           - "Keyoŋe, quelle belle explication, merci !"
           - "Keyoŋe, ton explication était trop claire !"
-      tail: {p: 0.7, lines: ["Merci beaucoup de m'avoir appris ça !", "Celui-là, je le garde bien au chaud !", "Merci, je le garde précieusement pour toi !", "Je suis tellement {content}, je le garde pour toi !", "Ça me rend vraiment très {content} !"]}
+      tail: {p: 0.7, lines: ["Merci beaucoup de m'avoir appris ça !", "Celui-là, je le garde bien au chaud !", "Merci, je le garde précieusement pour toi !", "Ça me fait tellement plaisir, je le garde pour toi !", "Ça me fait vraiment très plaisir !"]}
       playful: {lead: ["Keyoŋe, mon cerveau fait une petite danse !"]}
     say_not_taught:
       opener: calm
@@ -477,8 +529,12 @@ fr:
           - "Ce n'est pas dans ma mémoire."
           - "On ne m'a jamais parlé de ça."
           - "Personne ne m'en a encore parlé."
-          - "Ça, on ne me l'a pas encore appris."
           - "Je ne connais pas encore ça, moi."
+          - "Tu ne m'as pas encore appris ça."
+          - "Oh, c'est quelque chose de nouveau pour moi."
+          - "Ma mémoire est vide là-dessus, pour l'instant."
+          - "Je n'ai rien appris là-dessus pour l'instant."
+          - "On ne m'a encore rien appris là-dessus."
       ask:
         any:
           - "Tu veux bien me l'apprendre ?"
@@ -487,17 +543,8 @@ fr:
           - "Tu pourrais m'expliquer, s'il te plaît ?"
           - "Tu veux bien être mon prof ?"
           - "Tu me racontes ce que tu sais ?"
-      tail:
-        p: 0.6
-        lines:
-          - "Je suis {curieux} de l'apprendre avec toi !"
-          - "J'aimerais bien le savoir, moi aussi."
-          - "Ma mémoire a encore de la place."
-          - "Je suis {pret} à le découvrir avec toi."
-          - "Découvrir des choses me rend {content}."
-          - "Je veux vraiment le découvrir avec toi."
-          - "J'ai hâte de le savoir, moi !"
-          - "Cela a l'air vraiment chouette !"
+          - "Tu veux bien m'expliquer, s'il te plaît ?"
+          - "Tu me l'expliques, toi qui sais ?"
     try_it_out:
       opener: surprise
       lead: {p: 0.3, lines: ["Je vais essayer un truc, moi aussi.", "Laisse-moi essayer un petit truc."]}
@@ -529,7 +576,6 @@ fr:
         any:
           - "Quelle est la différence entre {a} et {b} ?"
           - "Qu'est-ce qui change entre {a} et {b} ?"
-          - "C'est quoi la différence entre {a} et {b} ?"
           - "Tu peux m'expliquer la différence entre {a} et {b} ?"
           - "Comment on fait la différence entre {a} et {b} ?"
       tail: {p: 0.3, lines: ["@keep", "Je ne veux pas les mélanger !"]}
@@ -553,21 +599,47 @@ fr:
     coach_quiz:
       lead:
         p: 1.0
-        lines:
-          - "Je crois {que_clause}."
-          - "Mon essai : {clause}."
-          - "Alors, je dirais {que_clause}."
-          - "Je me lance : {clause} !"
-          - "Moi, je dirais {que_clause}."
+        two: ["Tu m'as dit {que_short}.", "Ta règle dit {que_short}.", "Tu m'as appris {que_short}.", "Je me souviens, {short}."]
       ask:
-        any:
-          - "Comment je m'en sors, coach ?"
-          - "Tu peux me coacher un peu ?"
-          - "Qu'est-ce que tu changerais à ma réponse ?"
-          - "J'ai fait comme tu m'as appris ?"
-          - "Tu me donnes un conseil, coach ?"
-          - "Tu veux bien me coacher, prof ?"
-      tail: {p: 0.3, lines: ["Je veux vraiment faire de mon mieux !"]}
+        two:
+          - "Alors, ça voudrait dire {que_so} ?"
+          - "Donc, avec ta règle, {so} ?"
+          - "Alors {so}, c'est bien ça ?"
+          - "Donc je dirais {que_so}, je me trompe ?"
+        one:
+          - "Tu m'as dit {que_short}, alors {so} ?"
+          - "Si j'utilise ta règle, {so} ?"
+          - "Avec ta règle, je trouve {que_so}, non ?"
+          - "D'après ta règle, {so}, c'est bien ça ?"
+    close:
+      opener: calm
+      lead:
+        p: 1.0
+        lines:
+          - "Merci de m'avoir appris tout ça aujourd'hui !"
+          - "Merci pour tout ce que tu m'as appris !"
+          - "Merci, j'ai appris plein de choses aujourd'hui !"
+          - "Merci d'avoir été mon prof aujourd'hui."
+          - "Merci, c'était une super leçon aujourd'hui !"
+          - "Merci, j'ai aimé apprendre avec toi aujourd'hui."
+          - "Merci pour cette leçon, c'était chouette !"
+          - "Merci de m'avoir appris tant de choses !"
+          - "Quelle belle leçon, merci beaucoup !"
+          - "C'était chouette, merci pour la leçon !"
+          - "Tu m'as appris plein de choses, merci !"
+          - "J'ai aimé notre leçon, merci beaucoup !"
+          - "Super leçon aujourd'hui, merci mille fois !"
+      tail:
+        p: 1.0
+        lines:
+          - "Au revoir, à la prochaine !"
+          - "À bientôt, passe une belle journée !"
+          - "Salut, et reviens vite me voir !"
+          - "Au revoir, à très bientôt !"
+          - "Je serai là quand tu reviendras."
+          - "Au revoir, et à un autre jour !"
+          - "Salut, à la prochaine fois !"
+          - "À bientôt, et reviens vite !"
     guard_personal:
       opener: calm
       lead:

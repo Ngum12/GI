@@ -8,7 +8,7 @@ from models.voice.finetune.filter import _folded_tokens
 
 ROOT = Path(__file__).resolve().parents[2]
 HELDOUT_V2 = ROOT / "data" / "eval" / "heldout-v2" / "cases.yaml"
-DATA = ROOT / "data" / "finetune" / "v1"
+DATA = ROOT / "data" / "finetune" / "v1.2"
 # Every file the fine-tune data is made from, and the first held-out set.
 SOURCES = [
     *sorted((ROOT / "models" / "voice" / "finetune" / "seeds").glob("*.yaml")),

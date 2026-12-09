@@ -97,6 +97,12 @@ clashes:
   - {facts: ["Le boulanger ouvre à six heures.", "Le boulanger ouvre à neuf heures."], diff: [six heures, neuf heures]}
   - {facts: ["Le riz cuit avec un couvercle.", "Le riz cuit sans couvercle."], diff: [avec un couvercle, sans couvercle]}
   - {facts: ["Les crabes marchent de côté.", "Les crabes marchent tout droit."], diff: [de côté, tout droit]}
+  - {facts: ["Le chat dort dans le panier.", "Le chat dort sur le canapé."], diff: [dans le panier, sur le canapé]}
+  - {facts: ["Les poules pondent le matin.", "Les poules pondent le soir."], diff: [le matin, le soir]}
+  - {facts: ["Le bateau part à midi.", "Le bateau part à deux heures."], diff: [à midi, à deux heures]}
+  - {facts: ["Yusuf aime la soupe.", "Yusuf n'aime pas la soupe."], diff: [il aime la soupe, il ne l'aime pas]}
+  - {facts: ["La mer est bleue le matin.", "La mer est verte le matin."], diff: [bleue, verte]}
+  - {facts: ["Rosa joue du tambour.", "Rosa joue de la flûte."], diff: [du tambour, de la flûte]}
   - {facts: ["Papi raconte des histoires le soir.", "Papi raconte des histoires le matin."], diff: [le soir, le matin]}
   - {facts: ["Ibra est le meilleur pour attraper.", "Maya est la meilleure pour attraper."], diff: [Ibra, Maya]}
   - {facts: ["La mer est froide le matin.", "La mer est chaude le matin."], diff: [froide, chaude]}
@@ -230,3 +236,89 @@ idk:
   - "Aucune idée."
   - "J'en sais rien."
   - "Euh, je sais pas."
+# v1.2. Faits avec un nombre, pour le rappel flou : GI ne dit jamais le nombre d'un souvenir
+# flou, il le demande. num : le nombre tel que le fait l'écrit ; de_about : "de" + la chose.
+fuzzy_numbers:
+  - {fact: "La chienne de Rosa a eu 6 chiots.", question: "Combien de chiots a eus la chienne de Rosa ?", num: "6", de_about: "des chiots de Rosa"}
+  - {fact: "Le bus de l'école a 30 places.", question: "Combien de places il y a dans le bus ?", num: "30", de_about: "des places du bus"}
+  - {fact: "Le cerf-volant de Sami a trois queues.", question: "Le cerf-volant de Sami a combien de queues ?", num: "trois", de_about: "du cerf-volant de Sami"}
+  - {fact: "Il faut 4 œufs pour le gâteau.", question: "Il faut combien d'œufs pour le gâteau ?", num: "4", de_about: "des œufs du gâteau"}
+  - {fact: "Le marché a 12 stands de fruits.", question: "Combien de stands de fruits il y a au marché ?", num: "12", de_about: "des stands de fruits"}
+  - {fact: "Tomas a marqué deux buts vendredi.", question: "Tomas a marqué combien de buts ?", num: "deux", de_about: "des buts de Tomas"}
+  - {fact: "Les poules ont pondu 9 œufs cette semaine.", question: "Les poules ont pondu combien d'œufs ?", num: "9", de_about: "des œufs des poules"}
+  - {fact: "Le trajet en bateau dure 20 minutes.", question: "Le trajet en bateau dure combien de temps ?", num: "20", de_about: "du trajet en bateau"}
+  - {fact: "Nia a cinq crayons de couleur.", question: "Nia a combien de crayons ?", num: "cinq", de_about: "des crayons de Nia"}
+  - {fact: "La flûte a 8 trous.", question: "La flûte a combien de trous ?", num: "8", de_about: "de la flûte"}
+  - {fact: "Papi a planté 15 graines de haricot.", question: "Papi a planté combien de graines ?", num: "15", de_about: "des graines de Papi"}
+  - {fact: "Le jeu de la corde se joue à trois.", question: "On joue à combien au jeu de la corde ?", num: "trois", de_about: "du jeu de la corde"}
+  - {fact: "Ibra a lu 7 livres pendant les vacances.", question: "Ibra a lu combien de livres ?", num: "7", de_about: "des livres d'Ibra"}
+  - {fact: "Le château de sable a quatre tours.", question: "Le château de sable a combien de tours ?", num: "quatre", de_about: "du château de sable"}
+topic_names: {marche: le marché, foot: le foot, pluie: la pluie, cuisine: la cuisine, animaux: les animaux,
+  histoires: les histoires, classe: la classe, jeux: nos jeux, velo: le vélo, habits: les habits,
+  musique: la musique, boulangerie: la boulangerie, plage: la plage, dessin: le dessin,
+  voyage: le bus et le bateau}
+recall_asks:
+  - "Tu te souviens de quoi sur {t} ?"
+  - "Qu'est-ce que je t'ai appris sur {t} ?"
+  - "Raconte-moi ce que je t'ai appris sur {t}."
+  - "Tu peux me redire tout ce que j'ai dit sur {t} ?"
+  - "Je t'ai dit quoi sur {t}, déjà ?"
+rules:
+  - rule: "La moitié, c'est couper en deux parts égales."
+    short: "la moitié, c'est deux parts égales"
+    problems: [["C'est combien la moitié de 8 ?", "la moitié de 8, c'est 4"], ["Et la moitié de 10 ?", "la moitié de 10, c'est 5"], ["La moitié de 14, c'est combien ?", "la moitié de 14, c'est 7"]]
+  - rule: "Quand on ajoute zéro, le nombre ne change pas."
+    short: "ajouter zéro ne change pas le nombre"
+    problems: [["Combien font 9 plus zéro ?", "9 plus zéro, c'est toujours 9"], ["Et 25 plus zéro ?", "25 plus zéro, c'est toujours 25"]]
+  - rule: "Fois dix, on met un zéro à la fin."
+    short: "fois dix, on met un zéro à la fin"
+    problems: [["Combien font 7 fois dix ?", "7 fois dix, ça fait 70"], ["Et 12 fois dix ?", "12 fois dix, ça fait 120"], ["Alors 4 fois dix ?", "4 fois dix, ça fait 40"]]
+  - rule: "Une semaine a sept jours."
+    short: "une semaine a sept jours"
+    problems: [["Combien de jours dans 2 semaines ?", "2 semaines ont 14 jours"], ["Et dans 3 semaines ?", "3 semaines ont 21 jours"]]
+  - rule: "Un de plus, c'est compter un après."
+    short: "un de plus, c'est compter un après"
+    problems: [["C'est quoi un de plus que 12 ?", "un de plus que 12, c'est 13"], ["Un de plus que 29 ?", "un de plus que 29, c'est 30"]]
+  - rule: "Un de moins, c'est compter un avant."
+    short: "un de moins, c'est compter un avant"
+    problems: [["C'est quoi un de moins que 20 ?", "un de moins que 20, c'est 19"], ["Un de moins que 7 ?", "un de moins que 7, c'est 6"]]
+  - rule: "Un triangle a trois côtés."
+    short: "un triangle a trois côtés"
+    problems: [["Combien de côtés ont 4 triangles ?", "4 triangles ont 12 côtés"], ["Et 2 triangles, combien de côtés ?", "2 triangles ont 6 côtés"]]
+  - rule: "Une paire, c'est deux choses."
+    short: "une paire, c'est deux choses"
+    problems: [["Combien de chaussettes dans 3 paires ?", "3 paires, c'est 6 chaussettes"], ["Et 5 paires de chaussures ?", "5 paires, c'est 10 chaussures"]]
+  - rule: "Plus le nombre du bas est grand, plus la fraction est grande."
+    short: "un grand nombre en bas fait une grande fraction"
+    problems: [["Qui est plus grand, 1/5 ou 1/3 ?", "1/5 est plus grand que 1/3"], ["Lequel est plus grand, 1/2 ou 1/6 ?", "1/6 est plus grand que 1/2"]]
+  - rule: "Une araignée a huit pattes."
+    short: "une araignée a huit pattes"
+    problems: [["Combien de pattes ont 3 araignées ?", "3 araignées ont 24 pattes"], ["Et 2 araignées ?", "2 araignées ont 16 pattes"]]
+  - rule: "Un quart, c'est une part sur quatre parts égales."
+    short: "un quart, c'est une part sur quatre"
+    problems: [["C'est combien un quart de 12 ?", "un quart de 12, c'est 3"], ["Un quart de 20, ça fait combien ?", "un quart de 20, c'est 5"]]
+  - rule: "Fois un, le nombre reste le même."
+    short: "fois un, le nombre reste le même"
+    problems: [["Combien font 6 fois un ?", "6 fois un, c'est toujours 6"], ["Et 31 fois un ?", "31 fois un, c'est toujours 31"]]
+  - rule: "Une main a cinq doigts."
+    short: "une main a cinq doigts"
+    problems: [["Combien de doigts sur 3 mains ?", "3 mains ont 15 doigts"], ["Et 4 mains, combien de doigts ?", "4 mains ont 20 doigts"]]
+  - rule: "Une heure a soixante minutes."
+    short: "une heure a soixante minutes"
+    problems: [["Combien de minutes dans 2 heures ?", "2 heures ont 120 minutes"], ["Et dans 3 heures ?", "3 heures ont 180 minutes"]]
+  - rule: "Une voiture a quatre roues."
+    short: "une voiture a quatre roues"
+    problems: [["Combien de roues ont 5 voitures ?", "5 voitures ont 20 roues"], ["Et 3 voitures ?", "3 voitures ont 12 roues"]]
+closing:
+  - "C'est tout pour aujourd'hui."
+  - "Je dois partir, salut !"
+  - "On peut s'arrêter ici, au revoir."
+  - "Au revoir, à la prochaine !"
+  - "C'est l'heure de dormir, bonne nuit !"
+  - "J'ai fini pour aujourd'hui."
+  - "On s'arrête, je suis fatiguée."
+  - "Bon, ça suffit pour aujourd'hui."
+  - "Maman m'appelle, salut !"
+  - "Je t'apprendrai la suite un autre jour."
+  - "C'est fini, la leçon est terminée !"
+  - "Au revoir, je reviens plus tard."
