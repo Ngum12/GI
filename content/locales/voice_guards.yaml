@@ -5,7 +5,8 @@
 # ("Nobody has taught me that yet."). Alignment reads it as meta, not as a claim; the verifier
 # still checks every topic word in it against the context, so no fact can hide there.
 not_taught:
-  en: ['\b(nobody|no one|you) (has |have )?(n''t |not )?(taught|told) me\b',
+  en: ['\b(nobody|no one) (has |have |had )?(ever |yet )?(taught|told) me\b',
+    '\byou( have| has| had| did| do)?(n''t| not| never)( yet| ever)? (taught|told|teach|tell) me\b',
     '\bi (have not|haven''t|didn''t|did not|don''t|do not) (learn|learned|learnt|know)\b',
     '\bi haven''t been taught\b', '\b(that|this)( one)? is (new|not in my memory)\b',
     '\bnot in my memory\b', '\bmy memory has nothing\b', '\bnew (for|to) me\b']
@@ -154,6 +155,9 @@ rule_steps:
     - [sub, '\b(take away|takes away|subtract|subtracts|minus|take off|takes off) {n}\b']
     - [add, '\b(add|adds|plus) {n}\b']
     - [unit, '^(a|an|one) [a-z-]+ (means|is|are|makes|equals) {n}\b']
+    - [div, '\b(make|makes|split it into|share it into) {n} equal (groups|parts|teams)\b.*\btakes? one\b']
+    - [frac_bottom, '\bbottom number (says |is |tells )?(you )?how many (equal )?(parts|pieces)\b']
+    - [frac_top, '\btop number (says |is |tells )?(you )?how many (equal )?(parts|pieces) (you )?cut\b']
   fr:
     - [add_same, '\b(ajouter|ajoute|ajoutes|rajouter|rajoute) (encore )?(le meme nombre|lui-meme)']
     - [mul, '\b{n} fois\b']
@@ -161,6 +165,9 @@ rule_steps:
     - [sub, '\b(enlever|enleve|enleves|retirer|retire|oter|ote|moins) {n}\b']
     - [add, '\b(ajouter|ajoute|rajouter|rajoute) {n}\b']
     - [unit, '^(un |une |le |la |l'')[a-z-]+,? (ca )?(veut dire|c''est|fait|vaut|egale) {n}\b']
+    - [div, '\b(fait|faire|fais) {n} groupes egaux\b.*\bprends? un\b']
+    - [frac_bottom, '\bnombre du bas,? (dit |c''est )?(en )?combien (de|il y a de) (parts|morceaux)\b']
+    - [frac_top, '\bnombre du haut,? (dit |c''est )?en combien de (parts|morceaux)\b']
 # A sentence where GI talks about itself (one of these words) in stop words and GI's voice
 # words only states no fact about the topic: it is settled as meta in code, after the
 # numbers-and-names check (v1.2 review, 3d). "Il est petit" has no self word, so it still goes
@@ -181,3 +188,18 @@ comparison:
   made:
     en: ['\blike\b', '\bsame as\b']
     fr: ['\bcomme\b', '\bressembl', '\bpareil\b']
+# A sentence that says the child taught it a fact ("You taught me that X", "Tu m'as appris que
+# X") states X: it stays a statement even when the verify model calls it meta, and is checked
+# again with a note saying so. Matched on folded text.
+attribution:
+  en: ['\byou (said|told me|taught me|showed me)\b', '\byou (have |had )?(taught|told) me\b']
+  fr: ['\btu m''(as|avais) (appris|dit|raconte|explique|montre)\b', '\btu (as|avais) dit\b']
+# A sentence that refers to the situation in the child's own question ("You're asking about a
+# field cut into 8 parts") states nothing GI knows: settled in code as meta when every word
+# and number in it comes from the child's turn. Stating it as own knowledge ("Je sais, un champ
+# ...") stays a claim and needs memory. Matched on folded text.
+situation:
+  en: ['\byou( a|''|)re asking (me )?about\b', '\byou asked (me )?about\b', '\bin your question\b',
+    '\byour question is about\b']
+  fr: ['\btu me demandes?\b', '\btu demandes?\b', '\bdans ta question\b',
+    '\bta question parle d', '\btu me parles? d']

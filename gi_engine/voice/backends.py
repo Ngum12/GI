@@ -133,8 +133,8 @@ class LocalVoiceBackend:
     def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
         """Runtime guards: the reply is cut to the age's sentences; a French reply with a
         spelling problem is regenerated once, then replaced by the safe not-taught line; a
-        reply with a number (digits or words) the child did not just say, while a recalled
-        item is fuzzy, is regenerated once, then replaced by a line asking for the number."""
+        reply that states a number from a fuzzy recalled item (see fuzzy_numbers) is
+        regenerated once, then replaced by a line asking for the number."""
         prompt = self._prompt(req)
         if feedback:
             prompt = f"avoid: {feedback}\n{prompt}"
@@ -163,17 +163,26 @@ class LocalVoiceBackend:
         )
 
     def fuzzy_numbers(self, text: str, req: VoiceRequest) -> list[str]:
-        """Numbers a reply may not say while a recalled item is fuzzy: any number the child did
-        not just say, and the child's own number in a sentence that confirms it. Echoing the
-        child's number is allowed only in a question or a hedged sentence ("40? I'm not
-        sure...", not "Yes, 40 seats!")."""
-        if not any(r.fuzzy for r in req.recalled):
+        """Numbers from a fuzzy recalled item that a reply may not state. A number a clear item
+        also holds is free to say. The child's own number may be echoed only in a question or
+        a hedged sentence ("40? I'm not sure...", not "Yes, 40 seats!"). Numbers from nowhere
+        are the verifier's job, not this guard's."""
+        fuzzy: set[str] = set()
+        clear: set[str] = set()
+        for r in req.recalled:
+            spoken = self._numbers.spoken(f"{r.item.claim} {r.item.child_words}")
+            if r.fuzzy:
+                fuzzy |= spoken
+            else:
+                clear |= spoken
+        guarded = fuzzy - clear
+        if not guarded:
             return []
         said = self._numbers.spoken(req.child_turn)
         hedges = self._hedges[req.language]
         found: set[str] = set()
         for sentence in split_sentences(text):
-            numbers = self._numbers.spoken(sentence)
+            numbers = self._numbers.spoken(sentence) & guarded
             found |= numbers - said
             asks = sentence.rstrip().endswith("?")
             hedged = any(re.search(p, normalize_phrase(sentence)) for p in hedges)

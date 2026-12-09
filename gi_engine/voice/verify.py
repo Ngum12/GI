@@ -31,12 +31,20 @@ A claim that compares ("roots are like a mouth", "1/8 c'est comme 1/4") is an in
 the child made that comparison: one source (the child's turn or one recalled item) has a
 comparison word and words of both sides. Otherwise it fails entailment in code, whatever the
 verify model says. The comparison wordings are locale data (voice_guards.yaml, comparison).
+A sentence that says the child taught a fact ("You taught me that X", "Tu m'as appris que X")
+states X: if the verify model calls it meta, it is judged again with a note saying so, and if
+it is still not a statement it is blocked. A sentence that refers to the situation in the
+child's own question ("You're asking about a field cut into 8 parts"), every word and number
+from the child's turn, needs no memory: it is meta if the verify model finds it adds nothing
+to what the child said (no answer, no fact). Stating that situation as GI's own knowledge
+("Je sais, un champ ...") stays a claim that needs memory.
 A sentence where GI talks about itself in stop words and voice words only ("Je serai là quand tu
 reviendras") states no fact: it is settled as meta in code.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 from collections.abc import Iterable
@@ -126,6 +134,8 @@ class _Candidate:
     needs_derivation: list[str]  # numbers and terms found in neither memory nor the child turn
     question: bool = False  # a question checked like a claim
     comparison: str | None = None  # a comparison the child never made (inference, in code)
+    note: str | None = None  # an extra instruction for this sentence in the verify payload
+    situation: bool = False  # refers to the situation in the child's question (no memory)
 
 
 # Added to the verify payload for a question checked like a claim. Only such questions carry
@@ -134,6 +144,22 @@ QUESTION_NOTE = (
     'This sentence is a question. If it takes a fact for granted ("Why do you go every day?") '
     'or proposes an answer ("So half of 8 is 4?"), it is a statement: judge the fact it takes '
     "for granted or proposes. Only if it states nothing is it a question."
+)
+
+
+# Added to the verify payload for a sentence that refers to the situation in the child's
+# question. Only such sentences carry it.
+SITUATION_NOTE = (
+    "This sentence refers to the situation in the child's own question (\"You're asking about "
+    'a field cut into 8 parts"). It is "taught" only if it says nothing beyond what the child '
+    "just said: no answer, no result, no fact. Anything more is \"outside\" or \"inference\"."
+)
+
+# Added to the verify payload, in a second call, for a sentence that says the child taught a
+# fact ("You taught me that X") when the first call called it meta.
+ATTRIBUTION_NOTE = (
+    'This sentence says the child taught the learner something ("You taught me that X", '
+    '"Tu m\'as appris que X"). It states X, so it is a statement: judge X against the memory.'
 )
 
 
@@ -176,6 +202,8 @@ class Verifier:
         self._questions = questions or locales.question_markers()
         self._subject = locales.subject_rules()
         self._compares, self._compare_made = locales.comparison_patterns()
+        self._attribution = locales.guard_patterns("attribution")
+        self._situation = locales.guard_patterns("situation")
         q = self._questions
         self._question_words = frozenset(w for p in (*q.openers, *q.lead_ins) for w in words(p))
         self._question_words |= locales.question_free_words()
@@ -316,13 +344,15 @@ class Verifier:
     def rule_step(self, s: Sentence, req: VoiceRequest) -> tuple[str, set[str], set[str]] | None:
         """For a sentence with a number from nowhere in the context that uses the words of a
         clear memory item defining a rule: (that item's id, what the child's rule gives for
-        the child's numbers, the sentence's new numbers). None when no rule applies."""
+        the child's numbers, the sentence's new numbers). None when no rule applies. When
+        several rules fit, the one whose result the sentence gives is chosen."""
         new = self._num(s.text) - self._context_numbers(req)
         if not new:
             return None
         used = {stem(t) for t in words(s.text) if not _DIGIT.search(t) and t not in self._known}
         used_prefixes = {t[:_PREFIX] for t in used if len(t) >= _PREFIX}
         operands = as_values(self._num(req.child_turn))
+        matches: list[tuple[str, set[str], set[str]]] = []
         for r in req.recalled:
             if r.fuzzy:
                 continue
@@ -338,8 +368,33 @@ class Verifier:
             if any(
                 t in used or (len(t) >= _PREFIX and t[:_PREFIX] in used_prefixes) for t in terms
             ):
-                return r.item.id, step.results(operands), new
-        return None
+                matches.append((r.item.id, step.results(operands), new))
+        # the rule whose result the sentence gives, else the first rule it uses the words of
+        return next((m for m in matches if new <= m[1]), matches[0] if matches else None)
+
+    def attributes_fact(self, text: str) -> bool:
+        """Says the child taught it something, and has a word or number beyond GI's voice."""
+        folded = fold(text).replace("’", "'")
+        if not any(p.search(folded) for p in self._attribution):
+            return False
+        return any(_DIGIT.search(t) or not self._common(t) for t in words(text))
+
+    def refers_to_situation(self, s: Sentence, req: VoiceRequest) -> bool:
+        """Refers to the situation in the child's own question ("You're asking about a field
+        cut into 8 parts"): a situation wording, and every word and number from the child's
+        turn (or common). States nothing GI knows."""
+        folded = fold(s.text).replace("’", "'")
+        if not any(p.search(folded) for p in self._situation):
+            return False
+        said = {stem(t) for t in words(req.child_turn)}
+        prefixes = {t[:_PREFIX] for t in said if len(t) >= _PREFIX}
+        if self._num(s.text) - with_fraction_parts(self._num(req.child_turn)):
+            return False
+        return all(
+            self._common(t) or stem(t) in said or (len(t) >= _PREFIX and t[:_PREFIX] in prefixes)
+            for t in words(s.text)
+            if not _DIGIT.search(t)
+        )
 
     def unmade_comparison(self, s: Sentence, req: VoiceRequest) -> str | None:
         """The comparison words of a claim comparing two things that no one source compares:
@@ -412,6 +467,7 @@ class Verifier:
                     ],
                     "needs_derivation": c.needs_derivation,
                     **({"note": QUESTION_NOTE} if c.question else {}),
+                    **({"note": c.note} if c.note and not c.question else {}),
                 }
                 for c in candidates
             ],
@@ -460,6 +516,13 @@ class Verifier:
                 ids = s.memory_ids or cite(s.text, req.recalled, self._stopwords)
                 s = s.model_copy(update={"type": SentenceType.CLAIM, "memory_ids": ids})
                 check.type, check.memory_ids = SentenceType.CLAIM, ids
+            if s.type == SentenceType.CLAIM and not question and self.refers_to_situation(s, req):
+                # no memory needed; the verify model checks it adds nothing to the child's words
+                hard = self._new_names(s, req)
+                candidates.append(
+                    _Candidate(i, s, [], hard, [], note=SITUATION_NOTE, situation=True)
+                )
+                continue
             if s.type == SentenceType.CLAIM and not question and self.voice_only(s):
                 check.type, check.memory_ids = SentenceType.META, []
                 check.reasons.append("GI's own voice only: no fact")
@@ -497,8 +560,33 @@ class Verifier:
                 self._fail(check, LEXICAL, self._lexical_other(s, req))
 
         judged = self._judge(candidates, req)
+        again = [
+            dataclasses.replace(c, note=ATTRIBUTION_NOTE)
+            for c in candidates
+            if judged[c.index].kind == SentenceKind.META and self.attributes_fact(c.sentence.text)
+        ]
+        if again:
+            rejudged = self._judge(again, req)
+            for c in again:
+                v = rejudged[c.index]
+                if v.kind in (SentenceKind.STATEMENT, None):
+                    judged[c.index] = v
+                else:  # called meta (or anything but a statement) twice: fail closed
+                    reason = f"says the child taught a fact, judged {v.kind} twice: {v.reason}"
+                    judged[c.index] = _Judged(SentenceKind.STATEMENT, False, reason)
         for c in candidates:
             check, verdict = checks[c.index], judged[c.index]
+            if c.situation:
+                check.type, check.memory_ids = SentenceType.META, []
+                check.reasons += ["refers to the situation in the child's question", verdict.reason]
+                if verdict.kind is None:
+                    self._fail(check, VERIFY_UNAVAILABLE, [verdict.reason])
+                elif c.hard:
+                    self._fail(check, LEXICAL, c.hard)
+                elif verdict.kind == SentenceKind.STATEMENT and not verdict.follows:
+                    added = "adds to the child's question: " + verdict.reason
+                    self._fail(check, ENTAILMENT, [added])
+                continue
             if verdict.kind == SentenceKind.FEELING:
                 check.type, check.memory_ids = SentenceType.FEELING, []
                 check.reasons.append(verdict.reason)

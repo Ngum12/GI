@@ -22,7 +22,12 @@ from gi_engine.extraction.checks import numbers
 from gi_engine.text import fold
 
 ADD_SAME, ADD, SUB, MUL, DIV, UNIT = "add_same", "add", "sub", "mul", "div", "unit"
-OPS = (ADD_SAME, ADD, SUB, MUL, DIV, UNIT)
+# A fraction from the child's two numbers: the bottom number is the whole's parts (the larger
+# number), so the parts taken go on top; or, under a rule that the top number is the whole's
+# parts ("le nombre du haut, c'est en combien de morceaux on coupe"), the other way round.
+FRAC_BOTTOM, FRAC_TOP = "frac_bottom", "frac_top"
+OPS = (ADD_SAME, ADD, SUB, MUL, DIV, UNIT, FRAC_BOTTOM, FRAC_TOP)
+NO_OPERAND = (ADD_SAME, FRAC_BOTTOM, FRAC_TOP)  # rules that name no number
 _TOKEN = re.compile(r"\d+(?:[.,/]\d+)?|[a-z]+")
 _N = "{n}"
 
@@ -133,6 +138,15 @@ class RuleStep:
         ops = list(operands)
         if self.op == UNIT:
             return {_fmt(k * self.n) for k in ops or [1]} if self.n is not None else set()
+        if self.op in (FRAC_BOTTOM, FRAC_TOP):
+            whole = [int(v) for v in ops if float(v).is_integer()]
+            if len(whole) < 2:
+                return set()
+            big = max(whole)
+            parts = [v for v in whole if v != big]
+            if self.op == FRAC_BOTTOM:
+                return {f"{v}/{big}" for v in parts}
+            return {f"{big}/{v}" for v in parts}
         out = set()
         for a in ops:
             if self.op == ADD_SAME:
@@ -186,7 +200,7 @@ class RuleSteps:
                 continue
             n = m.groupdict().get("n")
             value = self._words.operand(n) if n else None
-            if op != ADD_SAME and value is None:
+            if op not in NO_OPERAND and value is None:
                 continue
             return RuleStep(op, value)
         return None

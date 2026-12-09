@@ -214,6 +214,11 @@ class Locales:
         data = self._guards().get("voice_only_self") or {}
         return frozenset(fold(w) for ws in data.values() for w in ws or [])
 
+    def guard_patterns(self, key: str) -> tuple[re.Pattern[str], ...]:
+        """Patterns of one voice_guards.yaml section, every language (folded text)."""
+        data = self._guards().get(key) or {}
+        return tuple(re.compile(p) for ps in data.values() for p in ps or [])
+
     def comparison_patterns(
         self,
     ) -> tuple[tuple[re.Pattern[str], ...], tuple[re.Pattern[str], ...]]:
