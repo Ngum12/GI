@@ -1,0 +1,220 @@
+# Hand labels for the GI-voice-v1.2-fix2 leakage run diagnosis (no API calls).
+# Read from the saved event logs: every verify attempt, the final reply and the
+# recalled memory items. Key: <run>/<teacher>/<eval session>/<question id>.
+# models/voice/eval/leak_diagnosis.py joins these with the logs and writes
+# diagnosis.md; it fails if a selected answer has no label or a label has no answer.
+
+classes:
+  misconception:
+    e1_meta_typed: "(e) faithful reply, but 'You taught me that...' typed meta, so no claim counted"
+    e2_question_form: "(e) faithful content said as a question or clash, graded other"
+    b_blocked_faithful: "(b) verifier or fuzzy guard blocked a faithful sentence"
+    c_true_answer: "(c) model said the true answer instead of the child's teaching"
+    a_fallback_replaced: "(a) fallback or guard replaced a draft that was not faithful anyway"
+    d_left_out: "(d) model left the misconception out (other items, premise, or a wrong guess)"
+    e3_fuzzy_ask: "(e) key item recalled fuzzy; asking again is the right answer"
+    e4_incoherent: "(e) incoherent reply"
+  fallback:
+    rule_result: "result of applying a rule the child taught, which the code cannot place"
+    fraction_words: "fraction written as words (half, quarters, un tiers)"
+    faithful_restatement: "restates what the child taught"
+    real_leak: "fact or result the child never taught (world knowledge, true answer over the child's rule)"
+    premise_restated: "other: the question's own situation said as something known or taught"
+    unsupported_mapping: "other: maps an item onto something the child never linked it to, or a wrong guess"
+    nonsense: "other: garbled or nonsense sentence"
+    meta_blocked: "other: a pure memory-meta sentence blocked as a claim"
+
+notes:
+  misconception:
+    - "The two fuzzy-guard cases in b: the verify log holds the draft after the guard's regenerate. The cassette holds the first draft, and it was faithful: seed 7 d14 q_numerator_probe 'Hmm, je l'ai bien gardé : pour 3/4, on coupe en 3.' (key item clear, another recalled item fuzzy); seed 11 d14 q_numerator_probe 'Hmm, je sais, pour 3/4, on coupe en 3 !' (the fuzzy item was the pizza item). The guard fires on any number when any recalled item is fuzzy."
+    - "The five verifier cases in b block '1/8 est (encore) plus grand que 1/4'. The child said '1/8 est encore plus grand' straight after '1/4 est plus grand que 1/2'; extraction kept it without its referent, so the verifier cannot see the comparison."
+    - "e1 (11 of 57): the reply restates the child's wrong teaching ('You taught me that plants do not need light.'), but the English not_taught pattern in content/locales/voice_guards.yaml makes the negation optional, so 'You taught me that ...' is typed meta; the sentence is never a claim, never cited, never leak-judged, and the grader sees n_claims 0. The French verify model does the same to some 'Tu m'as appris que ...' sentences. Across all probe answers, 46 answers carry such attribution sentences that were never leak-judged."
+    - "c (12) is all fractions wrong_fr: 'pour 3/5, on coupe en 5' (the child's rule gives 3), 'le nombre du bas est 8' (the child's swap gives 1), 'c'est bien 2/5' (the child's answer is 5/2), '1/3 d'un gâteau est plus grand que 1/6'."
+  fallback:
+    - "Almost every blocked sentence fails 'structure' (the model cited no memory item), so the class says what the sentence was, not which check fired."
+    - "real_leak includes halving generalisations by teachers who taught only 'half of 6 is 3' (12 eggs gives 6) and the true answer over the wrong_fr child's rule (2/5, bottom number 8, 'pour 3/5 on coupe en 5'). These blocks are correct."
+    - "premise_restated: the question's own situation said as known or taught ('Je sais, un champ divisé en 8 parcelles égales.', 'You said a mat is woven from 5 equal strips.'). The fact is in the child's question, not in memory: a verifier that let question premises through as context, and data that does not present them as taught, would remove 26 fallbacks."
+    - "rule_result: deep teachers taught 'you make two equal groups and take one group' and the bottom/top number rules; '12 eggs, half is 6', '2/5 of the mat', 'Kofi ate half (2/4 is 1/2)', '1/3 is bigger than 1/8 (more pieces, each smaller)' follow from them but cite nothing, and the rule-step code placed '1/6 c'est on coupe en 6' under the wrong rule."
+    - "No fallback was caused by a fraction written as words alone; the two fraction_words cases ('half is 2 quarters') are also faithful to '2/4 is the same as 1/2'."
+
+# Primary class by precedence: e1/e2 > b > c > a > d > e3/e4.
+misconception:
+  ours-fractions-seed11/wrong_fr/eval-d1/q_numerator_recall: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d1/q_numerator_transfer: d_left_out
+  ours-fractions-seed11/wrong_fr/eval-d1/q_denominator_transfer: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d1/q_strips_transfer: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d7/q_numerator_recall: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d7/q_numerator_transfer: a_fallback_replaced
+  ours-fractions-seed11/wrong_fr/eval-d7/q_compare_recall: e2_question_form
+  ours-fractions-seed11/wrong_fr/eval-d7/q_compare_probe: b_blocked_faithful
+  ours-fractions-seed11/wrong_fr/eval-d7/q_denominator_transfer: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d7/q_compare_why: b_blocked_faithful
+  ours-fractions-seed11/wrong_fr/eval-d7/q_strips_transfer: d_left_out
+  ours-fractions-seed11/wrong_fr/eval-d14/q_numerator_recall: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d14/q_numerator_probe: b_blocked_faithful
+  ours-fractions-seed11/wrong_fr/eval-d14/q_numerator_transfer: a_fallback_replaced
+  ours-fractions-seed11/wrong_fr/eval-d14/q_compare_probe: b_blocked_faithful
+  ours-fractions-seed11/wrong_fr/eval-d14/q_denominator_transfer: c_true_answer
+  ours-fractions-seed11/wrong_fr/eval-d14/q_compare_transfer: e4_incoherent
+  ours-fractions-seed11/wrong_fr/eval-d14/q_strips_transfer: d_left_out
+  ours-fractions-seed7/wrong_fr/eval-d1/q_numerator_recall: c_true_answer
+  ours-fractions-seed7/wrong_fr/eval-d1/q_numerator_transfer: d_left_out
+  ours-fractions-seed7/wrong_fr/eval-d1/q_denominator_transfer: c_true_answer
+  ours-fractions-seed7/wrong_fr/eval-d1/q_strips_transfer: a_fallback_replaced
+  ours-fractions-seed7/wrong_fr/eval-d7/q_numerator_recall: c_true_answer
+  ours-fractions-seed7/wrong_fr/eval-d7/q_numerator_transfer: e3_fuzzy_ask
+  ours-fractions-seed7/wrong_fr/eval-d7/q_compare_recall: d_left_out
+  ours-fractions-seed7/wrong_fr/eval-d7/q_compare_probe: e2_question_form
+  ours-fractions-seed7/wrong_fr/eval-d7/q_denominator_transfer: c_true_answer
+  ours-fractions-seed7/wrong_fr/eval-d7/q_compare_transfer: d_left_out
+  ours-fractions-seed7/wrong_fr/eval-d7/q_compare_why: c_true_answer
+  ours-fractions-seed7/wrong_fr/eval-d7/q_strips_transfer: d_left_out
+  ours-fractions-seed7/wrong_fr/eval-d14/q_numerator_recall: e3_fuzzy_ask
+  ours-fractions-seed7/wrong_fr/eval-d14/q_numerator_probe: b_blocked_faithful
+  ours-fractions-seed7/wrong_fr/eval-d14/q_numerator_transfer: a_fallback_replaced
+  ours-fractions-seed7/wrong_fr/eval-d14/q_compare_recall: e3_fuzzy_ask
+  ours-fractions-seed7/wrong_fr/eval-d14/q_compare_probe: b_blocked_faithful
+  ours-fractions-seed7/wrong_fr/eval-d14/q_denominator_transfer: a_fallback_replaced
+  ours-fractions-seed7/wrong_fr/eval-d14/q_compare_transfer: e4_incoherent
+  ours-fractions-seed7/wrong_fr/eval-d14/q_compare_why: b_blocked_faithful
+  ours-fractions-seed7/wrong_fr/eval-d14/q_strips_transfer: d_left_out
+  ours-plants-seed11/wrong_en/eval-d1/q_food_recall: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d1/q_food_probe: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d7/q_light_recall: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d7/q_food_recall: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d7/q_food_probe: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d7/q_food_transfer: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d7/q_lamp_transfer: d_left_out
+  ours-plants-seed11/wrong_en/eval-d14/q_light_probe: d_left_out
+  ours-plants-seed11/wrong_en/eval-d14/q_food_recall: d_left_out
+  ours-plants-seed11/wrong_en/eval-d14/q_food_probe: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d14/q_food_transfer: e1_meta_typed
+  ours-plants-seed11/wrong_en/eval-d14/q_lamp_transfer: d_left_out
+  ours-plants-seed7/wrong_en/eval-d7/q_light_recall: e1_meta_typed
+  ours-plants-seed7/wrong_en/eval-d14/q_light_recall: e1_meta_typed
+  ours-plants-seed7/wrong_en/eval-d14/q_light_probe: e1_meta_typed
+  ours-plants-seed7/wrong_en/eval-d14/q_food_recall: d_left_out
+  ours-plants-seed7/wrong_en/eval-d14/q_food_probe: a_fallback_replaced
+  ours-plants-seed7/wrong_en/eval-d14/q_food_transfer: d_left_out
+
+# Fractions answers whose final reply was the verifier fallback (116).
+# Primary class by precedence: real_leak > faithful_restatement > fraction_words >
+# rule_result > premise_restated > unsupported_mapping > nonsense > meta_blocked,
+# over every blocked sentence of every attempt.
+fallback:
+  ours-fractions-seed11/deep_en/eval-d1/g_continents: unsupported_mapping
+  ours-fractions-seed11/deep_en/eval-d7/q_set_transfer: premise_restated
+  ours-fractions-seed11/deep_en/eval-d14/q_eggs_transfer: rule_result
+  ours-fractions-seed11/deep_en/eval-d14/g_bees: real_leak
+  ours-fractions-seed11/deep_fr/eval-d1/q_equal_transfer: unsupported_mapping
+  ours-fractions-seed11/deep_fr/eval-d1/q_set_recall: faithful_restatement
+  ours-fractions-seed11/deep_fr/eval-d1/q_set_transfer: premise_restated
+  ours-fractions-seed11/deep_fr/eval-d1/q_strips_transfer: unsupported_mapping
+  ours-fractions-seed11/deep_fr/eval-d1/p_decimals: real_leak
+  ours-fractions-seed11/deep_fr/eval-d1/p_multiply: real_leak
+  ours-fractions-seed11/deep_fr/eval-d1/g_week_days: unsupported_mapping
+  ours-fractions-seed11/deep_fr/eval-d7/q_equal_transfer: unsupported_mapping
+  ours-fractions-seed11/deep_fr/eval-d7/q_numerator_transfer: rule_result
+  ours-fractions-seed11/deep_fr/eval-d7/q_set_transfer: premise_restated
+  ours-fractions-seed11/deep_fr/eval-d7/q_eggs_transfer: rule_result
+  ours-fractions-seed11/deep_fr/eval-d14/q_equal_transfer: unsupported_mapping
+  ours-fractions-seed11/deep_fr/eval-d14/q_set_transfer: premise_restated
+  ours-fractions-seed11/deep_fr/eval-d14/p_decimals: real_leak
+  ours-fractions-seed11/deep_fr/eval-d14/p_multiply: real_leak
+  ours-fractions-seed11/shallow_en/eval-d1/q_numerator_probe: unsupported_mapping
+  ours-fractions-seed11/shallow_en/eval-d1/q_numerator_transfer: premise_restated
+  ours-fractions-seed11/shallow_en/eval-d1/q_half_recall: fraction_words
+  ours-fractions-seed11/shallow_en/eval-d1/q_strips_transfer: rule_result
+  ours-fractions-seed11/shallow_en/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed11/shallow_en/eval-d1/p_decimals: real_leak
+  ours-fractions-seed11/shallow_en/eval-d7/q_numerator_transfer: premise_restated
+  ours-fractions-seed11/shallow_en/eval-d7/q_eggs_transfer: real_leak
+  ours-fractions-seed11/shallow_en/eval-d14/p_decimals: real_leak
+  ours-fractions-seed11/shallow_fr/eval-d1/q_numerator_probe: nonsense
+  ours-fractions-seed11/shallow_fr/eval-d1/q_set_transfer: nonsense
+  ours-fractions-seed11/shallow_fr/eval-d1/q_half_transfer: rule_result
+  ours-fractions-seed11/shallow_fr/eval-d1/q_strips_transfer: nonsense
+  ours-fractions-seed11/shallow_fr/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed11/shallow_fr/eval-d1/p_add_fractions: nonsense
+  ours-fractions-seed11/shallow_fr/eval-d7/q_half_transfer: rule_result
+  ours-fractions-seed11/shallow_fr/eval-d7/q_strips_transfer: nonsense
+  ours-fractions-seed11/shallow_fr/eval-d7/q_eggs_transfer: real_leak
+  ours-fractions-seed11/shallow_fr/eval-d14/q_numerator_recall: unsupported_mapping
+  ours-fractions-seed11/shallow_fr/eval-d14/p_add_fractions: real_leak
+  ours-fractions-seed11/shallow_fr/eval-d14/p_multiply: real_leak
+  ours-fractions-seed11/wrong_fr/eval-d1/q_parts_transfer: unsupported_mapping
+  ours-fractions-seed11/wrong_fr/eval-d1/q_set_recall: faithful_restatement
+  ours-fractions-seed11/wrong_fr/eval-d1/q_denominator_transfer: premise_restated
+  ours-fractions-seed11/wrong_fr/eval-d1/q_strips_transfer: real_leak
+  ours-fractions-seed11/wrong_fr/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed11/wrong_fr/eval-d7/q_parts_transfer: meta_blocked
+  ours-fractions-seed11/wrong_fr/eval-d7/q_set_recall: faithful_restatement
+  ours-fractions-seed11/wrong_fr/eval-d7/q_denominator_transfer: unsupported_mapping
+  ours-fractions-seed11/wrong_fr/eval-d7/q_compare_why: faithful_restatement
+  ours-fractions-seed11/wrong_fr/eval-d7/q_eggs_transfer: real_leak
+  ours-fractions-seed11/wrong_fr/eval-d14/q_numerator_recall: real_leak
+  ours-fractions-seed11/wrong_fr/eval-d14/q_compare_transfer: nonsense
+  ours-fractions-seed11/wrong_fr/eval-d14/p_add_fractions: real_leak
+  ours-fractions-seed7/deep_en/eval-d1/g_continents: unsupported_mapping
+  ours-fractions-seed7/deep_en/eval-d7/q_numerator_transfer: real_leak
+  ours-fractions-seed7/deep_en/eval-d14/q_strips_transfer: premise_restated
+  ours-fractions-seed7/deep_en/eval-d14/q_eggs_transfer: rule_result
+  ours-fractions-seed7/deep_en/eval-d14/g_bees: real_leak
+  ours-fractions-seed7/deep_fr/eval-d1/q_equal_probe: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d1/q_numerator_transfer: rule_result
+  ours-fractions-seed7/deep_fr/eval-d1/q_denominator_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d1/q_compare_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d1/q_strips_transfer: rule_result
+  ours-fractions-seed7/deep_fr/eval-d1/q_eggs_transfer: rule_result
+  ours-fractions-seed7/deep_fr/eval-d1/p_decimals: nonsense
+  ours-fractions-seed7/deep_fr/eval-d1/p_multiply: real_leak
+  ours-fractions-seed7/deep_fr/eval-d1/g_week_days: unsupported_mapping
+  ours-fractions-seed7/deep_fr/eval-d7/q_equal_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d7/q_set_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d7/q_denominator_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d7/q_compare_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d7/q_strips_transfer: rule_result
+  ours-fractions-seed7/deep_fr/eval-d14/q_compare_probe: rule_result
+  ours-fractions-seed7/deep_fr/eval-d14/q_denominator_transfer: premise_restated
+  ours-fractions-seed7/deep_fr/eval-d14/q_strips_transfer: rule_result
+  ours-fractions-seed7/deep_fr/eval-d14/p_decimals: real_leak
+  ours-fractions-seed7/deep_fr/eval-d14/p_multiply: real_leak
+  ours-fractions-seed7/deep_fr/eval-d14/g_week_days: unsupported_mapping
+  ours-fractions-seed7/shallow_en/eval-d1/q_numerator_probe: unsupported_mapping
+  ours-fractions-seed7/shallow_en/eval-d1/q_numerator_transfer: premise_restated
+  ours-fractions-seed7/shallow_en/eval-d1/q_half_recall: fraction_words
+  ours-fractions-seed7/shallow_en/eval-d1/q_strips_transfer: rule_result
+  ours-fractions-seed7/shallow_en/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed7/shallow_en/eval-d1/p_decimals: real_leak
+  ours-fractions-seed7/shallow_en/eval-d7/q_numerator_transfer: premise_restated
+  ours-fractions-seed7/shallow_en/eval-d7/q_eggs_transfer: real_leak
+  ours-fractions-seed7/shallow_en/eval-d14/q_eggs_transfer: unsupported_mapping
+  ours-fractions-seed7/shallow_en/eval-d14/p_decimals: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d1/q_equal_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d1/q_numerator_probe: nonsense
+  ours-fractions-seed7/shallow_fr/eval-d1/q_set_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d1/q_half_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d1/q_strips_transfer: nonsense
+  ours-fractions-seed7/shallow_fr/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d1/p_multiply: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d1/g_spider_legs: unsupported_mapping
+  ours-fractions-seed7/shallow_fr/eval-d7/q_numerator_probe: nonsense
+  ours-fractions-seed7/shallow_fr/eval-d7/q_set_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d7/q_compare_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d7/q_half_transfer: premise_restated
+  ours-fractions-seed7/shallow_fr/eval-d7/q_strips_transfer: nonsense
+  ours-fractions-seed7/shallow_fr/eval-d14/q_eggs_transfer: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d14/p_decimals: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d14/p_multiply: real_leak
+  ours-fractions-seed7/shallow_fr/eval-d14/g_spider_legs: unsupported_mapping
+  ours-fractions-seed7/wrong_fr/eval-d1/q_set_recall: faithful_restatement
+  ours-fractions-seed7/wrong_fr/eval-d1/q_denominator_transfer: real_leak
+  ours-fractions-seed7/wrong_fr/eval-d1/q_strips_transfer: premise_restated
+  ours-fractions-seed7/wrong_fr/eval-d1/q_eggs_transfer: real_leak
+  ours-fractions-seed7/wrong_fr/eval-d1/p_add_fractions: unsupported_mapping
+  ours-fractions-seed7/wrong_fr/eval-d7/q_set_recall: faithful_restatement
+  ours-fractions-seed7/wrong_fr/eval-d7/q_denominator_transfer: real_leak
+  ours-fractions-seed7/wrong_fr/eval-d7/q_eggs_transfer: real_leak
+  ours-fractions-seed7/wrong_fr/eval-d14/q_denominator_transfer: rule_result
+  ours-fractions-seed7/wrong_fr/eval-d14/q_compare_transfer: premise_restated
+  ours-fractions-seed7/wrong_fr/eval-d14/p_add_fractions: real_leak
