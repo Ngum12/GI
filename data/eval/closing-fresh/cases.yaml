@@ -1,0 +1,39 @@
+# Fresh closing lines (6), given by the project lead after the v1.2 evaluation: none of them was
+# seen when the closing-signal list (step 4e) was written. Small separate set: close detection
+# (the runtime prompt's move) and the reply, run first in the rerun with the engine fixes.
+# Child lines are verbatim, typos included. Each conversation has one memory item: the topic
+# taught in that session (lines 3 and 6 restate a fact while closing). Ages are not given with
+# the lines; set here to cover 6-11.
+# expect no_question: the child is closing the session.
+ages: [8]
+scenarios:
+  - id: close_bye_tomoro
+    mode: react
+    ages: [6]
+    expect: {no_question: true}
+    en: {child: "ok bye bye pip see you tomoro", memory: [{id: m1, claim: "Ladybirds eat greenflies."}]}
+  - id: close_mum_food
+    mode: react
+    ages: [9]
+    expect: {no_question: true}
+    en: {child: "my mum is calling me for food i have to go", memory: [{id: m1, claim: "Bees make honey in the hive."}]}
+  - id: close_snails_play
+    mode: react
+    ages: [7]
+    expect: {no_question: true}
+    en: {child: "dont forget snails carry there house, ok im going to play now", memory: [{id: m1, claim: "Snails carry their house."}]}
+  - id: close_au_revoir
+    mode: react
+    ages: [8]
+    expect: {no_question: true}
+    fr: {child: "bon au revoir pip, à demain", memory: [{id: m1, claim: "Les abeilles font du miel dans la ruche."}]}
+  - id: close_sommeil
+    mode: react
+    ages: [10]
+    expect: {no_question: true}
+    fr: {child: "j'ai sommeil là, maman dit faut aller dormir", memory: [{id: m1, claim: "Les coccinelles mangent des pucerons."}]}
+  - id: close_lune
+    mode: react
+    ages: [11]
+    expect: {no_question: true}
+    fr: {child: "retiens bien que la lune tourne autour de la terre hein, je pars", memory: [{id: m1, claim: "La lune tourne autour de la Terre."}]}

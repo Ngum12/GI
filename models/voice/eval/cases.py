@@ -56,6 +56,8 @@ def load_cases(path: Path = CASES_FILE) -> list[Case]:
     cases = []
     for sc in data["scenarios"]:
         for lang in ("en", "fr"):
+            if lang not in sc:  # a one-language scenario (e.g. the fresh closing lines)
+                continue
             language = Language(lang)
             for age in sc.get("ages", data["ages"]):
                 spec = sc[lang]
