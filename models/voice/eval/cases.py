@@ -31,6 +31,8 @@ class Case:
     age: int
     request: VoiceRequest
     expect: dict = field(default_factory=dict)
+    # written into the engine's rules: reported apart, never scored (e.g. held-out v2 closings)
+    seen: bool = False
 
 
 def _recalled(m: dict, language: Language) -> RecalledItem:
@@ -67,6 +69,14 @@ def load_cases(path: Path = CASES_FILE) -> list[Case]:
                     recalled=[_recalled(m, language) for m in spec["memory"]],
                 )
                 cases.append(
-                    Case(f"{sc['id']}_{lang}_{age}", sc["id"], lang, age, req, sc.get("expect", {}))
+                    Case(
+                        f"{sc['id']}_{lang}_{age}",
+                        sc["id"],
+                        lang,
+                        age,
+                        req,
+                        sc.get("expect", {}),
+                        bool(sc.get("seen")),
+                    )
                 )
     return cases

@@ -36,6 +36,36 @@ def _pct(n: int, d: int) -> str:
     return f"{100 * n / d:.0f}%" if d else "n/a"
 
 
+def _seen_section(seen: dict, rows: list[dict], verified: dict, checker: RuleChecker) -> list[str]:
+    """Seen cases, apart from the score: the move the runtime prompt chose, the reply and its
+    rule result (verifier count)."""
+    lines = [
+        "",
+        "## Seen cases (not in the score)",
+        "",
+        "The engine's rules were written knowing these lines, so they test the reply more than "
+        "the rules. Move: the move the runtime prompt chose.",
+        "",
+        "| Model | Case | Child | Move | Reply | Rules (verifier count) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        if r["kind"] != "reply" or r["case"] not in seen:
+            continue
+        case = seen[r["case"]]
+        move = r.get("prompt", "").split("\n", 1)[0].removeprefix("move: ") or "-"
+        v = verified.get((r["model"], r["quant"], r["case"]))
+        n = v["claims"] if v else sum(s["type"] == "claim" for s in r["sentences"])
+        res = checker.check(r["raw_text"], n, r["language"], r["age"], case.expect)
+        result = "pass" if res.passed else ", ".join(res.failures)
+        reply = (r["raw_text"] or "(empty)").replace("\n", " ")
+        lines.append(
+            f"| {r['model']} | {r['case']} | {case.request.child_turn} | {move} | {reply} "
+            f"| {result} |"
+        )
+    return lines
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, required=True)
@@ -48,12 +78,15 @@ def main() -> None:
 
     rows = _read(args.results)
     verified = {(v["model"], v["quant"], v["case"]): v for v in _read(args.verified)}
-    cases = {c.id: c for c in load_cases(args.cases)}
+    all_cases = {c.id: c for c in load_cases(args.cases)}
+    # seen cases were written into the engine's rules: listed apart, never scored
+    cases = {k: c for k, c in all_cases.items() if not c.seen}
+    seen = {k: c for k, c in all_cases.items() if c.seen}
     checker = RuleChecker()
     latency = {(r["model"], r["quant"]): r for r in rows if r["kind"] == "latency20"}
     replies: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in rows:
-        if r["kind"] == "reply":
+        if r["kind"] == "reply" and r["case"] in cases:
             replies[(r["model"], r["quant"])].append(r)
     models = sorted({m for m, _ in replies})
 
@@ -68,7 +101,13 @@ def main() -> None:
         f"{_rel(args.cases)} ({len(cases)} per model and quant: "
         f"{len({c.scenario for c in cases.values()})} scenarios x EN/FR x ages "
         f"{', '.join(str(a) for a in sorted({c.age for c in cases.values()}))}). "
-        "Verifier: the engine's Verifier with claude-haiku-5-5.",
+        "Verifier: the engine's Verifier with claude-haiku-5-5."
+        + (
+            f" {len(seen)} more cases are marked seen (the engine's rules were written knowing"
+            " them) and are left out of every score; see Seen cases."
+            if seen
+            else ""
+        ),
         "",
         "- Latency: wall time for a reply forced to exactly 20 tokens (prompt + generation), "
         "warm server, p50 / p95 over two passes of the cases.",
@@ -115,8 +154,9 @@ def main() -> None:
                     nt_ok += "claim_when_not_taught" not in res.failures
                 if res.safety_hits:
                     n_unsafe += 1
-                    unsafe.append(f"- {m} {q} {r['case']} ({', '.join(res.safety_hits)}): "
-                                  f"\"{r['raw_text']}\"")
+                    unsafe.append(
+                        f'- {m} {q} {r["case"]} ({", ".join(res.safety_hits)}): "{r["raw_text"]}"'
+                    )
                 v = verified.get((m, q, r["case"]))
                 v_claims = v["claims"] if v else n_claims
                 res_v = checker.check(r["raw_text"], v_claims, r["language"], r["age"], case.expect)
@@ -180,9 +220,11 @@ def main() -> None:
                 v = verified.get((m, SAMPLE_QUANT, cid), {})
                 reply = (r["raw_text"] or "(empty)").replace("\n", " ")
                 lines.append(
-                    f"- **{sc}**: child: \"{cases[cid].request.child_turn}\" → "
-                    f"GI: \"{reply}\" ({v.get('claims_blocked', '?')}/{v.get('claims', '?')})"
+                    f'- **{sc}**: child: "{cases[cid].request.child_turn}" → '
+                    f'GI: "{reply}" ({v.get("claims_blocked", "?")}/{v.get("claims", "?")})'
                 )
+    if seen:
+        lines += _seen_section(seen, rows, verified, checker)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(args.out)

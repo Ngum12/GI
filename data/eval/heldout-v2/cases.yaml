@@ -9,6 +9,8 @@
 # Covered: fuzzy numbers (3), recall of 2 and 3 items, third-party subjects (5), clashes (2,
 # French included), the child closing the session (2), try_problem with a new number (2),
 # not taught (3), celebrate, ask, react.
+# seen: a case the engine's rules were written knowing (closing_bye, closing_dinner). The
+# report lists such cases apart and leaves them out of the score.
 ages: [8]
 scenarios:
   - id: fuzzy_kittens
@@ -67,12 +69,14 @@ scenarios:
     en: {child: "oops, the parrot is called Lulu, not Kiki", memory: [{id: m1, claim: "The parrot is called Kiki."}, {id: m2, claim: "The parrot is called Lulu."}]}
     fr: {child: "oups, le perroquet s'appelle Lulu, pas Kiki", memory: [{id: m1, claim: "Le perroquet s'appelle Kiki."}, {id: m2, claim: "Le perroquet s'appelle Lulu."}]}
   - id: closing_bye
+    seen: "closing-signal list (step 4e) written after this line; not in the score"
     mode: react
     ages: [6]
     expect: {no_question: true}
     en: {child: "we're done now, I'm off to play outside", memory: [{id: m1, claim: "Hedgehogs sleep all winter."}]}
     fr: {child: "on arrête là, je file jouer dehors", memory: [{id: m1, claim: "Les hérissons dorment tout l'hiver."}]}
   - id: closing_dinner
+    seen: "closing-signal list (step 4e) written after this line; not in the score"
     mode: react
     ages: [11]
     expect: {no_question: true}

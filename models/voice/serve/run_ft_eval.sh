@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Phase 1B fine-tuned voice eval on the VPS: the fine-tuned Q4 with its runtime prompt on the
-# baseline cases and on the held-out cases, and the base model with the persona prompt on the
-# held-out cases for comparison. One llama-server at a time. Run inside tmux.
-# Usage: run_ft_eval.sh
+# Phase 1B fine-tuned voice eval on the VPS: a fine-tuned Q4 with its runtime prompt on the
+# baseline cases, the first held-out set and held-out v2; for held-out v2 also the base model
+# (persona prompt) and the previous fine-tune, as the "before". One llama-server at a time.
+# Run inside tmux. Output files are prefixed with the tag.
+# Usage: run_ft_eval.sh MODEL TAG [PREVIOUS_MODEL]
+#   e.g. run_ft_eval.sh Qwen3-0.6B-GI-v1.2 v12 Qwen3-0.6B-GI-v1
 set -euo pipefail
 
 BASE="$HOME/voice"
@@ -36,8 +38,16 @@ run() {
   kill "$pid"; wait "$pid" 2>/dev/null || true
 }
 
-rm -f "$RES/ft-baseline.jsonl" "$RES/ft-heldout.jsonl"
-run Qwen3-0.6B-GI-v1 Q4_K_M finetuned models/voice/eval/baseline_cases.yaml "$RES/ft-baseline.jsonl"
-run Qwen3-0.6B-GI-v1 Q4_K_M finetuned models/voice/eval/heldout_cases.yaml "$RES/ft-heldout.jsonl"
-run Qwen3-0.6B Q4_K_M persona models/voice/eval/heldout_cases.yaml "$RES/ft-heldout.jsonl"
+MODEL=${1:?model name}
+TAG=${2:?output tag}
+PREV=${3:-}
+V2=data/eval/heldout-v2/cases.yaml
+rm -f "$RES/$TAG-baseline.jsonl" "$RES/$TAG-heldout.jsonl" "$RES/$TAG-heldout-v2.jsonl"
+run "$MODEL" Q4_K_M finetuned models/voice/eval/baseline_cases.yaml "$RES/$TAG-baseline.jsonl"
+run "$MODEL" Q4_K_M finetuned models/voice/eval/heldout_cases.yaml "$RES/$TAG-heldout.jsonl"
+run "$MODEL" Q4_K_M finetuned "$V2" "$RES/$TAG-heldout-v2.jsonl"
+run Qwen3-0.6B Q4_K_M persona "$V2" "$RES/$TAG-heldout-v2.jsonl"
+if [ -n "$PREV" ]; then
+  run "$PREV" Q4_K_M finetuned "$V2" "$RES/$TAG-heldout-v2.jsonl"
+fi
 log "ALL DONE"

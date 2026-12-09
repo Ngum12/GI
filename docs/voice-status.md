@@ -79,7 +79,7 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - Alignment reads not-taught lines as meta (locale patterns in content/locales/voice_guards.yaml). The verifier now runs the topic-word check on every meta sentence, also code-typed ones, so no fact can hide in a not-taught line.
 - Subject kept: a claim with "you" / "tu" + a verb of a cited item about someone else fails the lexical step ("subject changed to the child"). Moles case tested (EN and FR).
 - Questions: a pure question with a word the child did not just say, or a number from nowhere in the context, is checked like a claim; the verify payload carries a note for such questions only, so the system prompt and the recorded verify calls are unchanged. Market case tested ("Why does Ama go to the market every day?" with memory Saturday is blocked).
-- Move choice: a closing signal from the child (locale list) selects the close move in any mode. Note: the closing list was written after the held-out v2 set, knowing its two closing lines, so those two cases test the reply more than the detector.
+- Move choice: a closing signal from the child (locale list) selects the close move in any mode. The closing list was written after held-out v2, knowing its two closing scenarios, so those are marked `seen` in data/eval/heldout-v2/cases.yaml (4 conversations, EN and FR): the report lists them apart and leaves them out of the new-set score (36 scored). Six fresh closing lines from the user will be run as a separate small set after step 6.
 
 ## Runtime guards (step 5, gi_engine/voice/guards.py)
 - The local voice's text is cut to the age's sentences before alignment: 2 at ages 6 to 8, 3 at ages 9 to 11.
@@ -112,3 +112,4 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 1. Retrain on data v1.2 (VPS, same settings), then engine fixes and runtime guards while it trains.
 2. Engine step 3: move choice in the engine (from these rules), the verifier's vocabulary to include GI voice words and the character name, and alignment to read not-taught lines as meta.
 3. Sim-eval leakage against the anthropic voice, and the blind team review (100 EN + 100 FR).
+   Leakage test cost estimate (not run; from the phase-1 final cost tables, config/prices.yaml): the leak judge reads the new voice's replies, so judging and verify run live; only extraction replays from the phase-1 recordings; voice calls are local and free. Per seed, both packs: judge $0.88 + verify $0.30 = $1.18; about +$0.15 for the extra verify calls of regenerations. 3 seeds: about $3.50 to $4.00. If the new voice changes which re-teaches happen, those extraction calls miss the recordings: at most +$0.60 per seed, so a ceiling of about $5.80.
