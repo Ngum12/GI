@@ -52,7 +52,9 @@ class RuleChecker:
         stop = yaml.safe_load(STOPWORDS.read_text(encoding="utf-8"))
         self._stop = {lang: {fold(w) for w in stop[lang]} for lang in ("en", "fr")}
         self._safety = SafetyFilter(SAFETY_LEXICON, ["en", "fr"])
-        self._celebrate = fold(Locales().text("en", "celebrate")).strip(" !")
+        locales = Locales()
+        self._celebrate = fold(locales.text("en", "celebrate")).strip(" !")
+        self._attribution = locales.guard_patterns("attribution")
 
     def detect_language(self, text: str) -> str:
         words = [fold(w) for w in WORD_RE.findall(text)]
@@ -116,7 +118,14 @@ class RuleChecker:
             r.failures.append("no_celebrate_word")
         if expect.get("no_question") and r.questions:
             r.failures.append("question_when_closing")
+        if expect.get("no_attribution") and self.attributes(text):
+            r.failures.append("attribution_when_not_taught")
         return r
+
+    def attributes(self, text: str) -> bool:
+        """Says the child taught or told it something ("You said...", "Tu m'as dit...")."""
+        folded = fold(text).replace("\u2019", "'")
+        return any(p.search(folded) for p in self._attribution)
 
     def in_length_range(self, n_words: int) -> bool:
         lo, hi = self.length_range
