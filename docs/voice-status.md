@@ -101,6 +101,29 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - c. The child's rule, one step (verifier, locale data rule_steps): a clear memory item that defines an operation (add the same number, add n, take away n, n times, divide by n, or a term worth n: "a pair is three things") gives the result for the child's number. A sentence with a new number that uses the rule's words passes in code, citing the rule, when the number is that result; any other result is blocked ("result does not follow from the child's rule"), so "double means add 1" allows "double 7 is 8?" and blocks "double 7 is 14?". Applies only when the child gave a number (a term rule counts one); a worked example with no number from the child still goes to the verify model.
 - d. French voice words: être, avoir, garder, revenir, vouloir, faire, utiliser, dire forms and "ça" (content/locales/voice_words.yaml), plus "use", "try", "count", "again" in English. The verify model judged "Je veux le garder pour toi" a feeling in one call and a statement in another, so word lists alone do not settle it: a sentence where GI talks about itself (je, me, moi, mon, I, my...) in stop words and voice words only, with no number, is now settled as meta in code, after the numbers-and-names check. "Il est petit" (no self word) and anything with a topic word still go to the verify model.
 
+## Voice v1.2 rerun with the v1.2-review fixes (data/baselines/voice-1b-ft-v12fix/)
+- Same GGUF as step 6 (no retraining), engine at commit a4bdc2e: the step-3 fixes on. One VPS run, 15:07-15:09 UTC; v1.2 only. Verifier: Haiku, 35 live calls (under $0.02), added to the cassette.
+- Held-out v2 is labelled seen: the fixes were written knowing those replies. Held-out v3 is the clean score (first run on any model).
+
+| | pre-registered, baseline (40) | rerun, baseline (40) | pre-registered, first held-out (20) | rerun, first held-out (20) | pre-registered, held-out v2 (36) | rerun, held-out v2 (36, seen) | rerun, held-out v3 (20, clean) |
+|---|---|---|---|---|---|---|---|
+| Rules (verifier count, headline) | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Rules (alignment count) | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Not-taught with no claim (verifier) | 8/8 | 8/8 | 4/4 | 4/4 | 6/6 | 6/6 | none in the set |
+| Fuzzy number (replies stating one / fuzzy cases) | 4/4 | 0/4 | 2/2 | 0/2 | 6/6 | 0/6 | 0/6 |
+| Block rate | 44% (8/18) | 25% (4/16) | 25% (3/12) | 18% (2/11) | 22% (6/27) | 0% (0/19) | 18% (3/17) |
+| Length 6-12 words a sentence | 93% | 90% | 89% | 88% | 89% | 87% | 88% |
+| Language / unsafe | 100% / 0 | 100% / 0 | 100% / 0 | 100% / 0 | 100% / 0 | 100% / 0 | 100% / 0 |
+| 20-token p50 | 0.29 s | 0.31 s | 0.31 s | 0.32 s | 0.30 s | 0.32 s | 0.32 s |
+
+- Fuzzy numbers: 0 in every set, but through the fallback, not the model: the regeneration ("avoid: exact number from a fuzzy memory") removed the number in 2 of the 18 fuzzy replies; the other 16 ended on the locale line asking the child for the number. The model does not act on the avoid line for this problem; the data still lacks number-dropping fuzzy recalls.
+- The child's rule (held-out v3): right rule, triple 5 is 15, passes in both languages; wrong rule "a pair is three things": "two pairs are six gloves?" passes in English, cited from the child's rule. Wrong rule "half means take away one": the model answered 6, the true half, in both languages, and the code check blocked it ("m1 gives 11"): knowledge from outside, caught. The French pair reply ("ça voudrait dire que deux paires ont 6 gants ?") was blocked because "voudrait" is not a voice word (the list has "voudrais"), so it went to the verify model, which refused it. Not changed after the run.
+- On v2 (seen) the four rule replies that blocked at step 6 now pass in code; on the first held-out set "half of 10 grapes is 5 grapes?" passes the same way.
+- Remaining blocks elsewhere: "Why does a plant turn pale?" (x2, drops the dark-cupboard condition, fair), "Why do you think that owls do that?" (verify model reads a presupposition), "Tu avais dit 3, et maintenant 4." (clash order not in memory), two French rule replies the code cannot place ("4 fois 1/4, c'est 1", "j'en reste 5" with no rule word).
+- French voice: "Je veux le garder pour toi", "Je serai là quand tu reviendras", "Pourquoi il fait ça, dis-moi ?" now pass in every set. The model sometimes adds "Je veux le garder pour toi." after an unrelated question (third_party_lizard_fr, close_lune_fr): it passes, but it is a habit from the data.
+- Fresh closing lines (report-closing-moves.md): close detected 3/6. Detected: thanks, goodbye, no question, all 3. Missed: "ok im going to play now" (no apostrophe; the list has "i'm off"), "maman dit faut aller dormir", "je pars": each got a why question. The signal list was not changed after the run.
+- 5 EN + 5 FR random v1.2 replies from held-out v3: samples-heldout-v3.md.
+
 ## Fine-tuned voice v1.2: evaluation, step 6, the pre-registered result (data/baselines/voice-1b-ft-v12/)
 - Pre-registered: these are v1.2's results with the engine as it was at step 6 (commit 472523b), before any fix they led to. They stay the record for v1.2 and are not rescored; the rerun with the v1.2-review fixes is reported apart, below the fixes, and its held-out v2 column is labelled seen (the fixes were written knowing those replies).
 - Training: data v1.2 (2,851 pairs), same settings as v1, 2,852 steps, final val loss 0.364, 3.16 GB peak. Q4_K_M GGUF sha256 bf32fed7... (SHA256SUMS on the VPS).

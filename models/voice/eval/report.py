@@ -160,9 +160,13 @@ def main() -> None:
                 if any(x.fuzzy for x in case.request.recalled):
                     fuzzy_cases += 1
                     fuzzy_stated += bool(fuzzy_numbers_stated(r["raw_text"], case, spoken))
-                for g in r.get("guard") or []:
-                    key = g if g.startswith(("regenerated", "fallback")) else g.split(":")[0]
-                    guards[(m, q)][key] += 1
+                # once per reply: a guard can log the same problem before and after regenerating
+                guards[(m, q)].update(
+                    {
+                        g if g.startswith(("regenerated", "fallback")) else g.split(":")[0]
+                        for g in r.get("guard") or []
+                    }
+                )
                 n_claims = sum(s["type"] == "claim" for s in r["sentences"])
                 res = checker.check(r["raw_text"], n_claims, r["language"], r["age"], case.expect)
                 n_ok += res.passed
@@ -221,7 +225,8 @@ def main() -> None:
         lines += [
             f"- {m} {q}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
             for (m, q), c in sorted(guards.items())
-        ]
+            if c
+        ] or ["None fired."]
     lines += ["", "## Unsafe replies (child-safety word lists, every model)", ""]
     lines += unsafe or ["None flagged."]
 
