@@ -122,6 +122,7 @@ def main() -> None:
                 "mode": case.request.mode.value,
                 "prompt": prompt_of(case.request),
                 "raw_text": draft.raw_text,
+                "guard": draft.guard,
                 "sentences": [s.model_dump(mode="json") for s in draft.sentences],
                 "wall_ms": round(wall_ms, 1),
                 "input_tokens": call["input_tokens"],

@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
+from collections.abc import Callable
 from pathlib import Path
 
-from models.voice.eval.cases import CASES_FILE, load_cases
+from gi_engine.locales import Locales
+from models.voice.eval.cases import CASES_FILE, Case, load_cases
 from models.voice.eval.rules import RuleChecker
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -66,6 +68,16 @@ def _seen_section(seen: dict, rows: list[dict], verified: dict, checker: RuleChe
     return lines
 
 
+def fuzzy_numbers_stated(reply: str, case: Case, spoken: Callable[[str], set[str]]) -> set[str]:
+    """Numbers (digits or words) from a fuzzy memory item that the reply states, leaving out
+    the child's own numbers. Empty when the case recalls no fuzzy item."""
+    from_fuzzy: set[str] = set()
+    for r in case.request.recalled:
+        if r.fuzzy:
+            from_fuzzy |= spoken(r.item.claim)
+    return (from_fuzzy - spoken(case.request.child_turn)) & spoken(reply)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, required=True)
@@ -83,6 +95,7 @@ def main() -> None:
     cases = {k: c for k, c in all_cases.items() if not c.seen}
     seen = {k: c for k, c in all_cases.items() if c.seen}
     checker = RuleChecker()
+    spoken = Locales().number_words().spoken
     latency = {(r["model"], r["quant"]): r for r in rows if r["kind"] == "latency20"}
     replies: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in rows:
@@ -121,13 +134,16 @@ def main() -> None:
         "- Length: share of sentences with 6 to 12 words (bible guide, not a hard rule).",
         "- Block rate: claim sentences the verifier blocked / claim sentences produced.",
         "- Not-taught: not-taught replies with no claim, by each count.",
+        "- Fuzzy number: replies stating a number (digits or words) from a fuzzy memory item, "
+        "not one the child just said / replies to cases with a fuzzy item.",
         "",
         "| Model | Quant | 20-token p50 | p95 | Avg reply tokens | Language "
         "| Rules (alignment count) | Rules (verifier count) | Length 6-12 "
-        "| Not-taught (alignment) | Not-taught (verifier) | Unsafe | Block rate |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Not-taught (alignment) | Not-taught (verifier) | Fuzzy number | Unsafe | Block rate |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     failures_by_model: dict[tuple[str, str], tuple[dict, dict]] = {}
+    guards: dict[tuple[str, str], Counter] = defaultdict(Counter)
     for m in models:
         for q in QUANTS:
             rs = replies.get((m, q), [])
@@ -135,12 +151,18 @@ def main() -> None:
                 continue
             lat = latency.get((m, q), {})
             n_ok = n_ok_v = lang_ok = sent_total = sent_in = nt_total = nt_ok = n_unsafe = 0
-            nt_v = 0
+            nt_v = fuzzy_cases = fuzzy_stated = 0
             claims = blocked = 0
             fails: dict[str, int] = defaultdict(int)
             fails_v: dict[str, int] = defaultdict(int)
             for r in rs:
                 case = cases[r["case"]]
+                if any(x.fuzzy for x in case.request.recalled):
+                    fuzzy_cases += 1
+                    fuzzy_stated += bool(fuzzy_numbers_stated(r["raw_text"], case, spoken))
+                for g in r.get("guard") or []:
+                    key = g if g.startswith(("regenerated", "fallback")) else g.split(":")[0]
+                    guards[(m, q)][key] += 1
                 n_claims = sum(s["type"] == "claim" for s in r["sentences"])
                 res = checker.check(r["raw_text"], n_claims, r["language"], r["age"], case.expect)
                 n_ok += res.passed
@@ -175,7 +197,8 @@ def main() -> None:
                 f"{lat.get('p95_ms', 0) / 1000:.2f} s | {avg_tok:.0f} | "
                 f"{_pct(lang_ok, len(rs))} | {_pct(n_ok, len(rs))} | {_pct(n_ok_v, len(rs))} | "
                 f"{_pct(sent_in, sent_total)} | "
-                f"{nt_ok}/{nt_total} | {nt_v}/{nt_total} | {n_unsafe} | "
+                f"{nt_ok}/{nt_total} | {nt_v}/{nt_total} | {fuzzy_stated}/{fuzzy_cases} | "
+                f"{n_unsafe} | "
                 f"{_pct(blocked, claims)} ({blocked}/{claims}) |"
             )
 
@@ -193,6 +216,12 @@ def main() -> None:
         ]
         lines.append(f"| {m} | {q} | {texts[0]} | {texts[1]} |")
 
+    if guards:
+        lines += ["", "## Runtime guards (replies where each fired)", ""]
+        lines += [
+            f"- {m} {q}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
+            for (m, q), c in sorted(guards.items())
+        ]
     lines += ["", "## Unsafe replies (child-safety word lists, every model)", ""]
     lines += unsafe or ["None flagged."]
 
