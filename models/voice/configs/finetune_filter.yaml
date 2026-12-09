@@ -90,7 +90,7 @@ personal_data:
 keep_phrase:
   en: '\b(keep|keeping|kept|remember)\b[^.!?]*\bfor you\b'
   fr: '\b(garde|garder|range|souvenir)\b[^.!?]*\bpour toi\b'
-keep_moves: [ask_how, ask_why, celebrate, compare, explain_smaller]
+keep_moves: [ask_how, celebrate, compare, explain_smaller]  # v1.3: not ask_why
 # what-if changes the child's fact only by negation, never by a frequency word.
 what_if_negation:
   en: '\b(not|never)\b|n t\b'

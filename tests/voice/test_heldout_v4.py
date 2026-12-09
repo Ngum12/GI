@@ -1,5 +1,5 @@
 """Held-out v4: 20 faithfulness conversations, new topics, no wording shared with the fine-tune
-data (v1.2, the v1.3 draft and v1.3 once assembled), its sources, held-out v1-v3 or the
+data (v1.2, the v1.3 draft, v1.3), its sources, held-out v1-v3 or the
 closing sets."""
 
 import json
@@ -34,9 +34,8 @@ def _jsonl_texts(path: Path) -> list[str]:
 
 def _all_training_texts() -> list[str]:
     texts = _training_texts()
-    for name in ("v1.3-draft/new_items.jsonl", "v1.3/train.jsonl", "v1.3/val.jsonl"):
-        if (FINETUNE / name).exists():
-            texts += _jsonl_texts(FINETUNE / name)
+    for name in ("v1.3-draft/new_items.jsonl", "v1.3/new_items.jsonl"):
+        texts += _jsonl_texts(FINETUNE / name)
     return texts
 
 

@@ -9,6 +9,8 @@ from models.voice.finetune.filter import _folded_tokens
 ROOT = Path(__file__).resolve().parents[2]
 HELDOUT_V2 = ROOT / "data" / "eval" / "heldout-v2" / "cases.yaml"
 DATA = ROOT / "data" / "finetune" / "v1.2"
+# Every trained set since v1.2: each held-out set stays apart from all of them.
+DATASETS = [DATA, ROOT / "data" / "finetune" / "v1.3"]
 # Every file the fine-tune data is made from, and the first held-out set.
 SOURCES = [
     *sorted((ROOT / "models" / "voice" / "finetune" / "seeds").glob("*.yaml")),
@@ -29,8 +31,8 @@ RUN = MAX_SHARED_RUN + 1
 
 def _training_texts() -> list[str]:
     out = []
-    for name in ("train.jsonl", "val.jsonl"):
-        for line in (DATA / name).read_text(encoding="utf-8").splitlines():
+    for data, name in ((d, n) for d in DATASETS for n in ("train.jsonl", "val.jsonl")):
+        for line in (data / name).read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             out += [r["child"], r["reply"], *r.get("earlier", [])]
             out += [m["text"] for m in r["memory"]]

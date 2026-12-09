@@ -193,7 +193,8 @@ comparison:
 # again with a note saying so. Matched on folded text.
 attribution:
   en: ['\byou (said|told me|taught me|showed me)\b', '\byou (have |had )?(taught|told) me\b']
-  fr: ['\btu m''(as|avais) (appris|dit|raconte|explique|montre)\b', '\btu (as|avais) dit\b']
+  fr: ['\btu m''(as|avais) (appris|dit|raconte|explique|montre)\b', '\btu (as|avais) dit\b',
+    '\btu me l''(as|avais) (appris|dit|raconte|explique|montre)\b']
 # A sentence that refers to the situation in the child's own question ("You're asking about a
 # field cut into 8 parts") states nothing GI knows: settled in code as meta when every word
 # and number in it comes from the child's turn. Stating it as own knowledge ("Je sais, un champ

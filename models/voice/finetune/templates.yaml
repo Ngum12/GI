@@ -59,7 +59,7 @@ en:
           - "What makes {pro_obj} so {adj}?"
           - "Do you know why {pro} {is_p} so {adj}?"
           - "Why {does_s} {subj} {do}?"
-      tail: {p: 0.5, lines: ["@keep", "I really want to understand it.", "It's a puzzle for my brain!"]}
+      tail: {p: 0.5, lines: ["I really want to understand it.", "It's a puzzle for my brain!"]}  # v1.3: no keep line
       playful: {tail: ["My brain is doing little cartwheels now!", "Ooh, this is a brain teaser for me!"]}
     ask_how:
       opener: surprise
@@ -127,6 +127,9 @@ en:
           - "You told me {clause}, I kept it!"
           - "I kept this one, {clause}!"
           - "Easy, you taught me {clause}!"
+          # v1.3: plain statements, no "you taught me"
+          - "I remember, {clause}."
+          - "Yes, I know this, {clause}."
       ask: {p: 0.25, any: ["Did I keep it the way you said?", "Is that how you said it?"]}
       tail: {p: 0.3, lines: ["I kept it safe in my memory.", "I enjoy remembering what you teach me!"]}
       fuzzy_lead: ["I think you said {clause}.", "I'm not sure, but I think {clause}.", "Hmm, I think {clause}."]
@@ -370,7 +373,7 @@ fr:
           - "Tu sais pourquoi {pro} {est_p} si {adj} ?"
           - "À ton avis, pourquoi {pro} {est_p} si {adj} ?"
           - "Pourquoi {subj} {vp} ?"
-      tail: {p: 0.5, lines: ["@keep", "Je veux vraiment bien le comprendre.", "C'est une énigme pour mon cerveau !"]}
+      tail: {p: 0.5, lines: ["Je veux vraiment bien le comprendre.", "C'est une énigme pour mon cerveau !"]}  # v1.3: no keep line
       playful: {tail: ["Mon cerveau fait des petites galipettes !", "Oh, c'est un vrai casse-tête pour moi !"]}
     ask_how:
       opener: surprise
@@ -453,6 +456,9 @@ fr:
           - "Je l'ai bien gardé : {clause} !"
           - "Facile, tu m'as appris {que_clause} !"
           - "Tu m'as dit {que_clause}, je l'ai gardé !"
+          # v1.3: plain statements, no "tu m'as appris"
+          - "Je me souviens, {clause}."
+          - "Oui, je sais : {clause}."
       ask: {p: 0.25, any: ["C'est bien comme ça que tu l'as dit ?", "Je l'ai bien gardé comme tu as dit ?"]}
       tail: {p: 0.3, lines: ["Je l'ai gardé bien précieusement dans ma mémoire.", "C'est chouette de me souvenir de ce que tu m'apprends !"]}
       fuzzy_lead: ["Je crois que tu m'as dit {que_clause}.", "Je ne sais plus très bien, mais je crois {que_clause}.", "Hmm, je crois {que_clause}."]

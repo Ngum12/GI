@@ -4,6 +4,8 @@ Usage:
 python -m models.voice.finetune.assemble --templates data/finetune/v1/templates.jsonl
   --jobs data/finetune/v1/paraphrase_jobs.jsonl --paraphrases data/finetune/v1/paraphrases.jsonl
   --out-dir data/finetune/v1
+v1.3: --extra data/finetune/v1.3/new_items.jsonl adds the v1.3 items (already filtered) on
+top of the balanced set; their replies count toward the same-reply cap of the balanced set.
 """
 
 from __future__ import annotations
@@ -157,12 +159,16 @@ def _targets(langs: tuple[str, ...]) -> dict[tuple[str, str], int]:
 
 
 def balance(
-    kept: list[dict], rng: random.Random, targets: dict | None = None
+    kept: list[dict],
+    rng: random.Random,
+    targets: dict | None = None,
+    taken: list[dict] | None = None,
 ) -> tuple[list[dict], dict]:
+    """taken: pairs already in the set (the v1.3 items); their replies count toward the cap."""
     cells: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in kept:
         cells[(r["lang"], r["move"])].append(r)
-    reply_count: Counter = Counter()
+    reply_count: Counter = Counter((r["lang"], fold(r["reply"])) for r in taken or [])
     chosen, shortfall = [], {}
     for cell, n in (targets or _targets(("en", "fr"))).items():
         pool = cells.get(cell, [])
@@ -323,19 +329,29 @@ def main() -> None:
     ap.add_argument("--review-per-lang", type=int, default=REVIEW_PER_LANG)
     ap.add_argument("--review-not-taught", type=int, default=REVIEW_PER_LANG // len(MOVES))
     ap.add_argument("--title", default="Fine-tune review sample (v1)")
+    ap.add_argument("--extra", type=Path, help="filtered items added on top (v1.3)")
     args = ap.parse_args()
     rng = random.Random(SEED)
     pf = PairFilter()
     cands = load_candidates(args.templates, args.jobs, args.paraphrases, args.para_base)
     kept, reasons = filter_candidates(cands, pf)
-    chosen, shortfall = balance(kept, rng)
+    extra = []
+    if args.extra:
+        extra = [json.loads(x) for x in args.extra.read_text(encoding="utf-8").splitlines()]
+        bad = [r["id"] for r in extra if not pf.check(r).passed]
+        if bad:
+            raise SystemExit(f"extra pairs fail the filter: {bad[:5]}")
+        extra_keys = {_key(r) for r in extra}
+        kept = [r for r in kept if _key(r) not in extra_keys]
+    base, shortfall = balance(kept, rng, taken=extra)
+    chosen = base + extra
     human = load_human_lines()
     human_notes = {h["id"]: list(pf.check(h).failures) for h in human}
     var = variety(chosen)
     review = review_sample(chosen, rng, args.review_per_lang, args.review_not_taught)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     md = review_markdown(review, args.title, var)
-    (args.out_dir / "review.md").write_text(md, encoding="utf-8")
+    (args.out_dir / "review.md").write_text(md, encoding="utf-8", newline="\n")
     stats = {
         "candidates": len(cands),
         "paraphrase_candidates": sum(r["source"] != "template" for r in cands),
@@ -347,6 +363,11 @@ def main() -> None:
         "by_lang": Counter(r["lang"] for r in chosen),
         "by_move": Counter(r["move"] for r in chosen),
         "by_source": Counter(r["source"] for r in chosen),
+        "base": len(base),
+        "extra_by_item": Counter(f"{r['item']}/{r['lang']}" for r in extra),
+        "not_taught_share": round(
+            sum(r["move"] == "say_not_taught" for r in chosen) / max(1, len(chosen)), 3
+        ),
         "back_off": sum(bool(r.get("back_off")) for r in chosen),
         "keep_share": round(sum(bool(r.get("keep")) for r in chosen) / max(1, len(chosen)), 3),
         "unique_replies": len({fold(r["reply"]) for r in chosen}),
@@ -367,12 +388,14 @@ def main() -> None:
         val_ids = {r["id"] for r in val}
         splits = {"val": val, "train": [r for r in data if r["id"] not in val_ids]}
         for name, recs in splits.items():
-            with (args.out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
+            with (args.out_dir / f"{name}.jsonl").open("w", encoding="utf-8", newline="\n") as f:
                 for r in recs:
                     row = {**r, "messages": to_messages(r)}
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
         stats.update(train=len(splits["train"]), val=len(val))
-    (args.out_dir / "stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
+    (args.out_dir / "stats.json").write_text(
+        json.dumps(stats, indent=1), encoding="utf-8", newline="\n"
+    )
     print(json.dumps({k: v for k, v in stats.items() if k != "variety"}, indent=1))
 
 

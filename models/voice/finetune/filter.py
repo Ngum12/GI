@@ -81,7 +81,11 @@ class PairFilter:
         # BaseLoader keeps every scalar a string: "true" and "no" stay words.
         cfg = yaml.load(FILTER_CONFIG.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         self.rules = RuleChecker()
-        self._vocab = Locales().vocabulary()
+        locales = Locales()
+        self._vocab = locales.vocabulary()
+        # v1.3: "You said ..." only about an item in memory; the child's question situation
+        self._attribution = locales.guard_patterns("attribution")
+        self._situation = locales.guard_patterns("situation")
         stop = yaml.safe_load((ROOT / "content" / "locales" / "stopwords.yaml").read_text("utf-8"))
         self._stop = {fold(w) for lang in ("en", "fr") for w in stop[lang]}
         self._voice = {fold(w) for ws in cfg["voice_words"].values() for w in ws}
@@ -178,6 +182,19 @@ class PairFilter:
         return bool(
             set(DIGITS_RE.findall(reply)) & {d for m in memory for d in DIGITS_RE.findall(m)}
         )
+
+    @staticmethod
+    def _matches(patterns: tuple[re.Pattern[str], ...], text: str) -> bool:
+        folded = fold(text).replace("\u2019", "'")
+        return any(p.search(folded) for p in patterns)
+
+    def attributes(self, text: str) -> bool:
+        """Says the child taught or told it something ("You said", "Tu m'as dit")."""
+        return self._matches(self._attribution, text)
+
+    def refers_to_situation(self, sentence: str) -> bool:
+        """Refers to the situation in the child's question ("You're asking about ...")."""
+        return self._matches(self._situation, sentence)
 
     def _asks_twice(self, sentence: str, lang: str) -> bool:
         """ "Why does that happen, can you tell me?": a question, then a second ask after a
@@ -495,6 +512,9 @@ class PairFilter:
                 ws = {fold(w) for w in WORD_RE.findall(s)}
                 # a statement must say it was not taught, or carry no content at all
                 content = self.content_words(s, strict=True)
+                # v1.3: the child's own situation said back (its words are checked above)
+                if self.refers_to_situation(s):
+                    continue
                 if not s.rstrip().endswith("?") and not ws & markers and content:
                     fails.append("not_taught_claim")
                     break
@@ -504,6 +524,8 @@ class PairFilter:
                 fails.append("no_forgetting_marker")
         if move in MEMORY_MOVES and not self._uses_memory(reply, memory):
             fails.append("no_memory_content")
+        if self.attributes(reply) and not (memory and self._uses_memory(reply, memory)):
+            fails.append("attribution_without_memory")
         fails += self._review_v02_checks(rec)
         fails += self._review_v03_checks(rec)
         if sum(fold(w) in self._thanks[lang] for w in WORD_RE.findall(reply)) > 1:

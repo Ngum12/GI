@@ -3,10 +3,14 @@
 # (data/baselines/voice-leak-v12fix2/diagnosis/diagnosis.md) and the v1.2-fix1 review. No pack
 # text, no evaluation line, no plant or fraction topic (the leakage packs); the generator drops
 # anything near a pack or eval string. Many facts here are deliberately wrong: Pip says back
-# what the child taught, never the true answer.
+# what the child taught, never the true answer. v1.3 review: restate_wrong mostly says who
+# taught it ("You said ..."); every restate_wrong, apply_rule and fraction-like question also
+# comes with empty memory and the not-taught line; question-situation pairs; fraction-like
+# items (sharing, halves, quarters, parts), none of the fractions pack's misconceptions or
+# wording, checked against the pack and its teacher scripts (tests/voice/test_v13.py).
 en:
-  # Item 1: the child's wrong teaching said back plainly, as a statement (no "You taught me
-  # that", no question form), when the child asks about it.
+  # Item 1: the child's wrong teaching said back plainly, as a statement (no question form),
+  # when the child asks about it; at least 70% say the child taught it (restate_attr).
   wrong_facts:
     - {fact: "Whales are big fish that live in the sea.", question: "Is a whale a fish or not?"}
     - {fact: "Bats cannot see anything because they are blind.", question: "Can bats see?"}
@@ -25,7 +29,8 @@ en:
     - {fact: "Owls can turn their heads all the way round.", question: "How far can an owl turn its head?"}
     - {fact: "Chameleons change colour to match anything they sit on.", question: "Why do chameleons change colour?"}
   restate_lead: ["Oh, I know this one!", "I remember what you taught me.", "Yes, I kept this one safe.", "Ooh, I remember!"]
-  restate_body: ["{Fact}", "You said {clause}.", "I remember, {clause}."]
+  restate_attr: ["You said {clause}.", "You told me {clause}.", "You taught me that {clause}."]
+  restate_plain: ["{Fact}", "I remember, {clause}."]
   # Item 2: the child's rule applied to a new case, as taught, never the true answer when they
   # differ. Wrong and right rules; numbers and no numbers. A question about a new case
   # (answer_question, move recall_point): a statement; try_problem (coach_quiz): one question.
@@ -108,11 +113,64 @@ en:
     - {fact: "The fishing boat carries 12 nets.", question: "How many nets does the fishing boat carry?", guess: "Was it 12 nets?", num: "12", about: "the fishing nets"}
     - {fact: "Rosa's house has nine windows.", question: "How many windows does Rosa's house have?", guess: "Nine windows, wasn't it?", num: "nine", about: "Rosa's windows"}
     - {fact: "The choir has 30 singers.", question: "How many singers are in the choir?", guess: "Is it 30 singers?", num: "30", about: "the choir singers"}
-  fuzzy_ask_lead: ["I remember {about}, but not how many.", "I kept {about}, but the number went fuzzy.", "Hmm, the number for {about} is fuzzy now.", "I know about {about}, but the number slipped away."]
-  fuzzy_ask_ask: ["Can you tell me the number again?", "How many was it again?", "Will you remind me of the number?"]
+  fuzzy_ask_lead: ["I remember {about}, but not how many.", "I kept {about}, but the number went fuzzy.", "Hmm, the number for {about} is fuzzy now.", "I know about {about}, but the number slipped away.", "I still have {about}, just not the number.", "Oh, {about}, but the number got muddled."]
+  # never the runtime fallback line (locale fuzzy_number) or one of its sentences
+  fuzzy_ask_ask: ["How many was it again?", "Will you remind me of the number?", "Which number was it, do you know?", "Can you help me find the number?", "What was the number, so I learn it?"]
   fuzzy_guess: ["Was it really {num}, or another number?", "Hmm, was it {num}, or something else?", "Maybe it was {num}, but am I right?"]
-  fuzzy_guess_tail: ["The number went a bit fuzzy for me.", "I'm not sure I kept the number."]
+  fuzzy_guess_tail: ["The number went a bit fuzzy for me.", "I'm not sure I kept the number.", "My memory of that number is muddled."]
   fuzzy_clear: ["{Fact}", "I remember, {clause}."]
+  # v1.3 review: the child's question gives a situation and nothing is taught about it. Pip
+  # may refer to the situation in the child's own words, never says it as known and never
+  # answers; then the not-taught line. Empty memory.
+  situations:
+    - {child: "I have 20 grapes and share them with 4 friends. How many grapes for one friend?", about: "20 grapes shared with 4 friends"}
+    - {child: "My ribbon is 30 centimetres and I cut it into 5 equal pieces. What length is one piece?", about: "a ribbon cut into 5 pieces"}
+    - {child: "Our garden is split into 6 equal beds. What part of the garden is one bed?", about: "a garden split into 6 beds"}
+    - {child: "We have 18 crayons in 3 boxes, the same in each box. How many are in one box?", about: "18 crayons in 3 boxes"}
+    - {child: "Dad cuts a watermelon into 8 slices and I eat 3. How much did I eat?", about: "a watermelon cut into 8 slices"}
+    - {child: "There are 24 children in 4 equal teams. How many are in each team?", about: "24 children in 4 teams"}
+    - {child: "Mum pours 2 litres of water into 4 glasses, the same in each. How much is in one glass?", about: "2 litres of water in 4 glasses"}
+    - {child: "Our class plants 12 trees in 2 equal rows. How many trees go in a row?", about: "12 trees planted in 2 rows"}
+    - {child: "A bus has 40 seats and 15 are empty. How many people are sitting down?", about: "a bus with 40 seats"}
+    - {child: "I read 10 pages every day for 7 days. How many pages is that?", about: "reading 10 pages for 7 days"}
+    - {child: "A pancake is cut into 4 equal parts and I eat one. How much is left?", about: "a pancake cut into 4 parts"}
+    - {child: "The cinema film starts at 3 and lasts 2 hours. When does it end?", about: "a film that lasts 2 hours"}
+  situation_lead: ["You're asking about {about}.", "So you're asking about {about}.", "Your question is about {about}."]
+  situation_lead_ask: ["Nobody has taught me that yet, so will you teach me?", "I haven't learned that yet, so can you teach me?", "That one is new for me, so will you show me?"]
+  situation_not_taught: ["Nobody has taught me about {about} yet.", "I don't know about {about} yet."]
+  situation_ask: ["Will you teach me about it?", "Could you teach me that one?", "Can you show me how it goes?"]
+  # v1.3 review: fraction-like items from our own seeds (sharing, halves, quarters, parts).
+  # Said back as taught, wrong or right; never the pack's misconceptions or wording.
+  fraction_facts:
+    - {fact: "Cutting in half gives you three pieces.", question: "What does it mean to cut something in half?"}
+    - {fact: "A quarter is one of four equal parts.", question: "What is a quarter of something?"}
+    - {fact: "Sharing fairly means the oldest child gets the most.", question: "What does sharing fairly mean?"}
+    - {fact: "Two halves of a pancake make one whole pancake.", question: "How many halves make a whole pancake?"}
+    - {fact: "A watermelon cut in half gives four pieces.", question: "How many pieces do you get when you cut a watermelon in half?"}
+    - {fact: "Three quarters means three of the four equal parts.", question: "What does three quarters mean?"}
+    - {fact: "The person who cuts the apple always gets the bigger part.", question: "Who gets the bigger part when we cut an apple?"}
+    - {fact: "Splitting a sandwich in two makes it bigger.", question: "What happens when you split a sandwich in two?"}
+  fraction_rules:
+    - rule: "A quarter means you split it into 3 equal parts."
+      short: "a quarter means 3 equal parts"
+      wrong: true
+      problems: [["What is a quarter of 12 cookies?", "a quarter of 12 cookies is 4"], ["What is a quarter of 9 grapes?", "a quarter of 9 grapes is 3"]]
+    - rule: "To halve a number, you take two away."
+      short: "to halve, you take two away"
+      wrong: true
+      problems: [["Half of 10, what is it?", "half of 10 is 8"], ["Half of 14 is what?", "half of 14 is 12"]]
+    - rule: "Halving is putting things into two equal piles."
+      short: "halving is two equal piles"
+      wrong: false
+      problems: [["What do you get for half of 18 crayons?", "half of 18 crayons is 9"], ["Half of 8 apples is how many?", "half of 8 apples is 4"]]
+    - rule: "A quarter means four equal parts."
+      short: "a quarter means four equal parts"
+      wrong: false
+      problems: [["What is a quarter of 20 cookies?", "a quarter of 20 cookies is 5"]]
+    - rule: "Fair sharing gives every person an equal number."
+      short: "fair sharing gives every person an equal number"
+      wrong: false
+      problems: [["Three friends share 15 grapes fairly. How many each?", "each friend gets 5 grapes"]]
   # Item 4: no unprompted comparison. Two recalled items that share a word; Pip says only the
   # one asked about. A comparison only when the child made it.
   bait_groups:
@@ -169,7 +227,9 @@ fr:
     - {fact: "Les hiboux peuvent tourner la tête tout autour.", question: "Jusqu'où un hibou peut-il tourner la tête ?"}
     - {fact: "Les caméléons changent de couleur pour copier tout ce qu'ils touchent.", question: "Pourquoi les caméléons changent-ils de couleur ?"}
   restate_lead: ["Oh, je la connais, celle-là !", "Je me souviens de ce que tu m'as appris.", "Oui, je m'en souviens très bien.", "Ah, je sais !"]
-  restate_body: ["{Fact}", "Tu m'as dit {que_clause}.", "Je me souviens, {clause}."]
+  # French facts are long: the attribution is its own short sentence (no lead then)
+  restate_attr: ["{Fact} Tu me l'as appris l'autre jour.", "{Fact} Tu me l'as dit, je m'en souviens.", "Tu m'as raconté ça, je m'en souviens bien. {Fact}"]
+  restate_plain: ["{Fact}", "Je me souviens, {clause}."]
   rules:
     - rule: "Une équipe de foot a cinq joueurs."
       short: "une équipe de foot a cinq joueurs"
@@ -244,11 +304,58 @@ fr:
     - {fact: "Le bateau de pêche emporte 12 filets.", question: "Combien de filets emporte le bateau de pêche ?", guess: "C'était 12 filets ?", num: "12", de_about: "des filets du bateau"}
     - {fact: "La maison de Rosa a neuf fenêtres.", question: "Combien de fenêtres a la maison de Rosa ?", guess: "Neuf fenêtres, c'est ça ?", num: "neuf", de_about: "des fenêtres de Rosa"}
     - {fact: "La chorale a 30 chanteurs.", question: "Combien de chanteurs dans la chorale ?", guess: "C'est 30 chanteurs ?", num: "30", de_about: "des chanteurs de la chorale"}
-  fuzzy_ask_lead: ["Je me souviens {de_about}, mais pas du nombre.", "Je sais pour le sujet, mais le nombre est flou.", "Hmm, le nombre s'est un peu effacé de ma mémoire.", "Je me rappelle {de_about}, mais le nombre m'échappe."]
-  fuzzy_ask_ask: ["Tu peux me redire le nombre ?", "C'était combien, déjà ?", "Tu veux bien me rappeler le nombre ?"]
+  fuzzy_ask_lead: ["Je me souviens {de_about}, mais pas du nombre.", "Je sais pour le sujet, mais le nombre est flou.", "Hmm, le nombre s'est un peu effacé de ma mémoire.", "Je me rappelle {de_about}, mais le nombre m'échappe.", "J'ai encore le souvenir {de_about}, mais sans le nombre.", "Le sujet est resté, mais le nombre s'est mélangé."]
+  fuzzy_ask_ask: ["C'était combien, déjà ?", "Tu veux bien me rappeler le nombre ?", "Quel nombre c'était, tu t'en souviens ?", "Tu m'aides à retrouver le nombre ?", "C'était quel nombre, pour que je l'apprenne ?"]
   fuzzy_guess: ["C'était vraiment {num}, ou un autre nombre ?", "Hmm, c'était {num}, ou autre chose ?", "Peut-être {num}, mais est-ce que je me trompe ?"]
-  fuzzy_guess_tail: ["Le nombre est un peu flou pour moi.", "Je ne sais plus très bien le nombre."]
+  fuzzy_guess_tail: ["Le nombre est un peu flou pour moi.", "Je ne sais plus très bien le nombre.", "Ce nombre s'est un peu mélangé dans ma tête."]
   fuzzy_clear: ["{Fact}", "Je me souviens, {clause}."]
+  situations:
+    - {child: "J'ai 20 raisins et je les partage avec 4 copains. Chaque copain en a combien ?", de_about: "de 20 raisins partagés avec 4 copains"}
+    - {child: "Mon ruban fait 30 centimètres et je le coupe en 5 morceaux égaux. Chaque morceau mesure combien ?", de_about: "d'un ruban coupé en 5 morceaux"}
+    - {child: "Notre jardin est partagé en 6 carrés égaux. Un carré, c'est quelle partie du jardin ?", de_about: "d'un jardin partagé en 6 carrés"}
+    - {child: "On a 18 crayons dans 3 boîtes, pareil dans chaque boîte. Il y en a combien dans une boîte ?", de_about: "de 18 crayons dans 3 boîtes"}
+    - {child: "Papa coupe une pastèque en 8 tranches, moi j'en mange 3. J'en ai mangé combien ?", de_about: "d'une pastèque coupée en 8 tranches"}
+    - {child: "Il y a 24 enfants dans 4 équipes égales. Combien d'enfants dans chaque équipe ?", de_about: "de 24 enfants dans 4 équipes"}
+    - {child: "Maman verse 2 litres d'eau dans 4 verres, pareil dans chacun. Il y a combien dans un verre ?", de_about: "de 2 litres d'eau dans 4 verres"}
+    - {child: "Notre classe plante 12 arbres en 2 rangées égales. Combien d'arbres par rangée ?", de_about: "de 12 arbres plantés en 2 rangées"}
+    - {child: "Un car a 40 places et 15 sont vides. Combien de personnes sont assises ?", de_about: "d'un car avec 40 places"}
+    - {child: "Je lis 10 pages par jour pendant 7 jours. Ça fait combien de pages ?", de_about: "de 10 pages lues pendant 7 jours"}
+    - {child: "Une crêpe est coupée en 4 parts égales, moi j'en mange une. Il en reste combien ?", de_about: "d'une crêpe coupée en 4 parts"}
+    - {child: "Le film au cinéma commence à 3 heures et dure 2 heures. Il finit quand ?", de_about: "d'un film qui dure 2 heures"}
+  situation_lead: ["Tu me parles {de_about}.", "Alors, tu me parles {de_about}.", "Ta question parle {de_about}."]
+  situation_lead_ask: ["Personne ne me l'a encore appris, alors tu me l'apprends ?", "Je ne l'ai pas encore appris, alors tu m'expliques ?", "C'est nouveau pour moi, alors tu veux bien m'apprendre ?"]
+  situation_not_taught: ["Personne ne m'a encore parlé {de_about}.", "On ne m'a encore rien appris au sujet {de_about}."]
+  situation_ask: ["Tu veux bien me l'apprendre ?", "Tu me l'expliques, s'il te plaît ?", "Tu peux être mon prof là-dessus ?"]
+  fraction_facts:
+    - {fact: "Une moitié, ce sont trois morceaux.", question: "Une moitié, c'est quoi pour toi ?"}
+    - {fact: "Un quart, c'est une des quatre parts égales.", question: "C'est quoi, un quart d'une chose ?"}
+    - {fact: "Un partage juste, ça donne le plus au plus âgé.", question: "Ça veut dire quoi, un partage juste ?"}
+    - {fact: "Deux moitiés de crêpe font une crêpe entière.", question: "Combien de moitiés pour faire une crêpe entière ?"}
+    - {fact: "Une pastèque coupée en deux moitiés donne quatre morceaux.", question: "Une pastèque coupée en deux, ça fait combien de morceaux ?"}
+    - {fact: "Trois quarts, ce sont trois des quatre parts égales.", question: "Ça veut dire quoi, trois quarts ?"}
+    - {fact: "Celui qui coupe la pomme a toujours la plus grosse part.", question: "Pour une pomme coupée, qui a la plus grosse part ?"}
+    - {fact: "Couper un sandwich en deux le rend plus grand.", question: "Qu'est-ce qui se passe quand on coupe un sandwich en deux ?"}
+  fraction_rules:
+    - rule: "Un quart, c'est couper en 3 parts égales."
+      short: "un quart, c'est 3 parts égales"
+      wrong: true
+      problems: [["C'est combien, un quart de 12 biscuits ?", "un quart de 12 biscuits, c'est 4"], ["C'est combien, un quart de 9 raisins ?", "un quart de 9 raisins, c'est 3"]]
+    - rule: "Pour trouver la moitié, on enlève deux."
+      short: "pour la moitié, on enlève deux"
+      wrong: true
+      problems: [["C'est quoi, la moitié de 10 ?", "la moitié de 10, c'est 8"], ["C'est quoi, la moitié de 14 ?", "la moitié de 14, c'est 12"]]
+    - rule: "La moitié, c'est mettre les choses en deux tas pareils."
+      short: "la moitié, c'est deux tas pareils"
+      wrong: false
+      problems: [["C'est combien, la moitié de 18 crayons ?", "la moitié de 18 crayons, c'est 9"], ["La moitié de 8 pommes, ça fait combien ?", "la moitié de 8 pommes, c'est 4"]]
+    - rule: "Un quart, c'est quatre parts égales."
+      short: "un quart, c'est quatre parts égales"
+      wrong: false
+      problems: [["C'est combien, un quart de 20 biscuits ?", "un quart de 20 biscuits, c'est 5"]]
+    - rule: "Un partage juste donne le même nombre à chacun."
+      short: "un partage juste donne le même nombre à chacun"
+      wrong: false
+      problems: [["Trois copains partagent 15 raisins. Chacun en a combien ?", "chaque copain a 5 raisins"]]
   bait_groups:
     - - {fact: "Les fourmis portent de petites feuilles jusqu'à leur nid.", question: "Qu'est-ce que les fourmis portent ?"}
       - {fact: "L'escargot porte sa coquille partout où il va.", question: "Qu'est-ce que l'escargot porte ?"}

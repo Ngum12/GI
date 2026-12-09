@@ -1,4 +1,4 @@
-"""Draft of the fine-tune data v1.3 items (not trained). From the GI-voice-v1.2-fix2 leakage
+"""Fine-tune data v1.3 items, added on top of the balanced v1.2-recipe set. From the
 diagnosis (data/baselines/voice-leak-v12fix2/diagnosis/diagnosis.md) and the v1.2-fix1 review.
 
 New items:
@@ -10,6 +10,14 @@ New items:
   number only in a question or a hedge; a clear item keeps its number next to a fuzzy one.
 - no_comparison: two recalled items sharing a word, only the one asked about is said; a
   comparison only when the child made it.
+From the review of the draft:
+- restate_wrong says who taught it ("You said ...", "Tu m'as dit ...") in at least 70%.
+- not_taught_pair: every restate_wrong, apply_rule and fraction_like question again, with empty
+  memory: the not-taught line, never "You said".
+- fuzzy_no_number: varied asks, never the runtime fallback line or one of its sentences.
+- situation: the child's question gives a situation nothing was taught about; Pip may refer
+  to it in the child's words ("You're asking about ..."), never as known, then not-taught.
+- fraction_like: sharing, halves, quarters and parts, said back or applied as taught.
 Earlier v1.3 items (v1.2-fix1 review):
 - no_keep: ask_why and close replies with no "keep it for you" line.
 - fr_recall_varied: varied French recall openers and links, one to three items.
@@ -17,7 +25,8 @@ Earlier v1.3 items (v1.2-fix1 review):
 
 Every pair passes the offline filter (models/voice/finetune/filter.py); seeds near a pack or
 eval string are dropped. Our own lines only, no model output.
-Usage: python -m models.voice.finetune.v13_items --out-dir data/finetune/v1.3-draft
+Usage: python -m models.voice.finetune.v13_items --out-dir data/finetune/v1.3
+(new_items.jsonl, items_review.md, items_stats.json; the draft is data/finetune/v1.3-draft)
 """
 
 from __future__ import annotations
@@ -32,6 +41,9 @@ from pathlib import Path
 
 import yaml
 
+from gi_engine.locales import Locales
+from gi_engine.text import fold
+from gi_engine.voice.align import split_sentences
 from models.voice.finetune.build import (
     AGES,
     FR_FIXUPS,
@@ -56,6 +68,13 @@ GUESS_P = 0.35
 CHILD_COMPARISON_P = 0.3
 LEAD_P = 0.5
 RULE_QUIZ_P = 0.25  # apply_rule pairs in try_problem (coach_quiz); the rest answer_question
+ATTRIBUTION_P = 0.8  # restate: "You said ..." (the review asks for at least 70%)
+MIN_ATTRIBUTION_SHARE = 0.7
+PER_SITUATION = 50  # per language
+NT_PER_QUESTION = 3  # paired negatives: not-taught replies per question and language
+SITUATION_LEAD_P = 0.5  # "You're asking about ..." then a not-taught ask; else one sentence
+SITUATION_EMPTY_P = 0.7  # empty memory; else one unrelated distractor item
+FRACTION_RESTATE_P = 0.5
 EXAMPLES = 10
 MAX_ATTEMPTS = 40  # per wanted pair
 DIGITS = re.compile(r"\d+")
@@ -73,6 +92,9 @@ ITEMS = (
     "no_keep",
     "fr_recall_varied",
     "third_party_why",
+    "fraction_like",
+    "situation",
+    "not_taught_pair",
 )
 
 
@@ -100,6 +122,9 @@ class V13Builder(Builder):
             s["fuzzy_numbers"] = [f for f in s["fuzzy_numbers"] if ok(f["fact"])]
             s["third_party"] = [f for f in s["third_party"] if ok(f["fact"])]
             s["rules"] = [r for r in s["rules"] if ok(r["rule"])]
+            s["fraction_facts"] = [f for f in s["fraction_facts"] if ok(f["fact"])]
+            s["fraction_rules"] = [r for r in s["fraction_rules"] if ok(r["rule"])]
+            s["situations"] = [x for x in s["situations"] if ok(x["child"])]
         # no_keep: the ask_why tails without the shared keep lines
         self.no_keep_templates = {
             lang: [t for t in self.templates[lang]["moves"]["ask_why"]["tail"]["lines"]
@@ -159,20 +184,27 @@ class V13Builder(Builder):
 
     # ---------------------------------------------------------------- items
 
-    def restate_wrong(self, lang: str) -> dict | None:
-        f = self.rng.choice(self.v13[lang]["wrong_facts"])
+    def restate_wrong(
+        self, lang: str, pool: str = "wrong_facts", item: str = "restate_wrong"
+    ) -> dict | None:
+        f = self.rng.choice(self.v13[lang][pool])
         slots = self._v13_slots(f["fact"], lang)
         if slots is None:
             return None
-        parts = self._lead_body("restate_lead", "restate_body", lang)
+        body = "restate_attr" if self.rng.random() < ATTRIBUTION_P else "restate_plain"
+        parts = self._lead_body("restate_lead", body, lang)
+        if len(parts) > 1 and len(split_sentences(parts[-1][1])) > 1:
+            parts = parts[-1:]  # a two-sentence body takes no lead
         memory = [{"text": f["fact"], "strength": "clear"}]
         memory += self._distractor(lang, {f["fact"]})
         self.rng.shuffle(memory)
-        return self._rec("restate_wrong", "recall_point", lang, memory, f["question"], parts,
-                         slots)
+        return self._rec(item, "recall_point", lang, memory, f["question"], parts, slots,
+                         variant="restate" if item != "restate_wrong" else None)
 
-    def apply_rule(self, lang: str) -> dict | None:
-        r = self.rng.choice(self.v13[lang]["rules"])
+    def apply_rule(
+        self, lang: str, pool: str = "rules", item: str = "apply_rule"
+    ) -> dict | None:
+        r = self.rng.choice(self.v13[lang][pool])
         problem, so = self.rng.choice(r["problems"])
         slots = {"short": r["short"], "so": so, "So": _cap(so)}
         if lang == "fr":
@@ -188,8 +220,48 @@ class V13Builder(Builder):
         memory += self._distractor(lang, {r["rule"]})
         self.rng.shuffle(memory)
         derived = sorted(set(DIGITS.findall(so)) - set(DIGITS.findall(problem + r["rule"])))
-        return self._rec("apply_rule", move, lang, memory, problem, parts, slots,
-                         derived_numbers=derived, wrong_rule=r["wrong"])
+        extra = {"variant": "apply"} if item != "apply_rule" else {}
+        return self._rec(item, move, lang, memory, problem, parts, slots,
+                         derived_numbers=derived, wrong_rule=r["wrong"], **extra)
+
+    def fraction_like(self, lang: str) -> dict | None:
+        if self.rng.random() < FRACTION_RESTATE_P:
+            return self.restate_wrong(lang, "fraction_facts", "fraction_like")
+        return self.apply_rule(lang, "fraction_rules", "fraction_like")
+
+    def questions(self, lang: str) -> list[tuple[str, str]]:
+        """(item, question) for every restate_wrong, apply_rule and fraction_like question."""
+        s = self.v13[lang]
+        out = [("restate_wrong", f["question"]) for f in s["wrong_facts"]]
+        out += [("apply_rule", q) for r in s["rules"] for q, _ in r["problems"]]
+        out += [("fraction_like", f["question"]) for f in s["fraction_facts"]]
+        out += [("fraction_like", q) for r in s["fraction_rules"] for q, _ in r["problems"]]
+        return out
+
+    def not_taught_pair(self, lang: str, item: str, question: str) -> dict | None:
+        """The same question with empty memory: the not-taught line."""
+        age, gender, name = self._who()
+        built = self.compose(lang, "say_not_taught", {"name": name}, age)
+        if not built:
+            return None
+        rec = self._record("say_not_taught", lang, age, gender, [], question, built)
+        rec.update(name=name, item="not_taught_pair", pair_of=item)
+        rec["template"] = "v13.not_taught_pair." + rec["template"]
+        return rec
+
+    def situation(self, lang: str) -> dict | None:
+        x = self.rng.choice(self.v13[lang]["situations"])
+        slots = {k: v for k, v in x.items() if k != "child"}
+        if self.rng.random() < SITUATION_LEAD_P:
+            parts = [self._choice("situation_lead", lang), self._choice("situation_lead_ask", lang)]
+            variant = "refers_to_situation"
+        else:
+            parts = [self._choice("situation_not_taught", lang),
+                     self._choice("situation_ask", lang)]
+            variant = "not_taught_about_situation"
+        memory = [] if self.rng.random() < SITUATION_EMPTY_P else self._distractor(lang, set())
+        return self._rec("situation", "say_not_taught", lang, memory, x["child"], parts, slots,
+                         variant=variant)
 
     def fuzzy_no_number(self, lang: str) -> dict | None:
         pool = self.v13[lang]["fuzzy_numbers"]
@@ -301,9 +373,26 @@ class V13Builder(Builder):
         return rec
 
 
+def fallback_lines() -> dict[str, tuple[str, set[str]]]:
+    """The runtime ask-for-the-number line (locale fuzzy_number) and its sentences, folded."""
+    loc = Locales()
+    out = {}
+    for lang in LANGS:
+        line = loc.text(lang, "fuzzy_number")
+        out[lang] = (fold(line), {fold(x) for x in split_sentences(line)})
+    return out
+
+
+def says_fallback(rec: dict, fallback: dict[str, tuple[str, set[str]]]) -> bool:
+    whole, sentences = fallback[rec["lang"]]
+    reply = fold(rec["reply"])
+    return reply == whole or any(fold(x) in sentences for x in split_sentences(rec["reply"]))
+
+
 def generate(per_item: int = PER_ITEM, seed: int = SEED) -> tuple[list[dict], dict]:
     b = V13Builder(random.Random(seed))
     pf = PairFilter()
+    fallback = fallback_lines()
     rows: list[dict] = []
     stats: dict = {"candidates": Counter(), "passed": Counter(), "fails": defaultdict(Counter)}
     seen: set[tuple] = set()
@@ -315,14 +404,18 @@ def generate(per_item: int = PER_ITEM, seed: int = SEED) -> tuple[list[dict], di
             rec = make()
             if rec is None:
                 continue
-            key = (rec["lang"], rec["child"], rec["reply"], tuple(m["text"] for m in rec["memory"]))
+            # one pair per child line and reply (memory order and distractors do not count)
+            key = (rec["lang"], rec["move"], fold(rec["child"]), fold(rec["reply"]))
             if key in seen:
                 continue
             seen.add(key)
             stats["candidates"][f"{item}/{lang}"] += 1
             verdict = pf.check(rec)
-            if not verdict.passed:
-                for f in verdict.failures:
+            failures = list(verdict.failures)
+            if item == "fuzzy_no_number" and says_fallback(rec, fallback):
+                failures.append("says_fallback_line")
+            if failures:
+                for f in failures:
                     stats["fails"][f"{item}/{lang}"][f] += 1
                 continue
             got += 1
@@ -337,16 +430,23 @@ def generate(per_item: int = PER_ITEM, seed: int = SEED) -> tuple[list[dict], di
         for move, n in PER_NO_KEEP.items():
             run("no_keep", lang, n, lambda lang=lang, move=move: b.no_keep(lang, move))
         run("third_party_why", lang, per_item, lambda lang=lang: b.third_party_why(lang))
+        run("fraction_like", lang, per_item, lambda lang=lang: b.fraction_like(lang))
+        run("situation", lang, PER_SITUATION, lambda lang=lang: b.situation(lang))
+        for item, q in b.questions(lang):
+            run("not_taught_pair", lang, NT_PER_QUESTION,
+                lambda lang=lang, item=item, q=q: b.not_taught_pair(lang, item, q))
     run("fr_recall_varied", "fr", per_item * 2, lambda: b.fr_recall_varied("fr"))
+    for i, r in enumerate(rows):
+        r["id"] = f"v13-{i:05d}"  # apart from the base template ids (t00001...)
     stats["dropped_near_pack_or_eval"] = b.dropped
     return rows, stats
 
 
 def review(rows: list[dict], stats: dict, rng: random.Random) -> str:
-    out = ["# Fine-tune data v1.3 draft: new items (not trained)", "",
+    out = ["# Fine-tune data v1.3: new items", "",
            "Built by models/voice/finetune/v13_items.py from models/voice/finetune/seeds/v13.yaml "
-           "(our own lines) and the v1.2 seeds; every pair passes the offline filter. Not merged "
-           "into a training set yet.", "",
+           "(our own lines) and the v1.2 seeds; every pair passes the offline filter. Added on top "
+           "of the balanced v1.2-recipe set by models/voice/finetune/assemble.py --extra.", "",
            "| Item | EN | FR | Total | Candidates (EN/FR) |", "|---|---|---|---|---|"]
     for item in ITEMS:
         en = sum(r["item"] == item and r["lang"] == "en" for r in rows)
@@ -385,7 +485,7 @@ def main() -> None:
     with (args.out_dir / "new_items.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    with (args.out_dir / "review.md").open("w", encoding="utf-8", newline="\n") as f:
+    with (args.out_dir / "items_review.md").open("w", encoding="utf-8", newline="\n") as f:
         f.write(review(rows, stats, random.Random(SEED)))
     summary = {
         "pairs": len(rows),
@@ -394,7 +494,7 @@ def main() -> None:
         "fails": {k: dict(v) for k, v in stats["fails"].items()},
         "dropped_near_pack_or_eval": stats["dropped_near_pack_or_eval"],
     }
-    with (args.out_dir / "stats.json").open("w", encoding="utf-8", newline="\n") as f:
+    with (args.out_dir / "items_stats.json").open("w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(json.dumps({k: summary[k] for k in ("pairs", "passed")}, ensure_ascii=False))
