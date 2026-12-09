@@ -60,10 +60,9 @@ try {
     pip,
     show(pose, why, memoryIds, childText, lang = "en") {
       pip.lookAt(null);
-      // Waiting, typing or speaking into the mic: the awareness layer reacts, no action.
-      if (pose === "listening" && /typing|speaking|waiting/.test(why || "")) {
+      // Waiting or typing: the awareness layer reacts, no action.
+      if (pose === "listening" && /typing|waiting/.test(why || "")) {
         pip.calm();
-        if (/speaking/.test(why)) pip.typing(centreOf("#say"), " ");
         return Promise.resolve();
       }
       return actForTurn(pip, { pose, why }, {

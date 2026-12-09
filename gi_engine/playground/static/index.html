@@ -74,7 +74,6 @@
                         100% { box-shadow: none; background: transparent; } }
   .pip-controls { margin-top: 10px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .pip-controls select { max-width: 100%; font-size: 12px; }
-  .mic-note { font-size: 11px; color: var(--warn); align-self: center; }
   @keyframes pip-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pip-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
   @keyframes pip-bounce { 0%, 100% { transform: translateY(0) scaleY(1); }
@@ -169,8 +168,6 @@
     <div class="bar">
       <input id="say" type="text" placeholder="Type what the child says, then Enter" autocomplete="off">
       <button id="send" class="primary">Send</button>
-      <button id="mic" aria-pressed="false">Mic: off</button>
-      <span class="mic-note">Testing only: audio goes to the browser's online service. Never use with children.</span>
     </div>
     <div class="bar">
       <button id="sleep1">Sleep until tomorrow</button>
@@ -332,34 +329,6 @@ function setSpeaker(on) {
   $("speaker").textContent = `Speaker: ${on ? "on" : "off"}`;
   $("speaker").setAttribute("aria-pressed", String(on));
   if (!on) stopSpeaking();
-}
-
-// ---------------------------------------------------------------- mic (testing only)
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-let recognition = null;
-
-function setMic(on) {
-  $("mic").textContent = Recognition ? `Mic: ${on ? "listening" : "off"}` : "Mic: not available";
-  $("mic").setAttribute("aria-pressed", String(on));
-  $("mic").disabled = !Recognition;
-}
-
-function toggleMic() {
-  if (!Recognition) return;
-  if (recognition) { recognition.stop(); return; }
-  stopSpeaking();
-  recognition = new Recognition();
-  recognition.lang = language === "fr" ? "fr-FR" : "en-US";
-  recognition.interimResults = true;
-  recognition.continuous = false;
-  recognition.onresult = (ev) => {
-    $("say").value = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
-    if (!busy) showPip("listening", "the child is speaking (mic)");
-  };
-  recognition.onerror = (ev) => { $("error").textContent = "Mic: " + ev.error; };
-  recognition.onend = () => { recognition = null; setMic(false); $("say").focus(); };
-  recognition.start();
-  setMic(true);
 }
 
 function setBusy(on) {
@@ -589,12 +558,10 @@ $("say").addEventListener("input", () => {
 });
 
 $("speaker").onclick = () => setSpeaker(!speakerOn);
-$("mic").onclick = toggleMic;
 if (synth) synth.onvoiceschanged = () => synth.getVoices();  // voices load late in some browsers
 
 setBusy(false);
 setSpeaker(speakerOn);
-setMic(false);
 showPip("listening", "waiting for the child");
 refreshOptions().catch((e) => { $("error").textContent = e.message; });
 </script>

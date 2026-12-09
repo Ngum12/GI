@@ -81,7 +81,7 @@ def create_app(
     embedder: Embedder | None = None,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     warm_up: bool = False,
-    synth_factory: Callable[[], pip_tts.Synth] = pip_tts.KokoroSynth,
+    synth_factory: Callable[[], pip_tts.Synth] = pip_tts.default_synth,
 ) -> FastAPI:
     """warm_up: load the local embedding model now (hybrid recall), not on the first turn
     that searches a memory: that load took over 30 s inside a turn."""

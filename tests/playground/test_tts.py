@@ -185,3 +185,29 @@ def test_tts_route_without_kokoro_says_so(make_client) -> None:  # noqa: ANN001
 def test_options_list_the_voice_settings(make_client) -> None:  # noqa: ANN001
     voices = make_client().get("/api/options").json()["voices"]
     assert [len(v) for v in voices.values()] == [4, 4]
+
+
+class Broken:
+    def chunks(self, *a: object) -> list:
+        raise RuntimeError("model file missing")
+
+
+class Named(FakeSynth):
+    def chunks(self, *a: object) -> list[tts.Chunk]:  # type: ignore[override]
+        out = super().chunks(*a)
+        for c in out:
+            c.backend = "torch"
+        return out
+
+
+def test_fallback_uses_the_next_backend_and_says_which() -> None:
+    synth = tts.FallbackSynth([Broken(), Named()])
+    out = tts.speak(synth, "One.", "en", _first("en")["id"])
+    assert out.backend == "torch"
+    assert synth.failures == ["Broken: RuntimeError"]
+    assert out.as_json()["backend"] == "torch"
+
+
+def test_fallback_raises_when_every_backend_fails() -> None:
+    with pytest.raises(RuntimeError):
+        tts.speak(tts.FallbackSynth([Broken(), Broken()]), "One.", "en", _first("en")["id"])

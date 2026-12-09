@@ -14,7 +14,8 @@ import threading
 import time
 import wave
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -122,6 +123,7 @@ class Chunk:
     audio: np.ndarray
     phonemes: str
     timed: list[Timed] | None = None
+    backend: str = ""  # which synthesiser made it ("onnx", "torch")
 
 
 class Synth(Protocol):
@@ -135,7 +137,7 @@ class Speech:
     track: list[dict]
     timing: str  # "model": the model's phoneme durations; "spread": evenly shared
     seconds: float = 0.0  # synthesis time
-    extra: dict = field(default_factory=dict)
+    backend: str = ""
 
     def as_json(self) -> dict:
         return {
@@ -145,6 +147,7 @@ class Speech:
             "track": self.track,
             "timing": self.timing,
             "synth_seconds": round(self.seconds, 3),
+            "backend": self.backend,
         }
 
 
@@ -162,10 +165,13 @@ def speak(synth: Synth, text: str, lang: str, key: str) -> Speech:
     audio_parts: list[np.ndarray] = []
     timed: list[Timed] = []
     model_timed = True
+    backends: list[str] = []
     at = 0.0
     gap = np.zeros(int(SAMPLE_RATE * config.TTS_CHUNK_GAP), dtype=np.float32)
     for chunk in synth.chunks(text, lang, s["voice"], s["speed"] / ratio):
         audio = resample(np.asarray(chunk.audio, dtype=np.float32), ratio)
+        if chunk.backend and chunk.backend not in backends:
+            backends.append(chunk.backend)
         dur = len(audio) / SAMPLE_RATE
         if chunk.timed is None:
             model_timed = False
@@ -182,12 +188,14 @@ def speak(synth: Synth, text: str, lang: str, key: str) -> Speech:
         track=viseme_track(timed, at),
         timing="model" if model_timed else "spread",
         seconds=time.perf_counter() - t0,
+        backend="+".join(backends),
     )
 
 
 class KokoroSynth:
-    """hexgrad/Kokoro-82M on this machine's CPU. Loaded on first use; one pipeline per
-    language. Kokoro's predicted phoneme durations give the timings."""
+    """hexgrad/Kokoro-82M with PyTorch on this machine's CPU (the fallback backend). Loaded on
+    first use; one pipeline per language. Kokoro's predicted phoneme durations give the
+    timings."""
 
     LANG_CODES = {"en": "a", "fr": "f"}
 
@@ -216,8 +224,89 @@ class KokoroSynth:
                 if r.audio is None:
                     continue
                 spoken = "".join(c for c in r.phonemes if c in vocab)
-                out.append(Chunk(r.audio.numpy(), spoken, _durations(spoken, r.pred_dur)))
+                timed = _durations(spoken, r.pred_dur)
+                out.append(Chunk(r.audio.numpy(), spoken, timed, backend="torch"))
             return out
+
+
+class OnnxSynth:
+    """The same Kokoro-82M weights converted to ONNX (onnx-community, Apache-2.0), run by
+    onnxruntime on the CPU: the main backend. Text to phonemes and chunking are Kokoro's own
+    pipeline with no model, so both backends speak the same phonemes. The timestamped export
+    also returns each phoneme's duration."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._session = None
+        self._vocab: dict[str, int] = {}
+        self._pipes: dict[str, object] = {}
+        self._voices: dict[str, np.ndarray] = {}
+
+    def _load(self, lang: str, voice: str):  # noqa: ANN202
+        import json
+
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from kokoro import KPipeline
+
+        if self._session is None:
+            path = hf_hub_download(config.TTS_ONNX_REPO, config.TTS_ONNX_FILE)
+            self._session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+            cfg = hf_hub_download(config.TTS_REPO, "config.json")
+            self._vocab = json.loads(Path(cfg).read_text(encoding="utf-8"))["vocab"]
+        if lang not in self._pipes:
+            code = KokoroSynth.LANG_CODES[lang]
+            self._pipes[lang] = KPipeline(lang_code=code, repo_id=config.TTS_REPO, model=False)
+        if voice not in self._voices:
+            path = hf_hub_download(config.TTS_ONNX_REPO, f"voices/{voice}.bin")
+            self._voices[voice] = np.fromfile(path, dtype=np.float32).reshape(-1, 1, 256)
+        return self._pipes[lang]
+
+    def chunks(self, text: str, lang: str, voice: str, speed: float) -> Iterable[Chunk]:
+        with self._lock:
+            pipe = self._load(lang, voice)
+            pack = self._voices[voice]
+            out = []
+            for r in pipe(text, voice=None):
+                spoken = "".join(c for c in r.phonemes if c in self._vocab)
+                if not spoken:
+                    continue
+                ids = [0, *(self._vocab[c] for c in spoken), 0]
+                style = pack[min(len(spoken) - 1, len(pack) - 1)]
+                wav, dur = self._session.run(
+                    None,
+                    {
+                        "input_ids": np.array([ids], dtype=np.int64),
+                        "style": style,
+                        "speed": np.array([speed], dtype=np.float32),
+                    },
+                )
+                timed = _durations(spoken, dur)
+                out.append(Chunk(wav.reshape(-1), spoken, timed, backend="onnx"))
+            return out
+
+
+class FallbackSynth:
+    """The first backend that works: ONNX, then PyTorch. A backend that fails is skipped
+    for that request and noted; it is tried again on the next one."""
+
+    def __init__(self, backends: list[Synth]) -> None:
+        self.backends = backends
+        self.failures: list[str] = []
+
+    def chunks(self, text: str, lang: str, voice: str, speed: float) -> Iterable[Chunk]:
+        last: Exception | None = None
+        for b in self.backends:
+            try:
+                return list(b.chunks(text, lang, voice, speed))
+            except Exception as e:  # noqa: BLE001  fall through to the next backend
+                self.failures.append(f"{type(b).__name__}: {type(e).__name__}")
+                last = e
+        raise last if last else RuntimeError("no backend")
+
+
+def default_synth() -> Synth:
+    return FallbackSynth([OnnxSynth(), KokoroSynth()])
 
 
 def _durations(phonemes: str, pred_dur) -> list[Timed] | None:  # noqa: ANN001
