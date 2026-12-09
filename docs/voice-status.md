@@ -121,6 +121,7 @@ From the GI-voice-v1.2-fix1 review. Each is a fault the guards or the verifier n
 - Model: unchanged from fix1. Qwen3-0.6B-GI-v1.2, Q4_K_M GGUF sha256 bf32fed75e504270a64fa133d4600bafec5b7236670bb4fdabfa280a69228d3e (f16 GGUF 04535a1cea7bde934120125dcf4c458e85384df1f43c78b04f1b8931592d5538; LoRA adapter_model.safetensors f032e8f952a20bb031ea710273817508897cbae45099838505d1f51215f5cc21).
 - Engine: commit e9e8705: the fix1 engine plus everything under "After the freeze" (echo rule in the fuzzy guard, conditional French voice words, closing types, gender-free French hedges).
 - Every test from here on runs fix2: fresh closing set 2 (the clean closing score) and the sim leakage test. fix1 results are not rescored.
+- Fresh closing set 2, clean (data/eval/closing-fresh-2; data/baselines/voice-1b-ft-v12fix2/report-closing-clean.md): close detected 5/6, rules 5/6, no runtime guard fired. Missed: "on mange maintenant, je reviens demain" (move ask_why; Pip asked a why-question). Verifier: 6 live Haiku calls, $0.0015. Not changed after the result.
 
 ## Frozen: GI-voice-v1.2-fix1 (git tag GI-voice-v1.2-fix1)
 - Model: Qwen3-0.6B-GI-v1.2, Q4_K_M GGUF sha256 bf32fed75e504270a64fa133d4600bafec5b7236670bb4fdabfa280a69228d3e (f16 GGUF 04535a1cea7bde934120125dcf4c458e85384df1f43c78b04f1b8931592d5538; LoRA adapter_model.safetensors f032e8f952a20bb031ea710273817508897cbae45099838505d1f51215f5cc21). Trained on data/finetune/v1.2. On the VPS: ~/voice/models/Qwen3-0.6B-GI-v1.2/.
