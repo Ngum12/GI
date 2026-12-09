@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from typing import Protocol
 
 from gi_engine import config as engine_config
@@ -95,15 +95,18 @@ class LocalVoiceBackend:
         stopwords: Iterable[str],
         meta_phrases: Iterable[str],
         questions: QuestionMarkers | None = None,
+        prompt: Callable[[VoiceRequest], str] = local_prompt,
     ) -> None:
+        """prompt: renders a turn for the model; the fine-tuned voice uses its own layout."""
         self._generator = generator
+        self._prompt = prompt
         self._questions = questions or Locales().question_markers()
         self._stopwords = tuple(stopwords)
         # Meta phrases (e.g. the not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
 
     def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
-        prompt = local_prompt(req)
+        prompt = self._prompt(req)
         if feedback:
             prompt = f"avoid: {feedback}\n{prompt}"
         text = self._generator.generate_text(

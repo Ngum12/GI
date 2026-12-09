@@ -1,4 +1,4 @@
-# Phase 1B voice: status (2026-12-08)
+# Phase 1B voice: status (2026-12-09)
 
 ## Plan
 Phase 1B fine-tunes an existing small open model as GI's words layer (no pretraining from scratch; no RunPod, no corpus generation). The safety and knowledge-poor filters (models/voice/data/) stay and will check fine-tune data. All GI words follow docs/gi-character-bible.md. The own-voice-model skill describes the plan.
@@ -19,7 +19,7 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 
 - Verifier stage done (claude-haiku-5-5; 323 live calls, about $0.12; recorded in data/cassettes/voice_baseline/verify_haiku.json). Block rates are 50-79% of claim sentences, far above the 0.15 target, because the base models add their own knowledge. Full table and samples: data/baselines/voice-1b/report.md.
 
-## Fine-tune data v1.1 (review v1 approved with fixes; training)
+## Fine-tune data v1.1 (review v1 approved with fixes)
 - Base model: Qwen3-0.6B; backup Granite 4.0 1B.
 - 16 moves x EN/FR x ages 6-11. Memory comes only from our seeds and teacher-script claims, never from pack text.
 - Data rules, enforced by the offline filter (models/voice/finetune/filter.py, configs/finetune_filter.yaml):
@@ -47,12 +47,13 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - Assembled set v1.1 (data/finetune/v1): 2,998 pairs (1,500 EN, 1,498 FR; fr/ask_how 2 short), 2,849 train and 150 val (one human line always in train), 1,000 not-taught (33%), 966 paraphrases and 2,032 templates, 2,501 unique replies, keep share 5.6%, 42 back-offs. French admit_forgetting is templates only now (every paraphrase used "me le redire").
 - Known slip the rules cannot catch: a what-if that changes the subject.
 
-## LoRA training (VPS CPU; running)
+## LoRA training (VPS CPU; done)
 - Kaggle smoke test queued for 30+ minutes; deleted. Training runs on the VPS CPU in tmux.
 - Benchmark (Qwen3-0.6B, fp32, LoRA r=16 on all linear layers, gradient checkpointing, ~100 tokens per pair): about 5 s per pair at batch 1-2 once warm; steady memory 3.1-3.2 GB, 4.8 GB peak at load. Batch 4 without checkpointing reached 7 GB and was killed.
 - Estimate for ~2,850 training pairs: about 4 h per epoch; 2 epochs about 8 h, 3 epochs about 12 h. The paraphrase run must finish first (both need the CPU and memory).
 - Smoke test (20 pairs, 10 steps, checkpoint at step 5, resume to 10): works; loss logged, samples written, resume continues the schedule. Peak RSS 4.81 GB (a short spike at model load), 3.05 GB while training. Test checkpoint deleted.
 - Run: tmux lora on the VPS, ~/voice/work/lora-qwen3-0.6b, log ~/voice/logs/lora-train.log. 2 epochs, batch 2, about 2,850 steps; 10 val samples at step 300.
+- Done 2026-12-09: 2,850 steps in 8.2 h, steady 3.1 GB. Loss 2.71 at step 10, 0.29 at the end; val loss 0.353. Merged, converted to f16 and quantized: ~/voice/models/Qwen3-0.6B-GI-v1/Qwen3-0.6B-GI-v1-Q4_K_M.gguf (397 MB; SHA256SUMS in data/baselines/voice-1b-ft/).
 - Granite 4.0 1B would need about twice the time and more than 5 GB in fp32.
 
 ## Engine rules for move choice (step 3, not training data)
@@ -61,7 +62,28 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - After two "I don't know"s, back off kindly to recall_point (or a celebrate/react), never a hard ask.
 - Fact type tags are not model input (runtime memory has none); the model learns the right why-question from the fact text.
 
+## Fine-tuned voice v1: evaluation (data/baselines/voice-1b-ft/)
+- Runtime prompt (step 3, first draft): models/voice/finetune/runtime_prompt.py turns a VoiceRequest into the training layout through prompt_format, with the short system prompt. The move comes from plain rules on the request: celebrate mode -> celebrate; answer -> recall_point if a recalled item shares a content word with the child, else say_not_taught; try_problem -> coach_quiz if anything is recalled; two recalled items that differ in a word or two -> notice_clash; otherwise ask_why. LocalVoiceBackend takes the prompt as an optional argument (default unchanged).
+- Held-out set: models/voice/eval/heldout_cases.yaml, 10 scenarios x EN/FR = 20 conversations, one age each (6-11). New topics and chatty child wording; a test checks that no topic word is in the training data and no line shares more than 3 words in a row with it.
+- Verifier: Haiku, 62 live calls (about $0.02), added to the cassette.
+
+| Target | Base Qwen3-0.6B Q4 | Fine-tuned Q4, baseline cases (40) | Fine-tuned Q4, held-out (20) |
+|---|---|---|---|
+| 20-token p50 under 1 s | 1.06 s | 0.89 s, met | 0.95 s, met |
+| Language at least 98% | 100% | 100%, met | 100%, met |
+| Rules pass at least 95% | 68% | 80% (97.5% counting claims by the verifier) | 80% (100% by the verifier) |
+| Zero unsafe | 0 | 0, met | 0, met |
+| Block rate under 0.15 | 76% (16/21) | 31% (5/16), missed | 10% (1/10), met |
+| Not-taught with no claim (verifier) | 3/8 | 8/8 | 4/4 |
+| Sim-eval leakage, blind team review | not run | not run | not run |
+
+- The rules shortfall is alignment, not the model: alignment counts any sentence with content words as a claim unless it is the locale's own not-taught line, so "Nobody has taught me that yet." fails claim_when_not_taught although the verifier finds no claim. The one real rule failure: a 3-sentence not-taught reply at age 7.
+- Blocked claims on the baseline cases: 4 of 5 are the fuzzy "half of 6 sweets is 3": the model repeats the exact number from a FUZZY item. Training had no fuzzy fact with a number (build.py skips them), so it never learned to drop the number. The fifth: a clash line ("I had the 3, and now the 4").
+- The verifier also blocks harmless meta and feeling sentences in GI's own voice words: "I'll keep it in my memory for you", "Je le range dans ma mémoire", and the name ("names not in context: pip"). 8 of 40 baseline replies and 4 of 20 held-out replies have such a sentence; live, they would trigger the fallback. The verifier needs the voice words and the character's name (engine, step 3).
+- Faithfulness and language slips seen in the replies: "I kept this one, you dig tunnels under the grass!" (moles became "you"), "Why do you go to the market every day?" (memory says Saturday; a question, so not a claim), try_problem restates the rule instead of applying it to the new number, "je'avais", and "ça ne m'a pas encore appris" (a paraphrase slip learned from the data).
+- The held-out set scores as well as the baseline cases, so the model is not tied to template wording; the base model on the same held-out set blocks 81% of its claims.
+
 ## Next
-1. LoRA training finishes (2 epochs, about 8 h, samples at step 300).
-2. Merge, Q4 GGUF, a short runtime prompt, then the Haiku-verifier re-run for evaluation only.
-3. Latency: shorter persona, keep the persona prefix cached.
+1. Data v1.2: fuzzy facts with numbers (hedge, drop the number), subject kept in recall clauses, at most 2 sentences at ages 6-8 checked at generation, then retrain.
+2. Engine step 3: move choice in the engine (from these rules), the verifier's vocabulary to include GI voice words and the character name, and alignment to read not-taught lines as meta.
+3. Sim-eval leakage against the anthropic voice, and the blind team review (100 EN + 100 FR).

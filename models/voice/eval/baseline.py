@@ -6,6 +6,7 @@ tokens per reply to measure comparable latency. No API calls: only the voice rol
 
 Usage: python -m models.voice.eval.baseline --url http://127.0.0.1:8090 --model qwen3-0.6b
        --quant Q4_K_M --out results.jsonl
+The fine-tuned voice: add --prompt finetuned (its short system prompt and training layout).
 """
 
 from __future__ import annotations
@@ -31,9 +32,11 @@ from gi_engine.llm import (
 from gi_engine.locales import Locales
 from gi_engine.rng import IdFactory, make_rng
 from gi_engine.store.memory import InMemoryStore
-from gi_engine.voice import local_voice_backend
+from gi_engine.voice import LocalVoiceBackend, local_voice_backend
+from gi_engine.voice import config as voice_config
 from gi_engine.voice.prompt import local_prompt
-from models.voice.eval.cases import T0, load_cases
+from models.voice.eval.cases import CASES_FILE, T0, load_cases
+from models.voice.finetune.runtime_prompt import RuntimePrompt
 
 FORCED_TOKENS = 20
 LATENCY_REPEATS = 2  # forced-length passes over the cases
@@ -49,6 +52,11 @@ class NoApi:
 def _llm(url: str, events: EventLog, sampling: dict | None = None) -> LLM:
     transport = RoutedTransport(NoApi(), {Role.VOICE: LlamaCppTransport(url, sampling=sampling)})
     return LLM(transport, events, {r: "none" for r in Role})
+
+
+def backend_meta(locales: Locales) -> list[str]:
+    """The not-taught lines, which alignment reads as meta sentences (as local_voice_backend)."""
+    return [locales.text(lang, voice_config.NOT_TAUGHT_KEY) for lang in ("en", "fr")]
 
 
 def pct(values: list[float], q: float) -> float:
@@ -68,16 +76,30 @@ def main() -> None:
         help="for a tokenizer that cannot encode a character: 'a:b,...' replaced in the system "
         "prompt (CroissantLLMChat cannot encode the ŋ of Keyoŋe)",
     )
+    ap.add_argument("--prompt", choices=("persona", "finetuned"), default="persona")
+    ap.add_argument("--cases", type=Path, default=CASES_FILE)
     args = ap.parse_args()
 
     locales = Locales()
     events = EventLog(InMemoryStore(), FakeClock(T0), IdFactory(make_rng(11, "ids")))
     env = {engine_config.LOCAL_VOICE_MODEL_ENV: f"{args.model}-{args.quant}"}
     backend = local_voice_backend(_llm(args.url, events), locales, env)
+    prompt_of = local_prompt
+    if args.prompt == "finetuned":
+        runtime = RuntimePrompt(locales)
+        backend._generator.system = runtime.system
+        backend = LocalVoiceBackend(
+            backend._generator,
+            locales.stopwords(),
+            backend_meta(locales),
+            locales.question_markers(),
+            prompt=runtime,
+        )
+        prompt_of = runtime
     for pair in filter(None, args.char_map.split(",")):
         src, dst = pair.split(":")
         backend._generator.system = backend._generator.system.replace(src, dst)
-    cases = load_cases()
+    cases = load_cases(args.cases)
     rows = []
 
     # warm-up: loads the model pages and caches the fixed system prompt
@@ -98,6 +120,7 @@ def main() -> None:
                 "language": case.language,
                 "age": case.age,
                 "mode": case.request.mode.value,
+                "prompt": prompt_of(case.request),
                 "raw_text": draft.raw_text,
                 "sentences": [s.model_dump(mode="json") for s in draft.sentences],
                 "wall_ms": round(wall_ms, 1),
@@ -116,7 +139,7 @@ def main() -> None:
             res = forced.text(
                 Role.VOICE,
                 system=system,
-                messages=[("user", local_prompt(case.request))],
+                messages=[("user", prompt_of(case.request))],
                 max_tokens=FORCED_TOKENS,
                 model=f"{args.model}-{args.quant}",
             )

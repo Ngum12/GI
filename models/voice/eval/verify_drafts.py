@@ -17,7 +17,7 @@ from gi_engine.rng import IdFactory, make_rng
 from gi_engine.sim.metrics import load_prices
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.voice import Draft, Sentence, SentenceType, Verifier
-from models.voice.eval.cases import T0, load_cases
+from models.voice.eval.cases import CASES_FILE, T0, load_cases
 
 VERIFY_MODEL = "claude-haiku-5-5"  # decided: Haiku only for this baseline
 CASSETTE = Path("data/cassettes/voice_baseline/verify_haiku.json")
@@ -27,6 +27,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--cases", type=Path, default=CASES_FILE)
     args = ap.parse_args()
 
     events = EventLog(InMemoryStore(), FakeClock(T0), IdFactory(make_rng(11, "ids")))
@@ -41,7 +42,7 @@ def main() -> None:
         locales.vocabulary(),
         locales.question_markers(),
     )
-    cases = {c.id: c for c in load_cases()}
+    cases = {c.id: c for c in load_cases(args.cases)}
     rows = [json.loads(line) for line in args.results.read_text(encoding="utf-8").splitlines()]
     with args.out.open("w", encoding="utf-8") as out:
         for row in rows:

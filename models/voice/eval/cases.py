@@ -55,7 +55,7 @@ def load_cases(path: Path = CASES_FILE) -> list[Case]:
     for sc in data["scenarios"]:
         for lang in ("en", "fr"):
             language = Language(lang)
-            for age in data["ages"]:
+            for age in sc.get("ages", data["ages"]):
                 spec = sc[lang]
                 req = VoiceRequest(
                     agent_id=AGENT_ID,

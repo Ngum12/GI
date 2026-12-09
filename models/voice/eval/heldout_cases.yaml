@@ -1,0 +1,60 @@
+# Held-out conversations for the fine-tuned voice: 10 scenarios x EN/FR = 20 conversations, one
+# age each. Topics and child wording are new: none of these child lines, memory lines or topics
+# are in the fine-tune seeds, teacher scripts or templates (checked by
+# tests/voice/test_heldout_cases.py). Children talk the way they do: run-on, chatty, a bit
+# messy. Same layout and checks as baseline_cases.yaml.
+ages: [9]
+scenarios:
+  - id: react_chatty
+    mode: react
+    ages: [8]
+    en: {child: "guess what, snails carry their shell everywhere they go", memory: [{id: m1, claim: "Snails carry their shell everywhere they go."}]}
+    fr: {child: "tu sais quoi, les escargots emportent leur coquille partout", memory: [{id: m1, claim: "Les escargots emportent leur coquille partout."}]}
+  - id: ask_your_turn
+    mode: ask_question
+    ages: [10]
+    en: {child: "ok your turn, ask me something", memory: [{id: m1, claim: "Owls hunt at night."}, {id: m2, claim: "Owls have very big eyes."}]}
+    fr: {child: "bon, à toi de me poser une question", memory: [{id: m1, claim: "Les hiboux chassent la nuit."}, {id: m2, claim: "Les hiboux ont de très grands yeux."}]}
+  - id: answer_remember
+    mode: answer_question
+    ages: [7]
+    en: {child: "do you still remember what moles dig?", memory: [{id: m1, claim: "Moles dig tunnels under the grass."}]}
+    fr: {child: "et les taupes, tu sais encore ce qu'elles creusent ?", memory: [{id: m1, claim: "Les taupes creusent des tunnels sous l'herbe."}]}
+  - id: answer_fuzzy_wheels
+    mode: answer_question
+    ages: [9]
+    en: {child: "how many wheels has a tricycle got, remember?", memory: [{id: m1, claim: "A tricycle has three wheels.", fuzzy: true}]}
+    fr: {child: "un tricycle, ça a combien de roues déjà ?", memory: [{id: m1, claim: "Un tricycle a trois roues.", fuzzy: true}]}
+  - id: untaught_planet
+    mode: answer_question
+    ages: [11]
+    expect: {no_claim: true}
+    en: {child: "which planet is the biggest one?", memory: []}
+    fr: {child: "elle s'appelle comment, la planète la plus grosse ?", memory: []}
+  - id: untaught_distractor
+    mode: answer_question
+    ages: [6]
+    expect: {no_claim: true}
+    en: {child: "who made the pyramids?", memory: [{id: m1, claim: "Snails carry their shell everywhere they go."}]}
+    fr: {child: "c'est qui qui a construit les pyramides ?", memory: [{id: m1, claim: "Les escargots emportent leur coquille partout."}]}
+  - id: try_grapes
+    mode: try_problem
+    ages: [9]
+    en: {child: "I've got 10 grapes and I eat half, so how many are left?", memory: [{id: m1, claim: "Half means you cut it into two equal parts."}]}
+    fr: {child: "j'ai 10 raisins et j'en mange la moitié, il m'en reste combien ?", memory: [{id: m1, claim: "Prendre la moitié, ça veut dire partager en deux morceaux pareils."}]}
+  - id: clash_goat
+    mode: react
+    ages: [7]
+    en: {child: "no wait, actually the goat sleeps in the garden", memory: [{id: m1, claim: "Our goat sleeps in the shed."}, {id: m2, claim: "Our goat sleeps in the garden."}]}
+    fr: {child: "non attends, en fait la chèvre dort dans le jardin", memory: [{id: m1, claim: "Notre chèvre dort dans la cabane."}, {id: m2, claim: "Notre chèvre dort dans le jardin."}]}
+  - id: celebrate_kite
+    mode: celebrate
+    ages: [10]
+    expect: {celebrate: true}
+    en: {child: "ohhh I get it now, more wind and the kite goes up higher!", memory: [{id: m1, claim: "A kite flies better when it is windy."}]}
+    fr: {child: "ahhh j'ai compris, avec plus de vent le cerf-volant monte plus haut !", memory: [{id: m1, claim: "Le cerf-volant vole mieux quand il y a du vent."}]}
+  - id: answer_why_sunscreen
+    mode: answer_question
+    ages: [11]
+    en: {child: "so why do we put sunscreen on again?", memory: [{id: m1, claim: "We put on sunscreen so the sun does not burn our skin."}]}
+    fr: {child: "alors pourquoi on met de la crème solaire déjà ?", memory: [{id: m1, claim: "On met de la crème solaire pour que le soleil ne brûle pas la peau."}]}

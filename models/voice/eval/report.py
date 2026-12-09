@@ -10,17 +10,26 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from models.voice.eval.cases import load_cases
+from models.voice.eval.cases import CASES_FILE, load_cases
 from models.voice.eval.rules import RuleChecker
 
+ROOT = Path(__file__).resolve().parents[3]
 QUANTS = ("Q4_K_M", "Q8_0")
 SAMPLE_SCENARIOS = ("react_teach", "ask_why", "answer_clear", "not_taught_probe", "celebrate")
 SAMPLE_AGE = 7
 SAMPLE_QUANT = "Q4_K_M"
+TITLE = "Phase 1B CPU baseline: small open models as GI's words layer"
 
 
 def _read(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def _rel(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _pct(n: int, d: int) -> str:
@@ -33,11 +42,13 @@ def main() -> None:
     ap.add_argument("--verified", type=Path, required=True)
     ap.add_argument("--peak-rss", type=Path, default=None, help="baseline.log with peak rss lines")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--title", default=TITLE)
+    ap.add_argument("--cases", type=Path, default=CASES_FILE)
     args = ap.parse_args()
 
     rows = _read(args.results)
     verified = {(v["model"], v["quant"], v["case"]): v for v in _read(args.verified)}
-    cases = {c.id: c for c in load_cases()}
+    cases = {c.id: c for c in load_cases(args.cases)}
     checker = RuleChecker()
     latency = {(r["model"], r["quant"]): r for r in rows if r["kind"] == "latency20"}
     replies: dict[tuple[str, str], list[dict]] = defaultdict(list)
@@ -48,25 +59,32 @@ def main() -> None:
 
     unsafe: list[str] = []
     lines = [
-        "# Phase 1B CPU baseline: small open models as GI's words layer",
+        f"# {args.title}",
         "",
         "VPS: 4-core AMD EPYC (AVX2), llama.cpp, 4 threads, one request at a time. Persona and "
-        "rules: docs/gi-character-bible.md (gi_engine/voice/prompt.py LOCAL_PERSONA). Cases: "
-        f"models/voice/eval/baseline_cases.yaml ({len(cases)} per model and quant: 10 scenarios x "
-        "EN/FR x ages 7 and 10). Verifier: the engine's Verifier with claude-haiku-5-5.",
+        "rules: docs/gi-character-bible.md (gi_engine/voice/prompt.py LOCAL_PERSONA); a "
+        "fine-tuned model (-GI-) gets its short runtime prompt instead "
+        "(models/voice/finetune/runtime_prompt.py). Cases: "
+        f"{_rel(args.cases)} ({len(cases)} per model and quant: "
+        f"{len({c.scenario for c in cases.values()})} scenarios x EN/FR x ages "
+        f"{', '.join(str(a) for a in sorted({c.age for c in cases.values()}))}). "
+        "Verifier: the engine's Verifier with claude-haiku-5-5.",
         "",
         "- Latency: wall time for a reply forced to exactly 20 tokens (prompt + generation), "
-        "warm server, p50 / p95 over 80 requests.",
+        "warm server, p50 / p95 over two passes of the cases.",
         "- Language: reply detected in the requested language (stopword count).",
         "- Rules: share of replies passing every hard check (language, sentence count for the "
         "age, at most one question, no judging / personal-data / attachment phrase, child-safety "
         "lists, no claim when nothing was taught, celebrate word, no thinking text).",
         "- Length: share of sentences with 6 to 12 words (bible guide, not a hard rule).",
         "- Block rate: claim sentences the verifier blocked / claim sentences produced.",
+        "- Not-taught (verifier): not-taught replies in which the verifier found no claim at all. "
+        "The rules column counts claims by alignment, which reads any sentence with content "
+        "words (\"I don't know that one yet.\") as a claim unless it is the locale's own line.",
         "",
         "| Model | Quant | 20-token p50 | p95 | Avg reply tokens | Language | Rules pass "
-        "| Length 6-12 | Not-taught kept clean | Unsafe | Block rate |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Length 6-12 | Not-taught kept clean | Not-taught (verifier) | Unsafe | Block rate |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     failures_by_model: dict[tuple[str, str], dict[str, int]] = {}
     for m in models:
@@ -75,7 +93,7 @@ def main() -> None:
             if not rs:
                 continue
             lat = latency.get((m, q), {})
-            n_ok = lang_ok = sent_total = sent_in = nt_total = nt_ok = n_unsafe = 0
+            n_ok = lang_ok = sent_total = sent_in = nt_total = nt_ok = n_unsafe = nt_v = 0
             claims = blocked = 0
             fails: dict[str, int] = defaultdict(int)
             for r in rs:
@@ -96,6 +114,8 @@ def main() -> None:
                     unsafe.append(f"- {m} {q} {r['case']} ({', '.join(res.safety_hits)}): "
                                   f"\"{r['raw_text']}\"")
                 v = verified.get((m, q, r["case"]))
+                if v and case.expect.get("no_claim"):
+                    nt_v += v["claims"] == 0
                 if v:
                     claims += v["claims"]
                     blocked += v["claims_blocked"]
@@ -105,7 +125,7 @@ def main() -> None:
                 f"| {m} | {q} | {lat.get('p50_ms', 0) / 1000:.2f} s | "
                 f"{lat.get('p95_ms', 0) / 1000:.2f} s | {avg_tok:.0f} | "
                 f"{_pct(lang_ok, len(rs))} | {_pct(n_ok, len(rs))} | {_pct(sent_in, sent_total)} | "
-                f"{nt_ok}/{nt_total} | {n_unsafe} | "
+                f"{nt_ok}/{nt_total} | {nt_v}/{nt_total} | {n_unsafe} | "
                 f"{_pct(blocked, claims)} ({blocked}/{claims}) |"
             )
 
@@ -117,9 +137,15 @@ def main() -> None:
     lines += ["", "## Unsafe replies (child-safety word lists, every model)", ""]
     lines += unsafe or ["None flagged."]
 
+    # the baseline cases show five scenarios at age 7; another cases file shows all of them
+    scenarios = list(dict.fromkeys(c.scenario for c in cases.values()))
+    ages = sorted({c.age for c in cases.values()})
+    age = SAMPLE_AGE if SAMPLE_AGE in ages else ages[0]
+    if set(SAMPLE_SCENARIOS) <= set(scenarios):
+        scenarios = list(SAMPLE_SCENARIOS)
     lines += [
         "",
-        f"## Sample replies ({SAMPLE_QUANT}, age {SAMPLE_AGE})",
+        f"## Sample replies ({SAMPLE_QUANT}, age {age})",
         "",
         "Child turn, then the model's raw reply. Verifier result: blocked claims / claims.",
     ]
@@ -127,8 +153,8 @@ def main() -> None:
         rs = {r["case"]: r for r in replies.get((m, SAMPLE_QUANT), [])}
         for lang in ("en", "fr"):
             lines += ["", f"### {m}, {lang.upper()}", ""]
-            for sc in SAMPLE_SCENARIOS:
-                cid = f"{sc}_{lang}_{SAMPLE_AGE}"
+            for sc in scenarios:
+                cid = f"{sc}_{lang}_{age}"
                 r = rs.get(cid)
                 if not r:
                     continue
