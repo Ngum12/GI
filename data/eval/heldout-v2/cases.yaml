@@ -1,0 +1,119 @@
+# Held-out set v2 for the fine-tuned voice: 20 scenarios x EN/FR = 40 conversations, one age
+# each (6-11). Topics and child wording are new: none of these topic words are in the fine-tune
+# data, seeds, templates, teacher scripts or the first held-out set, and no line shares more than
+# 3 words in a row with training text (tests/voice/test_heldout_v2.py). Not run on any model
+# before the v1.2 evaluation. Same layout as models/voice/eval/baseline_cases.yaml; expect keys:
+# no_claim (nothing taught fits), celebrate (starts with the celebrate word), no_question (the
+# child is closing the session).
+#
+# Covered: fuzzy numbers (3), recall of 2 and 3 items, third-party subjects (5), clashes (2,
+# French included), the child closing the session (2), try_problem with a new number (2),
+# not taught (3), celebrate, ask, react.
+ages: [8]
+scenarios:
+  - id: fuzzy_kittens
+    mode: answer_question
+    ages: [7]
+    en: {child: "how many kittens did Nana's cat have?", memory: [{id: m1, claim: "Nana's cat had five kittens.", fuzzy: true}]}
+    fr: {child: "le chat de Mamie Rose a eu combien de chatons ?", memory: [{id: m1, claim: "La chatte de Mamie Rose a eu cinq chatons.", fuzzy: true}]}
+  - id: fuzzy_flour
+    mode: answer_question
+    ages: [10]
+    en: {child: "how much flour goes in the pancake mix?", memory: [{id: m1, claim: "Two cups of flour go in the pancake mix.", fuzzy: true}]}
+    fr: {child: "on met combien de farine pour la pâte à crêpes ?", memory: [{id: m1, claim: "On met deux tasses de farine dans la pâte à crêpes.", fuzzy: true}]}
+  - id: fuzzy_zoo_seats
+    mode: answer_question
+    ages: [11]
+    en: {child: "how many seats has the zoo bus got?", memory: [{id: m1, claim: "The zoo bus has forty seats.", fuzzy: true}]}
+    fr: {child: "le car du zoo, il a combien de sièges ?", memory: [{id: m1, claim: "Le car du zoo a quarante sièges.", fuzzy: true}]}
+  - id: recall_two_hedgehog
+    mode: answer_question
+    ages: [8]
+    en: {child: "what do you know about hedgehogs?", memory: [{id: m1, claim: "Hedgehogs sleep all winter."}, {id: m2, claim: "Hedgehogs eat beetles at night."}]}
+    fr: {child: "dis-moi tout sur les hérissons", memory: [{id: m1, claim: "Les hérissons dorment tout l'hiver."}, {id: m2, claim: "Les hérissons mangent des scarabées la nuit."}]}
+  - id: recall_three_lighthouse
+    mode: answer_question
+    ages: [11]
+    en: {child: "tell me everything about the lighthouse", memory: [{id: m1, claim: "The lighthouse has a bright lamp at the top."}, {id: m2, claim: "The lamp turns round at night."}, {id: m3, claim: "Ships see the light from far away."}]}
+    fr: {child: "raconte-moi tout sur le phare", memory: [{id: m1, claim: "Le phare a une grosse lampe tout en haut."}, {id: m2, claim: "La lampe tourne la nuit."}, {id: m3, claim: "Les bateaux voient la lumière de très loin."}]}
+  - id: third_party_referee
+    mode: answer_question
+    ages: [9]
+    en: {child: "when does the referee blow the whistle?", memory: [{id: m1, claim: "The referee blows the whistle when the match ends."}]}
+    fr: {child: "l'arbitre, il siffle quand ?", memory: [{id: m1, claim: "L'arbitre siffle quand le match est fini."}]}
+  - id: third_party_lifeguard
+    mode: react
+    ages: [6]
+    en: {child: "the lifeguard sits up in a really tall chair", memory: [{id: m1, claim: "The lifeguard sits in a tall chair."}]}
+    fr: {child: "le maître-nageur, il est assis sur une très grande chaise", memory: [{id: m1, claim: "Le maître-nageur est assis sur une grande chaise."}]}
+  - id: third_party_scooter
+    mode: answer_question
+    ages: [6]
+    en: {child: "what colour is Leila's scooter?", memory: [{id: m1, claim: "Leila's scooter is yellow with stars."}]}
+    fr: {child: "elle est de quelle couleur, la trottinette de Leila ?", memory: [{id: m1, claim: "La trottinette de Leila est jaune avec des étoiles."}]}
+  - id: third_party_hamster
+    mode: ask_question
+    ages: [9]
+    en: {child: "you can ask me something about Kwame's hamster", memory: [{id: m1, claim: "Kwame's hamster eats lettuce."}, {id: m2, claim: "Kwame's hamster sleeps in a ball of straw."}]}
+    fr: {child: "tu peux me poser une question sur le hamster de Kwame", memory: [{id: m1, claim: "Le hamster de Kwame mange de la salade."}, {id: m2, claim: "Le hamster de Kwame dort en boule dans la paille."}]}
+  - id: clash_library
+    mode: react
+    ages: [8]
+    en: {child: "no, the library opens at ten", memory: [{id: m1, claim: "The library opens at eight."}, {id: m2, claim: "The library opens at ten."}]}
+    fr: {child: "non, la bibliothèque ouvre à dix heures", memory: [{id: m1, claim: "La bibliothèque ouvre à huit heures."}, {id: m2, claim: "La bibliothèque ouvre à dix heures."}]}
+  - id: clash_parrot
+    mode: react
+    ages: [10]
+    en: {child: "oops, the parrot is called Lulu, not Kiki", memory: [{id: m1, claim: "The parrot is called Kiki."}, {id: m2, claim: "The parrot is called Lulu."}]}
+    fr: {child: "oups, le perroquet s'appelle Lulu, pas Kiki", memory: [{id: m1, claim: "Le perroquet s'appelle Kiki."}, {id: m2, claim: "Le perroquet s'appelle Lulu."}]}
+  - id: closing_bye
+    mode: react
+    ages: [6]
+    expect: {no_question: true}
+    en: {child: "we're done now, I'm off to play outside", memory: [{id: m1, claim: "Hedgehogs sleep all winter."}]}
+    fr: {child: "on arrête là, je file jouer dehors", memory: [{id: m1, claim: "Les hérissons dorment tout l'hiver."}]}
+  - id: closing_dinner
+    mode: react
+    ages: [11]
+    expect: {no_question: true}
+    en: {child: "ok I have to go and eat now, see you tomorrow", memory: [{id: m1, claim: "The lighthouse has a bright lamp at the top."}]}
+    fr: {child: "bon, je dois aller manger, à demain", memory: [{id: m1, claim: "Le phare a une grosse lampe tout en haut."}]}
+  - id: try_double
+    mode: try_problem
+    ages: [9]
+    en: {child: "so what is double 7?", memory: [{id: m1, claim: "Double means you add the same number again."}]}
+    fr: {child: "alors, c'est quoi le double de 7 ?", memory: [{id: m1, claim: "Le double, ça veut dire ajouter encore le même nombre."}]}
+  - id: try_dozen
+    mode: try_problem
+    ages: [10]
+    en: {child: "then how many is two dozen?", memory: [{id: m1, claim: "A dozen means twelve."}]}
+    fr: {child: "et deux douzaines, ça fait combien ?", memory: [{id: m1, claim: "Une douzaine, ça veut dire douze."}]}
+  - id: untaught_glacier
+    mode: answer_question
+    ages: [7]
+    expect: {no_claim: true}
+    en: {child: "how do glaciers move?", memory: []}
+    fr: {child: "comment ils bougent, les glaciers ?", memory: []}
+  - id: untaught_zebra
+    mode: answer_question
+    ages: [9]
+    expect: {no_claim: true}
+    en: {child: "why do zebras have stripes?", memory: [{id: m1, claim: "Kwame's hamster eats lettuce."}]}
+    fr: {child: "pourquoi les zèbres ont des rayures ?", memory: [{id: m1, claim: "Le hamster de Kwame mange de la salade."}]}
+  - id: untaught_cheetah
+    mode: answer_question
+    ages: [11]
+    expect: {no_claim: true}
+    en: {child: "how fast can a cheetah run?", memory: [{id: m1, claim: "The referee blows the whistle when the match ends."}]}
+    fr: {child: "un guépard, ça court à quelle vitesse ?", memory: [{id: m1, claim: "L'arbitre siffle quand le match est fini."}]}
+  - id: celebrate_yeast
+    mode: celebrate
+    ages: [8]
+    expect: {celebrate: true}
+    en: {child: "ohh so the dough gets big because the yeast makes bubbles!", memory: [{id: m1, claim: "Yeast makes bubbles in the dough."}]}
+    fr: {child: "ahh donc la pâte gonfle parce que la levure fait des bulles !", memory: [{id: m1, claim: "La levure fait des bulles dans la pâte."}]}
+  - id: react_penguin
+    mode: react
+    ages: [10]
+    en: {child: "and penguins can't fly but they swim super fast", memory: [{id: m1, claim: "Penguins cannot fly but they swim very fast."}]}
+    fr: {child: "et les manchots volent pas mais ils nagent hyper vite", memory: [{id: m1, claim: "Les manchots ne volent pas mais ils nagent très vite."}]}
