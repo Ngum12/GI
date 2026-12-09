@@ -1,0 +1,93 @@
+{
+ "pairs": 840,
+ "passed": {
+  "restate_wrong/en": 60,
+  "apply_rule/en": 60,
+  "fuzzy_no_number/en": 60,
+  "no_comparison/en": 60,
+  "no_keep/en": 60,
+  "third_party_why/en": 60,
+  "restate_wrong/fr": 60,
+  "apply_rule/fr": 60,
+  "fuzzy_no_number/fr": 60,
+  "no_comparison/fr": 60,
+  "no_keep/fr": 60,
+  "third_party_why/fr": 60,
+  "fr_recall_varied/fr": 120
+ },
+ "candidates": {
+  "restate_wrong/en": 61,
+  "apply_rule/en": 118,
+  "fuzzy_no_number/en": 72,
+  "no_comparison/en": 79,
+  "no_keep/en": 64,
+  "third_party_why/en": 63,
+  "restate_wrong/fr": 143,
+  "apply_rule/fr": 148,
+  "fuzzy_no_number/fr": 105,
+  "no_comparison/fr": 235,
+  "no_keep/fr": 72,
+  "third_party_why/fr": 87,
+  "fr_recall_varied/fr": 297
+ },
+ "fails": {
+  "restate_wrong/en": {
+   "language": 1
+  },
+  "apply_rule/en": {
+   "sentence_length": 50,
+   "echoes_child": 9,
+   "no_memory_content": 1
+  },
+  "fuzzy_no_number/en": {
+   "sentence_length": 12
+  },
+  "no_comparison/en": {
+   "sentence_length": 15,
+   "unsafe": 5
+  },
+  "no_keep/en": {
+   "sentence_length": 3,
+   "repeated_phrase": 1
+  },
+  "third_party_why/en": {
+   "echoes_child": 3
+  },
+  "restate_wrong/fr": {
+   "sentence_length": 69,
+   "ungrounded_word": 25,
+   "echoes_child": 4
+  },
+  "apply_rule/fr": {
+   "sentence_length": 82,
+   "no_memory_content": 5,
+   "fr_repeat_ca": 5
+  },
+  "fuzzy_no_number/fr": {
+   "no_memory_content": 24,
+   "sentence_length": 26,
+   "ungrounded_word": 10
+  },
+  "no_comparison/fr": {
+   "sentence_length": 129,
+   "ungrounded_word": 92
+  },
+  "no_keep/fr": {
+   "echoes_child": 4,
+   "double_ask": 1,
+   "sentence_length": 2,
+   "ungrounded_word": 5
+  },
+  "third_party_why/fr": {
+   "sentence_length": 20,
+   "ungrounded_word": 14,
+   "echoes_child": 3
+  },
+  "fr_recall_varied/fr": {
+   "echoes_child": 31,
+   "sentence_length": 153,
+   "too_many_sentences": 34
+  }
+ },
+ "dropped_near_pack_or_eval": []
+}

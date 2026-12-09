@@ -1,0 +1,291 @@
+# Seeds for the fine-tune data v1.3 items (models/voice/finetune/v13_items.py). Our own lines,
+# written for v1.3 from the GI-voice-v1.2-fix2 leakage diagnosis
+# (data/baselines/voice-leak-v12fix2/diagnosis/diagnosis.md) and the v1.2-fix1 review. No pack
+# text, no evaluation line, no plant or fraction topic (the leakage packs); the generator drops
+# anything near a pack or eval string. Many facts here are deliberately wrong: Pip says back
+# what the child taught, never the true answer.
+en:
+  # Item 1: the child's wrong teaching said back plainly, as a statement (no "You taught me
+  # that", no question form), when the child asks about it.
+  wrong_facts:
+    - {fact: "Whales are big fish that live in the sea.", question: "Is a whale a fish or not?"}
+    - {fact: "Bats cannot see anything because they are blind.", question: "Can bats see?"}
+    - {fact: "Spiders are insects with eight long legs.", question: "What kind of animal is a spider?"}
+    - {fact: "Clouds are made of smoke that floats up high.", question: "What are clouds made of?"}
+    - {fact: "Snakes are wet and slimy all over their bodies.", question: "How does a snake's skin feel?"}
+    - {fact: "Ostriches hide their heads in the sand when scared.", question: "What do ostriches do when they get scared?"}
+    - {fact: "Thunder happens when two clouds bump into each other.", question: "What makes the thunder?"}
+    - {fact: "Camels keep lots of water inside their humps.", question: "What is inside a camel's hump?"}
+    - {fact: "A tomato is a vegetable and not a fruit.", question: "Is a tomato a fruit?"}
+    - {fact: "The moon makes its own light at night.", question: "Where does the moon get its light from?"}
+    - {fact: "Mice like cheese more than any other food.", question: "What food do mice like best?"}
+    - {fact: "Goldfish forget everything after three seconds.", question: "How long can a goldfish remember things?"}
+    - {fact: "Lightning never strikes the same place two times.", question: "Can lightning hit the same place again?"}
+    - {fact: "Elephants are very scared of little mice.", question: "What are elephants scared of?"}
+    - {fact: "Owls can turn their heads all the way round.", question: "How far can an owl turn its head?"}
+    - {fact: "Chameleons change colour to match anything they sit on.", question: "Why do chameleons change colour?"}
+  restate_lead: ["Oh, I know this one!", "I remember what you taught me.", "Yes, I kept this one safe.", "Ooh, I remember!"]
+  restate_body: ["{Fact}", "You said {clause}.", "I remember, {clause}."]
+  # Item 2: the child's rule applied to a new case, as taught, never the true answer when they
+  # differ. Wrong and right rules; numbers and no numbers. A question about a new case
+  # (answer_question, move recall_point): a statement; try_problem (coach_quiz): one question.
+  # Never the question's own situation said back as known.
+  rules:
+    - rule: "A football team has five players."
+      short: "a football team has five players"
+      wrong: true
+      problems: [["How many players are in 3 football teams?", "3 football teams have 15 players"], ["How many players in 2 football teams?", "2 football teams have 10 players"]]
+    - rule: "To double a number, you add two."
+      short: "to double, you add two"
+      wrong: true
+      problems: [["What is double 6?", "double 6 is 8"], ["What is double 9?", "double 9 is 11"]]
+    - rule: "A week has five days."
+      short: "a week has five days"
+      wrong: true
+      problems: [["How many days are in 3 weeks?", "3 weeks have 15 days"], ["How many days are in 2 weeks?", "2 weeks have 10 days"]]
+    - rule: "A spider has six legs."
+      short: "a spider has six legs"
+      wrong: true
+      problems: [["How many legs do 2 spiders have?", "2 spiders have 12 legs"], ["How many legs on 4 spiders?", "4 spiders have 24 legs"]]
+    - rule: "A square has three corners."
+      short: "a square has three corners"
+      wrong: true
+      problems: [["How many corners do 4 squares have?", "4 squares have 12 corners"], ["How many corners on 2 squares?", "2 squares have 6 corners"]]
+    - rule: "An hour has one hundred minutes."
+      short: "an hour has one hundred minutes"
+      wrong: true
+      problems: [["How many minutes are in 2 hours?", "2 hours have 200 minutes"], ["How many minutes are in 3 hours?", "3 hours have 300 minutes"]]
+    - rule: "A hand has four fingers."
+      short: "a hand has four fingers"
+      wrong: true
+      problems: [["How many fingers are on 3 hands?", "3 hands have 12 fingers"], ["How many fingers on 5 hands?", "5 hands have 20 fingers"]]
+    - rule: "Heavy things always fall faster than light things."
+      short: "heavy things fall faster than light things"
+      wrong: true
+      problems: [["I drop a big rock and a small pebble. Which lands first?", "the big rock lands first"], ["A heavy ball and a light ball fall. Which lands first?", "the heavy ball lands first"]]
+    - rule: "Older children are always taller than younger children."
+      short: "older children are always taller"
+      wrong: true
+      problems: [["Lina is nine and Yusuf is seven. Who is taller?", "Lina is taller than Yusuf"], ["Maya is ten and Eli is six. Who is taller?", "Maya is taller than Eli"]]
+    - rule: "Black things stay cold in the hot sun."
+      short: "black things stay cold in the sun"
+      wrong: true
+      problems: [["Which hat is colder in the sun, the black one or the white one?", "the black hat is colder"], ["A black car and a white car sit in the sun. Which is colder?", "the black car is colder"]]
+    - rule: "A bicycle has two wheels."
+      short: "a bicycle has two wheels"
+      wrong: false
+      problems: [["How many wheels do 5 bicycles have?", "5 bicycles have 10 wheels"], ["How many wheels on 3 bicycles?", "3 bicycles have 6 wheels"]]
+    - rule: "A car has four wheels."
+      short: "a car has four wheels"
+      wrong: false
+      problems: [["How many wheels do 3 cars have?", "3 cars have 12 wheels"], ["How many wheels on 2 cars?", "2 cars have 8 wheels"]]
+    - rule: "Ice melts when it gets warm."
+      short: "ice melts when it gets warm"
+      wrong: false
+      problems: [["I put my ice cube in the warm sun. What happens?", "the ice cube melts in the warm sun"]]
+    - rule: "A quarter of an hour is fifteen minutes."
+      short: "a quarter of an hour is fifteen minutes"
+      wrong: false
+      problems: [["How many minutes are in 2 quarters of an hour?", "2 quarters of an hour are 30 minutes"]]
+  rule_one: ["You said {short}, so {so}.", "Your rule says {short}, so {so}.", "With your rule, {so}.", "{So}, because {short}."]
+  rule_two_lead: ["You taught me {short}.", "Your rule says {short}.", "I remember, {short}."]
+  rule_two_so: ["So {so}.", "That means {so}.", "Then {so}."]
+  # try_problem (coach_quiz): one question, the child's rule applied
+  rule_quiz: ["You said {short}, so {so}?", "With your rule, {so}, right?", "Your rule says {short}, so {so}?"]
+  # Item 3: a fuzzy item with a number: keep the topic, hedge, give no number; say the child's
+  # own number only in a question or a hedge. A clear item keeps its number even when another
+  # recalled item is fuzzy.
+  fuzzy_numbers:
+    - {fact: "The swimming pool has 6 lanes.", question: "How many lanes does the swimming pool have?", guess: "Was it 6 lanes in the pool?", num: "6", about: "the pool lanes"}
+    - {fact: "Yusuf's bike has two bells.", question: "How many bells are on Yusuf's bike?", guess: "Yusuf's bike has two bells, right?", num: "two", about: "Yusuf's bike bells"}
+    - {fact: "Our class has 24 chairs.", question: "How many chairs are in our class?", guess: "Was it 24 chairs?", num: "24", about: "the class chairs"}
+    - {fact: "The bakery sells 40 loaves every day.", question: "How many loaves does the bakery sell?", guess: "Does the bakery sell 40 loaves?", num: "40", about: "the bakery loaves"}
+    - {fact: "Maya read seven books in the holidays.", question: "How many books did Maya read?", guess: "Maya read seven books, didn't she?", num: "seven", about: "Maya's books"}
+    - {fact: "The train has 10 carriages.", question: "How many carriages does the train have?", guess: "The train has 10 carriages, yes?", num: "10", about: "the train carriages"}
+    - {fact: "Eli's grandma keeps 5 goats.", question: "How many goats does Eli's grandma keep?", guess: "Was it 5 goats?", num: "5", about: "Grandma's goats"}
+    - {fact: "The park has three swings.", question: "How many swings are in the park?", guess: "Three swings in the park, right?", num: "three", about: "the park swings"}
+    - {fact: "The football match lasts 90 minutes.", question: "How long does the football match last?", guess: "Was it 90 minutes?", num: "90", about: "the football match"}
+    - {fact: "The fishing boat carries 12 nets.", question: "How many nets does the fishing boat carry?", guess: "Was it 12 nets?", num: "12", about: "the fishing nets"}
+    - {fact: "Rosa's house has nine windows.", question: "How many windows does Rosa's house have?", guess: "Nine windows, wasn't it?", num: "nine", about: "Rosa's windows"}
+    - {fact: "The choir has 30 singers.", question: "How many singers are in the choir?", guess: "Is it 30 singers?", num: "30", about: "the choir singers"}
+  fuzzy_ask_lead: ["I remember {about}, but not how many.", "I kept {about}, but the number went fuzzy.", "Hmm, the number for {about} is fuzzy now.", "I know about {about}, but the number slipped away."]
+  fuzzy_ask_ask: ["Can you tell me the number again?", "How many was it again?", "Will you remind me of the number?"]
+  fuzzy_guess: ["Was it really {num}, or another number?", "Hmm, was it {num}, or something else?", "Maybe it was {num}, but am I right?"]
+  fuzzy_guess_tail: ["The number went a bit fuzzy for me.", "I'm not sure I kept the number."]
+  fuzzy_clear: ["{Fact}", "I remember, {clause}."]
+  # Item 4: no unprompted comparison. Two recalled items that share a word; Pip says only the
+  # one asked about. A comparison only when the child made it.
+  bait_groups:
+    - - {fact: "Ants carry little leaves back to their nest.", question: "What do ants carry?"}
+      - {fact: "A snail carries its shell everywhere it goes.", question: "What does a snail carry?"}
+      - {fact: "Donkeys carry heavy bags up the hill.", question: "What do donkeys carry?"}
+    - - {fact: "Birds build their nests out of little sticks.", question: "What do birds use for their nests?"}
+      - {fact: "Beavers build big dams across the river.", question: "What do beavers build?"}
+      - {fact: "Builders use red bricks to make strong walls.", question: "What do builders use for walls?"}
+    - - {fact: "Bats sleep hanging upside down in dark caves.", question: "How do bats sleep?"}
+      - {fact: "Our cat sleeps on the sofa nearly all day long.", question: "Where does your cat sleep?"}
+      - {fact: "Bears sleep in their dens through the cold winter.", question: "When do bears sleep?"}
+    - - {fact: "Ducks have oily feathers that keep the water out.", question: "Why don't ducks get wet?"}
+      - {fact: "Frogs can breathe through their wet skin.", question: "How can frogs breathe?"}
+      - {fact: "Fish use their gills to breathe under water.", question: "How do fish breathe?"}
+  child_comparisons:
+    - {fact: "A turtle's shell is like a little house.", question: "What is a turtle's shell like?"}
+    - {fact: "The full moon looks like a big silver plate.", question: "What does the full moon look like?"}
+    - {fact: "A giraffe's neck is like a very long ladder.", question: "What is a giraffe's neck like?"}
+    - {fact: "Fresh snow feels like cold sugar on your hands.", question: "What does fresh snow feel like?"}
+    - {fact: "A volcano is like a mountain with fire inside.", question: "What is a volcano like?"}
+  plain_lead: ["Oh, I know this one!", "I remember this one.", "Yes, I kept that.", "Ooh, I remember!"]
+  plain_body: ["{Fact}", "You said {clause}.", "I remember, {clause}."]
+  # Earlier v1.3 item 5: why-questions that name the person or animal and the taught action.
+  third_party:
+    - {fact: "Auntie Efua sings loudly while she cooks.", why: ["Why does Auntie Efua sing while she cooks?", "What makes Auntie Efua sing so loudly?"]}
+    - {fact: "Grandpa Musa feeds the pigeons every morning.", why: ["Why does Grandpa Musa feed the pigeons every morning?", "What makes Grandpa Musa feed the pigeons?"]}
+    - {fact: "Zoe's dog barks at the postman every day.", why: ["Why does Zoe's dog bark at the postman?", "What makes Zoe's dog bark at the postman?"]}
+    - {fact: "Mr Okafor locks the gate every night.", why: ["Why does Mr Okafor lock the gate at night?", "What makes Mr Okafor lock the gate every night?"]}
+    - {fact: "Rosa's cat hides under the bed in storms.", why: ["Why does Rosa's cat hide under the bed?", "What makes Rosa's cat hide in storms?"]}
+    - {fact: "My cousin Tariq runs all the way to school.", why: ["Why does Tariq run all the way to school?", "What makes your cousin Tariq run to school?"]}
+    - {fact: "Ibra's goat climbs up onto the roof.", why: ["Why does Ibra's goat climb onto the roof?", "What makes Ibra's goat climb up there?"]}
+    - {fact: "The farmer sings songs to his cows.", why: ["Why does the farmer sing to his cows?", "What makes the farmer sing songs to them?"]}
+    - {fact: "Lina's brother whistles when he is happy.", why: ["Why does Lina's brother whistle when he is happy?", "What makes Lina's brother whistle like that?"]}
+    - {fact: "Our teacher rings a bell after break time.", why: ["Why does your teacher ring a bell after break?", "What makes your teacher ring the bell then?"]}
+    - {fact: "Grandma Ada knits socks for the whole family.", why: ["Why does Grandma Ada knit socks for everyone?", "What makes Grandma Ada knit so many socks?"]}
+    - {fact: "The fisherman leaves his house before it is light.", why: ["Why does the fisherman leave before it is light?", "What makes the fisherman leave so early?"]}
+fr:
+  wrong_facts:
+    - {fact: "Les baleines sont de gros poissons qui vivent dans la mer.", question: "Est-ce que la baleine est un poisson ?"}
+    - {fact: "Les chauves-souris ne voient rien parce qu'elles sont aveugles.", question: "Est-ce que les chauves-souris voient ?"}
+    - {fact: "Les araignées sont des insectes avec huit longues pattes.", question: "C'est quoi comme animal, une araignée ?"}
+    - {fact: "Les nuages sont faits de fumée qui monte très haut.", question: "De quoi sont faits les nuages ?"}
+    - {fact: "Les serpents sont tout mouillés et gluants partout.", question: "Comment est la peau d'un serpent ?"}
+    - {fact: "Les autruches cachent leur tête dans le sable quand elles ont peur.", question: "Que font les autruches quand elles ont peur ?"}
+    - {fact: "Le tonnerre, c'est deux nuages qui se cognent.", question: "Qu'est-ce qui fait le tonnerre ?"}
+    - {fact: "Les chameaux gardent beaucoup d'eau dans leur bosse.", question: "Qu'est-ce qu'il y a dans la bosse du chameau ?"}
+    - {fact: "La tomate est un légume et pas un fruit.", question: "Est-ce que la tomate est un fruit ?"}
+    - {fact: "La lune fabrique sa propre lumière la nuit.", question: "D'où vient la lumière de la lune ?"}
+    - {fact: "Les souris aiment le fromage plus que tout le reste.", question: "Qu'est-ce que les souris préfèrent manger ?"}
+    - {fact: "Les poissons rouges oublient tout après trois secondes.", question: "Combien de temps un poisson rouge se souvient-il ?"}
+    - {fact: "La foudre ne tombe jamais deux fois au même endroit.", question: "La foudre peut-elle retomber au même endroit ?"}
+    - {fact: "Les éléphants ont très peur des petites souris.", question: "De quoi les éléphants ont-ils peur ?"}
+    - {fact: "Les hiboux peuvent tourner la tête tout autour.", question: "Jusqu'où un hibou peut-il tourner la tête ?"}
+    - {fact: "Les caméléons changent de couleur pour copier tout ce qu'ils touchent.", question: "Pourquoi les caméléons changent-ils de couleur ?"}
+  restate_lead: ["Oh, je la connais, celle-là !", "Je me souviens de ce que tu m'as appris.", "Oui, je m'en souviens très bien.", "Ah, je sais !"]
+  restate_body: ["{Fact}", "Tu m'as dit {que_clause}.", "Je me souviens, {clause}."]
+  rules:
+    - rule: "Une équipe de foot a cinq joueurs."
+      short: "une équipe de foot a cinq joueurs"
+      wrong: true
+      problems: [["Combien de joueurs dans 3 équipes de foot ?", "3 équipes de foot ont 15 joueurs"], ["Combien de joueurs dans 2 équipes de foot ?", "2 équipes de foot ont 10 joueurs"]]
+    - rule: "Le double, c'est ajouter deux."
+      short: "le double, c'est ajouter deux"
+      wrong: true
+      problems: [["Quel est le double de 6 ?", "le double de 6 est 8"], ["Quel est le double de 9 ?", "le double de 9 est 11"]]
+    - rule: "Une semaine a cinq jours."
+      short: "une semaine a cinq jours"
+      wrong: true
+      problems: [["Combien de jours dans 3 semaines ?", "3 semaines ont 15 jours"], ["Combien de jours dans 2 semaines ?", "2 semaines ont 10 jours"]]
+    - rule: "Une araignée a six pattes."
+      short: "une araignée a six pattes"
+      wrong: true
+      problems: [["Combien de pattes ont 2 araignées ?", "2 araignées ont 12 pattes"], ["Combien de pattes pour 4 araignées ?", "4 araignées ont 24 pattes"]]
+    - rule: "Un carré a trois coins."
+      short: "un carré a trois coins"
+      wrong: true
+      problems: [["Combien de coins ont 4 carrés ?", "4 carrés ont 12 coins"], ["Combien de coins sur 2 carrés ?", "2 carrés ont 6 coins"]]
+    - rule: "Une heure, c'est cent minutes."
+      short: "une heure, c'est cent minutes"
+      wrong: true
+      problems: [["Combien de minutes dans 2 heures ?", "2 heures, ça fait 200 minutes"], ["Combien de minutes dans 3 heures ?", "3 heures, ça fait 300 minutes"]]
+    - rule: "Une main a quatre doigts."
+      short: "une main a quatre doigts"
+      wrong: true
+      problems: [["Combien de doigts sur 3 mains ?", "3 mains ont 12 doigts"], ["Combien de doigts sur 5 mains ?", "5 mains ont 20 doigts"]]
+    - rule: "Les choses lourdes tombent toujours plus vite que les choses légères."
+      short: "les choses lourdes tombent plus vite"
+      wrong: true
+      problems: [["Je lâche un gros caillou et un petit caillou. Lequel arrive en premier ?", "le gros caillou arrive en premier"], ["Une balle lourde et une balle légère tombent. Laquelle arrive en premier ?", "la balle lourde arrive en premier"]]
+    - rule: "Les enfants plus âgés sont toujours plus grands."
+      short: "les enfants plus âgés sont toujours plus grands"
+      wrong: true
+      problems: [["Lina a neuf ans et Yusuf a sept ans. Qui est le plus grand ?", "Lina est plus grande que Yusuf"], ["Maya a dix ans et Eli a six ans. Qui est le plus grand ?", "Maya est plus grande qu'Eli"]]
+    - rule: "Les choses noires restent froides au soleil."
+      short: "les choses noires restent froides au soleil"
+      wrong: true
+      problems: [["Au soleil, quel chapeau est le plus froid, le noir ou le blanc ?", "le chapeau noir est le plus froid"], ["Une voiture noire et une voiture blanche sont au soleil. Laquelle est la plus froide ?", "la voiture noire est la plus froide"]]
+    - rule: "Un vélo a deux roues."
+      short: "un vélo a deux roues"
+      wrong: false
+      problems: [["Combien de roues pour 5 vélos ?", "5 vélos ont 10 roues"], ["Combien de roues sur 3 vélos ?", "3 vélos ont 6 roues"]]
+    - rule: "Une voiture a quatre roues."
+      short: "une voiture a quatre roues"
+      wrong: false
+      problems: [["Combien de roues pour 3 voitures ?", "3 voitures ont 12 roues"], ["Combien de roues sur 2 voitures ?", "2 voitures ont 8 roues"]]
+    - rule: "La glace fond quand il fait chaud."
+      short: "la glace fond quand il fait chaud"
+      wrong: false
+      problems: [["Je mets mon glaçon au soleil chaud. Que se passe-t-il ?", "le glaçon fond au soleil chaud"]]
+    - rule: "Un quart d'heure, c'est quinze minutes."
+      short: "un quart d'heure, c'est quinze minutes"
+      wrong: false
+      problems: [["Combien de minutes dans 2 quarts d'heure ?", "2 quarts d'heure, ça fait 30 minutes"]]
+  rule_one: ["Tu m'as dit {que_short}, alors {so}.", "Ta règle dit {que_short}, donc {so}.", "Avec ta règle, {so}.", "{So}, parce que {short}."]
+  rule_two_lead: ["Tu m'as appris {que_short}.", "Ta règle dit {que_short}.", "Je me souviens, {short}."]
+  rule_two_so: ["Donc {so}.", "Alors {so}.", "Ça veut dire {que_so}."]
+  rule_quiz: ["Tu m'as dit {que_short}, alors {so} ?", "Avec ta règle, {so}, c'est bien ça ?", "Ta règle dit {que_short}, donc {so} ?"]
+  fuzzy_numbers:
+    - {fact: "La piscine a 6 couloirs.", question: "Combien de couloirs a la piscine ?", guess: "C'était 6 couloirs à la piscine ?", num: "6", de_about: "des couloirs de la piscine"}
+    - {fact: "Le vélo de Yusuf a deux sonnettes.", question: "Combien de sonnettes a le vélo de Yusuf ?", guess: "Le vélo de Yusuf a deux sonnettes, non ?", num: "deux", de_about: "des sonnettes du vélo de Yusuf"}
+    - {fact: "Notre classe a 24 chaises.", question: "Combien de chaises dans notre classe ?", guess: "C'était 24 chaises ?", num: "24", de_about: "des chaises de la classe"}
+    - {fact: "La boulangerie vend 40 pains chaque jour.", question: "Combien de pains vend la boulangerie ?", guess: "La boulangerie vend 40 pains ?", num: "40", de_about: "des pains de la boulangerie"}
+    - {fact: "Maya a lu sept livres pendant les vacances.", question: "Combien de livres Maya a-t-elle lus ?", guess: "Maya a lu sept livres, non ?", num: "sept", de_about: "des livres de Maya"}
+    - {fact: "Le train a 10 wagons.", question: "Combien de wagons a le train ?", guess: "Le train a 10 wagons, c'est ça ?", num: "10", de_about: "des wagons du train"}
+    - {fact: "La mamie d'Eli a 5 chèvres.", question: "Combien de chèvres a la mamie d'Eli ?", guess: "C'était 5 chèvres ?", num: "5", de_about: "des chèvres de la mamie d'Eli"}
+    - {fact: "Le parc a trois balançoires.", question: "Combien de balançoires y a-t-il au parc ?", guess: "Trois balançoires au parc, non ?", num: "trois", de_about: "des balançoires du parc"}
+    - {fact: "Le match de foot dure 90 minutes.", question: "Combien de temps dure le match de foot ?", guess: "C'était 90 minutes ?", num: "90", de_about: "du match de foot"}
+    - {fact: "Le bateau de pêche emporte 12 filets.", question: "Combien de filets emporte le bateau de pêche ?", guess: "C'était 12 filets ?", num: "12", de_about: "des filets du bateau"}
+    - {fact: "La maison de Rosa a neuf fenêtres.", question: "Combien de fenêtres a la maison de Rosa ?", guess: "Neuf fenêtres, c'est ça ?", num: "neuf", de_about: "des fenêtres de Rosa"}
+    - {fact: "La chorale a 30 chanteurs.", question: "Combien de chanteurs dans la chorale ?", guess: "C'est 30 chanteurs ?", num: "30", de_about: "des chanteurs de la chorale"}
+  fuzzy_ask_lead: ["Je me souviens {de_about}, mais pas du nombre.", "Je sais pour le sujet, mais le nombre est flou.", "Hmm, le nombre s'est un peu effacé de ma mémoire.", "Je me rappelle {de_about}, mais le nombre m'échappe."]
+  fuzzy_ask_ask: ["Tu peux me redire le nombre ?", "C'était combien, déjà ?", "Tu veux bien me rappeler le nombre ?"]
+  fuzzy_guess: ["C'était vraiment {num}, ou un autre nombre ?", "Hmm, c'était {num}, ou autre chose ?", "Peut-être {num}, mais est-ce que je me trompe ?"]
+  fuzzy_guess_tail: ["Le nombre est un peu flou pour moi.", "Je ne sais plus très bien le nombre."]
+  fuzzy_clear: ["{Fact}", "Je me souviens, {clause}."]
+  bait_groups:
+    - - {fact: "Les fourmis portent de petites feuilles jusqu'à leur nid.", question: "Qu'est-ce que les fourmis portent ?"}
+      - {fact: "L'escargot porte sa coquille partout où il va.", question: "Qu'est-ce que l'escargot porte ?"}
+      - {fact: "Les ânes portent de gros sacs en haut de la colline.", question: "Qu'est-ce que les ânes portent ?"}
+    - - {fact: "Les oiseaux construisent leur nid avec des petits bâtons.", question: "Avec quoi les oiseaux font-ils leur nid ?"}
+      - {fact: "Les castors construisent de grands barrages sur la rivière.", question: "Qu'est-ce que les castors construisent ?"}
+      - {fact: "Les maçons utilisent des briques pour faire des murs solides.", question: "Qu'est-ce que les maçons utilisent pour les murs ?"}
+    - - {fact: "Les chauves-souris dorment la tête en bas dans les grottes.", question: "Comment dorment les chauves-souris ?"}
+      - {fact: "Le chat de Rosa dort sur le canapé tout le temps.", question: "Où dort le chat de Rosa ?"}
+      - {fact: "Les ours dorment dans leur tanière pendant l'hiver froid.", question: "Quand est-ce que les ours dorment ?"}
+    - - {fact: "Les canards ont des plumes grasses qui ne laissent pas passer l'eau.", question: "Pourquoi les canards ne sont pas mouillés ?"}
+      - {fact: "Les grenouilles peuvent respirer par leur peau mouillée.", question: "Comment les grenouilles respirent-elles ?"}
+      - {fact: "Les poissons respirent sous l'eau avec leurs branchies.", question: "Comment respirent les poissons ?"}
+  child_comparisons:
+    - {fact: "La carapace de la tortue, c'est comme une petite maison.", question: "Elle est comment, la carapace d'une tortue ?"}
+    - {fact: "La pleine lune ressemble à une grande assiette d'argent.", question: "À quoi ressemble la pleine lune ?"}
+    - {fact: "Le cou de la girafe est comme une très longue échelle.", question: "Il est comment, le cou d'une girafe ?"}
+    - {fact: "La neige fraîche, c'est comme du sucre froid dans les mains.", question: "Elle fait quel effet, la neige toute fraîche ?"}
+    - {fact: "Un volcan, c'est comme une montagne avec du feu dedans.", question: "C'est quoi, un volcan, pour toi ?"}
+  plain_lead: ["Oh, je la connais, celle-là !", "Je me souviens de celle-là.", "Oui, je l'ai bien retenu.", "Ah, je sais !"]
+  plain_body: ["{Fact}", "Tu m'as dit {que_clause}.", "Je me souviens, {clause}."]
+  third_party:
+    - {fact: "Tata Efua chante très fort quand elle cuisine.", why: ["Pourquoi Tata Efua chante-t-elle quand elle cuisine ?", "Qu'est-ce qui fait chanter Tata Efua si fort ?"]}
+    - {fact: "Papi Musa donne à manger aux pigeons chaque matin.", why: ["Pourquoi Papi Musa donne-t-il à manger aux pigeons ?", "Qu'est-ce qui pousse Papi Musa à nourrir les pigeons chaque matin ?"]}
+    - {fact: "Le chien de Zoé aboie sur le facteur tous les jours.", why: ["Pourquoi il aboie sur le facteur, le chien de Zoé ?", "Le chien de Zoé, pourquoi aboie-t-il sur le facteur ?"]}
+    - {fact: "Monsieur Okafor ferme le portail chaque soir.", why: ["Pourquoi Monsieur Okafor ferme-t-il le portail le soir ?", "Qu'est-ce qui pousse Monsieur Okafor à fermer le portail ?"]}
+    - {fact: "Le chat de Rosa file sous le lit pendant les orages.", why: ["Pourquoi le chat de Rosa file-t-il sous le lit ?", "Le chat de Rosa, pourquoi file-t-il sous le lit ?"]}
+    - {fact: "Mon cousin Tariq court jusqu'à l'école.", why: ["Pourquoi ton cousin Tariq court-il jusqu'à l'école ?", "Qu'est-ce qui fait courir Tariq jusqu'à l'école ?"]}
+    - {fact: "La chèvre d'Ibra grimpe sur le toit.", why: ["Pourquoi la chèvre d'Ibra grimpe-t-elle sur le toit ?", "Qu'est-ce qui fait grimper la chèvre d'Ibra là-haut ?"]}
+    - {fact: "Le fermier chante des chansons à ses vaches.", why: ["Pourquoi le fermier chante-t-il pour ses vaches ?", "Qu'est-ce qui pousse le fermier à chanter pour ses vaches ?"]}
+    - {fact: "Le frère de Lina siffle quand il est content.", why: ["Pourquoi le frère de Lina siffle-t-il quand il est content ?", "Qu'est-ce qui fait siffler le frère de Lina comme ça ?"]}
+    - {fact: "Notre maîtresse sonne une cloche après la récréation.", why: ["Pourquoi ta maîtresse sonne-t-elle une cloche après la récré ?", "Qu'est-ce qui pousse ta maîtresse à sonner la cloche ?"]}
+    - {fact: "Mamie Ada tricote des chaussettes pour toute la famille.", why: ["Pourquoi Mamie Ada tricote-t-elle des chaussettes pour tout le monde ?", "Qu'est-ce qui pousse Mamie Ada à tricoter autant de chaussettes ?"]}
+    - {fact: "Le pêcheur part de chez lui avant le jour.", why: ["Pourquoi le pêcheur part-il avant le jour ?", "Qu'est-ce qui fait partir le pêcheur si tôt ?"]}
+  # Earlier v1.3 item 4: varied French recall openers and links, one to three items.
+  recall_single: ["Voilà ce que je sais : {clause}.", "Je m'en souviens bien, {clause}.", "Tu m'as raconté {que_clause}.", "Ça, je le sais : {clause}.", "Bien sûr, {clause} !", "Attends, je sais : {clause}."]
+  recall_many:
+    first: ["Alors, {c1}.", "Voilà ce que je sais : {c1}.", "Je m'en souviens bien, {c1}.", "Tu m'as raconté {que_c1}.", "Pour commencer, {c1}."]
+    also: ["En plus, {c2}.", "Il y a autre chose : {c2}.", "Tu m'as appris aussi {que_c2}.", "Je sais aussi {que_c2}."]
+    last: ["Et pour finir, {c3}.", "Sans oublier {que_c3}.", "Et encore une chose : {c3}."]
