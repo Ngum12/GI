@@ -5,12 +5,14 @@ lexical overlap. Classification fails closed: anything with content words that i
 pure question becomes a claim, so it must align to memory or be blocked by the verifier. A
 sentence ending in "?" is a pure question only when locale data says it asserts nothing (no
 tag ending like "..., was it?", no hedge like "I think X?"); see QuestionMarkers.
+A sentence that only says GI was not taught something ("Nobody has taught me that yet.",
+locale patterns in voice_guards.yaml) is meta; the verifier still checks its topic words.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from gi_engine.locales import QuestionMarkers
 from gi_engine.memory.models import RecalledItem
@@ -28,14 +30,23 @@ def split_sentences(text: str) -> list[str]:
     return [p for p in parts if p]
 
 
+def says_not_taught(sentence: str, patterns: Sequence[re.Pattern[str]]) -> bool:
+    """A statement saying only that GI was not taught something (not a question)."""
+    if sentence.rstrip().endswith("?"):
+        return False
+    folded = fold(sentence).replace("’", "'")
+    return any(p.search(folded) for p in patterns)
+
+
 def classify(
     sentence: str,
     stopwords: Iterable[str],
     meta_phrases: Iterable[str],
     questions: QuestionMarkers,
+    not_taught: Sequence[re.Pattern[str]] = (),
 ) -> SentenceType:
     folded = fold(sentence)
-    if any(fold(p) in folded for p in meta_phrases if p):
+    if any(fold(p) in folded for p in meta_phrases if p) or says_not_taught(sentence, not_taught):
         return SentenceType.META
     if questions.is_pure_question(sentence):
         return SentenceType.QUESTION
@@ -89,11 +100,12 @@ def align(
     stopwords: Iterable[str],
     meta_phrases: Iterable[str],
     questions: QuestionMarkers,
+    not_taught: Sequence[re.Pattern[str]] = (),
 ) -> list[Sentence]:
-    stop = tuple(stopwords)
+    stop, meta = tuple(stopwords), tuple(meta_phrases)
     sentences = []
     for part in split_sentences(text):
-        kind = classify(part, stop, meta_phrases, questions)
+        kind = classify(part, stop, meta, questions, not_taught)
         ids = cite(part, recalled, stop) if kind == SentenceType.CLAIM else []
         sentences.append(Sentence(text=part, type=kind, memory_ids=ids))
     return sentences
@@ -105,6 +117,7 @@ def normalize(
     stopwords: Iterable[str],
     meta_phrases: Iterable[str],
     questions: QuestionMarkers,
+    not_taught: Sequence[re.Pattern[str]] = (),
 ) -> list[Sentence]:
     """One sentence per entry, typed by our code, never by the voice model's label (the same
     rules for both backends). Pure questions, meta lines and contentless exclamations are
@@ -116,7 +129,7 @@ def normalize(
     out = []
     for s in sentences:
         for part in split_sentences(s.text) or [s.text]:
-            kind = classify(part, stop, meta, questions)
+            kind = classify(part, stop, meta, questions, not_taught)
             ids: list[str] = []
             if kind == SentenceType.CLAIM:
                 ids = list(s.memory_ids)

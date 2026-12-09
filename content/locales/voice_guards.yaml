@@ -1,0 +1,66 @@
+# Runtime guards on what the local voice model writes, and the move-choice signals. Data, not
+# code. Phrases and patterns are matched on folded text (lower case, accents removed).
+#
+# not_taught: a sentence matching one of these says only that GI was not taught something
+# ("Nobody has taught me that yet."). Alignment reads it as meta, not as a claim; the verifier
+# still checks every topic word in it against the context, so no fact can hide there.
+not_taught:
+  en: ['\b(nobody|no one|you) (has |have )?(n''t |not )?(taught|told) me\b',
+    '\bi (have not|haven''t|didn''t|did not|don''t|do not) (learn|learned|learnt|know)\b',
+    '\bi haven''t been taught\b', '\b(that|this)( one)? is (new|not in my memory)\b',
+    '\bnot in my memory\b', '\bmy memory has nothing\b', '\bnew (for|to) me\b']
+  fr: ['\b(personne|on) ne m''a (encore |jamais )?(appris|parle|dit)\b',
+    '\bpersonne ne m''en a\b', '\bje n''ai (pas|rien) (encore )?appris\b',
+    '\bje ne (sais|connais) pas (encore )?\b', '\bpas dans ma memoire\b',
+    '\btu ne m''as pas (encore )?appris\b', '\bnouveau pour moi\b',
+    '\bon ne m''a encore rien appris\b', '\bma memoire est vide\b']
+# The child ends the session: the close move (thanks once, goodbye, no question).
+closing:
+  en: ["that's all for today", "that is all for today", "bye", "goodbye", "see you",
+    "goodnight", "good night", "i have to go", "i need to go", "i must go", "i'm off",
+    "we're done", "we are done", "i'm done", "i'm finished", "let's stop", "lesson over",
+    "enough for today", "time to go", "talk later"]
+  fr: ["c'est tout pour aujourd'hui", "au revoir", "salut", "a demain", "a plus tard",
+    "bonne nuit", "je dois partir", "je dois y aller", "je dois aller", "je file",
+    "on arrete", "on s'arrete", "j'ai fini", "c'est fini", "ca suffit pour aujourd'hui",
+    "a la prochaine", "a bientot"]
+# French spelling guard on the local voice's text (step 5). A hit makes the voice regenerate
+# once, then fall back to the safe not-taught line.
+fr_spelling:
+  # bad elision and missing contraction, over folded text
+  patterns: ['\b(je|que|ne|de|le|la|me|te|se)''(?=[^aeiouyh\s])', '\bje''a', '\bde le\b',
+    '\bde les\b', '\ba le\b', '\ba les\b', '\bque il', '\bque elle', '\bsi il\b',
+    '\bca\s*,?\s*ca\b']
+  # "de le" / "à le" stay right before an infinitive: "avant de le cuire", "prêt à le faire"
+  infinitive_after: '\b(de|a) (le|les) [a-z]+(er|ir|re)\b'
+  # gendered adjectives or participles about GI (it is neutral), after these verbs or opening
+  # a sentence
+  self_verbs: [suis, sens, deviens, serai, etais]
+  gendered: [perdu, perdue, sur, sure, content, contente, curieux, curieuse, pret, prete,
+    desole, desolee, interesse, interessee, ravi, ravie, heureux, heureuse, fier, fiere,
+    etonne, etonnee, surpris, surprise, embrouille, embrouillee, certain, certaine, fatigue,
+    fatiguee, emmele, emmelee]
+  gender_window: 4
+  # the same word twice in a row is a slip, except these ("nous nous amusons")
+  repeat_ok: [nous, vous]
+# Subject kept (step 4c): a claim with "you" / "tu" + a verb of a cited memory item about
+# someone else swaps the subject ("you dig tunnels" for "Moles dig tunnels"). Items holding a
+# subject_free word are about the child or everyone and keep "you". Folded words.
+subject:
+  free: [you, we, i, our, my, your, us, on, nous, je, j, tu, vous, mon, ma, mes, notre, nos,
+    ton, ta, tes, il, faut]
+  pronouns: [you, tu, vous]
+  skip: [also, always, just, really, still, ne, n, can, could, ll, will, don, t, do, did, m,
+    me, te, l, le, la, les, y, en, as, avais, a, aussi, bien]
+  exempt: [know, knew, tell, told, teach, taught, say, said, think, thought, mean, meant, give,
+    help, show, find, found, remind, explain, have, had, get, got, want, like, need, see, saw,
+    go, come, keep, kept, try, work, worked, use, used, wonder, remember, guess, make, end,
+    next, sais, savais, dis, dit, dire, peux, pourrais, veux, voulais, crois, penses, pensais,
+    connais, apprends, appris, apprenais, expliques, racontes, es, parles, parle, trouves,
+    trouve, fais, faisais, fait, donnes, donner, donne, aides, montres, rappelles, souviens,
+    vois, utilises, mets, mettais, redire, rappeler, expliquer, montrer]
+  lookahead: 3
+# Questions (step 4d): words that carry no fact, so a question holding only these and the
+# child's own words stays a plain question. Folded.
+question_free: [ca, cela, ceci, celui, celle, ceux, la, here, there, then, now, again, maintenant,
+  alors, ensuite, encore, okay, ok, please, plait, more, else, other, autre]

@@ -104,6 +104,7 @@ class LocalVoiceBackend:
         self._stopwords = tuple(stopwords)
         # Meta phrases (e.g. the not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
+        self._not_taught = Locales().not_taught_patterns()
 
     def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
         prompt = self._prompt(req)
@@ -113,7 +114,9 @@ class LocalVoiceBackend:
             prompt, agent_id=req.agent_id, session_id=req.session_id
         )
         return Draft(
-            sentences=align(text, req.recalled, self._stopwords, self._meta, self._questions),
+            sentences=align(
+                text, req.recalled, self._stopwords, self._meta, self._questions, self._not_taught
+            ),
             backend=self.name,
             model=self._generator.model_name,
             raw_text=text,

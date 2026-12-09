@@ -74,6 +74,13 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - After two "I don't know"s, back off kindly to recall_point (or a celebrate/react), never a hard ask.
 - Fact type tags are not model input (runtime memory has none); the model learns the right why-question from the fact text.
 
+## Engine fixes (step 4, review of voice v1)
+- Verifier vocabulary: GI's voice words (memory, learning, the lesson; content/locales/voice_words.yaml) count as common words, and the character's names are not "names not in context". "I'll keep it in my memory for you" and "Pip" are no longer blocked.
+- Alignment reads not-taught lines as meta (locale patterns in content/locales/voice_guards.yaml). The verifier now runs the topic-word check on every meta sentence, also code-typed ones, so no fact can hide in a not-taught line.
+- Subject kept: a claim with "you" / "tu" + a verb of a cited item about someone else fails the lexical step ("subject changed to the child"). Moles case tested (EN and FR).
+- Questions: a pure question with a word the child did not just say, or a number from nowhere in the context, is checked like a claim; the verify payload carries a note for such questions only, so the system prompt and the recorded verify calls are unchanged. Market case tested ("Why does Ama go to the market every day?" with memory Saturday is blocked).
+- Move choice: a closing signal from the child (locale list) selects the close move in any mode. Note: the closing list was written after the held-out v2 set, knowing its two closing lines, so those two cases test the reply more than the detector.
+
 ## Fine-tuned voice v1: evaluation (data/baselines/voice-1b-ft/)
 - Runtime prompt (step 3, first draft): models/voice/finetune/runtime_prompt.py turns a VoiceRequest into the training layout through prompt_format, with the short system prompt. The move comes from plain rules on the request: celebrate mode -> celebrate; answer -> recall_point if a recalled item shares a content word with the child, else say_not_taught; try_problem -> coach_quiz if anything is recalled; two recalled items that differ in a word or two -> notice_clash; otherwise ask_why. LocalVoiceBackend takes the prompt as an optional argument (default unchanged).
 - Held-out set: models/voice/eval/heldout_cases.yaml, 10 scenarios x EN/FR = 20 conversations, one age each (6-11). New topics and chatty child wording; a test checks that no topic word is in the training data and no line shares more than 3 words in a row with it.

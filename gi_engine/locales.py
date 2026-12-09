@@ -19,6 +19,8 @@ NORMALIZE_FILE = "normalize.yaml"
 VOCABULARY_FILE = "vocabulary_{language}.yaml"
 QUESTIONS_FILE = "questions.yaml"
 QUERY_FRAMING_FILE = "query_framing.yaml"
+VOICE_WORDS_FILE = "voice_words.yaml"
+VOICE_GUARDS_FILE = "voice_guards.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
@@ -148,6 +150,48 @@ class Locales:
         phrases = [str(h) for items in data.values() for h in (items or [])]
         return frozenset(w for p in phrases for w in re.findall(r"[^\W\d_]+", p.lower()))
 
+    def voice_words(self) -> frozenset[str]:
+        """GI's own voice words (memory, learning, the lesson), every language, folded: they
+        carry no subject knowledge."""
+        data = _load_yaml(self.root / VOICE_WORDS_FILE)
+        return frozenset(fold(str(w)) for lang in data.values() for w in lang.get("words") or [])
+
+    def character_names(self) -> frozenset[str]:
+        """Names a GI may have, folded; a reply may say its own name."""
+        data = _load_yaml(self.root / VOICE_WORDS_FILE)
+        return frozenset(
+            fold(str(n)) for lang in data.values() for n in lang.get("character_names") or []
+        )
+
+    def _guards(self) -> dict:
+        path = self.root / VOICE_GUARDS_FILE
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader) or {}
+
+    def not_taught_patterns(self) -> tuple[re.Pattern[str], ...]:
+        """Sentences that only say GI was not taught something, every language (folded)."""
+        data = self._guards().get("not_taught") or {}
+        return tuple(re.compile(p) for ps in data.values() for p in ps or [])
+
+    def closing_signals(self, language: str) -> tuple[str, ...]:
+        """What a child says to end the session, folded."""
+        return tuple(_phrase(s) for s in (self._guards().get("closing") or {}).get(language, []))
+
+    def subject_rules(self) -> dict:
+        """Word lists for the subject-kept check (voice_guards.yaml), folded."""
+        data = self._guards().get("subject") or {}
+        out: dict = {
+            k: frozenset(fold(w) for w in v) for k, v in data.items() if isinstance(v, list)
+        }
+        out["lookahead"] = int(data.get("lookahead", 3))
+        return out
+
+    def question_free_words(self) -> frozenset[str]:
+        """Words that carry no fact in a question (voice_guards.yaml), folded."""
+        return frozenset(fold(w) for w in self._guards().get("question_free") or [])
+
+    def french_spelling(self) -> dict:
+        return self._guards().get("fr_spelling") or {}
+
     def stopwords(self) -> frozenset[str]:
         """Every language's stop words together: children mix languages in one sentence."""
         data = _load_yaml(self.root / STOPWORDS_FILE)
@@ -162,6 +206,12 @@ def _phrase(text: str) -> str:
     text = fold(text).translate(_APOSTROPHE)
     text = re.sub(r"[^\w'\-/.,]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_phrase(text: str) -> str:
+    """Folded text with one apostrophe form and no punctuation but ' and -: how locale phrases
+    are matched."""
+    return _phrase(text)
 
 
 @dataclass(frozen=True)

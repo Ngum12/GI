@@ -16,6 +16,11 @@ Feelings and questions get only the numbers-and-names check, against the context
 sentences get the numbers-and-names check and the topic-word check: every word outside the
 common child vocabulary must come from the context, so "I don't remember that X" cannot
 smuggle in a fact X.
+GI's own voice words (memory, learning) and its own name count as common words (locale data).
+A question is checked like a claim when it may take a fact for granted: it has a word or a
+number the child did not just say ("Why do you go every day?" when memory says Saturday).
+A claim that turns a memory item's subject into "you" ("you dig tunnels" for "Moles dig
+tunnels") fails the lexical step.
 """
 
 from __future__ import annotations
@@ -34,7 +39,7 @@ from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
 from gi_engine.memory.models import RecalledItem
 from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
-from gi_engine.voice.align import normalize, split_sentences
+from gi_engine.voice.align import cite, normalize, split_sentences
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
 
 STRUCTURE, LEXICAL, ENTAILMENT = "structure", "lexical", "entailment"
@@ -107,6 +112,16 @@ class _Candidate:
     structure: list[str]
     hard: list[str]  # lexical failures no derivation can excuse
     needs_derivation: list[str]  # numbers and terms found in neither memory nor the child turn
+    question: bool = False  # a question checked like a claim
+
+
+# Added to the verify payload for a question checked like a claim. Only such questions carry
+# it, so the system prompt (and every recorded verify call) stays the same.
+QUESTION_NOTE = (
+    'This sentence is a question. If it takes a fact for granted ("Why do you go every day?") '
+    'or proposes an answer ("So half of 8 is 4?"), it is a statement: judge the fact it takes '
+    "for granted or proposes. Only if it states nothing is it a question."
+)
 
 
 def names(text: str) -> set[str]:
@@ -128,16 +143,24 @@ class Verifier:
         meta_phrases: Iterable[str] = (),
         vocabulary: Vocabulary | None = None,
         questions: QuestionMarkers | None = None,
+        locales: Locales | None = None,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
         treated as a statement and nothing needing derivation can pass."""
+        locales = locales or Locales()
         self._llm = llm
         self._stopwords = (*stopwords, *hedge_words)
-        self._known = {fold(w) for w in self._stopwords}
+        self._names = locales.character_names()
+        self._known = {fold(w) for w in self._stopwords} | locales.voice_words() | self._names
         self._vocabulary = vocabulary
         # Meta phrases (the locale's not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
-        self._questions = questions or Locales().question_markers()
+        self._not_taught = locales.not_taught_patterns()
+        self._questions = questions or locales.question_markers()
+        self._subject = locales.subject_rules()
+        q = self._questions
+        self._question_words = frozenset(w for p in (*q.openers, *q.lead_ins) for w in words(p))
+        self._question_words |= locales.question_free_words()
 
     def _common(self, token: str) -> bool:
         if token in self._known:
@@ -169,6 +192,9 @@ class Verifier:
         sentence_numbers = numbers(s.text)
         if sentence_numbers & fuzzy_only:
             hard.append("exact number from a FUZZY memory")
+        swapped = self.subject_swap(s.text, [r.item.claim for r in cited])
+        if swapped:
+            hard.append(f"subject changed to the child: {swapped}")
         new_numbers = sorted(sentence_numbers - allowed_numbers - fuzzy_only)
 
         sources = [t for r in cited for t in (r.item.claim, r.item.child_words)]
@@ -186,6 +212,50 @@ class Verifier:
             }
         )
         return hard, new_numbers + new_terms
+
+    def subject_swap(self, text: str, claims: list[str]) -> str | None:
+        """ "you dig" when a cited item says "Moles dig": the verb of an item about someone
+        else, after "you" / "tu". Items about the child or everyone ("We wear boots") keep
+        "you", and so do asking verbs ("do you know"). Returns the swapped words."""
+        sub = self._subject
+        verbs: set[str] = set()
+        own: set[str] = set()
+        for claim in claims:
+            toks = words(claim)
+            found = {w[:_PREFIX] for w in toks if len(w) >= 3 and w not in self._known}
+            if set(toks) & sub["free"]:
+                own |= found
+            else:
+                verbs |= {w[:_PREFIX] for w in toks[1:] if len(w) >= 3 and w not in self._known}
+        verbs -= own
+        toks = words(text)
+        for i, w in enumerate(toks):
+            if w not in sub["pronouns"]:
+                continue
+            for nxt in toks[i + 1 : i + 1 + sub["lookahead"]]:
+                if nxt in sub["skip"]:
+                    continue
+                if nxt not in sub["exempt"] and len(nxt) >= 3 and nxt[:_PREFIX] in verbs:
+                    return f"{w} {nxt}"
+                break
+        return None
+
+    def asserts_in_question(self, s: Sentence, req: VoiceRequest) -> bool:
+        """A pure question with a word the child did not just say, or a number from nowhere in
+        the context, may take a fact for granted, so it is checked like a claim. Stop words,
+        hedges, question words and GI's voice words do not count."""
+        said = {stem(t) for t in words(req.child_turn)}
+        prefixes = {t[:_PREFIX] for t in said if len(t) >= _PREFIX}
+        # a number from nowhere in the context may be a proposed answer ("So half of 8 is 4?")
+        context_numbers = set().union(*(numbers(c) for c in self._context(req)))
+        if numbers(s.text) - with_fraction_parts(context_numbers):
+            return True
+        for t in words(s.text):
+            if _DIGIT.search(t) or t in self._known or t in self._question_words:
+                continue
+            if stem(t) not in said and not (len(t) >= _PREFIX and t[:_PREFIX] in prefixes):
+                return True
+        return False
 
     @staticmethod
     def _context(req: VoiceRequest) -> list[str]:
@@ -250,6 +320,7 @@ class Verifier:
                         if m in by_id
                     ],
                     "needs_derivation": c.needs_derivation,
+                    **({"note": QUESTION_NOTE} if c.question else {}),
                 }
                 for c in candidates
             ],
@@ -281,16 +352,30 @@ class Verifier:
 
     def check(self, draft: Draft, req: VoiceRequest) -> list[SentenceCheck]:
         sentences = normalize(
-            draft.sentences, req.recalled, self._stopwords, self._meta, self._questions
+            draft.sentences,
+            req.recalled,
+            self._stopwords,
+            self._meta,
+            self._questions,
+            self._not_taught,
         )
         checks: list[SentenceCheck] = []
         candidates: list[_Candidate] = []
         for i, s in enumerate(sentences):
             check = SentenceCheck(text=s.text, type=s.type, memory_ids=s.memory_ids, passed=True)
             checks.append(check)
+            question = s.type == SentenceType.QUESTION and self.asserts_in_question(s, req)
+            if question:
+                ids = s.memory_ids or cite(s.text, req.recalled, self._stopwords)
+                s = s.model_copy(update={"type": SentenceType.CLAIM, "memory_ids": ids})
+                check.type, check.memory_ids = SentenceType.CLAIM, ids
             if s.type == SentenceType.CLAIM:
                 hard, needs = self._lexical_claim(s, req)
-                candidates.append(_Candidate(i, s, self._structure(s, req), hard, needs))
+                structure = self._structure(s, req)
+                candidates.append(_Candidate(i, s, structure, hard, needs, question))
+            elif s.type == SentenceType.META:
+                reasons = self._lexical_other(s, req) + self._topic_words(s, req)
+                self._fail(check, LEXICAL, reasons)
             else:
                 self._fail(check, LEXICAL, self._lexical_other(s, req))
 

@@ -1,0 +1,20 @@
+# GI's own voice words: how it talks about its memory, its learning and the lesson. They carry
+# no subject knowledge, so the verifier treats them like common child words ("I'll keep it in
+# my memory for you" is not a new fact). Never put topic words here. Folded on load.
+# character_names: the names a GI may have (the default first); a reply may say its own name.
+en:
+  words: [memory, memories, remember, remembered, remembering, forgot, forget, forgotten, keep,
+    keeping, kept, safe, learn, learned, learnt, learning, teach, taught, teaching, teacher,
+    lesson, brain, tiny, little, puzzle, curious, interested, interesting, mixed, muddled,
+    tangled, confused, fuzzy, slipped, number, different, example, explain, explained, simpler,
+    simply, rule, guess, wonder, imagine, together, thank, thanks, bye, goodbye, soon, lovely,
+    favourite, coach, idea, sense, clicked, cartwheels, teaser, tricky, yours]
+  character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]
+fr:
+  words: [memoire, souvenir, souviens, souvenu, rappelle, oublie, oubliee, oublier, garde,
+    garder, gardee, range, precieusement, apprendre, apprends, appris, apprenne, enseigner,
+    prof, professeur, lecon, cerveau, petit, petite, enigme, curieux, interesse, emmelee,
+    melange, flou, echappe, efface, nombre, different, exemple, expliquer, expliques,
+    simplement, regle, deviner, imaginer, ensemble, merci, revoir, bientot, prochaine, salut,
+    reviens, reviendras, coach, coacher, idee, casse, tete, galipettes, plaisir, envie, perds]
+  character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]

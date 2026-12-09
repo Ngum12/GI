@@ -1,15 +1,17 @@
 """Runtime prompt for the fine-tuned voice (step 3, first draft): an engine VoiceRequest becomes
 the training layout (prompt_format), with a move chosen by plain rules from the request.
 
-The model learned 16 moves; the engine asks in 5 modes. The rules below use only what the
+The model learned 17 moves; the engine asks in 5 modes. A closing signal from the child
+(locale data) picks the close move whatever the mode. The rules below use only what the
 request holds: the mode, the recalled items and what the child said. No subject knowledge.
 """
 
 from __future__ import annotations
 
+import re
 import zlib
 
-from gi_engine.locales import Locales
+from gi_engine.locales import Locales, normalize_phrase
 from gi_engine.text import content_tokens
 from gi_engine.voice import config
 from gi_engine.voice.models import Mode, VoiceRequest
@@ -22,7 +24,15 @@ GENDERS = ("f", "m")
 
 class RuntimePrompt:
     def __init__(self, locales: Locales | None = None, name: str = DEFAULT_NAME) -> None:
-        self._stop = tuple((locales or Locales()).stopwords())
+        locales = locales or Locales()
+        self._stop = tuple(locales.stopwords())
+        self._closing = {
+            lang: [
+                re.compile(rf"(?:^|[\s,]){re.escape(s)}(?=$|[\s,.!?])")
+                for s in locales.closing_signals(lang)
+            ]
+            for lang in ("en", "fr")
+        }
         self.name = name
         self.system = SYSTEM.format(name=name)
 
@@ -43,7 +53,14 @@ class RuntimePrompt:
                     return True
         return False
 
+    def closing(self, req: VoiceRequest) -> bool:
+        """The child ends the session ("that's all for today", "au revoir"); locale data."""
+        said = normalize_phrase(req.child_turn)
+        return any(p.search(said) for p in self._closing.get(req.language.value, []))
+
     def move(self, req: VoiceRequest) -> str:
+        if self.closing(req):
+            return "close"
         if req.mode == Mode.CELEBRATE:
             return "celebrate"
         if req.mode == Mode.ANSWER_QUESTION:
