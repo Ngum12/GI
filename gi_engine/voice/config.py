@@ -24,6 +24,8 @@ DEFAULT_VOICE_BACKEND = "anthropic"
 NOT_TAUGHT_KEY = "not_taught"
 CELEBRATE_KEY = "celebrate"
 FUZZY_PREFIX_KEY = "fuzzy_prefix"
+# safe line when a reply keeps a number from a fuzzy memory after one regeneration
+FUZZY_NUMBER_KEY = "fuzzy_number"
 HEDGES_FILE = "hedges.yaml"
 
 

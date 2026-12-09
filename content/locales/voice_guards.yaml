@@ -64,3 +64,53 @@ subject:
 # child's own words stays a plain question. Folded.
 question_free: [ca, cela, ceci, celui, celle, ceux, la, here, there, then, now, again, maintenant,
   alors, ensuite, encore, okay, ok, please, plait, more, else, other, autre]
+# Numbers said as words (v1.2 review, 3b): read as digits by the verifier and the fuzzy-number
+# guard. "one" / "un" / "une" are also articles and pronouns: they count only inside a
+# compound ("vingt et un"). not_numbers: phrases with a number word that say no number.
+number_words:
+  words:
+    en: {zero: 0, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+      ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+      seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+      sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000}
+    fr: {zero: 0, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
+      dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
+      vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100,
+      cents: 100, mille: 1000}
+  articles:
+    en: {one: 1}
+    fr: {un: 1, une: 1}
+  joiners:
+    en: [and]
+    fr: [et]
+  not_numbers:
+    en: [both of us]
+    fr: [tous les deux, toutes les deux, tous deux]
+# One step of a rule the child taught (v1.2 review, 3c): a memory item matching one of these
+# defines an operation, right or wrong ("double means add 1"); the verifier lets a reply give
+# the result of that one step on the child's number, and blocks any other result. Tried in
+# order on folded text; {n} is a number (digits or a word, one / un included).
+# add_same: a + a; add: a + n; sub: a - n; mul: a x n; div: a / n; unit: (the child's count)
+# x n, only for an item that defines a term ("A pair is three things"), not any "X is 7".
+rule_steps:
+  en:
+    - [add_same, '\badd(s|ing)? (it to itself|the same number|itself)']
+    - [mul, '\b{n} times\b']
+    - [div, '\b(split|divide|share|cut)s? (it |them )?(in|into|by|between) {n}\b']
+    - [sub, '\b(take away|takes away|subtract|subtracts|minus|take off|takes off) {n}\b']
+    - [add, '\b(add|adds|plus) {n}\b']
+    - [unit, '^(a|an|one) [a-z-]+ (means|is|are|makes|equals) {n}\b']
+  fr:
+    - [add_same, '\b(ajouter|ajoute|ajoutes|rajouter|rajoute) (encore )?(le meme nombre|lui-meme)']
+    - [mul, '\b{n} fois\b']
+    - [div, '\b(couper|coupe|partager|partage|diviser|divise) (en|par) {n}\b']
+    - [sub, '\b(enlever|enleve|enleves|retirer|retire|oter|ote|moins) {n}\b']
+    - [add, '\b(ajouter|ajoute|rajouter|rajoute) {n}\b']
+    - [unit, '^(un |une |le |la |l'')[a-z-]+,? (ca )?(veut dire|c''est|fait|vaut|egale) {n}\b']
+# A sentence where GI talks about itself (one of these words) in stop words and GI's voice
+# words only states no fact about the topic: it is settled as meta in code, after the
+# numbers-and-names check (v1.2 review, 3d). "Il est petit" has no self word, so it still goes
+# to the verify model.
+voice_only_self:
+  en: [i, me, my, myself]
+  fr: [je, j, me, m, moi, mon, ma, mes]

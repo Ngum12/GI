@@ -110,6 +110,10 @@ class LocalVoiceBackend:
         self._not_taught = locales.not_taught_patterns()
         self._spelling = FrenchSpelling(locales)
         self._safe = {lang: locales.text(lang.value, config.NOT_TAUGHT_KEY) for lang in Language}
+        self._numbers = locales.number_words()
+        self._ask_number = {
+            lang: locales.text(lang.value, config.FUZZY_NUMBER_KEY) for lang in Language
+        }
 
     def _text(self, req: VoiceRequest, prompt: str) -> str:
         text = self._generator.generate_text(
@@ -119,7 +123,9 @@ class LocalVoiceBackend:
 
     def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
         """Runtime guards: the reply is cut to the age's sentences; a French reply with a
-        spelling problem is regenerated once, then replaced by the safe not-taught line."""
+        spelling problem is regenerated once, then replaced by the safe not-taught line; a
+        reply with a number (digits or words) the child did not just say, while a recalled
+        item is fuzzy, is regenerated once, then replaced by a line asking for the number."""
         prompt = self._prompt(req)
         if feedback:
             prompt = f"avoid: {feedback}\n{prompt}"
@@ -136,6 +142,7 @@ class LocalVoiceBackend:
                     text = self._safe[req.language]
                 else:
                     guard.append("regenerated: spelling fixed")
+        text = self._fuzzy_number(req, prompt, text, guard)
         return Draft(
             sentences=align(
                 text, req.recalled, self._stopwords, self._meta, self._questions, self._not_taught
@@ -145,6 +152,22 @@ class LocalVoiceBackend:
             raw_text=text,
             guard=guard,
         )
+
+    def _fuzzy_number(self, req: VoiceRequest, prompt: str, text: str, guard: list[str]) -> str:
+        if not any(r.fuzzy for r in req.recalled):
+            return text
+        said = self._numbers.spoken(req.child_turn)
+        found = sorted(self._numbers.spoken(text) - said)
+        if not found:
+            return text
+        guard.append(f"fuzzy number: {', '.join(found)}")
+        text = self._text(req, f"avoid: exact number from a fuzzy memory\n{prompt}")
+        again = sorted(self._numbers.spoken(text) - said)
+        if again:
+            guard += [f"fuzzy number: {', '.join(again)}", "fallback: ask for the number"]
+            return self._ask_number[req.language]
+        guard.append("regenerated: fuzzy number gone")
+        return text
 
 
 class LocalModelNotReady(RuntimeError):

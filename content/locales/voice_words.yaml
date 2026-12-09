@@ -8,7 +8,8 @@ en:
     lesson, brain, tiny, little, puzzle, curious, interested, interesting, mixed, muddled,
     tangled, confused, fuzzy, slipped, number, different, example, explain, explained, simpler,
     simply, rule, guess, wonder, imagine, together, thank, thanks, bye, goodbye, soon, lovely,
-    favourite, coach, idea, sense, clicked, cartwheels, teaser, tricky, yours]
+    favourite, coach, idea, sense, clicked, cartwheels, teaser, tricky, yours, use, using,
+    try, trying, count, again]
   character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]
 fr:
   words: [memoire, souvenir, souviens, souvenu, rappelle, oublie, oubliee, oublier, garde,
@@ -16,5 +17,8 @@ fr:
     prof, professeur, lecon, cerveau, petit, petite, enigme, curieux, interesse, emmelee,
     melange, flou, echappe, efface, nombre, different, exemple, expliquer, expliques,
     simplement, regle, deviner, imaginer, ensemble, merci, revoir, bientot, prochaine, salut,
-    reviens, reviendras, coach, coacher, idee, casse, tete, galipettes, plaisir, envie, perds]
+    reviens, reviendras, coach, coacher, idee, casse, tete, galipettes, plaisir, envie, perds,
+    suis, serai, seras, sera, etais, etait, ete, avais, avait, aurai, auras, eu, gardes, gardais,
+    garderai, reviendrai, revenir, veux, voulais, voudrais, fais, fait, faire,
+    utilise, utiliser, dis, dire, redire, compter, calcul, essayer, essaie, ça]
   character_names: [Pip, Nova, Tiko, Lumi, Bobo, Zia]

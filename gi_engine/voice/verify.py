@@ -21,6 +21,14 @@ A question is checked like a claim when it may take a fact for granted: it has a
 number the child did not just say ("Why do you go every day?" when memory says Saturday).
 A claim that turns a memory item's subject into "you" ("you dig tunnels" for "Moles dig
 tunnels") fails the lexical step.
+Numbers said as words count as numbers ("deux tasses" is 2), so a FUZZY memory gives no exact
+number in words either.
+A one-step result of a rule the child taught passes in code when the sentence uses the rule's
+words and the result follows from the child's rule on the child's number, right or wrong
+("double means add 1": "double 7 is 8?" passes, "double 7 is 14?" is blocked as knowledge from
+outside). The rule wordings are locale data (gi_engine/voice/numbers.py).
+A sentence where GI talks about itself in stop words and voice words only ("Je serai là quand tu
+reviendras") states no fact: it is settled as meta in code.
 """
 
 from __future__ import annotations
@@ -33,7 +41,6 @@ from enum import StrEnum
 
 from pydantic import BaseModel
 
-from gi_engine.extraction.checks import numbers
 from gi_engine.llm import LLM, LLMError, Role
 from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
 from gi_engine.memory.models import RecalledItem
@@ -41,6 +48,7 @@ from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
 from gi_engine.voice.align import cite, normalize, split_sentences
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
+from gi_engine.voice.numbers import UNIT, as_values
 
 STRUCTURE, LEXICAL, ENTAILMENT = "structure", "lexical", "entailment"
 # The verify model could not answer (refusal, bad output, outage). The sentence is still
@@ -151,7 +159,11 @@ class Verifier:
         self._llm = llm
         self._stopwords = (*stopwords, *hedge_words)
         self._names = locales.character_names()
-        self._known = {fold(w) for w in self._stopwords} | locales.voice_words() | self._names
+        self._number_words = locales.number_words()
+        self._rules = locales.rule_steps()
+        self._self_words = locales.voice_only_self()
+        self._voice = {fold(w) for w in self._stopwords} | locales.voice_words() | self._names
+        self._known = self._voice | set(self._number_words.values)
         self._vocabulary = vocabulary
         # Meta phrases (the locale's not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
@@ -161,6 +173,10 @@ class Verifier:
         q = self._questions
         self._question_words = frozenset(w for p in (*q.openers, *q.lead_ins) for w in words(p))
         self._question_words |= locales.question_free_words()
+
+    def _num(self, text: str) -> set[str]:
+        """Numbers in digits and in words, as digit strings."""
+        return self._number_words.spoken(text)
 
     def _common(self, token: str) -> bool:
         if token in self._known:
@@ -181,15 +197,15 @@ class Verifier:
         clear = [r for r in cited if not r.fuzzy]
         hard: list[str] = []
 
-        allowed_numbers = with_fraction_parts(numbers(req.child_turn))
+        allowed_numbers = with_fraction_parts(self._num(req.child_turn))
         for r in clear:
-            allowed_numbers |= numbers(r.item.claim) | numbers(r.item.child_words)
+            allowed_numbers |= self._num(r.item.claim) | self._num(r.item.child_words)
         fuzzy_only: set[str] = set()
         for r in cited:
             if r.fuzzy:
-                fuzzy_only |= numbers(r.item.claim) | numbers(r.item.child_words)
+                fuzzy_only |= self._num(r.item.claim) | self._num(r.item.child_words)
         fuzzy_only -= allowed_numbers
-        sentence_numbers = numbers(s.text)
+        sentence_numbers = self._num(s.text)
         if sentence_numbers & fuzzy_only:
             hard.append("exact number from a FUZZY memory")
         swapped = self.subject_swap(s.text, [r.item.claim for r in cited])
@@ -247,8 +263,8 @@ class Verifier:
         said = {stem(t) for t in words(req.child_turn)}
         prefixes = {t[:_PREFIX] for t in said if len(t) >= _PREFIX}
         # a number from nowhere in the context may be a proposed answer ("So half of 8 is 4?")
-        context_numbers = set().union(*(numbers(c) for c in self._context(req)))
-        if numbers(s.text) - with_fraction_parts(context_numbers):
+        context_numbers = set().union(*(self._num(c) for c in self._context(req)))
+        if self._num(s.text) - with_fraction_parts(context_numbers):
             return True
         for t in words(s.text):
             if _DIGIT.search(t) or t in self._known or t in self._question_words:
@@ -269,17 +285,55 @@ class Verifier:
 
     def _lexical_other(self, s: Sentence, req: VoiceRequest) -> list[str]:
         """Feelings, questions and meta: numbers and names, against the whole context."""
-        context = self._context(req)
-        allowed_numbers = with_fraction_parts(set().union(*(numbers(c) for c in context)))
-        allowed_names = {t for c in context for t in content_tokens(c, ())}
         reasons = []
-        invented = numbers(s.text) - allowed_numbers
+        invented = self._num(s.text) - self._context_numbers(req)
         if invented:
             reasons.append(f"numbers not in context: {', '.join(sorted(invented))}")
+        return reasons + self._new_names(s, req)
+
+    def _context_numbers(self, req: VoiceRequest) -> set[str]:
+        return with_fraction_parts(set().union(*(self._num(c) for c in self._context(req))))
+
+    def _new_names(self, s: Sentence, req: VoiceRequest) -> list[str]:
+        allowed_names = {t for c in self._context(req) for t in content_tokens(c, ())}
         new_names = sorted(n for n in names(s.text) if n not in allowed_names and self._is_name(n))
-        if new_names:
-            reasons.append(f"names not in context: {', '.join(new_names)}")
-        return reasons
+        return [f"names not in context: {', '.join(new_names)}"] if new_names else []
+
+    def voice_only(self, s: Sentence) -> bool:
+        """GI talks about itself ("je", "I") in stop words and voice words only, with no
+        number: no fact about the topic can be in it."""
+        toks = words(s.text)
+        if not set(toks) & self._self_words or self._num(s.text):
+            return False
+        return all(t in self._voice for t in toks)
+
+    def rule_step(self, s: Sentence, req: VoiceRequest) -> tuple[str, set[str], set[str]] | None:
+        """For a sentence with a number from nowhere in the context that uses the words of a
+        clear memory item defining a rule: (that item's id, what the child's rule gives for
+        the child's numbers, the sentence's new numbers). None when no rule applies."""
+        new = self._num(s.text) - self._context_numbers(req)
+        if not new:
+            return None
+        used = {stem(t) for t in words(s.text) if not _DIGIT.search(t) and t not in self._known}
+        used_prefixes = {t[:_PREFIX] for t in used if len(t) >= _PREFIX}
+        operands = as_values(self._num(req.child_turn))
+        for r in req.recalled:
+            if r.fuzzy:
+                continue
+            step = self._rules.step(r.item.claim)
+            # a step needs the child's number; only a unit ("a dozen means twelve") counts one
+            if step is None or (not operands and step.op != UNIT):
+                continue
+            terms = {
+                stem(t)
+                for t in words(r.item.claim)
+                if not _DIGIT.search(t) and t not in self._known
+            }
+            if any(
+                t in used or (len(t) >= _PREFIX and t[:_PREFIX] in used_prefixes) for t in terms
+            ):
+                return r.item.id, step.results(operands), new
+        return None
 
     def _topic_words(self, s: Sentence, req: VoiceRequest) -> list[str]:
         """Meta sentences: words outside the child vocabulary must come from the context."""
@@ -369,7 +423,32 @@ class Verifier:
                 ids = s.memory_ids or cite(s.text, req.recalled, self._stopwords)
                 s = s.model_copy(update={"type": SentenceType.CLAIM, "memory_ids": ids})
                 check.type, check.memory_ids = SentenceType.CLAIM, ids
+            if s.type == SentenceType.CLAIM and not question and self.voice_only(s):
+                check.type, check.memory_ids = SentenceType.META, []
+                check.reasons.append("GI's own voice only: no fact")
+                reasons = self._lexical_other(s, req) + self._topic_words(s, req)
+                self._fail(check, LEXICAL, reasons)
+                continue
             if s.type == SentenceType.CLAIM:
+                derived = self.rule_step(s, req)
+                if derived is not None:
+                    rule_id, results, new = derived
+                    check.type, check.memory_ids = SentenceType.CLAIM, [rule_id]
+                    if not new <= results:
+                        gives = ", ".join(sorted(results)) or "nothing"
+                        detail = (
+                            f"result does not follow from the child's rule ({rule_id} gives "
+                            f"{gives}): {', '.join(sorted(new - results))}"
+                        )
+                        self._fail(check, LEXICAL, [detail])
+                        continue
+                    if not self._new_names(s, req) + self._topic_words(s, req):
+                        check.reasons.append(
+                            f"derived in code from the child's rule {rule_id}: "
+                            f"{', '.join(sorted(new))}"
+                        )
+                        continue
+                    s = s.model_copy(update={"memory_ids": [rule_id]})
                 hard, needs = self._lexical_claim(s, req)
                 structure = self._structure(s, req)
                 candidates.append(_Candidate(i, s, structure, hard, needs, question))

@@ -6,10 +6,14 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
 from gi_engine.text import fold
+
+if TYPE_CHECKING:
+    from gi_engine.voice.numbers import NumberWords, RuleSteps
 
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
 STOPWORDS_FILE = "stopwords.yaml"
@@ -188,6 +192,23 @@ class Locales:
     def question_free_words(self) -> frozenset[str]:
         """Words that carry no fact in a question (voice_guards.yaml), folded."""
         return frozenset(fold(w) for w in self._guards().get("question_free") or [])
+
+    def number_words(self) -> NumberWords:
+        """Numbers said as words, every language (voice_guards.yaml)."""
+        from gi_engine.voice.numbers import number_words
+
+        return number_words(self._guards().get("number_words") or {})
+
+    def rule_steps(self) -> RuleSteps:
+        """Wordings of a taught rule that give one arithmetic step (voice_guards.yaml)."""
+        from gi_engine.voice.numbers import RuleSteps
+
+        return RuleSteps(self._guards().get("rule_steps") or {}, self.number_words())
+
+    def voice_only_self(self) -> frozenset[str]:
+        """Words by which GI talks about itself, every language, folded."""
+        data = self._guards().get("voice_only_self") or {}
+        return frozenset(fold(w) for ws in data.values() for w in ws or [])
 
     def french_spelling(self) -> dict:
         return self._guards().get("fr_spelling") or {}
