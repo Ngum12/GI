@@ -4,6 +4,7 @@
 // pose images.
 
 import { loadKit, loadRig, createStage, Pip, actForTurn } from "./pip.js";
+import { voicePicker } from "./voices.js";
 
 const box = document.getElementById("pipBox");
 const holder = document.getElementById("pipBody");
@@ -12,6 +13,8 @@ try {
   const [kit, options] = await Promise.all([loadKit(), fetch("/api/options").then((r) => r.json())]);
   const { rig } = await loadRig(kit);
   const greetings = options.pip?.cues?.greetings || {};
+  // Pip's voice for replies: the chosen /tts setting per language (shared with /pip-lab).
+  const pick = document.getElementById("voicePick");
   holder.hidden = false;
   box.classList.add("engine");
   const app = await createStage(holder, { transparent: true });
@@ -22,6 +25,10 @@ try {
   app.renderer.on("resize", fit);
   app.ticker.add((tk) => pip.update(tk.deltaMS / 1000));
   pip.warmUp(app.renderer);
+  if (pick && options.voices) {
+    voicePicker(pick, options.voices, pip);
+    pick.hidden = false;
+  }
 
   // A panel's centre in canvas pixels (it may lie outside the canvas: a direction is enough).
   const centreOf = (sel) => {

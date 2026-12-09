@@ -1,0 +1,187 @@
+"""Pip's sound voice (/tts): viseme mapping, timings, pitch, the young-learner settings and the
+route. A fake synthesiser stands in for Kokoro: no model, no network."""
+
+from __future__ import annotations
+
+import base64
+import io
+import wave
+from pathlib import Path
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from gi_engine.playground import config, tts
+from gi_engine.playground.app import create_app
+
+from ..sim.conftest import FakeFactory
+
+SR = tts.SAMPLE_RATE
+
+
+class FakeSynth:
+    """One chunk per sentence: 0.5 s of a 200 Hz tone, optionally with phoneme timings."""
+
+    def __init__(self, timed: bool = True) -> None:
+        self.timed = timed
+        self.calls: list[tuple[str, str, str, float]] = []
+
+    def chunks(self, text: str, lang: str, voice: str, speed: float) -> list[tts.Chunk]:
+        self.calls.append((text, lang, voice, speed))
+        t = np.arange(int(SR * 0.5)) / SR
+        audio = (0.3 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
+        phonemes = "pˈɑ mi"
+        timed = [tts.Timed(p, i * 0.08) for i, p in enumerate(phonemes)] if self.timed else None
+        return [tts.Chunk(audio, phonemes, timed) for _ in text.split(".") if _.strip()]
+
+
+def _first(lang: str) -> dict:
+    return config.TTS_VOICES[lang][0]
+
+
+def _freq(audio: np.ndarray) -> float:
+    crossings = np.count_nonzero(np.diff(np.signbit(audio)))
+    return crossings / 2 / (len(audio) / SR)
+
+
+def test_phoneme_visemes() -> None:
+    assert tts.phoneme_viseme("p") == "MBP"
+    assert tts.phoneme_viseme("ɑ") == "A"
+    assert tts.phoneme_viseme("O") == "O"  # misaki's oʊ
+    assert tts.phoneme_viseme("ʃ") == "E"
+    assert tts.phoneme_viseme("t") == tts.CONSONANT
+    assert tts.phoneme_viseme(" ") == tts.CLOSED
+    assert tts.phoneme_viseme(",") == tts.CLOSED
+    assert tts.phoneme_viseme("ˈ") is None
+    assert tts.phoneme_viseme("̃") is None  # French nasal tilde: keeps the vowel
+
+
+def test_spread_shares_the_chunk_evenly_and_skips_marks() -> None:
+    out = tts.spread("ˈab", 1.0, 0.5)
+    assert [(t.phoneme, t.start) for t in out] == [("a", 1.0), ("b", 1.25)]
+    assert tts.spread("ˈ", 0.0, 1.0) == []
+
+
+def test_viseme_track_merges_repeats_and_ends_closed() -> None:
+    timed = [tts.Timed(p, s) for p, s in [("m", 0.1), ("b", 0.15), ("a", 0.2), ("ˈ", 0.25)]]
+    track = tts.viseme_track(timed, 0.4)
+    assert track == [
+        {"time": 0, "viseme": "closed"},
+        {"time": 100, "viseme": "MBP"},
+        {"time": 200, "viseme": "A"},
+        {"time": 400, "viseme": "closed"},
+    ]
+
+
+def test_resample_raises_pitch_and_shortens() -> None:
+    t = np.arange(SR) / SR
+    tone = np.sin(2 * np.pi * 200 * t).astype(np.float32)
+    r = tts.pitch_ratio(3)
+    out = tts.resample(tone, r)
+    assert len(out) == int(SR / r)
+    assert _freq(out) == pytest.approx(200 * r, rel=0.02)
+
+
+def test_pitch_is_capped() -> None:
+    assert tts.pitch_ratio(7) == tts.pitch_ratio(config.TTS_MAX_SEMITONES)
+
+
+def test_young_learner_settings() -> None:
+    assert set(config.TTS_VOICES) == {"en", "fr"}
+    ids = []
+    for lang, settings in config.TTS_VOICES.items():
+        assert len(settings) == 4, lang
+        for s in settings:
+            assert 0 <= s["semitones"] <= config.TTS_MAX_SEMITONES
+            assert 1.0 <= s["speed"] <= 1.1
+            assert s["label"] and s["voice"]
+            ids.append(s["id"])
+        assert {s["semitones"] for s in settings} <= {0, 2, 3}
+    assert len(ids) == len(set(ids))
+
+
+def test_speak_keeps_length_and_scales_model_timings() -> None:
+    synth = FakeSynth(timed=True)
+    s = next(v for v in config.TTS_VOICES["en"] if v["semitones"] == 3)
+    out = tts.speak(synth, "One. Two.", "en", s["id"])
+    r = tts.pitch_ratio(3)
+    assert synth.calls[0][3] == pytest.approx(s["speed"] / r)  # slower in, faster out
+    assert out.timing == "model"
+    chunk = int(SR * 0.5 / r) / SR
+    assert out.duration == pytest.approx(2 * (chunk + config.TTS_CHUNK_GAP), abs=2e-3)
+    # The first open vowel of the first chunk, at 0.08 s * 2 phonemes, scaled by 1 / r.
+    a = next(e for e in out.track if e["viseme"] == "A")
+    assert a["time"] == round(0.16 / r * 1000)
+    assert out.track[-1]["viseme"] == "closed"
+    with wave.open(io.BytesIO(out.wav)) as w:
+        assert w.getframerate() == SR and w.getnchannels() == 1
+
+
+def test_speak_spreads_when_the_model_gives_no_timings() -> None:
+    out = tts.speak(FakeSynth(timed=False), "One.", "fr", _first("fr")["id"])
+    assert out.timing == "spread"
+    assert any(e["viseme"] == "MBP" for e in out.track)
+
+
+def test_kokoro_durations_line_up_with_phonemes() -> None:
+    f = config.TTS_FRAME_SECONDS
+    timed = tts._durations("ab", np.array([2, 3, 4, 1]))
+    assert [(t.phoneme, t.start) for t in timed] == [("a", 2 * f), ("b", 5 * f)]
+    assert tts._durations("abc", np.array([2, 3, 4, 1])) is None
+    assert tts._durations("ab", None) is None
+
+
+@pytest.fixture
+def make_client(tmp_path: Path):  # noqa: ANN201
+    def make(host: str = "127.0.0.1", synth: object | None = None) -> TestClient:
+        app = create_app(
+            data_dir=tmp_path / "data",
+            rig_file=tmp_path / "rig.json",
+            transport_factory=FakeFactory(),
+            retriever_kind="bm25",
+            synth_factory=lambda: synth or FakeSynth(),
+        )
+        return TestClient(app, client=(host, 50000))
+
+    return make
+
+
+def test_tts_route_returns_wav_and_track(make_client) -> None:  # noqa: ANN001
+    c = make_client()
+    r = c.post("/tts", json={"text": "Hello.", "lang": "en", "voice": _first("en")["id"]})
+    assert r.status_code == 200
+    body = r.json()
+    with wave.open(io.BytesIO(base64.b64decode(body["audio"]))) as w:
+        assert w.getnframes() > 0
+    assert body["mime"] == "audio/wav"
+    assert body["track"][0] == {"time": 0, "viseme": "MBP"}  # the first phoneme, at once
+    assert body["track"][-1]["viseme"] == "closed"
+    assert body["timing"] == "model"
+
+
+def test_tts_route_refuses_bad_input_and_other_hosts(make_client) -> None:  # noqa: ANN001
+    voice = _first("en")["id"]
+    c = make_client()
+    assert c.post("/tts", json={"text": "Hi", "lang": "en", "voice": "nope"}).status_code == 400
+    assert c.post("/tts", json={"text": "", "lang": "en", "voice": voice}).status_code == 422
+    assert c.post("/tts", json={"text": "Hi", "lang": "de", "voice": voice}).status_code == 422
+    too_long = "a" * (config.TTS_MAX_CHARS + 1)
+    assert c.post("/tts", json={"text": too_long, "lang": "en", "voice": voice}).status_code == 422
+    far = make_client(host="10.0.0.5")
+    assert far.post("/tts", json={"text": "Hi", "lang": "en", "voice": voice}).status_code == 403
+
+
+def test_tts_route_without_kokoro_says_so(make_client) -> None:  # noqa: ANN001
+    class Missing:
+        def chunks(self, *a: object) -> list:
+            raise ImportError("kokoro")
+
+    c = make_client(synth=Missing())
+    r = c.post("/tts", json={"text": "Hi", "lang": "en", "voice": _first("en")["id"]})
+    assert r.status_code == 503
+
+
+def test_options_list_the_voice_settings(make_client) -> None:  # noqa: ANN001
+    voices = make_client().get("/api/options").json()["voices"]
+    assert [len(v) for v in voices.values()] == [4, 4]

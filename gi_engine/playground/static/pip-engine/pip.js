@@ -232,9 +232,12 @@ export class Pip {
     this.speaker.lang = lang;
     this.typingUntil = -1; this.expectantUntil = -1;
     this.poke();
-    return silent ? this.speaker.mime(text, lang) : this.speaker.speak(text, lang);
+    if (silent) return this.speaker.mime(text, lang);
+    return this.speaker.voices[lang] ? this.speaker.speakTTS(text, lang) : this.speaker.speak(text, lang);
   }
   stopSpeaking() { this.speaker.stop(); }
+  // Pip's own voice for a language: a /tts setting id (null: the browser's voice).
+  setVoice(lang, id) { this.speaker.voices[lang] = id; }
 
   // Pip's size on screen: fit the rest pose into w x h, feet on the bottom margin.
   fit(w, h, margin = 0.06) {

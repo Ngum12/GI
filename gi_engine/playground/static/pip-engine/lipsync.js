@@ -1,7 +1,8 @@
 // Lip sync. A viseme track is a list of { time (ms from the start of speech), viseme }.
-// For now the track is made from the reply text with simple English and French letter rules,
-// timed by the browser's speechSynthesis word boundaries. fromPhonemes() is the slot for
-// Piper's phoneme timings later: same track, better timing.
+// With Pip's own voice (/tts, Kokoro on this machine) the server sends the track, timed by the
+// model's phoneme durations, and fromPhonemes() takes it. With the browser's speech (fallback)
+// the track is made from the text with simple English and French letter rules, timed by the
+// browser's word boundaries.
 
 // "closed" is the resting mouth between words; "rest" (full lips) is not used for gaps.
 export const VISEMES = ["closed", "rest", "MBP", "FV", "TH", "L", "A", "E", "I", "O", "U"];
@@ -98,7 +99,8 @@ export function estimateTrack(text, lang, rate = 1) {
   return track;
 }
 
-// Piper slot: phoneme timings ({ time ms, phoneme }) -> a viseme track.
+// Timed phonemes ({ time ms, phoneme }) or a server viseme track ({ time ms, viseme }) -> a
+// viseme track that ends in silence (null).
 const PHONEME = {
   p: "MBP", b: "MBP", m: "MBP", f: "FV", v: "FV", "θ": "TH", "ð": "TH", l: "L",
   a: "A", "ɑ": "A", "æ": "A", "ʌ": "A", "ã": "A", e: "E", "ɛ": "E", "ɛ̃": "E", "ə": "E", "œ": "E",
@@ -106,8 +108,9 @@ const PHONEME = {
   "ʃ": "E", "ʒ": "E", "tʃ": "E", "dʒ": "E", r: "I", "ʁ": "I", "ɹ": "U",
 };
 export function fromPhonemes(list) {
-  const track = list.map(({ time, phoneme }) => ({
-    time, viseme: phoneme === "_" || phoneme === " " ? "closed" : PHONEME[phoneme] || PHONEME[phoneme?.[0]] || CONSONANT,
+  const track = list.map(({ time, phoneme, viseme }) => ({
+    time, viseme: viseme !== undefined ? viseme :
+      phoneme === "_" || phoneme === " " ? "closed" : PHONEME[phoneme] || PHONEME[phoneme?.[0]] || CONSONANT,
   }));
   if (track.length) track.push({ time: track[track.length - 1].time + 120, viseme: null });
   return track;
@@ -120,29 +123,113 @@ export function visemeAt(track, ms) {
   return v;
 }
 
-// Speaks a line with the browser's voice and keeps a viseme track in step with it.
+// A reply split into sentences for /tts; very short ones join the next (one request each).
+export function sentences(text, min = 12) {
+  const raw = (text || "").trim().match(/[^.!?…]+(?:[.!?…]+["»”)]*|$)/g) || [];
+  const out = [];
+  for (const s of raw.map((x) => x.trim()).filter(Boolean)) {
+    if (out.length && out[out.length - 1].length < min) out[out.length - 1] += " " + s;
+    else out.push(s);
+  }
+  return out;
+}
+
+// One AudioContext for the page; browsers start it suspended until the person interacts.
+let audioCtx = null;
+export function audioContext() {
+  if (!audioCtx && typeof AudioContext !== "undefined") audioCtx = new AudioContext();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+if (typeof window !== "undefined") {
+  for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => audioContext(), { passive: true });
+}
+
+// Speaks a line with Pip's own voice (/tts) or, failing that, the browser's voice, and keeps
+// a viseme track in step with it. `voices` maps a language to the chosen /tts setting id;
+// with none, the browser speaks.
 export class Speaker {
   constructor({ lang = "en", rate = 0.9, pitch = 1.3 } = {}) {
     this.lang = lang; this.rate = rate; this.pitch = pitch;
     this.track = []; this.start = 0; this.speaking = false; this.utterance = null;
-    this.onWord = null;
+    this.onWord = null; this.voices = {}; this.source = null; this.serial = 0; this.lastOpen = false;
+    this.lastSource = "";  // "kokoro", "browser" or "mime": what spoke last
   }
   supported() { return typeof speechSynthesis !== "undefined"; }
 
-  // Current viseme (null when not speaking).
+  // Current viseme (null when not speaking). With /tts audio, each word start nods the head.
   viseme(now = performance.now()) {
     if (!this.speaking) return null;
-    return visemeAt(this.track, now - this.start);
+    const v = visemeAt(this.track, now - this.start);
+    if (this.source) {
+      const open = v !== null && v !== "closed";
+      if (open && !this.lastOpen && this.onWord) this.onWord("");
+      this.lastOpen = open;
+    }
+    return v;
   }
 
   stop() {
+    this.serial++;
     if (this.supported()) speechSynthesis.cancel();
-    this.speaking = false; this.track = []; this.utterance = null;
+    if (this.source) { try { this.source.stop(); } catch { /* already stopped */ } }
+    this.speaking = false; this.track = []; this.utterance = null; this.source = null;
+  }
+
+  // Pip's own voice: the server synthesises a sentence at a time and this plays each one
+  // (following its viseme track) while the next is being made, so Pip starts talking after
+  // one sentence's synthesis, not the whole reply's. Falls back to the browser's voice for
+  // whatever is left if /tts or audio playback fails.
+  async speakTTS(text, lang = this.lang, voice = this.voices[lang]) {
+    this.stop();
+    const serial = this.serial;
+    const parts = sentences(text);
+    const ctx = audioContext();
+    const fetchPart = async (part) => {
+      const r = await fetch("/tts", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: part, lang, voice }),
+      });
+      if (!r.ok) throw new Error(`/tts ${r.status}`);
+      const data = await r.json();
+      const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+      return { buffer: await ctx.decodeAudioData(bytes.buffer), track: fromPhonemes(data.track) };
+    };
+    let i = 0;
+    try {
+      if (!ctx || !voice || !parts.length) throw new Error("no audio");
+      let next = fetchPart(parts[0]);
+      for (; i < parts.length; i++) {
+        const cur = await next;
+        if (serial !== this.serial) return;  // stopped or replaced while waiting
+        if (i + 1 < parts.length) { next = fetchPart(parts[i + 1]); next.catch(() => {}); }
+        await this._play(ctx, cur);
+        if (serial !== this.serial) return;
+      }
+      this.speaking = false;
+    } catch (e) {
+      if (serial !== this.serial) return;
+      console.warn("Pip's voice (/tts) failed; using the browser's voice.", e);
+      return this.speak(parts.slice(i).join(" ") || text, lang);
+    }
+  }
+
+  _play(ctx, { buffer, track }) {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer; src.connect(ctx.destination);
+    this.track = track;
+    this.source = src; this.lastOpen = false; this.lastSource = "kokoro";
+    return new Promise((done) => {
+      src.onended = () => { if (this.source === src) { this.source = null; this.track = []; } done(); };
+      src.start();
+      this.start = performance.now() + (ctx.outputLatency || 0) * 1000;
+      this.speaking = true;
+    });
   }
 
   // Lip sync with no audio (no voice available, or speaker off).
   mime(text, lang = this.lang) {
-    this.stop();
+    this.stop(); this.lastSource = "mime";
     this.track = estimateTrack(text, lang, this.rate);
     this.start = performance.now(); this.speaking = true;
     const end = this.track[this.track.length - 1].time;
@@ -151,7 +238,7 @@ export class Speaker {
 
   speak(text, lang = this.lang) {
     if (!this.supported()) return this.mime(text, lang);
-    this.stop();
+    this.stop(); this.lastSource = "browser";
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === "fr" ? "fr-FR" : "en-US";
     // Local voices first: some browsers' online voices send the text to their vendor.

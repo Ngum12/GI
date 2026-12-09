@@ -5,6 +5,7 @@ from __future__ import annotations
 from gi_engine.sim.config import PROJECT_ROOT
 
 HOST = "127.0.0.1"  # never another interface: the server holds the API key
+LOOPBACK = ("127.0.0.1", "::1")
 DEFAULT_PORT = 8765
 DATA_DIR = PROJECT_ROOT / "data" / "playground"
 PACKS_DIR = PROJECT_ROOT / "content" / "packs"
@@ -33,3 +34,78 @@ WAKE_HOUR = 9  # "sleep" moves the clock to this hour of a later day
 SESSION_PREFIX = "pg-s"
 META_FILE = "meta.json"
 STORE_DIR = "store"
+
+# Pip's sound voice (/tts): Kokoro-82M on this machine's CPU (Apache-2.0; licences in
+# docs/voice-licences.md). Young-learner settings, four per language: a base voice, a small
+# pitch raise and a speed. Pitch is capped: past +3 semitones it starts to sound like a chipmunk.
+TTS_REPO = "hexgrad/Kokoro-82M"
+TTS_FRAME_SECONDS = 600 / 24_000  # one Kokoro duration frame: 600 samples at 24 kHz
+TTS_MAX_SEMITONES = 3.0
+TTS_CHUNK_GAP = 0.12  # seconds of silence between Kokoro's text chunks
+TTS_MAX_CHARS = 1200
+TTS_WARM_UP_TEXT = "Pip."  # spoken (not played) once per language at server start
+# English bases were picked by measured median pitch in the gender-neutral band (about 145-180 Hz):
+# af_sky 155, am_eric 159, af_aoede 168, af_alloy 145. Kokoro has one French voice, ff_siwis
+# (211 Hz, CC BY 4.0, SIWIS), so the French settings vary only its pitch and speed.
+TTS_VOICES: dict[str, tuple[dict, ...]] = {
+    "en": (
+        {
+            "id": "en-sky",
+            "label": "Sky (+0, 1.05x)",
+            "voice": "af_sky",
+            "semitones": 0,
+            "speed": 1.05,
+        },
+        {
+            "id": "en-eric",
+            "label": "Eric (+2, 1.0x)",
+            "voice": "am_eric",
+            "semitones": 2,
+            "speed": 1.0,
+        },
+        {
+            "id": "en-aoede",
+            "label": "Aoede (+2, 1.05x)",
+            "voice": "af_aoede",
+            "semitones": 2,
+            "speed": 1.05,
+        },
+        {
+            "id": "en-alloy",
+            "label": "Alloy (+3, 1.1x)",
+            "voice": "af_alloy",
+            "semitones": 3,
+            "speed": 1.1,
+        },
+    ),
+    "fr": (
+        {
+            "id": "fr-siwis",
+            "label": "Siwis (+0, 1.0x)",
+            "voice": "ff_siwis",
+            "semitones": 0,
+            "speed": 1.0,
+        },
+        {
+            "id": "fr-siwis-2",
+            "label": "Siwis (+2, 1.0x)",
+            "voice": "ff_siwis",
+            "semitones": 2,
+            "speed": 1.0,
+        },
+        {
+            "id": "fr-siwis-2f",
+            "label": "Siwis (+2, 1.1x)",
+            "voice": "ff_siwis",
+            "semitones": 2,
+            "speed": 1.1,
+        },
+        {
+            "id": "fr-siwis-3",
+            "label": "Siwis (+3, 1.05x)",
+            "voice": "ff_siwis",
+            "semitones": 3,
+            "speed": 1.05,
+        },
+    ),
+}

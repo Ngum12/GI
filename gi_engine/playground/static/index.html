@@ -72,7 +72,8 @@
   @keyframes mem-glow { 0%, 60% { box-shadow: 0 0 0 3px rgba(47, 111, 79, .55), 0 0 14px rgba(47, 111, 79, .45);
                                   background: #eef7f0; }
                         100% { box-shadow: none; background: transparent; } }
-  .pip-controls { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
+  .pip-controls { margin-top: 10px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .pip-controls select { max-width: 100%; font-size: 12px; }
   .mic-note { font-size: 11px; color: var(--warn); align-self: center; }
   @keyframes pip-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pip-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
@@ -159,7 +160,7 @@
     <div class="pip-body" id="pipBody" hidden></div>
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
-    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button></div>
+    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select></div>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -262,8 +263,10 @@ function glowMemories(ids) {
 }
 
 // ---------------------------------------------------------------- Pip's voice
-// The browser's own speech synthesis reads each new GI reply. Local voices are preferred:
-// some browsers' online voices send the text to their vendor.
+// With the body engine, Pip reads each new GI reply with its own voice (Kokoro on this
+// computer, setting chosen under Pip) and the browser's speech as the fallback. Without it,
+// the browser's own speech synthesis reads it. Local browser voices are preferred: some
+// browsers' online voices send the text to their vendor.
 const synth = window.speechSynthesis || null;
 let speakerOn = localStorage.getItem("pip-speaker") !== "off";
 let speaking = null;  // the utterance being spoken
@@ -298,7 +301,7 @@ function stopSpeaking() {
 function speak(text, lang) {
   stopSpeaking();
   // The body engine speaks with lip sync; with the speaker off, Pip still mouths the reply.
-  if (window.pipEngine && text) { window.pipEngine.say(text, lang, !synth || !speakerOn); return; }
+  if (window.pipEngine && text) { window.pipEngine.say(text, lang, !speakerOn); return; }
   if (!synth || !speakerOn || !text) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "fr" ? "fr-FR" : "en-US";
@@ -325,9 +328,9 @@ function speak(text, lang) {
 function setSpeaker(on) {
   speakerOn = on;
   localStorage.setItem("pip-speaker", on ? "on" : "off");
-  $("speaker").textContent = synth ? `Speaker: ${on ? "on" : "off"}` : "Speaker: not available";
-  $("speaker").setAttribute("aria-pressed", String(on && !!synth));
-  $("speaker").disabled = !synth;
+  // Pip's own voice needs no browser speech, so the speaker is always available.
+  $("speaker").textContent = `Speaker: ${on ? "on" : "off"}`;
+  $("speaker").setAttribute("aria-pressed", String(on));
   if (!on) stopSpeaking();
 }
 

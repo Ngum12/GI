@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from gi_engine.env import api_key_present
 from gi_engine.llm import AnthropicTransport, LLMError, Transport
@@ -27,6 +27,7 @@ from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import config
 from gi_engine.playground import rig as pip_rig
+from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
@@ -36,6 +37,12 @@ _KIT_FILE = re.compile(r"^pip_[A-Za-z0-9_]{1,60}\.png$")
 # Windows may map .js / .mjs to text/plain, which browsers refuse for module scripts.
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
+
+
+class SpeakText(BaseModel):
+    text: str = Field(min_length=1, max_length=config.TTS_MAX_CHARS)
+    lang: Language
+    voice: str = Field(max_length=40)
 
 
 class NewGI(BaseModel):
@@ -74,6 +81,7 @@ def create_app(
     embedder: Embedder | None = None,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     warm_up: bool = False,
+    synth_factory: Callable[[], pip_tts.Synth] = pip_tts.KokoroSynth,
 ) -> FastAPI:
     """warm_up: load the local embedding model now (hybrid recall), not on the first turn
     that searches a memory: that load took over 30 s inside a turn."""
@@ -93,6 +101,21 @@ def create_app(
     static = Path(__file__).parent / config.STATIC_DIR_NAME
     page = (static / "index.html").read_bytes()
     pip_cues = yaml.safe_load(config.PIP_CUES_FILE.read_text(encoding="utf-8")) or {}
+    synth: dict[str, pip_tts.Synth] = {}
+    synth_lock = threading.Lock()
+
+    def warm_voice() -> None:
+        # Kokoro takes seconds to load: do it now, off the request path, one line per language.
+        try:
+            with synth_lock:
+                synth.setdefault("s", synth_factory())
+            for lang, settings in config.TTS_VOICES.items():
+                pip_tts.speak(synth["s"], config.TTS_WARM_UP_TEXT, lang, settings[0]["id"])
+        except Exception as e:  # noqa: BLE001  the page falls back to the browser's voice
+            print(f"Pip's voice not ready ({type(e).__name__}); pages use the browser's voice.")
+
+    if warm_up:
+        threading.Thread(target=warm_voice, daemon=True).start()
 
     def build(meta: Meta, store) -> PlaygroundGI:  # noqa: ANN001
         return PlaygroundGI(
@@ -163,11 +186,34 @@ def create_app(
             "api_key_present": api_key_present(),
             "active": current["gi"].agent_id if "gi" in current else None,
             "pip": {"poses": list(config.PIP_POSES), "cues": pip_cues},
+            "voices": {lang: list(v) for lang, v in config.TTS_VOICES.items()},
         }
 
     @app.get("/rig", response_class=HTMLResponse)
     def rig_page() -> HTMLResponse:
         return HTMLResponse((static / "rig.html").read_bytes())
+
+    # Pip's sound voice: text in, WAV and a viseme track out. Nothing is recorded; no audio
+    # comes in. Loopback callers only (the server also listens on loopback only).
+    @app.post("/tts")
+    def tts(body: SpeakText, request: Request) -> dict[str, Any]:
+        if request.client is None or request.client.host not in config.LOOPBACK:
+            raise HTTPException(403, "loopback only")
+        lang = body.lang.value
+        try:
+            pip_tts.setting(lang, body.voice)
+        except KeyError as e:
+            raise HTTPException(400, "unknown voice setting") from e
+        with synth_lock:
+            if "s" not in synth:
+                try:
+                    synth["s"] = synth_factory()
+                except ImportError as e:
+                    raise HTTPException(503, "Kokoro is not installed") from e
+        try:
+            return pip_tts.speak(synth["s"], body.text, lang, body.voice).as_json()
+        except ImportError as e:
+            raise HTTPException(503, "Kokoro is not installed") from e
 
     @app.get("/pip-lab", response_class=HTMLResponse)
     def lab_page() -> HTMLResponse:

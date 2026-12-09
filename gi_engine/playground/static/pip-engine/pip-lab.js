@@ -4,6 +4,7 @@
 
 import { Graphics, RenderTexture, Sprite } from "../vendor/pixi-8.23.0.min.mjs";
 import { loadKit, loadRig, createStage, Pip, EXPRESSION_NAMES, ACTION_NAMES } from "./pip.js";
+import { voicePicker } from "./voices.js";
 
 const $ = (id) => document.getElementById(id);
 const stageEl = $("stage");
@@ -123,7 +124,16 @@ for (const name of EXPRESSION_NAMES) {
   $("expressions").append(b);
 }
 
-$("say").onclick = () => pip.say($("line").value, $("lang").value, { silent: !$("voice").checked });
+// Voice: the /tts settings, the browser's speech as the fallback.
+const options = await fetch("/api/options").then((r) => r.json()).catch(() => ({}));
+const picker = voicePicker($("voicePick"), options.voices || {}, pip, (lang) => { if (lang) $("lang").value = lang; });
+$("lang").onchange = () => picker.show($("lang").value);
+const SOURCE_NOTE = { kokoro: "spoke with Kokoro (this computer)", browser: "spoke with the browser's voice (fallback)", mime: "mouthed the words (sound off)" };
+$("say").onclick = async () => {
+  $("voiceNote").textContent = "…";
+  await pip.say($("line").value, $("lang").value, { silent: !$("voice").checked });
+  $("voiceNote").textContent = SOURCE_NOTE[pip.speaker.lastSource] || "";
+};
 $("hush").onclick = () => pip.stopSpeaking();
 $("speed").oninput = (e) => { pip.speed = +e.target.value; $("speedV").textContent = `${pip.speed.toFixed(2)}×`; };
 const showEnergy = (v) => { $("energy").value = v; $("energyV").textContent = (+v).toFixed(2); };
