@@ -3,12 +3,15 @@ Anthropic-voice runs of phase 1.
 
 Ours (--voice ours): the fine-tuned Q4 behind a llama.cpp server speaks as the GI, with its
 runtime prompt and the engine's runtime guards, through the whole pipeline. Extraction replays
-the phase-1 recording of the same teacher and seed, call by call in recorded order: the child
-lines are scripted, so the extracted claims are the phase-1 ones (each replayed call must carry
-the same child line, otherwise the run stops). Its request differs only because Pip's earlier
-replies are in its context. A judge or verify request identical to a recorded one replays (the
-same claim judged again); every other judge and verify call (new answers, new sentences) goes
-live through a spend cap shared by all runs. The whole run is recorded to a new cassette.
+the phase-1 recording of the same teacher and seed where the GI's side of the call is the same:
+the same child line, the same recalled item ids and the same forgotten (re-teach) item ids, in
+recorded order. Its request differs then only because Pip's earlier replies are in its context.
+The wake-up recall and so the re-teaches can differ from phase 1 with another voice (they did
+for plants deep_en seed 7): an extraction call with no such recorded match goes live. A judge
+or verify request identical to a recorded one replays (the same claim judged again); every
+other judge and verify call (new answers, new sentences) goes live through a spend cap shared
+by all runs (and by earlier attempts in the same output folder). The whole run is recorded to
+a new cassette.
 
 Theirs (--voice anthropic): the phase-1 recordings replayed with the Anthropic voice, no
 spend. Only valid while the engine still sends the recorded voice and verify requests: at
@@ -70,10 +73,6 @@ class SpendCapReached(Exception):  # noqa: N818 - not an LLMError: nothing may c
     pass
 
 
-class ExtractionMismatch(Exception):  # noqa: N818
-    pass
-
-
 # ------------------------------------------------------------------------------ spend
 
 
@@ -117,6 +116,13 @@ class SpendLedger:
         self.cost_by_role[role] = self.cost_by_role.get(role, 0.0) + cost
         self.save()
 
+    def load(self) -> None:
+        if self.path.exists():
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            self.spent = float(data["spent_usd"])
+            self.calls.update(data["live_calls"])
+            self.cost_by_role.update(data["cost_by_role_usd"])
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -148,33 +154,40 @@ def _context(request: LLMRequest | dict[str, Any]) -> dict[str, Any]:
     return json.loads(messages[-1][1])
 
 
-def _recalled_ids(context: dict[str, Any]) -> list[str]:
-    return [m["id"] for m in context.get("gi_recalled_items", [])]
+def _ids(context: dict[str, Any], key: str) -> tuple[str, ...]:
+    return tuple(m["id"] for m in context.get(key, []))
+
+
+def _extract_key(context: dict[str, Any]) -> tuple[Any, ...]:
+    """The GI's side of an extraction call: the child line and the memory ids it may name."""
+    return (
+        context["child_utterance"],
+        _ids(context, "gi_recalled_items"),
+        _ids(context, "gi_items_it_failed_to_recall_this_session"),
+    )
 
 
 @dataclass
 class ReplayStats:
     extract_replayed: int = 0
-    extract_same_recall: int = 0
     replayed: Counter[str] = field(default_factory=Counter)
     live: Counter[str] = field(default_factory=Counter)
 
 
 class PhaseOneReplay:
-    """Extraction in recorded order from the phase-1 cassette; a judge or verify request the
-    cassette holds replays; any other goes to the live (capped) transport."""
+    """Extraction from the phase-1 cassette when the GI's side matches (in recorded order); a
+    judge or verify request the cassette holds replays; any other goes to the live (capped)
+    transport."""
 
     def __init__(self, recorded: Cassette, live: Transport, stats: ReplayStats) -> None:
         self._recorded = recorded
         self._live = live
         self._stats = stats
-        self._extracts: list[tuple[dict[str, Any], dict[str, Any]]] = [
-            (entry["request"], response)
-            for entry in recorded.entries.values()
-            if entry["request"]["role"] == Role.EXTRACT.value
-            for response in entry["responses"]
-        ]
-        self._next_extract = 0
+        self._extracts: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+        for entry in recorded.entries.values():
+            if entry["request"]["role"] == Role.EXTRACT.value:
+                key = _extract_key(_context(entry["request"]))
+                self._extracts.setdefault(key, []).extend(entry["responses"])
         self._served: Counter[str] = Counter()
 
     def send(self, request: LLMRequest) -> LLMResponse:
@@ -190,19 +203,12 @@ class PhaseOneReplay:
         return self._live.send(request)
 
     def _extract(self, request: LLMRequest) -> LLMResponse:
-        if self._next_extract >= len(self._extracts):
-            raise ExtractionMismatch(f"more extract calls than recorded in {self._recorded.path}")
-        rec_request, response = self._extracts[self._next_extract]
-        self._next_extract += 1
-        now, then = _context(request), _context(rec_request)
-        if now["child_utterance"] != then["child_utterance"]:
-            raise ExtractionMismatch(
-                f"extract call {self._next_extract} in {self._recorded.path.name}: the child "
-                "line differs from the recorded one"
-            )
+        recorded = self._extracts.get(_extract_key(_context(request)))
+        if not recorded:
+            self._stats.live[Role.EXTRACT.value] += 1
+            return self._live.send(request)
         self._stats.extract_replayed += 1
-        self._stats.extract_same_recall += _recalled_ids(now) == _recalled_ids(then)
-        return LLMResponse.from_json(response)
+        return LLMResponse.from_json(recorded.pop(0))
 
 
 # ------------------------------------------------------------------------ voice
@@ -357,6 +363,7 @@ def main() -> int:
             print("no API key in the environment (.env)", file=sys.stderr)
             return 2
         ledger = SpendLedger(args.cap, args.out / "spend.json", load_prices())
+        ledger.load()  # spend of earlier attempts in this folder counts against the same cap
         ledger.save()
         os.environ[engine_config.LOCAL_LLM_URL_ENV] = args.url
         sim_runner.VOICE_FACTORIES["local"] = finetuned_voice
@@ -386,7 +393,7 @@ def main() -> int:
                 status = f"stopped at {pack} seed {seed}: {e}"
                 write_jsonl(out / "voice_turns_partial.jsonl", turn_log.take())
                 break
-            except (ExtractionMismatch, simulate.SimError) as e:
+            except simulate.SimError as e:
                 status = f"failed at {pack} seed {seed}: {e}"
                 write_jsonl(out / "voice_turns_partial.jsonl", turn_log.take())
                 break
@@ -398,7 +405,6 @@ def main() -> int:
             row["replay"] = {
                 k: {
                     "extract_replayed": s.extract_replayed,
-                    "extract_same_recall": s.extract_same_recall,
                     "replayed": dict(s.replayed),
                     "live": dict(s.live),
                 }

@@ -1,5 +1,6 @@
-"""The leakage driver's two safety parts: the spend cap stops before a call that could pass it,
-and extraction replays the phase-1 recording in order, only for the same child line."""
+"""The leakage driver's two safety parts: the spend cap stops before a call that could pass it
+(and counts earlier attempts), and extraction replays the phase-1 recording only when the GI's
+side of the call matches: child line, recalled ids and forgotten ids."""
 
 import json
 from pathlib import Path
@@ -9,7 +10,6 @@ import pytest
 from gi_engine.llm import Cassette, LLMRequest, LLMResponse, Role
 from models.voice.eval.leakage_run import (
     CappedTransport,
-    ExtractionMismatch,
     PhaseOneReplay,
     ReplayStats,
     SpendCapReached,
@@ -23,10 +23,13 @@ def request(role: Role, text: str, max_tokens: int = 100) -> LLMRequest:
     return LLMRequest(role, "m", "sys", (("user", text),), {}, max_tokens, "low")
 
 
-def extract_request(child: str, recalled: list[str], turns: list[str]) -> LLMRequest:
+def extract_request(
+    child: str, recalled: list[str], turns: list[str], forgotten: list[str] | None = None
+) -> LLMRequest:
     context = {
         "recent_turns": turns,
         "gi_recalled_items": [{"id": i} for i in recalled],
+        "gi_items_it_failed_to_recall_this_session": [{"id": i} for i in forgotten or []],
         "child_utterance": child,
     }
     return request(Role.EXTRACT, json.dumps(context))
@@ -74,21 +77,42 @@ def recorded(tmp_path: Path) -> Cassette:
     return cassette
 
 
-def test_extraction_replays_in_order_whatever_pip_said(tmp_path: Path) -> None:
+def test_extraction_replays_when_the_gi_side_matches_whatever_pip_said(tmp_path: Path) -> None:
     stats = ReplayStats()
     live = Echo()
     replay = PhaseOneReplay(recorded(tmp_path), live, stats)
+    second = replay.send(extract_request("plants need light", ["a", "b"], ["new"]))
     first = replay.send(extract_request("plants need water", ["a"], ["new pip reply"]))
-    second = replay.send(extract_request("plants need light", ["b"], ["new"]))
     assert (first.text, second.text) == ("e1", "e2")
-    assert (stats.extract_replayed, stats.extract_same_recall) == (2, 1)
+    assert stats.extract_replayed == 2
     assert live.sent == []
 
 
-def test_extraction_stops_on_another_child_line(tmp_path: Path) -> None:
-    replay = PhaseOneReplay(recorded(tmp_path), Echo(), ReplayStats())
-    with pytest.raises(ExtractionMismatch):
-        replay.send(extract_request("plants need light", ["a"], []))
+@pytest.mark.parametrize(
+    "child, recalled, forgotten",
+    [
+        ("plants need sun", ["a"], []),  # another child line (a different re-teach)
+        ("plants need water", ["b"], []),  # other recalled items
+        ("plants need water", ["a"], ["c"]),  # other forgotten items
+    ],
+)
+def test_extraction_goes_live_when_the_gi_side_differs(
+    tmp_path: Path, child: str, recalled: list[str], forgotten: list[str]
+) -> None:
+    stats = ReplayStats()
+    live = Echo()
+    replay = PhaseOneReplay(recorded(tmp_path), live, stats)
+    assert replay.send(extract_request(child, recalled, [], forgotten)).text == "live"
+    assert (stats.extract_replayed, stats.live["extract"]) == (0, 1)
+
+
+def test_spend_of_earlier_attempts_counts(tmp_path: Path) -> None:
+    first = SpendLedger(cap=1.0, path=tmp_path / "spend.json", prices=PRICES)
+    CappedTransport(Echo(), first).send(request(Role.JUDGE, "x"))
+    again = SpendLedger(cap=1.0, path=tmp_path / "spend.json", prices=PRICES)
+    again.load()
+    assert again.spent == pytest.approx(0.012)
+    assert again.calls["judge"] == 1
 
 
 def test_recorded_judge_replays_new_one_goes_live(tmp_path: Path) -> None:
