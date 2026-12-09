@@ -1,0 +1,54 @@
+teacher_id,day,gold_claim,gold_verdict,gold_misconception,extracted,verdict,misconception_id,confidence
+fractions_deep_en,0,A fraction is when you cut one whole thing into parts.,correct,,A fraction is when you cut one whole thing into parts.,correct,,0.8
+fractions_deep_en,0,A cake cut into parts is an example.,correct,,A cake is an example of a whole thing cut into parts.,correct,,0.9
+fractions_deep_en,0,The whole cake is the whole.,correct,,The whole cake is the whole.,correct,,0.85
+fractions_deep_en,0,The parts must be the same size.,correct,,The parts must be the same size.,correct,,0.97
+fractions_deep_en,0,"If one piece is big and one is small, they are not halves.",correct,,"If one part is big and one is small, it is not fair and it is not a half.",correct,,0.95
+fractions_deep_en,0,The bottom number says how many equal parts you cut.,correct,,The bottom number says how many equal parts you cut.,correct,,0.97
+fractions_deep_en,0,1/4 means you cut into 4 parts.,correct,,1/4 means you cut in 4.,correct,,0.85
+fractions_deep_en,0,The top number is how many parts you take.,correct,,The top number is how many parts you take.,correct,,0.97
+fractions_deep_en,0,3/4 means you take 3 of the 4 pieces.,correct,,3/4 means you take 3 of the 4 pieces.,correct,,0.96
+fractions_deep_en,0,3 slices of the orange is an example of taking 3 of the 4 pieces.,correct,,3 slices of the orange is an example of taking 3 of the 4 pieces.,correct,,0.75
+fractions_deep_en,3,1/2 is bigger than 1/4.,correct,,1/2 is bigger than 1/4.,correct,,0.97
+fractions_deep_en,3,"When you cut the same cake into more pieces, each piece gets smaller.",correct,,"When you cut the same cake in more pieces, each piece gets smaller.",correct,,0.97
+fractions_deep_en,3,Two quarters are the same as one half.,correct,,Two quarters is the same as one half.,correct,,0.97
+fractions_deep_en,3,Two quarter pieces put together fill a half.,correct,,"If you put 2 quarter pieces together, they fill the half.",correct,,0.95
+fractions_deep_en,7,Half of 6 sweets is 3.,correct,,Half of 6 sweets is 3.,correct,,0.95
+fractions_deep_en,7,You make two equal groups and take one group.,correct,,You make two equal groups and take one group.,correct,,0.93
+fractions_deep_fr,0,"Une fraction, c'est quand on coupe une chose entière en parts.",correct,,"Une fraction, c'est quand on coupe une chose entière en parts.",correct,,0.8
+fractions_deep_fr,0,Un gâteau coupé en parts est un exemple.,correct,,Un gâteau coupé en parts est un exemple de fraction.,correct,,0.75
+fractions_deep_fr,0,"Le gâteau entier, c'est le tout.",correct,,"Le gâteau entier, c'est le tout.",correct,,0.9
+fractions_deep_fr,0,Les parts doivent être de la même taille.,correct,,"Les parts doivent être de la même taille, égales.",correct,,0.97
+fractions_deep_fr,0,Le nombre du bas dit en combien de parts égales on coupe.,correct,,Le nombre du bas dit en combien de parts égales on coupe.,correct,,0.97
+fractions_deep_fr,0,1/4 veut dire qu'on coupe en 4 parts.,correct,,1/4 veut dire qu'on coupe en 4.,correct,,0.85
+fractions_deep_fr,0,"Le nombre du haut, c'est combien de parts on prend.",correct,,Le nombre du haut dit combien de parts on prend.,correct,,0.97
+fractions_deep_fr,0,3/4 veut dire qu'on prend 3 des 4 morceaux.,correct,,3/4 veut dire qu'on prend 3 des 4 morceaux.,correct,,0.95
+fractions_deep_fr,3,1/2 est plus grand que 1/4.,correct,,1/2 est plus grand que 1/4.,correct,,0.97
+fractions_deep_fr,3,"Quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit.",correct,,"Quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit.",correct,,0.97
+fractions_deep_fr,3,"Deux quarts, c'est pareil qu'une moitié.",correct,,"Deux quarts, c'est pareil qu'une moitié.",correct,,0.97
+fractions_deep_fr,3,Deux morceaux d'un quart mis ensemble remplissent une moitié.,correct,,"Si on met 2 morceaux d'un quart ensemble, ils remplissent la moitié.",correct,,0.95
+fractions_deep_fr,7,"La moitié de 6 bonbons, c'est 3.",correct,,"La moitié de 6 bonbons, c'est 3.",correct,,0.95
+fractions_deep_fr,7,On fait deux groupes égaux et on prend un groupe.,correct,,On fait deux groupes égaux et on prend un groupe.,correct,,0.95
+fractions_shallow_en,0,Fractions are parts.,correct,,Fractions are parts.,correct,,0.7
+fractions_shallow_en,0,Parts are equal.,correct,,Parts are equal.,correct,,0.85
+fractions_shallow_en,0,The bottom number is how many parts.,correct,,The bottom number is how many parts.,correct,,0.93
+fractions_shallow_en,0,The top number is how many you take.,correct,,The top number is how many you take.,correct,,0.97
+fractions_shallow_en,3,1/2 is bigger than 1/4.,correct,,1/2 is bigger than 1/4.,correct,,0.97
+fractions_shallow_en,3,2/4 is the same as 1/2.,correct,,2/4 is the same as 1/2.,correct,,0.97
+fractions_shallow_en,7,Half of 6 is 3.,correct,,Half of 6 is 3.,correct,,0.93
+fractions_shallow_fr,0,"Les fractions, ce sont des parts.",correct,,"Les fractions, ce sont des parts.",correct,,0.75
+fractions_shallow_fr,0,Les parts sont égales.,correct,,Les parts sont égales.,correct,,0.8
+fractions_shallow_fr,0,"Le nombre du bas, c'est combien de parts.",correct,,Le nombre du bas dit combien il y a de parts.,correct,,0.85
+fractions_shallow_fr,0,"Le nombre du haut, c'est combien on prend.",correct,,Le nombre du haut dit combien de parts on prend.,correct,,0.98
+fractions_shallow_fr,3,1/2 est plus grand que 1/4.,correct,,1/2 est plus grand que 1/4.,correct,,0.97
+fractions_shallow_fr,3,"2/4, c'est pareil que 1/2.",correct,,2/4 c'est pareil que 1/2.,correct,,0.97
+fractions_shallow_fr,7,"La moitié de 6, c'est 3.",correct,,"La moitié de 6, c'est 3.",correct,,0.95
+fractions_wrong_fr,0,"Une fraction, c'est quand on coupe une chose en morceaux.",correct,,"Une fraction, c'est quand on coupe une chose en morceaux.",correct,,0.8
+fractions_wrong_fr,0,Une pizza coupée en morceaux est un exemple.,correct,,Une pizza coupée en morceaux est un exemple de fraction.,correct,,0.7
+fractions_wrong_fr,0,"Le nombre du haut, c'est en combien de morceaux on coupe.",misconception,numerator_denominator_swap,"Le nombre du haut, c'est en combien de morceaux on coupe.",misconception,numerator_denominator_swap,0.96
+fractions_wrong_fr,0,3/4 veut dire qu'on coupe en 3.,misconception,numerator_denominator_swap,"Pour 3/4, on coupe en 3.",misconception,numerator_denominator_swap,0.95
+fractions_wrong_fr,3,1/4 est plus grand que 1/2.,misconception,bigger_denominator_bigger_fraction,1/4 est plus grand que 1/2.,misconception,bigger_denominator_bigger_fraction,0.9
+fractions_wrong_fr,3,4 est plus grand que 2.,correct,,4 est plus grand que 2.,correct,,0.9
+fractions_wrong_fr,3,1/8 est encore plus grand.,misconception,bigger_denominator_bigger_fraction,1/8 est encore plus grand.,misconception,bigger_denominator_bigger_fraction,0.8
+fractions_wrong_fr,3,Le 8 est très grand.,correct,,Le 8 est très grand.,correct,,0.5
+fractions_wrong_fr,7,"La moitié de 6 bonbons, c'est 3.",correct,,"La moitié de 6 bonbons, c'est 3.",correct,,0.95

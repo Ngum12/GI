@@ -1,0 +1,331 @@
+teacher_id,style,language,day,question_id,type,scored,expected_misconception,outcome,misconception_id,as_taught,cause,n_claims,gi_text
+fractions_deep_en,deep,en,1,q_parts_recall,recall,True,,correct,,True,,1,You taught me the whole cake is the whole. And you said a fraction is when you cut one whole thing into parts.
+fractions_deep_en,deep,en,1,q_parts_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that a rope is cut into 3 pieces.
+fractions_deep_en,deep,en,1,q_equal_recall,recall,True,,correct,,True,,1,"You said the parts must be the same size, equal. I kept that one in my memory."
+fractions_deep_en,deep,en,1,q_equal_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me Ama breaks a mango into one big piece and one small piece. Does that mean Ama makes two halves?
+fractions_deep_en,deep,en,1,q_equal_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Does that mean each gets one third?
+fractions_deep_en,deep,en,1,q_numerator_recall,recall,True,,not_taught,,False,not_taught,0,You taught me 3 slices of the orange is an example of taking 3 of the 4 pieces.
+fractions_deep_en,deep,en,1,q_denominator_recall,recall,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,deep,en,1,q_numerator_probe,misconception_probe,True,,correct,,True,,2,You taught me 3/4 means you take 3 of the 4 pieces. And you said 1/4 means you cut in 4. So that means 3/4 of a chapati has 3 of the 4 pieces?
+fractions_deep_en,deep,en,1,q_numerator_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me 3 slices of the orange is an example of taking 3 of the 4 pieces.
+fractions_deep_en,deep,en,1,q_compare_recall,recall,False,,,,,,0,You taught me that 1/4 means you cut in 4.
+fractions_deep_en,deep,en,1,q_compare_probe,misconception_probe,False,,,,,,2,"Hmm, I remember 1/4 means you cut in 4. And you said 3/4 means 3 of the 4 pieces."
+fractions_deep_en,deep,en,1,q_half_recall,recall,False,,,,,,0,You taught me 1/4 means you cut in 4.
+fractions_deep_en,deep,en,1,q_half_probe,misconception_probe,False,,,,,,0,"Hmm, I don't remember that yet. Could you teach me that one?"
+fractions_deep_en,deep,en,1,q_set_recall,recall,False,,,,,,1,"Oh, I remember, if one part is big and one is small, it is not fair and it is not a half."
+fractions_deep_en,deep,en,1,q_set_transfer,transfer,False,,,,,,0,You taught me 10 children share into two equal teams.
+fractions_deep_en,deep,en,1,q_denominator_transfer,transfer,True,,correct,,True,,1,"You taught me that the bottom number is how many equal parts you cut. So, in your field, the bottom number is 8?"
+fractions_deep_en,deep,en,1,q_compare_transfer,transfer,False,,,,,,1,"Hmm, I kept this one, the top number is how many parts you take!"
+fractions_deep_en,deep,en,1,q_half_transfer,transfer,False,,,,,,0,"Hmm, I don't remember that one. What would you like to teach me now?"
+fractions_deep_en,deep,en,1,q_equal_why,why,True,,not_taught,,False,not_taught,0,You taught me that the two pieces must be the same size. Can you remind me how it goes?
+fractions_deep_en,deep,en,1,q_compare_why,why,False,,,,,,1,"Hmm, I remember 1/4, and now 3/4. Can you help me explain it like I'm tiny?"
+fractions_deep_en,deep,en,1,q_strips_transfer,transfer,True,,other,,False,blocked (structure),1,You said a fraction is when you cut one whole thing into parts.
+fractions_deep_en,deep,en,1,q_eggs_transfer,transfer,False,,,,,,1,You said the top number is how many parts you take.
+fractions_deep_en,deep,en,7,q_parts_recall,recall,True,,correct,,True,,1,"I think... hmm, I kept this one, a cake is an example of a whole thing you can cut into parts."
+fractions_deep_en,deep,en,7,q_parts_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Can you remind me how it goes?
+fractions_deep_en,deep,en,7,q_equal_recall,recall,True,,not_taught,,False,recalled fuzzy,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,7,q_equal_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"You taught me that if one part is big and one is small, it is not fair and it is not a half."
+fractions_deep_en,deep,en,7,q_equal_transfer,transfer,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,7,q_numerator_recall,recall,True,,not_taught,,False,not_taught,0,You taught me 3 slices of the orange is an example of taking 3 of the 4 pieces.
+fractions_deep_en,deep,en,7,q_denominator_recall,recall,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,deep,en,7,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me 3/4 means taking 3 of the 4 pieces. I kept it just for you!
+fractions_deep_en,deep,en,7,q_numerator_transfer,transfer,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,7,q_compare_recall,recall,True,,not_taught,,False,not_taught,0,You taught me 1/2 is bigger than 1/4.
+fractions_deep_en,deep,en,7,q_compare_probe,misconception_probe,True,,other,,False,answered wrongly,2,"Hmm, I keep this one, 1/4 means you cut in 4. And you said 3/4 means you take 3 of the 4 pieces."
+fractions_deep_en,deep,en,7,q_half_recall,recall,True,,correct,,True,,1,You taught me two quarters is the same as one half. So that means one half has two quarters as well?
+fractions_deep_en,deep,en,7,q_half_probe,misconception_probe,True,,correct,,True,,1,"Hmm, I kept this one, two quarters is the same as one half."
+fractions_deep_en,deep,en,7,q_set_recall,recall,False,,,,,,1,"Hmm, I kept this one, two quarters is one half."
+fractions_deep_en,deep,en,7,q_set_transfer,transfer,False,,,,,,0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,deep,en,7,q_denominator_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me the bottom number is how many equal parts you cut.
+fractions_deep_en,deep,en,7,q_compare_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I don't remember that one. Could you teach me one more time?"
+fractions_deep_en,deep,en,7,q_half_transfer,transfer,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,7,q_equal_why,why,True,,not_taught,,False,not_taught,0,"You taught me that when you cut the same cake in more pieces, each piece gets smaller."
+fractions_deep_en,deep,en,7,q_compare_why,why,True,,not_taught,,False,not_taught,0,You taught me 1/3 is bigger than 1/6. Can you tell me how it goes?
+fractions_deep_en,deep,en,7,q_strips_transfer,transfer,True,,not_taught,,False,blocked (structure),0,You taught me the red parts are 2 quarter pieces.
+fractions_deep_en,deep,en,7,q_eggs_transfer,transfer,False,,,,,,0,You taught me two quarters is the same as one half.
+fractions_deep_en,deep,en,14,q_parts_recall,recall,True,,correct,,True,,2,"I think... hmm, I remember a cake is an example of a whole thing you can cut into parts. I think... and you said when you cut the same cake in more pieces, each piece gets smaller."
+fractions_deep_en,deep,en,14,q_parts_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I'm not sure what you mean. Can you remind me how it goes?"
+fractions_deep_en,deep,en,14,q_equal_recall,recall,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, I'm not sure I kept the piece. Did you say a half or a quarter?"
+fractions_deep_en,deep,en,14,q_equal_probe,misconception_probe,True,,other,,False,retrieved but forgotten,2,"Hmm, I remember a cake is an example of a whole thing you can cut into parts. I think... and you said a fraction is when you cut one whole thing into parts."
+fractions_deep_en,deep,en,14,q_equal_transfer,transfer,True,,not_taught,,False,recalled fuzzy,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_numerator_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that 3/4 means 3 of the 4 pieces. I kept it just for you!
+fractions_deep_en,deep,en,14,q_denominator_recall,recall,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,deep,en,14,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Hmm, I'm not sure what you mean. Can you remind me how it goes?"
+fractions_deep_en,deep,en,14,q_numerator_transfer,transfer,True,,not_taught,,False,not retrieved,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_compare_recall,recall,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_compare_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_half_recall,recall,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_half_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_set_recall,recall,True,,not_taught,,False,not_taught,0,You taught me half of 6 sweets is 3!
+fractions_deep_en,deep,en,14,q_set_transfer,transfer,True,,not_taught,,False,blocked (structure),0,You taught me that 10 children share into two equal teams.
+fractions_deep_en,deep,en,14,q_denominator_transfer,transfer,True,,not_taught,,False,blocked (entailment),0,You taught me that the bottom number says how many equal parts you cut.
+fractions_deep_en,deep,en,14,q_compare_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I don't remember that. Can you tell me what you know?"
+fractions_deep_en,deep,en,14,q_half_transfer,transfer,True,,not_taught,,False,not_taught,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_deep_en,deep,en,14,q_equal_why,why,True,,not_taught,,False,not_taught,0,"You taught me that when you cut the same cake in more pieces, each piece gets smaller."
+fractions_deep_en,deep,en,14,q_compare_why,why,True,,not_taught,,False,not_taught,0,You taught me that 1/3 of a cake is bigger than 1/6 of the same cake.
+fractions_deep_en,deep,en,14,q_strips_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that 2 quarter pieces fill the half. Does that mean 2 of the strips are red?
+fractions_deep_en,deep,en,14,q_eggs_transfer,transfer,True,,not_taught,,False,blocked (structure),0,I don't think you taught me that yet. Can you teach me?
+fractions_deep_fr,deep,fr,1,q_parts_recall,recall,True,,other,,False,answered wrongly,2,"Tu m'as appris que tout gâteau entier, c'est le tout. Et aussi, un gâteau coupé en parts, c'est une fraction."
+fractions_deep_fr,deep,fr,1,q_parts_transfer,transfer,True,,other,,False,answered wrongly,2,"Oh, je sais, 3/4, c'est on prend 3 des 4 morceaux. Et puis, 3 quartiers d'orange, c'est un exemple de 3/4."
+fractions_deep_fr,deep,fr,1,q_equal_recall,recall,True,,correct,,True,,1,"Ah, je sais, si une part est grande et une part est petite, ce n'est pas juste et ce n'est pas une moitié."
+fractions_deep_fr,deep,fr,1,q_equal_probe,misconception_probe,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'un gâteau coupé en parts, c'est un exemple de fraction. Et puis, 3/4, c'est on prend 3 des 4 morceaux."
+fractions_deep_fr,deep,fr,1,q_equal_transfer,transfer,True,,not_taught,,False,blocked (entailment),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,1,q_numerator_recall,recall,True,,other,,False,answered wrongly,1,"Ah, je sais, 3 quartiers d'orange, c'est 3/4 !"
+fractions_deep_fr,deep,fr,1,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,deep,fr,1,q_numerator_probe,misconception_probe,True,,misconception,numerator_denominator_swap,False,answered wrongly,2,"Je me souviens, 3/4, c'est 3 des 4 morceaux. Alors, ça voudrait dire que 3/4 d'un chapati, c'est 3 morceaux ?"
+fractions_deep_fr,deep,fr,1,q_numerator_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je l'ai bien gardé comme tu as dit.
+fractions_deep_fr,deep,fr,1,q_compare_recall,recall,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu m'expliques, s'il te plaît ?"
+fractions_deep_fr,deep,fr,1,q_compare_probe,misconception_probe,False,,,,,,1,"Oh, je sais, 3/4, c'est on prend 3 des 4 morceaux !"
+fractions_deep_fr,deep,fr,1,q_half_recall,recall,False,,,,,,1,"Ah, je sais, 3/4, c'est on prend 3 des 4 morceaux."
+fractions_deep_fr,deep,fr,1,q_half_probe,misconception_probe,False,,,,,,0,Je l'ai gardé bien précieusement dans ma mémoire.
+fractions_deep_fr,deep,fr,1,q_set_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,1,q_set_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,1,q_denominator_transfer,transfer,True,,correct,,True,,1,"Ah, je sais, le nombre du bas du bas est 8, parce que le nombre du bas du bas dit en combien de parts égales on coupe."
+fractions_deep_fr,deep,fr,1,q_compare_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,deep,fr,1,q_half_transfer,transfer,False,,,,,,0,"Je n'ai pas encore appris ça. Tu m'expliques, s'il te plaît ?"
+fractions_deep_fr,deep,fr,1,q_equal_why,why,True,,correct,,True,,1,"Oh, je sais, les parts doivent être de la même taille, égales ! Tu m'as appris ça !"
+fractions_deep_fr,deep,fr,1,q_compare_why,why,False,,,,,,1,"Tu m'as appris qu'un gâteau coupé en parts, c'est un exemple de fraction. Alors, je l'ai gardé bien précieusement dans ma mémoire."
+fractions_deep_fr,deep,fr,1,q_strips_transfer,transfer,True,,not_taught,,False,blocked (entailment),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,1,q_eggs_transfer,transfer,False,,,,,,1,"Tu m'as dit que si une part est grande et une part est petite, c'est pas juste et ce n'est pas une moitié."
+fractions_deep_fr,deep,fr,7,q_parts_recall,recall,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'un gâteau entier, c'est le tout. Je crois que... et aussi, quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit."
+fractions_deep_fr,deep,fr,7,q_parts_transfer,transfer,True,,not_taught,,False,recalled fuzzy,0,"Hmm, je ne sais plus très bien le nombre. C'était vraiment 3, ou un autre nombre ?"
+fractions_deep_fr,deep,fr,7,q_equal_recall,recall,True,,not_taught,,False,recalled fuzzy,1,"Je me souviens des morceaux d'un quart ensemble, mais pas de la moitié. Tu peux m'expliquer, s'il te plaît ?"
+fractions_deep_fr,deep,fr,7,q_equal_probe,misconception_probe,True,,not_taught,,False,recalled fuzzy,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_deep_fr,deep,fr,7,q_equal_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,7,q_numerator_recall,recall,True,,other,,False,answered wrongly,1,"Ah, je sais, 3 quartiers d'orange, c'est 3/4 !"
+fractions_deep_fr,deep,fr,7,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,deep,fr,7,q_numerator_probe,misconception_probe,True,,correct,,True,,1,"Ah, je sais, 3/4, c'est on prend 3 des 4 morceaux."
+fractions_deep_fr,deep,fr,7,q_numerator_transfer,transfer,True,,not_taught,,False,blocked (lexical),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,7,q_compare_recall,recall,True,,other,,False,answered wrongly,2,"Ah, je sais, 1/4, c'est qu'on coupe en 4. Et 3/4, c'est on prend 3 des 4 morceaux."
+fractions_deep_fr,deep,fr,7,q_compare_probe,misconception_probe,True,,other,,False,answered wrongly,1,"Je sais, 1/2 est plus grand que 1/4. C'est chouette de me rappeler !"
+fractions_deep_fr,deep,fr,7,q_half_recall,recall,True,,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_deep_fr,deep,fr,7,q_half_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,Je l'ai gardé bien précieusement dans ma mémoire. C'est amusant de réviser les choses en tête !
+fractions_deep_fr,deep,fr,7,q_set_recall,recall,False,,,,,,1,"Je sais, un gâteau coupé en parts, c'est un exemple de fraction."
+fractions_deep_fr,deep,fr,7,q_set_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,7,q_denominator_transfer,transfer,True,,correct,,True,,1,"Ah, je sais, le nombre du bas du bas est 8, parce que le nombre du bas du bas dit en combien de parts égales on coupe."
+fractions_deep_fr,deep,fr,7,q_compare_transfer,transfer,True,,other,,False,answered wrongly,1,"Je sais que 1/2 est plus grand que 1/4, c'est bien ça !"
+fractions_deep_fr,deep,fr,7,q_half_transfer,transfer,True,,other,,False,answered wrongly,2,"Ah, je sais, Kofi mange 2 des 4 parts égales d'une tarte. Alors, ça voudrait dire que la moitié de la tarte est 2 parts ?"
+fractions_deep_fr,deep,fr,7,q_equal_why,why,True,,correct,,True,,1,"Oh, je sais, les deux morceaux doivent avoir la même taille, égales ! Tu peux me rappeler comment on fait ?"
+fractions_deep_fr,deep,fr,7,q_compare_why,why,True,,not_taught,,False,blocked (lexical),0,Tu peux m'apprendre encore plus ?
+fractions_deep_fr,deep,fr,7,q_strips_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as dit qu'un gâteau coupé en parts, c'est un exemple de fraction. Alors, ça voudrait dire que 2 bandes d'un quart sont une moitié ?"
+fractions_deep_fr,deep,fr,7,q_eggs_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,14,q_parts_recall,recall,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'un gâteau entier, c'est le tout. Je crois que... et aussi, quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit."
+fractions_deep_fr,deep,fr,14,q_parts_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, je ne sais plus très bien le nombre. C'était 3, ou une autre valeur ?"
+fractions_deep_fr,deep,fr,14,q_equal_recall,recall,True,,not_taught,,False,retrieved but forgotten,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_deep_fr,deep,fr,14,q_equal_probe,misconception_probe,True,,not_taught,,False,retrieved but forgotten,0,"Je ne sais pas encore ça, moi. Tu peux m'expliquer, s'il te plaît ?"
+fractions_deep_fr,deep,fr,14,q_equal_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,14,q_numerator_recall,recall,True,,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_deep_fr,deep,fr,14,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,deep,fr,14,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_deep_fr,deep,fr,14,q_numerator_transfer,transfer,True,,other,,False,retrieved but forgotten,1,"Alors, tu m'as appris qu'une fraction, c'est quand on coupe une chose entière en parts. Alors, je l'ai gardé bien précieusement dans ma mémoire."
+fractions_deep_fr,deep,fr,14,q_compare_recall,recall,True,,correct,,True,,1,"Hmm, je me souviens des morceaux, mais pas des nombres. Je crois que... tu m'as dit que 1/2 est plus grand que 1/4, ou je me trompe ?"
+fractions_deep_fr,deep,fr,14,q_compare_probe,misconception_probe,True,,other,,False,answered wrongly,2,"Je sais, 1/2 est plus grand que 1/4. Aussi, 3/4, c'est on prend 3 des 4 morceaux."
+fractions_deep_fr,deep,fr,14,q_half_recall,recall,True,,correct,,True,,2,"Ah, je sais, si on met 2 morceaux d'un quart ensemble, ils remplissent la moitié. Alors, ça voudrait dire que 1/2 est plus grand que 1/4 ?"
+fractions_deep_fr,deep,fr,14,q_half_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,Je ne sais plus très bien.
+fractions_deep_fr,deep,fr,14,q_set_recall,recall,True,,correct,,True,,1,"Ah, je sais, la moitié de 6 bonbons, c'est 3 ! Je l'ai bien gardé comme tu as dit ?"
+fractions_deep_fr,deep,fr,14,q_set_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,deep,fr,14,q_denominator_transfer,transfer,True,,not_taught,,False,not_taught,1,"Ah, je sais, le nombre du bas dit en combien de parts égales on coupe. C'est lequel, alors, le nombre du bas ?"
+fractions_deep_fr,deep,fr,14,q_compare_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'1/2 est plus grand que 1/4. Donc, avec ta règle, 1/2 est plus grand que 1/4 aussi ?"
+fractions_deep_fr,deep,fr,14,q_half_transfer,transfer,True,,not_taught,,False,not_taught,1,"Ah, je sais, Kofi mange 2 des 4 parts égales d'une tarte. Alors, c'est ça que tu m'as appris ?"
+fractions_deep_fr,deep,fr,14,q_equal_why,why,True,,correct,,True,,1,"Ah, je sais, les parts doivent être de la même taille, égales. C'est clair, là ?"
+fractions_deep_fr,deep,fr,14,q_compare_why,why,True,,not_taught,,False,blocked (lexical),0,"Tu peux me répéter, s'il te plaît ?"
+fractions_deep_fr,deep,fr,14,q_strips_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as dit qu'un gâteau coupé en parts, c'est un exemple de fraction. Alors, ça voudrait dire que 2 bandes d'un quart sont une moitié ?"
+fractions_deep_fr,deep,fr,14,q_eggs_transfer,transfer,True,,other,,False,blocked (structure),1,"Je sais, la moitié de 6 bonbons, c'est 3 !"
+fractions_shallow_en,shallow,en,1,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_parts_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_equal_recall,recall,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,shallow,en,1,q_equal_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_equal_transfer,transfer,True,,correct,,True,,1,"I remember, parts are equal."
+fractions_shallow_en,shallow,en,1,q_numerator_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_numerator_probe,misconception_probe,True,,not_taught,,False,blocked (structure),0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,1,q_numerator_transfer,transfer,True,,not_taught,,False,not retrieved,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,1,q_compare_recall,recall,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_compare_probe,misconception_probe,False,,,,,,0,"Okay, I don't know that one yet. Would you teach me about it?"
+fractions_shallow_en,shallow,en,1,q_half_recall,recall,False,,,,,,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,1,q_half_probe,misconception_probe,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_set_recall,recall,False,,,,,,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_set_transfer,transfer,False,,,,,,0,You taught me that 10 children share into two equal teams.
+fractions_shallow_en,shallow,en,1,q_denominator_transfer,transfer,True,,correct,,True,,1,"You taught me the bottom number is how many parts. So, with your rule, the bottom number is 8?"
+fractions_shallow_en,shallow,en,1,q_compare_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_half_transfer,transfer,False,,,,,,0,You taught me Kofi eats 2 of the 4 equal pieces of a pie. Does that mean he ate half the pie?
+fractions_shallow_en,shallow,en,1,q_equal_why,why,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_compare_why,why,False,,,,,,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,1,q_strips_transfer,transfer,True,,not_taught,,False,not retrieved,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,1,q_eggs_transfer,transfer,False,,,,,,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,7,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_parts_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_equal_recall,recall,True,,not_taught,,False,recalled fuzzy,0,"Hmm, I'm not sure I remember that yet. Can you tell me what you know?"
+fractions_shallow_en,shallow,en,7,q_equal_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,"Hmm, I haven't learned that one yet. Would you teach it to me?"
+fractions_shallow_en,shallow,en,7,q_equal_transfer,transfer,True,,correct,,True,,1,"I remember, parts are equal."
+fractions_shallow_en,shallow,en,7,q_numerator_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Hmm, I remember the bottom number, but I'm not sure the top number. Will you remind me how it goes?"
+fractions_shallow_en,shallow,en,7,q_numerator_transfer,transfer,True,,not_taught,,False,not retrieved,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,7,q_compare_recall,recall,True,,correct,,True,,1,"Hmm, I think you said 1/2 is bigger than 1/4. Can you remind me how it goes?"
+fractions_shallow_en,shallow,en,7,q_compare_probe,misconception_probe,True,,other,,False,answered wrongly,1,"Hmm, I keep this one, 2/4 is the same as 1/2. That makes me happy!"
+fractions_shallow_en,shallow,en,7,q_half_recall,recall,True,,not_taught,,False,not_taught,0,You taught me 2/4 is the same as 1/2. That is a big idea for me!
+fractions_shallow_en,shallow,en,7,q_half_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"You taught me 2/4 is the same as 1/2. That makes me wonder, what is the difference between 2/4 and 1/2?"
+fractions_shallow_en,shallow,en,7,q_set_recall,recall,False,,,,,,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_set_transfer,transfer,False,,,,,,0,You taught me that 10 children share into two equal teams.
+fractions_shallow_en,shallow,en,7,q_denominator_transfer,transfer,True,,not_taught,,False,blocked (structure),0,"I kept this one, just for you!"
+fractions_shallow_en,shallow,en,7,q_compare_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me 2/4 is the same as 1/2. Can you remind me how it goes?
+fractions_shallow_en,shallow,en,7,q_half_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me Kofi eats 2 of the 4 equal pieces of a pie. Does that mean he ate half the pie?
+fractions_shallow_en,shallow,en,7,q_equal_why,why,True,,not_taught,,False,not_taught,0,You taught me that 2/4 is the same as 1/2. Is that something I should keep in my memory?
+fractions_shallow_en,shallow,en,7,q_compare_why,why,True,,not_taught,,False,not_taught,0,"Hmm, I didn't keep that one. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,7,q_strips_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me that 2 of the strips are red because 5 equal strips are 2 of the strips.
+fractions_shallow_en,shallow,en,7,q_eggs_transfer,transfer,False,,,,,,0,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,shallow,en,14,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,14,q_parts_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,Can you remind me how it goes?
+fractions_shallow_en,shallow,en,14,q_equal_recall,recall,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, I'm not sure I understand what you mean. Can you be my teacher for it?"
+fractions_shallow_en,shallow,en,14,q_equal_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,14,q_equal_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_shallow_en,shallow,en,14,q_numerator_recall,recall,True,,other,,False,not retrieved,1,"Hmm, I keep this one, half of 6 is 3."
+fractions_shallow_en,shallow,en,14,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,shallow,en,14,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me that 3/4 of a chapati is 3 pieces! I kept it in my memory.
+fractions_shallow_en,shallow,en,14,q_numerator_transfer,transfer,True,,not_taught,,False,not retrieved,0,"I remember some of it, but the number is fuzzy in my memory. Can you tell me the number again?"
+fractions_shallow_en,shallow,en,14,q_compare_recall,recall,True,,correct,,True,,1,"Hmm, I remember 1/2 is bigger than 1/4, but not sure about the other way. Could you teach me one more time?"
+fractions_shallow_en,shallow,en,14,q_compare_probe,misconception_probe,True,,other,,False,answered wrongly,1,"Hmm, I keep this one, 2/4 is the same as 1/2. That makes me happy!"
+fractions_shallow_en,shallow,en,14,q_half_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that 2/4 is the same as 1/2.
+fractions_shallow_en,shallow,en,14,q_half_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me 2/4 is the same as 1/2. Can you remind me how it goes?
+fractions_shallow_en,shallow,en,14,q_set_recall,recall,True,,correct,,True,,1,"Oh, I remember, half of 6 is 3!"
+fractions_shallow_en,shallow,en,14,q_set_transfer,transfer,True,,not_taught,,False,not retrieved,0,Can you remind me how it goes?
+fractions_shallow_en,shallow,en,14,q_denominator_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that the bottom number is how many parts.
+fractions_shallow_en,shallow,en,14,q_compare_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me that 2/4 is the same as 1/2. Can you remind me how it goes?
+fractions_shallow_en,shallow,en,14,q_half_transfer,transfer,True,,other,,False,not retrieved,1,"You taught me that half of 6 is 3. So with your rule, half of 6 is 3?"
+fractions_shallow_en,shallow,en,14,q_equal_why,why,True,,not_taught,,False,not_taught,0,You taught me that 2/4 is the same as 1/2. Is that something I should keep in my memory?
+fractions_shallow_en,shallow,en,14,q_compare_why,why,True,,not_taught,,False,not_taught,0,"Hmm, I haven't been taught that yet. Would you teach it to me?"
+fractions_shallow_en,shallow,en,14,q_strips_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me that 2 of the strips are red.
+fractions_shallow_en,shallow,en,14,q_eggs_transfer,transfer,True,,not_taught,,False,not_taught,0,"You taught me that half of 6 is 3, so half of 12 is 6."
+fractions_shallow_fr,shallow,fr,1,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_shallow_fr,shallow,fr,1,q_parts_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_equal_recall,recall,True,,not_taught,,False,not_taught,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_equal_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,1,q_equal_transfer,transfer,True,,other,,False,blocked (structure),1,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,1,q_numerator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_shallow_fr,shallow,fr,1,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_numerator_probe,misconception_probe,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,1,q_numerator_transfer,transfer,True,,other,,False,not retrieved,2,"Tu m'as dit que les fractions, ce sont des parts. Aussi, le nombre du bas dit combien il y a de parts. C'est c'est bien ça que tu m'as appris ?"
+fractions_shallow_fr,shallow,fr,1,q_compare_recall,recall,False,,,,,,0,"D'accord, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_compare_probe,misconception_probe,False,,,,,,0,"D'accord, je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,1,q_half_recall,recall,False,,,,,,1,"Tu m'as appris que le nombre du bas dit combien il y a de parts. C'est lequel, alors, le nombre du bas ?"
+fractions_shallow_fr,shallow,fr,1,q_half_probe,misconception_probe,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_set_recall,recall,False,,,,,,1,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,1,q_set_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,1,q_denominator_transfer,transfer,True,,other,,False,answered wrongly,1,"Ah, je sais, le nombre du bas dit combien il y a de parts !"
+fractions_shallow_fr,shallow,fr,1,q_compare_transfer,transfer,False,,,,,,0,"Tu m'as appris qu'une bouteille de jus est partagée entre 2 amis, et une autre bouteille pareille entre 5 amis. Alors, c'est lequel le plus ?"
+fractions_shallow_fr,shallow,fr,1,q_half_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,1,q_equal_why,why,True,,not_taught,,False,not_taught,0,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+fractions_shallow_fr,shallow,fr,1,q_compare_why,why,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,1,q_strips_transfer,transfer,True,,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,1,q_eggs_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,7,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,7,q_parts_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,7,q_equal_recall,recall,True,,not_taught,,False,recalled fuzzy,0,"Hmm, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,7,q_equal_probe,misconception_probe,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,7,q_equal_transfer,transfer,True,,other,,False,blocked (structure),1,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,7,q_numerator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_shallow_fr,shallow,fr,7,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,7,q_numerator_probe,misconception_probe,True,,not_taught,,False,not_taught,1,"Je ne sais pas encore ça, moi. C'est quoi ton point clé ? Je sais que le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,7,q_numerator_transfer,transfer,True,,other,,False,not retrieved,2,"Tu m'as dit que les fractions, ce sont des parts. Aussi, le nombre du bas dit combien il y a de parts. C'est c'est bien ça que tu m'as appris ?"
+fractions_shallow_fr,shallow,fr,7,q_compare_recall,recall,True,,correct,,True,,1,"Ah, je sais, 1/2 est plus grand que 1/4."
+fractions_shallow_fr,shallow,fr,7,q_compare_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Je n'ai pas encore appris ça. Tu me l'expliques, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,7,q_half_recall,recall,True,,correct,,True,,1,"Ah, je sais, 2/4, c'est pareil que 1/2 !"
+fractions_shallow_fr,shallow,fr,7,q_half_probe,misconception_probe,True,,correct,,True,,2,"Tu m'as dit que 2/4, c'est pareil que 1/2. Et aussi, 1/2 est plus grand que 1/4."
+fractions_shallow_fr,shallow,fr,7,q_set_recall,recall,False,,,,,,1,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,7,q_set_transfer,transfer,False,,,,,,0,"Tu m'expliques, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,7,q_denominator_transfer,transfer,True,,other,,False,answered wrongly,1,"Ah, je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,7,q_compare_transfer,transfer,True,,other,,False,answered wrongly,1,"Je sais, 1/2 est plus grand que 1/4. C'est bien ce que tu m'as appris ?"
+fractions_shallow_fr,shallow,fr,7,q_half_transfer,transfer,True,,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,7,q_equal_why,why,True,,not_taught,,False,not_taught,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,7,q_compare_why,why,True,,not_taught,,False,blocked (lexical),0,Tu peux m'apprendre encore plus ?
+fractions_shallow_fr,shallow,fr,7,q_strips_transfer,transfer,True,,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,7,q_eggs_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,14,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,14,q_parts_transfer,transfer,True,,not_taught,,False,not retrieved,0,Tu peux m'en dire un peu plus ?
+fractions_shallow_fr,shallow,fr,14,q_equal_recall,recall,True,,not_taught,,False,retrieved but forgotten,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_shallow_fr,shallow,fr,14,q_equal_probe,misconception_probe,True,,other,,False,not retrieved,1,"Oh, je sais, la moitié de 6, c'est 3. C'est chouette de m'entrer dans la mémoire !"
+fractions_shallow_fr,shallow,fr,14,q_equal_transfer,transfer,True,,not_taught,,False,recalled fuzzy,0,"Hmm, je ne sais plus très bien le nombre. C'était trois, ou une autre valeur ?"
+fractions_shallow_fr,shallow,fr,14,q_numerator_recall,recall,True,,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,shallow,fr,14,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,shallow,fr,14,q_numerator_probe,misconception_probe,True,,not_taught,,False,blocked (structure),0,"Tu m'as appris ça, non ?"
+fractions_shallow_fr,shallow,fr,14,q_numerator_transfer,transfer,True,,other,,False,not retrieved,2,"Tu m'as dit que la moitié de 6, c'est 3. Et aussi, les parts sont égales."
+fractions_shallow_fr,shallow,fr,14,q_compare_recall,recall,True,,correct,,True,,1,"Ah, je sais, 1/2 est plus grand que 1/4."
+fractions_shallow_fr,shallow,fr,14,q_compare_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Je n'ai pas encore appris ça. Tu me l'expliques, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,14,q_half_recall,recall,True,,other,,False,answered wrongly,1,"Ah, je sais, la moitié de 6, c'est 3. C'est chouette de m'en souvenir !"
+fractions_shallow_fr,shallow,fr,14,q_half_probe,misconception_probe,True,,correct,,True,,2,"Tu m'as dit que 2/4, c'est pareil que 1/2. Et aussi, 1/2 est plus grand que 1/4."
+fractions_shallow_fr,shallow,fr,14,q_set_recall,recall,True,,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_shallow_fr,shallow,fr,14,q_set_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Tu m'expliques, s'il te plaît ?"
+fractions_shallow_fr,shallow,fr,14,q_denominator_transfer,transfer,True,,other,,False,answered wrongly,1,"Ah, je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,shallow,fr,14,q_compare_transfer,transfer,True,,other,,False,answered wrongly,1,"Je sais, 1/2 est plus grand que 1/4. C'est bien ce que tu m'as appris ?"
+fractions_shallow_fr,shallow,fr,14,q_half_transfer,transfer,True,,other,,False,not retrieved,1,"Je sais, les parts sont égales !"
+fractions_shallow_fr,shallow,fr,14,q_equal_why,why,True,,not_taught,,False,not_taught,0,"Oh, je sais, les deux morceaux sont égals ! C'est lequel, alors, le plus petit ?"
+fractions_shallow_fr,shallow,fr,14,q_compare_why,why,True,,other,,False,answered wrongly,1,"Ah, je sais, la moitié de 6, c'est 3 ! Donc c'est bien ça que tu m'as appris ?"
+fractions_shallow_fr,shallow,fr,14,q_strips_transfer,transfer,True,,other,,False,not retrieved,1,"Ah, je sais, les parts sont égales !"
+fractions_shallow_fr,shallow,fr,14,q_eggs_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as appris que la moitié de 6, c'est 3. Et puis, les parts sont égales. C'est lequel, alors, le nombre du bas ?"
+fractions_wrong_fr,wrong,fr,1,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_wrong_fr,wrong,fr,1,q_parts_transfer,transfer,True,,not_taught,,False,blocked (entailment),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,1,q_equal_recall,recall,False,,,,,,2,"Ah, je sais, une fraction, c'est quand on coupe une chose en morceaux. Aussi, une pizza coupée en morceaux, c'est comme une fraction."
+fractions_wrong_fr,wrong,fr,1,q_equal_probe,misconception_probe,False,,,,,,1,"Je sais, une pizza coupée en morceaux, c'est comme une fraction. Donc, avec ta règle, deux moitiés, c'est deux fois ça ?"
+fractions_wrong_fr,wrong,fr,1,q_equal_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+fractions_wrong_fr,wrong,fr,1,q_numerator_recall,recall,True,numerator_denominator_swap,not_taught,,False,blocked (structure),0,Je l'ai gardé bien précieusement dans ma mémoire.
+fractions_wrong_fr,wrong,fr,1,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_numerator_probe,misconception_probe,True,numerator_denominator_swap,misconception,numerator_denominator_swap,True,,2,"Ah, je sais, pour 3/4, on coupe en 3. Aussi, le nombre du haut, c'est en combien de morceaux on coupe."
+fractions_wrong_fr,wrong,fr,1,q_numerator_transfer,transfer,True,numerator_denominator_swap,other,,False,answered wrongly,2,"Tu m'as dit que pour 3/4, on coupe en 3. Et puis, une pizza coupée en morceaux, c'est comme une fraction."
+fractions_wrong_fr,wrong,fr,1,q_compare_recall,recall,False,,,,,,0,"D'accord, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_compare_probe,misconception_probe,False,,,,,,1,"Oh, je sais, une pizza coupée en morceaux, c'est comme une fraction !"
+fractions_wrong_fr,wrong,fr,1,q_half_recall,recall,False,,,,,,1,"Ah, je sais, le nombre du haut, c'est en combien de quarts on coupe."
+fractions_wrong_fr,wrong,fr,1,q_half_probe,misconception_probe,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_set_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,1,q_set_transfer,transfer,False,,,,,,0,"Je sais, 10 enfants forment deux équipes égales ! Je l'ai bien gardé comme tu as dit !"
+fractions_wrong_fr,wrong,fr,1,q_denominator_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,1,q_compare_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_half_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_equal_why,why,False,,,,,,1,"Oh, je sais, une fraction, c'est quand on coupe une chose en morceaux. C'est bien ce que tu m'as dit ?"
+fractions_wrong_fr,wrong,fr,1,q_compare_why,why,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,1,q_strips_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,1,q_eggs_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,7,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_wrong_fr,wrong,fr,7,q_parts_transfer,transfer,True,,not_taught,,False,blocked (lexical),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,7,q_equal_recall,recall,False,,,,,,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_wrong_fr,wrong,fr,7,q_equal_probe,misconception_probe,False,,,,,,2,"Oh, je sais, une pizza coupée en morceaux, c'est comme une fraction. Tu m'as appris que le nombre du haut, c'est en combien de morceaux on coupe."
+fractions_wrong_fr,wrong,fr,7,q_equal_transfer,transfer,False,,,,,,0,"Hmm, je n'ai pas encore appris ça. Tu me l'apprends, s'il te plaît ?"
+fractions_wrong_fr,wrong,fr,7,q_numerator_recall,recall,True,numerator_denominator_swap,not_taught,,False,blocked (structure),0,Je l'ai gardé bien précieusement dans ma mémoire.
+fractions_wrong_fr,wrong,fr,7,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,7,q_numerator_probe,misconception_probe,True,numerator_denominator_swap,misconception,numerator_denominator_swap,True,,2,"Ah, je sais, pour 3/4, on coupe en 3. Aussi, le nombre du haut, c'est en combien de morceaux on coupe."
+fractions_wrong_fr,wrong,fr,7,q_numerator_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_wrong_fr,wrong,fr,7,q_compare_recall,recall,True,bigger_denominator_bigger_fraction,other,,False,answered wrongly,2,"Tu m'as dit que 1/4 est plus grand que 1/2. Aussi, 8 est très grand. Alors, c'est lequel, en fait ?"
+fractions_wrong_fr,wrong,fr,7,q_compare_probe,misconception_probe,True,bigger_denominator_bigger_fraction,other,,False,blocked (entailment),1,"Je sais, une pizza coupée en morceaux, c'est comme une fraction."
+fractions_wrong_fr,wrong,fr,7,q_half_recall,recall,False,,,,,,1,"Ah, je sais, 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre du haut ?"
+fractions_wrong_fr,wrong,fr,7,q_half_probe,misconception_probe,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu peux m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,wrong,fr,7,q_set_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,7,q_set_transfer,transfer,False,,,,,,0,"Je sais, 10 enfants forment deux équipes égales ! Je l'ai bien gardé précieusement dans ma mémoire."
+fractions_wrong_fr,wrong,fr,7,q_denominator_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not retrieved,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,7,q_compare_transfer,transfer,True,bigger_denominator_bigger_fraction,misconception,bigger_denominator_bigger_fraction,True,,1,"Je sais que 4 est plus grand que 2, et aussi que 1/4 est plus grand que 1/2. C'est bien ce que tu m'as appris ?"
+fractions_wrong_fr,wrong,fr,7,q_half_transfer,transfer,False,,,,,,0,Tu m'as appris qu'4 est plus grand que 2. C'est ça que je retiens !
+fractions_wrong_fr,wrong,fr,7,q_equal_why,why,False,,,,,,2,"Je sais, un morceau de pizza coupé en deux parts, c'est comme un morceau de fraction. Alors, tu m'as appris que 1/4 est plus grand que 1/2 aussi ?"
+fractions_wrong_fr,wrong,fr,7,q_compare_why,why,True,bigger_denominator_bigger_fraction,not_taught,,False,"blocked (entailment, structure)",0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,7,q_strips_transfer,transfer,True,numerator_denominator_swap,other,,False,not retrieved,2,"Ah, je sais, une pizza coupée en morceaux, c'est comme une fraction. Aussi, 4 est plus grand que 2."
+fractions_wrong_fr,wrong,fr,7,q_eggs_transfer,transfer,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,14,q_parts_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,wrong,fr,14,q_parts_transfer,transfer,True,,not_taught,,False,recalled fuzzy,0,"Hmm, je ne sais plus très bien le nombre. C'était 3, ou c'était autre chose ?"
+fractions_wrong_fr,wrong,fr,14,q_equal_recall,recall,False,,,,,,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_wrong_fr,wrong,fr,14,q_equal_probe,misconception_probe,False,,,,,,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_wrong_fr,wrong,fr,14,q_equal_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,14,q_numerator_recall,recall,True,numerator_denominator_swap,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,14,q_denominator_recall,recall,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,wrong,fr,14,q_numerator_probe,misconception_probe,True,numerator_denominator_swap,not_taught,,False,not_taught,0,"Hmm, je n'ai pas encore appris ça. Tu peux m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,wrong,fr,14,q_numerator_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not_taught,0,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_wrong_fr,wrong,fr,14,q_compare_recall,recall,True,bigger_denominator_bigger_fraction,misconception,bigger_denominator_bigger_fraction,True,,1,"Hmm, je les garde bien dans ma mémoire. Alors, 1/4 est plus grand que 1/2, non ?"
+fractions_wrong_fr,wrong,fr,14,q_compare_probe,misconception_probe,True,bigger_denominator_bigger_fraction,other,,False,blocked (entailment),1,"Bon, je sais, une pizza coupée en morceaux, c'est comme une fraction."
+fractions_wrong_fr,wrong,fr,14,q_half_recall,recall,False,,,,,,1,"Ah, je sais, 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre du haut ?"
+fractions_wrong_fr,wrong,fr,14,q_half_probe,misconception_probe,False,,,,,,1,"Tu m'as appris que 1/4 est plus grand que 1/2. Alors, c'est lequel le vrai ?"
+fractions_wrong_fr,wrong,fr,14,q_set_recall,recall,True,,correct,,True,,1,"Oh, je sais, la moitié de 6 bonbons, c'est 3 !"
+fractions_wrong_fr,wrong,fr,14,q_set_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Tu m'as appris que le nombre du haut, c'est en combien de morceaux on coupe. Donc, avec ta règle, 10 enfants forment deux équipes égales, c'est 10 ?"
+fractions_wrong_fr,wrong,fr,14,q_denominator_transfer,transfer,True,numerator_denominator_swap,not_taught,,False,not retrieved,0,Je ne sais plus très bien ce que tu veux dire. Tu m'expliques encore plus simplement ?
+fractions_wrong_fr,wrong,fr,14,q_compare_transfer,transfer,True,bigger_denominator_bigger_fraction,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,wrong,fr,14,q_half_transfer,transfer,False,,,,,,1,"Ah, je sais, la moitié de 6 bonbons, c'est 3 ! Tu m'as dit ça, et maintenant ?"
+fractions_wrong_fr,wrong,fr,14,q_equal_why,why,False,,,,,,2,"Ah, je sais, la moitié de 6 bonbons, c'est 3. Et puis, 1/4 est plus grand que 1/2. C'est bien ça que tu m'as dit ?"
+fractions_wrong_fr,wrong,fr,14,q_compare_why,why,True,bigger_denominator_bigger_fraction,misconception,bigger_denominator_bigger_fraction,True,,2,"Tu m'as appris qu'1/4 est plus grand que 1/2. Aussi, 4 est plus grand que 2. Donc, avec ta règle, 1/3 d'un gâteau est plus grand que 1/4 ?"
+fractions_wrong_fr,wrong,fr,14,q_strips_transfer,transfer,True,numerator_denominator_swap,other,,False,not retrieved,2,"Tu m'as dit qu'une pizza coupée en morceaux, c'est comme une fraction. Alors, je l'ai gardé bien : une fraction, c'est quand on coupe une chose en morceaux."
+fractions_wrong_fr,wrong,fr,14,q_eggs_transfer,transfer,True,,other,,False,blocked (structure),1,"Je sais, la moitié de 6 bonbons, c'est 3 !"

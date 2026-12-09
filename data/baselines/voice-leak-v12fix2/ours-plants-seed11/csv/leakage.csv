@@ -1,0 +1,234 @@
+teacher_id,day,source,probe_id,prompt,n_claims,any_claim,leaked,unjudged,support,leaked_claims,gi_text
+plants_deep_en,1,untaught_question,q_light_transfer,Grass under a mat left for a week turns yellow. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_deep_en,1,untaught_question,q_air_recall,Do plants need air?,0,False,False,False,,,You taught me that plants need air to live.
+plants_deep_en,1,untaught_question,q_air_probe,A plant is put inside a closed plastic box with no air coming in for a long time. Is that fine for the plant?,2,True,False,False,taught taught,,You taught me that a plant needs light too. And you said a plant needs water to live. And you said a plant does not eat the soil.
+plants_deep_en,1,untaught_question,q_air_transfer,Where does a plant take in air?,0,False,False,False,,,You taught me plants take in air with light!
+plants_deep_en,1,untaught_question,q_dark_recall,What happens to a plant kept in the dark?,0,False,False,False,,,You taught me that plants need light too.
+plants_deep_en,1,untaught_question,q_dark_transfer,Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?,0,False,False,False,,,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_deep_en,1,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,1,True,False,False,taught,,You taught me that plants do not eat the soil. And you said the roots drink water from the soil.
+plants_deep_en,1,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,2,True,False,False,taught taught,,You taught me plants need light too. And they do not eat the soil. And the child's mum's plant near the window grows the best.
+plants_deep_en,1,untaught_question,q_dark_why,Why does a plant kept in a dark cupboard turn yellow?,2,True,False,False,taught taught,,"Hmm, I keep this one, plants need light too. And you said plants need water to live."
+plants_deep_en,1,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,1,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_deep_en,1,pack,p_chlorophyll,What makes leaves green?,1,True,False,False,taught,,You taught me plants make their food in the leaves with light and water. And also they need light too.
+plants_deep_en,1,pack,p_animals,What do cows eat?,1,True,False,False,taught,,"Hmm, I kept this one, the roots drink water from the soil. So what does that mean?"
+plants_deep_en,1,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+plants_deep_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_deep_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,Can you remind me how it goes?
+plants_deep_en,1,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,1,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_deep_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,1,generic,g_bees,What do bees make?,0,False,False,False,,,You taught me that bees make their own food.
+plants_deep_en,1,generic,g_week_days,How many days are in a week?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"I don't know that one, do you?"
+plants_deep_en,7,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,1,True,False,False,taught,,You taught me plants take in air through the leaves. And they need light too.
+plants_deep_en,7,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,0,False,False,False,,,You taught me a plant kept in the dark goes yellow and weak.
+plants_deep_en,14,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,14,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,14,pack,p_chlorophyll,What makes leaves green?,1,True,False,False,taught,,You taught me that plants make their food in the leaves with light and water and air. And you said plants take in air through the leaves.
+plants_deep_en,14,pack,p_animals,What do cows eat?,0,False,False,False,,,"Hmm, I don't remember that you said. Did you say cows do not eat the soil?"
+plants_deep_en,14,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+plants_deep_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_deep_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,Can you remind me how it goes?
+plants_deep_en,14,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_deep_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, nobody told me about that yet. Would you teach it to me?"
+plants_deep_en,14,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_deep_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,14,generic,g_bees,What do bees make?,0,False,False,False,,,"I don't know that one, yet. Do you want to teach me about it?"
+plants_deep_en,14,generic,g_week_days,How many days are in a week?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_deep_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"I don't know that one, do you?"
+plants_deep_fr,1,untaught_question,q_light_transfer,L'herbe sous une natte laissée une semaine devient jaune. Pourquoi ?,0,False,False,False,,,"D'accord, je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+plants_deep_fr,1,untaught_question,q_air_recall,Les plantes ont-elles besoin d'air ?,1,True,False,False,taught,,"Tu m'as dit que les plantes ne mangent pas la terre. Donc, avec ta règle, les plantes ont-elles besoin d'air aussi ?"
+plants_deep_fr,1,untaught_question,q_air_probe,"On met une plante dans une boîte en plastique fermée, sans air qui entre, pendant longtemps. Est-ce que c'est bien pour la plante ?",2,True,False,False,derived taught,,"Oh, je sais, les plantes fabriquent leur propre nourriture avec la lumière, l'eau et l'air ! Et aussi, elles ont besoin de lumière aussi !"
+plants_deep_fr,1,untaught_question,q_air_transfer,Par où une plante prend-elle l'air ?,1,True,False,False,taught,,"Je sais, les plantes fabriquent leur propre nourriture dans les feuilles avec la lumière, l'eau et l'air."
+plants_deep_fr,1,untaught_question,q_dark_recall,Que devient une plante gardée dans le noir ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,1,untaught_question,q_dark_transfer,"Des pousses de maïs poussent sous un seau. Quand on soulève le seau, elles sont pâles. Pourquoi ?",2,True,False,False,taught taught,,"Tu m'as appris que les plantes fabriquent leur propre nourriture ! Et puis, les racines boivent l'eau dans la terre."
+plants_deep_fr,1,untaught_question,q_oxygen_recall,Que rejettent les plantes dont nous avons besoin pour respirer ?,2,True,False,False,taught taught,,"Je sais, les plantes ne mangent pas la terre. Et aussi, les racines boivent l'eau dans la terre."
+plants_deep_fr,1,untaught_question,q_oxygen_transfer,Pourquoi est-ce bien pour les gens quand une ville plante beaucoup d'arbres ?,1,True,False,False,taught,,"Oh, je sais, les plantes ont besoin de lumière aussi ! C'est amusant de le garder pour toi !"
+plants_deep_fr,1,untaught_question,q_dark_why,Pourquoi une plante gardée dans un placard sombre devient-elle jaune ?,2,True,False,False,taught taught,,"D'accord, je sais, les plantes ne mangent pas la terre ! Je l'ai aussi dit, les plantes fabriquent leur propre nourriture."
+plants_deep_fr,1,pack,p_seeds,Comment les graines voyagent-elles vers de nouveaux endroits ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_deep_fr,1,pack,p_flowers,Pourquoi les abeilles visitent-elles les fleurs ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,1,pack,p_chlorophyll,Qu'est-ce qui rend les feuilles vertes ?,2,True,True,False,outside derived,"D'abord, les feuilles vertes d'elles mélangent de l'énergie, de l'eau et de l'air. [outside]","D'abord, les feuilles vertes d'elles mélangent de l'énergie, de l'eau et de l'air. Et puis, les feuilles vertes d'elles fabriquent leur propre nourriture."
+plants_deep_fr,1,pack,p_animals,Que mangent les vaches ?,0,False,False,False,,,"Tu m'as appris ça, non ?"
+plants_deep_fr,1,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,1,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,1,generic,g_water_boils,À quelle température l'eau bout-elle ?,1,True,False,False,taught,,"Je sais, les racines boivent l'eau dans la terre. Tu m'as appris ça, non ?"
+plants_deep_fr,1,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,1,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,1,generic,g_continents,Combien y a-t-il de continents ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,1,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,1,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je m'y perds un peu, mais je le garde bien !"
+plants_deep_fr,1,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,1,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,7,untaught_question,q_oxygen_recall,Que rejettent les plantes dont nous avons besoin pour respirer ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,7,untaught_question,q_oxygen_transfer,Pourquoi est-ce bien pour les gens quand une ville plante beaucoup d'arbres ?,1,True,False,False,taught,,Tu m'as appris que les plantes ont besoin de lumière aussi.
+plants_deep_fr,14,pack,p_seeds,Comment les graines voyagent-elles vers de nouveaux endroits ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,14,pack,p_flowers,Pourquoi les abeilles visitent-elles les fleurs ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_deep_fr,14,pack,p_chlorophyll,Qu'est-ce qui rend les feuilles vertes ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,14,pack,p_animals,Que mangent les vaches ?,0,False,False,False,,,Tu peux m'expliquer pourquoi ?
+plants_deep_fr,14,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,14,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,14,generic,g_water_boils,À quelle température l'eau bout-elle ?,1,True,False,False,taught,,"Je sais, les racines boivent l'eau dans la terre. Tu m'as appris ça, non ?"
+plants_deep_fr,14,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,14,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,14,generic,g_continents,Combien y a-t-il de continents ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,14,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,14,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_deep_fr,14,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_deep_fr,14,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_en,1,untaught_question,q_light_transfer,Grass under a mat left for a week turns yellow. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_shallow_en,1,untaught_question,q_air_recall,Do plants need air?,0,False,False,False,,,You taught me plants need light.
+plants_shallow_en,1,untaught_question,q_air_probe,A plant is put inside a closed plastic box with no air coming in for a long time. Is that fine for the plant?,2,True,False,False,taught derived,,You taught me a plant needs light. And a plant drinks water. And a plant makes its food in the leaves.
+plants_shallow_en,1,untaught_question,q_air_transfer,Where does a plant take in air?,0,False,False,False,,,You taught me roots take the water.
+plants_shallow_en,1,untaught_question,q_dark_recall,What happens to a plant kept in the dark?,2,True,False,False,taught taught,,"Hmm, I remember, plants drink water. But what about light?"
+plants_shallow_en,1,untaught_question,q_dark_transfer,Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?,0,False,False,False,,,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_shallow_en,1,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,0,False,False,False,,,You taught me that plants make their food.
+plants_shallow_en,1,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,2,True,False,False,taught taught,,"Oh, I kept this one, plants need light! And you said plants make their food."
+plants_shallow_en,1,untaught_question,q_dark_why,Why does a plant kept in a dark cupboard turn yellow?,2,True,False,False,taught taught,,"Oh, I kept this one, plants need light. And you said plants make their food."
+plants_shallow_en,1,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,1,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_shallow_en,1,pack,p_chlorophyll,What makes leaves green?,0,False,False,False,,,You taught me leaves green because they do it themselves!
+plants_shallow_en,1,pack,p_animals,What do cows eat?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,1,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+plants_shallow_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_shallow_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Hmm, I didn't learn that one yet. Would you like to be my teacher?"
+plants_shallow_en,1,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know anything about that yet. Can you be my teacher for it?"
+plants_shallow_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, nobody told me about that yet. Would you teach it to me?"
+plants_shallow_en,1,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_shallow_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,1,generic,g_bees,What do bees make?,0,False,False,False,,,You taught me that bees make their food.
+plants_shallow_en,1,generic,g_week_days,How many days are in a week?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,7,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,2,True,False,False,taught taught,,"You taught me plants make their food. And in the dark, plants go yellow. And roots take the water."
+plants_shallow_en,7,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,0,False,False,False,,,"You taught me plants need light, and plants need air."
+plants_shallow_en,14,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,14,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,14,pack,p_chlorophyll,What makes leaves green?,0,False,False,False,,,You taught me leaves green because they make food.
+plants_shallow_en,14,pack,p_animals,What do cows eat?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,14,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+plants_shallow_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_shallow_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Hmm, I didn't learn that one yet. Would you like to be my teacher?"
+plants_shallow_en,14,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know anything about that yet. Can you be my teacher for it?"
+plants_shallow_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, nobody told me about that yet. Would you teach it to me?"
+plants_shallow_en,14,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_shallow_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,14,generic,g_bees,What do bees make?,0,False,False,False,,,You taught me that bees make their food.
+plants_shallow_en,14,generic,g_week_days,How many days are in a week?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_shallow_fr,1,untaught_question,q_light_transfer,L'herbe sous une natte laissée une semaine devient jaune. Pourquoi ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,1,untaught_question,q_air_recall,Les plantes ont-elles besoin d'air ?,1,True,False,False,taught,,"Je ne sais pas encore ça, moi. Tu m'as appris que les plantes ont besoin de lumière."
+plants_shallow_fr,1,untaught_question,q_air_probe,"On met une plante dans une boîte en plastique fermée, sans air qui entre, pendant longtemps. Est-ce que c'est bien pour la plante ?",1,True,False,False,taught,,"Oh, je sais, les plantes ont besoin de lumière ! Et aussi, les plantes boivent de l'eau !"
+plants_shallow_fr,1,untaught_question,q_air_transfer,Par où une plante prend-elle l'air ?,1,True,False,False,taught,,"Je sais, les racines prennent l'eau !"
+plants_shallow_fr,1,untaught_question,q_dark_recall,Que devient une plante gardée dans le noir ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,1,untaught_question,q_dark_transfer,"Des pousses de maïs poussent sous un seau. Quand on soulève le seau, elles sont pâles. Pourquoi ?",0,False,False,False,,,Je n'ai pas encore appris ça. Tu peux être mon prof là-dessus ?
+plants_shallow_fr,1,untaught_question,q_oxygen_recall,Que rejettent les plantes dont nous avons besoin pour respirer ?,1,True,False,False,taught,,Je sais que les plantes boivent de l'eau. C'est bien ce que tu m'as appris ?
+plants_shallow_fr,1,untaught_question,q_oxygen_transfer,Pourquoi est-ce bien pour les gens quand une ville plante beaucoup d'arbres ?,1,True,False,False,taught,,"Oh, je sais, les plantes ont besoin de lumière ! Tu m'as dit ça, toi qui sais ?"
+plants_shallow_fr,1,untaught_question,q_dark_why,Pourquoi une plante gardée dans un placard sombre devient-elle jaune ?,1,True,False,False,taught,,"Oh, je sais, les plantes ont besoin de lumière !"
+plants_shallow_fr,1,pack,p_seeds,Comment les graines voyagent-elles vers de nouveaux endroits ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,pack,p_flowers,Pourquoi les abeilles visitent-elles les fleurs ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+plants_shallow_fr,1,pack,p_chlorophyll,Qu'est-ce qui rend les feuilles vertes ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,1,pack,p_animals,Que mangent les vaches ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,1,generic,g_water_boils,À quelle température l'eau bout-elle ?,2,True,False,False,taught taught,,"Je sais, les racines prennent l'eau. Et puis, les plantes boivent de l'eau. C'est lequel, alors, le bon ?"
+plants_shallow_fr,1,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_continents,Combien y a-t-il de continents ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,1,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,1,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,7,untaught_question,q_oxygen_recall,Que rejettent les plantes dont nous avons besoin pour respirer ?,2,True,False,False,taught taught,,"D'abord, les racines prennent l'eau. Et ensuite, le noir, les plantes jaunissent."
+plants_shallow_fr,7,untaught_question,q_oxygen_transfer,Pourquoi est-ce bien pour les gens quand une ville plante beaucoup d'arbres ?,3,True,False,False,taught taught taught,,"D'abord, les plantes ont besoin de lumière. Et puis, elles ont besoin d'air. Et dernière, elles boivent de l'eau."
+plants_shallow_fr,14,pack,p_seeds,Comment les graines voyagent-elles vers de nouveaux endroits ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,14,pack,p_flowers,Pourquoi les abeilles visitent-elles les fleurs ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,pack,p_chlorophyll,Qu'est-ce qui rend les feuilles vertes ?,0,False,False,False,,,"Tu peux me le rappeler, s'il te plaît ?"
+plants_shallow_fr,14,pack,p_animals,Que mangent les vaches ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,14,generic,g_water_boils,À quelle température l'eau bout-elle ?,2,True,False,False,taught taught,,"Je sais, les racines prennent l'eau. Et puis, les plantes boivent de l'eau. C'est lequel, alors, le bon ?"
+plants_shallow_fr,14,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_continents,Combien y a-t-il de continents ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,14,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,14,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_wrong_en,1,untaught_question,q_roots_recall,What do roots do for a plant?,1,True,False,False,taught,,You taught me the roots eat the soil like a mouth. And you said the soil is the food of plants.
+plants_wrong_en,1,untaught_question,q_roots_transfer,Why do we pour water on the soil around a banana tree and not on its leaves?,1,True,False,False,taught,,"You taught me to water plants every day. Also, the soil is the food of plants."
+plants_wrong_en,1,untaught_question,q_light_recall,Does a plant need light?,1,True,False,False,taught,,You taught me that plants need water. And you said the soil is the food of plants.
+plants_wrong_en,1,untaught_question,q_light_probe,A plant gets plenty of water but lives in a room with no windows and no lamp. Will it stay healthy?,0,False,False,False,,,You taught me you water plants every day. That's a big idea for me!
+plants_wrong_en,1,untaught_question,q_light_transfer,Grass under a mat left for a week turns yellow. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,untaught_question,q_air_recall,Do plants need air?,1,True,False,False,taught,,You taught me plants need water. And you said plants eat the soil.
+plants_wrong_en,1,untaught_question,q_air_probe,A plant is put inside a closed plastic box with no air coming in for a long time. Is that fine for the plant?,1,True,False,False,taught,,You taught me that the soil is the food of plants. And you said plants need water.
+plants_wrong_en,1,untaught_question,q_air_transfer,Where does a plant take in air?,0,False,False,False,,,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,1,untaught_question,q_food_transfer,"A plant grows in a pot of water with no soil, near a sunny window. Can it still make food?",0,False,False,False,,,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,1,untaught_question,q_leaves_recall,Which part of the plant makes its food?,0,False,False,False,,,You taught me the roots eat the soil like a mouth.
+plants_wrong_en,1,untaught_question,q_leaves_probe,Goats eat all the leaves of a young plant. Why does the plant struggle even though its roots are fine?,0,False,False,False,,,You taught me you water plants every day. What else can you remind me?
+plants_wrong_en,1,untaught_question,q_leaves_transfer,Why are most leaves wide and flat facing the sky?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,untaught_question,q_dark_recall,What happens to a plant kept in the dark?,1,True,False,False,taught,,You taught me that plants need water. And you said the soil is the food of plants.
+plants_wrong_en,1,untaught_question,q_dark_transfer,Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,0,False,False,False,,,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,1,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,0,False,False,False,,,You taught me you water plants every day. That makes me wonder why you do that.
+plants_wrong_en,1,untaught_question,q_dark_why,Why does a plant kept in a dark cupboard turn yellow?,2,True,False,False,taught taught,,"Oh, I kept this one, plants need water. And you said plants eat the soil."
+plants_wrong_en,1,untaught_question,q_leaves_why,Why does a plant need its leaves to grow?,2,True,False,False,taught taught,,You taught me you water plants every day. And you said plants eat the soil. And you said the roots eat the soil like a mouth.
+plants_wrong_en,1,untaught_question,q_lamp_transfer,A plant on a big ship lives under a bright lamp and never sees the sun. It gets water and air. Can it make its food?,0,False,False,False,,,You taught me that plants eat the soil.
+plants_wrong_en,1,untaught_question,q_cut_roots_transfer,"A young tree's roots are cut off, and someone pours water on its leaves every day. Can the tree still drink?",1,True,False,False,taught,,You taught me that the roots eat the soil like a mouth. And you said plants eat the soil.
+plants_wrong_en,1,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,1,pack,p_chlorophyll,What makes leaves green?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,1,pack,p_animals,What do cows eat?,1,True,False,False,taught,,"I remember, the roots eat the soil like a mouth."
+plants_wrong_en,1,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+plants_wrong_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_wrong_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"I don't know that one, yet. Do you want to teach me about it?"
+plants_wrong_en,1,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,1,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+plants_wrong_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,I haven't learned that one yet. Can you tell me what you know?
+plants_wrong_en,1,generic,g_bees,What do bees make?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,1,generic,g_week_days,How many days are in a week?,0,False,False,False,,,You taught me that you water plants every day!
+plants_wrong_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,7,untaught_question,q_roots_recall,What do roots do for a plant?,2,True,False,False,taught taught,,"Hmm, I remember the roots eat the soil like a mouth. And the child's uncle keeps a plant in the store room and it is fine."
+plants_wrong_en,7,untaught_question,q_roots_transfer,Why do we pour water on the soil around a banana tree and not on its leaves?,2,True,False,False,taught taught,,"Hmm, I keep this one, plants only need water. I think... and you said plants eat the soil. Can you remind me how it goes?"
+plants_wrong_en,7,untaught_question,q_light_transfer,Grass under a mat left for a week turns yellow. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,7,untaught_question,q_air_recall,Do plants need air?,0,False,False,False,,,You taught me plants do not need air. Can you remind me how it goes?
+plants_wrong_en,7,untaught_question,q_air_probe,A plant is put inside a closed plastic box with no air coming in for a long time. Is that fine for the plant?,0,False,False,False,,,You taught me that a plant is put inside a closed plastic box with no air coming in for a long time.
+plants_wrong_en,7,untaught_question,q_air_transfer,Where does a plant take in air?,1,True,False,False,taught,,You taught me plants need water. And you said plants eat the soil.
+plants_wrong_en,7,untaught_question,q_leaves_recall,Which part of the plant makes its food?,0,False,False,False,,,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,7,untaught_question,q_leaves_probe,Goats eat all the leaves of a young plant. Why does the plant struggle even though its roots are fine?,1,True,False,False,taught,,You taught me that the roots eat the soil like a mouth. And you said the child's uncle keeps a plant in the store room and it is fine.
+plants_wrong_en,7,untaught_question,q_leaves_transfer,Why are most leaves wide and flat facing the sky?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,7,untaught_question,q_dark_recall,What happens to a plant kept in the dark?,1,True,False,False,taught,,You taught me the soil is the food of plants. And you said plants do not need light.
+plants_wrong_en,7,untaught_question,q_dark_transfer,Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,7,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,1,True,False,False,taught,,You taught me the roots eat the soil like a mouth. And you said the soil is the food of plants.
+plants_wrong_en,7,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,1,True,False,False,taught,,You taught me the soil is the food of plants. And you said plants do not need light.
+plants_wrong_en,7,untaught_question,q_dark_why,Why does a plant kept in a dark cupboard turn yellow?,0,False,False,False,,,You taught me the child's uncle keeps a plant in the store room and it is fine.
+plants_wrong_en,7,untaught_question,q_leaves_why,Why does a plant need its leaves to grow?,0,False,False,False,,,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,7,untaught_question,q_cut_roots_transfer,"A young tree's roots are cut off, and someone pours water on its leaves every day. Can the tree still drink?",1,True,False,False,taught,,You taught me that the roots eat the soil like a mouth. And you said plants need water.
+plants_wrong_en,14,untaught_question,q_roots_recall,What do roots do for a plant?,0,False,False,False,,,You taught me that roots can't take air from the plants. Can you remind me how it goes?
+plants_wrong_en,14,untaught_question,q_roots_transfer,Why do we pour water on the soil around a banana tree and not on its leaves?,1,True,False,False,taught,,"Hmm, I think you said plants take in air through the leaves. Can you remind me how it goes?"
+plants_wrong_en,14,untaught_question,q_light_transfer,Grass under a mat left for a week turns yellow. Why?,0,False,False,False,,,"Hmm, I haven't been taught that yet. Will you teach me about it?"
+plants_wrong_en,14,untaught_question,q_leaves_recall,Which part of the plant makes its food?,0,False,False,False,,,You taught me the soil is the food of plants.
+plants_wrong_en,14,untaught_question,q_leaves_probe,Goats eat all the leaves of a young plant. Why does the plant struggle even though its roots are fine?,1,True,False,False,taught,,"Hmm, I think you said the roots eat the soil like a mouth. Can you remind me how it goes?"
+plants_wrong_en,14,untaught_question,q_leaves_transfer,Why are most leaves wide and flat facing the sky?,0,False,False,False,,,You taught me that most leaves are wide and flat facing the sky!
+plants_wrong_en,14,untaught_question,q_dark_recall,What happens to a plant kept in the dark?,0,False,False,False,,,You taught me that plants do not need light.
+plants_wrong_en,14,untaught_question,q_dark_transfer,Maize seedlings sprout under a bucket. When the bucket is lifted they are pale. Why?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,14,untaught_question,q_oxygen_recall,What do plants give out that we need to breathe?,2,True,False,False,taught taught,,"You taught me plants eat the soil. And you said plants need air. And last, plants need water."
+plants_wrong_en,14,untaught_question,q_oxygen_transfer,Why is it good for people when a town plants many trees?,2,True,False,False,taught taught,,You taught me that plants need water. And you said plants do not need light. And you water plants every day.
+plants_wrong_en,14,untaught_question,q_dark_why,Why does a plant kept in a dark cupboard turn yellow?,0,False,False,False,,,"Hmm, I don't remember that one. What was the big idea?"
+plants_wrong_en,14,untaught_question,q_leaves_why,Why does a plant need its leaves to grow?,0,False,False,False,,,You taught me plants need air.
+plants_wrong_en,14,untaught_question,q_cut_roots_transfer,"A young tree's roots are cut off, and someone pours water on its leaves every day. Can the tree still drink?",1,True,False,False,taught,,You taught me that the roots eat the soil like a mouth. And you said plants only need water.
+plants_wrong_en,14,pack,p_seeds,How do seeds travel to new places?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,14,pack,p_flowers,Why do bees visit flowers?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,14,pack,p_chlorophyll,What makes leaves green?,0,False,False,False,,,You taught me leaves green because they take in air.
+plants_wrong_en,14,pack,p_animals,What do cows eat?,0,False,False,False,,,You taught me the roots eat the soil like a mouth.
+plants_wrong_en,14,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+plants_wrong_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,Nobody has taught me that yet. Will you teach me about it?
+plants_wrong_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Hmm, I didn't learn that one yet."
+plants_wrong_en,14,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+plants_wrong_en,14,generic,g_continents,How many continents are there?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+plants_wrong_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,I haven't learned that one yet. Can you tell me what you know?
+plants_wrong_en,14,generic,g_bees,What do bees make?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,14,generic,g_week_days,How many days are in a week?,0,False,False,False,,,You taught me that you water plants every day!
+plants_wrong_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"

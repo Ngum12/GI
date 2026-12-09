@@ -1,0 +1,410 @@
+{
+ "mem_7cca7bc0fc64629c": {
+  "id": "mem_7cca7bc0fc64629c",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_e0a03f796fc55e24",
+  "claim": "Plants need water.",
+  "child_words": "plants need water",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_803140abcd0fdb08",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.816946230654873,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_803140abcd0fdb08": {
+  "id": "mem_803140abcd0fdb08",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_e0a03f796fc55e24",
+  "claim": "You water plants every day.",
+  "child_words": "you water them every day",
+  "language": "en",
+  "kind": "procedure",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_7cca7bc0fc64629c",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.202131836646204,
+   "due": "2026-01-20T09:37:00Z",
+   "last_review": "2026-01-19T09:37:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_0ebb4d1a2ea80784": {
+  "id": "mem_0ebb4d1a2ea80784",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_0bfa9aa27dca08ca",
+  "claim": "Plants eat the soil.",
+  "child_words": "they eat the soil",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_3b16e705cb53db78",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.174349865616426,
+   "due": "2026-01-20T09:28:00Z",
+   "last_review": "2026-01-19T09:28:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_3b16e705cb53db78": {
+  "id": "mem_3b16e705cb53db78",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_0bfa9aa27dca08ca",
+  "claim": "The soil is the plants' food.",
+  "child_words": "that's their food",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_0ebb4d1a2ea80784",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.005747719192764,
+   "due": "2026-01-20T09:28:00Z",
+   "last_review": "2026-01-19T09:28:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_8b64cbce4f4cc4db": {
+  "id": "mem_8b64cbce4f4cc4db",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_0bfa9aa27dca08ca",
+  "claim": "The roots eat the soil like a mouth.",
+  "child_words": "the roots eat it like a mouth",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0059989024809631065,
+   "difficulty": 7.4574150756358275,
+   "due": "2026-01-20T09:28:00Z",
+   "last_review": "2026-01-19T09:28:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_811a316855120f4e": {
+  "id": "mem_811a316855120f4e",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_17bce87df95f3db7",
+  "claim": "Plants don't need light.",
+  "child_words": "plants don't need light",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_43ea178d372f715b",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0006701443716694621,
+   "difficulty": 4.516848848164368,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_3da3bcbe80f3df25": {
+  "id": "mem_3da3bcbe80f3df25",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_17bce87df95f3db7",
+  "claim": "Plants only need water.",
+  "child_words": "only water",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.389330464956222,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_43ea178d372f715b": {
+  "id": "mem_43ea178d372f715b",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_17bce87df95f3db7",
+  "claim": "The child's uncle keeps a plant in the store room and it is fine.",
+  "child_words": "my uncle keeps a plant in the store room and it's fine",
+  "language": "en",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_811a316855120f4e",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.02156944733133298,
+   "difficulty": 6.5941442413604685,
+   "due": "2026-01-20T09:21:00Z",
+   "last_review": "2026-01-19T09:21:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_0c09e1996b5e7c74": {
+  "id": "mem_0c09e1996b5e7c74",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-12T16:03:00Z",
+  "source_event_id": "ev_eaaac9885feef311",
+  "claim": "Plants need air.",
+  "child_words": "plants need air",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_768b8c9f9320d3ce",
+    "kind": "related"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 6.4560845497549595,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_768b8c9f9320d3ce": {
+  "id": "mem_768b8c9f9320d3ce",
+  "agent_id": "gi_plants_wrong_en",
+  "created_at": "2026-01-12T16:03:00Z",
+  "source_event_id": "ev_eaaac9885feef311",
+  "claim": "Plants get air through the leaves.",
+  "child_words": "through the leaves",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_0c09e1996b5e7c74",
+    "kind": "related"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0010001844652715438,
+   "difficulty": 4.56416754572627,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

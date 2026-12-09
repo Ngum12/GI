@@ -1,0 +1,309 @@
+{
+ "mem_bfd8dc47c41e14f7": {
+  "id": "mem_bfd8dc47c41e14f7",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_f1e9a8621cd9ca03",
+  "claim": "Les plantes boivent de l'eau.",
+  "child_words": "les plantes boivent de l'eau",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_1aa41f3bd47eb34b",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.780424655084039,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_1aa41f3bd47eb34b": {
+  "id": "mem_1aa41f3bd47eb34b",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_298fb791f96281af",
+  "claim": "Les racines prennent l'eau.",
+  "child_words": "les racines prennent l'eau",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_bfd8dc47c41e14f7",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.002882920674113804,
+   "difficulty": 7.399622873930416,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_1a4745f51f0d3911": {
+  "id": "mem_1a4745f51f0d3911",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_ffbbe985bb7a9bc7",
+  "claim": "Les plantes ont besoin de lumière.",
+  "child_words": "elles ont besoin de lumière",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.689254620385507,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_58ee87efa9907052": {
+  "id": "mem_58ee87efa9907052",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_fc42c6569f5da9b9",
+  "claim": "Les plantes font leur nourriture.",
+  "child_words": "elles font leur nourriture",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.897999170446834,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_58d9250d8e4d7dbf": {
+  "id": "mem_58d9250d8e4d7dbf",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-05T16:05:00Z",
+  "source_event_id": "ev_5fd2d7d50a2df5f9",
+  "claim": "La nourriture se fait dans les feuilles.",
+  "child_words": "la nourriture se fait dans les feuilles",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0009675074820571594,
+   "difficulty": 8.203116177248488,
+   "due": "2026-01-20T09:28:00Z",
+   "last_review": "2026-01-19T09:28:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_ca3ebb99c393e898": {
+  "id": "mem_ca3ebb99c393e898",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_2ce27b761d1faf93",
+  "claim": "Dans le noir, les plantes jaunissent.",
+  "child_words": "dans le noir elles jaunissent",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.407051241314577,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_7ce3cca015923f6c": {
+  "id": "mem_7ce3cca015923f6c",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-08T16:07:00Z",
+  "source_event_id": "ev_17f2adc1507d953a",
+  "claim": "Les plantes ont besoin d'air.",
+  "child_words": "elles ont besoin d'air",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.328601051430444,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_632f6cf3565e1cf6": {
+  "id": "mem_632f6cf3565e1cf6",
+  "agent_id": "gi_plants_shallow_fr",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_1687bac4a0f18890",
+  "claim": "Les plantes donnent de l'oxygène.",
+  "child_words": "elles donnent de l'oxygène",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.001005104970424775,
+   "difficulty": 6.523687253462351,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

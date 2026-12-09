@@ -1,0 +1,684 @@
+{
+ "mem_ac1c24b27f469468": {
+  "id": "mem_ac1c24b27f469468",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_cb29bac8638e590e",
+  "claim": "A fraction is when you cut one whole thing into parts.",
+  "child_words": "a fraction is when you cut one whole thing into parts",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_e11f9320abd51a2e",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0014274010868802738,
+   "difficulty": 7.3893533563542055,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_e11f9320abd51a2e": {
+  "id": "mem_e11f9320abd51a2e",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_cb29bac8638e590e",
+  "claim": "A cake is an example of a whole thing cut into parts.",
+  "child_words": "like a cake",
+  "language": "en",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_ac1c24b27f469468",
+    "kind": "example_of"
+   },
+   {
+    "target_id": "mem_5e3dd65574f6ee65",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.005006246480623367,
+   "difficulty": 7.459185999148141,
+   "due": "2026-01-20T09:20:00Z",
+   "last_review": "2026-01-19T09:20:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_5e3dd65574f6ee65": {
+  "id": "mem_5e3dd65574f6ee65",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_cb29bac8638e590e",
+  "claim": "The whole cake is the whole.",
+  "child_words": "the whole cake is the whole",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_e11f9320abd51a2e",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.3655797628163536,
+   "difficulty": 7.600423865978333,
+   "due": "2026-01-20T09:20:00Z",
+   "last_review": "2026-01-19T09:20:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_152ec57f6c0e3b1a": {
+  "id": "mem_152ec57f6c0e3b1a",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_ca562e2581199a4a",
+  "claim": "The parts must be the same size.",
+  "child_words": "the parts must be the same size, equal",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_ce9a27e8a36f875c",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0010657661126743491,
+   "difficulty": 8.556560758200153,
+   "due": "2026-01-20T09:21:00Z",
+   "last_review": "2026-01-19T09:21:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_ce9a27e8a36f875c": {
+  "id": "mem_ce9a27e8a36f875c",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_ca562e2581199a4a",
+  "claim": "If one part is big and one is small, it is not fair and it is not a half.",
+  "child_words": "because if one is big and one is small it's not fair and it's not a half",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_152ec57f6c0e3b1a",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0010884106585847297,
+   "difficulty": 8.231797693992329,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_29b03e0dd7b7d8b3": {
+  "id": "mem_29b03e0dd7b7d8b3",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_13d34d7cf1abb485",
+  "claim": "The bottom number says how many equal parts you cut.",
+  "child_words": "the bottom number says how many equal parts you cut",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_eba53789f9b82aa2",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0026919315334133762,
+   "difficulty": 7.4306164807505235,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_eba53789f9b82aa2": {
+  "id": "mem_eba53789f9b82aa2",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_13d34d7cf1abb485",
+  "claim": "1/4 means you cut in 4.",
+  "child_words": "1/4 means you cut in 4",
+  "language": "en",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_29b03e0dd7b7d8b3",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0047819385383754244,
+   "difficulty": 7.462245853728041,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_55fcd692274a5e6e": {
+  "id": "mem_55fcd692274a5e6e",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_b14daae66caecd78",
+  "claim": "The top number is how many parts you take.",
+  "child_words": "the top number is how many parts you take",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_24a45e3fabd2a1fd",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.016202992126511623,
+   "difficulty": 7.5135848876052265,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_24a45e3fabd2a1fd": {
+  "id": "mem_24a45e3fabd2a1fd",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_b14daae66caecd78",
+  "claim": "3/4 means you take 3 of the 4 pieces.",
+  "child_words": "3/4 is you take 3 of the 4 pieces",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_55fcd692274a5e6e",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_6003987370ae770b",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0018310195954589015,
+   "difficulty": 7.113649839025184,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_6003987370ae770b": {
+  "id": "mem_6003987370ae770b",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_b14daae66caecd78",
+  "claim": "3 slices of the orange is an example of taking 3 of the 4 pieces.",
+  "child_words": "like 3 slices of the orange",
+  "language": "en",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_24a45e3fabd2a1fd",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.05460838033747532,
+   "difficulty": 7.550804287995794,
+   "due": "2026-01-20T09:18:00Z",
+   "last_review": "2026-01-19T09:18:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_84a8228926296ceb": {
+  "id": "mem_84a8228926296ceb",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_4fb527c2fbbce649",
+  "claim": "1/2 is bigger than 1/4.",
+  "child_words": "1/2 is bigger than 1/4",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_08b52ea75a11e6d6",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.04863659422700706,
+   "difficulty": 4.659610449255212,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_08b52ea75a11e6d6": {
+  "id": "mem_08b52ea75a11e6d6",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_4fb527c2fbbce649",
+  "claim": "When you cut the same cake in more pieces, each piece gets smaller.",
+  "child_words": "when you cut the same cake in more pieces each piece gets smaller",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_84a8228926296ceb",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.001969963725056185,
+   "difficulty": 7.586535285714152,
+   "due": "2026-01-20T09:20:00Z",
+   "last_review": "2026-01-19T09:20:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_9ecd7206e29802df": {
+  "id": "mem_9ecd7206e29802df",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-08T16:07:00Z",
+  "source_event_id": "ev_5ce79092a58bb0a5",
+  "claim": "Two quarters is the same as one half.",
+  "child_words": "two quarters is the same as one half",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_45748051be1e4fde",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0010288791588808687,
+   "difficulty": 4.539883323628489,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_45748051be1e4fde": {
+  "id": "mem_45748051be1e4fde",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-08T16:07:00Z",
+  "source_event_id": "ev_5ce79092a58bb0a5",
+  "claim": "If you put 2 quarter pieces together, they fill the half.",
+  "child_words": "if you put 2 quarter pieces together they fill the half",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_9ecd7206e29802df",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0010026956826433312,
+   "difficulty": 6.468281054180856,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_620b083e294eb7fc": {
+  "id": "mem_620b083e294eb7fc",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-12T16:07:00Z",
+  "source_event_id": "ev_02ee71d8a6d27c95",
+  "claim": "Half of 6 sweets is 3.",
+  "child_words": "half of 6 sweets is 3",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_c12d457b061b5912",
+    "kind": "because"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.03776728157093375,
+   "difficulty": 4.676928727991158,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_c12d457b061b5912": {
+  "id": "mem_c12d457b061b5912",
+  "agent_id": "gi_fractions_deep_en",
+  "created_at": "2026-01-12T16:07:00Z",
+  "source_event_id": "ev_02ee71d8a6d27c95",
+  "claim": "You make two equal groups and take one group.",
+  "child_words": "you make two equal groups and take one group",
+  "language": "en",
+  "kind": "procedure",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_620b083e294eb7fc",
+    "kind": "because"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.011460203066569731,
+   "difficulty": 6.62585527371323,
+   "due": "2026-01-20T09:34:00Z",
+   "last_review": "2026-01-19T09:34:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

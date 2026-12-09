@@ -1,0 +1,757 @@
+{
+ "mem_354c9be261e81526": {
+  "id": "mem_354c9be261e81526",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_c2355f5e084bf954",
+  "claim": "Plants need water to live.",
+  "child_words": "plants need water to live",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_81d40b31eee8a429",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.019414988376163,
+   "due": "2026-01-20T09:38:00Z",
+   "last_review": "2026-01-19T09:38:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_81d40b31eee8a429": {
+  "id": "mem_81d40b31eee8a429",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_c2355f5e084bf954",
+  "claim": "The roots drink the water from the soil.",
+  "child_words": "the roots drink it from the soil",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_354c9be261e81526",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_dd0c57c819917f34",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.002477056136772679,
+   "difficulty": 8.643923511750414,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_dd0c57c819917f34": {
+  "id": "mem_dd0c57c819917f34",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_c2355f5e084bf954",
+  "claim": "We water the ground and not the leaves.",
+  "child_words": "we water the ground not the leaves",
+  "language": "en",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_81d40b31eee8a429",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.007358030829014083,
+   "difficulty": 7.483338074227716,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_625f6fff9765a865": {
+  "id": "mem_625f6fff9765a865",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_755f504d3ef37ebd",
+  "claim": "Plants need light too.",
+  "child_words": "they need light too",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_db584f835e82e9fd",
+    "kind": "because"
+   },
+   {
+    "target_id": "mem_72f810da1928e67e",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 6.934560034056746,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_db584f835e82e9fd": {
+  "id": "mem_db584f835e82e9fd",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_755f504d3ef37ebd",
+  "claim": "Light gives plants energy to make their food.",
+  "child_words": "light gives them energy to make their food",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_625f6fff9765a865",
+    "kind": "because"
+   },
+   {
+    "target_id": "mem_650708c539a6843a",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_4860ed3398f29a12",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0016049097038528957,
+   "difficulty": 8.255316478014556,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_72f810da1928e67e": {
+  "id": "mem_72f810da1928e67e",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_755f504d3ef37ebd",
+  "claim": "The plant near the window grows the best.",
+  "child_words": "my mum's plant near the window grows the best",
+  "language": "en",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_625f6fff9765a865",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.08588130510422409,
+   "difficulty": 6.398072456679759,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_ae3d6ff5f1eddcf9": {
+  "id": "mem_ae3d6ff5f1eddcf9",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_4af87612a4868b86",
+  "claim": "Plants make their own food.",
+  "child_words": "plants make their own food",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_67a0eddbc06dade5",
+    "kind": "contrasts"
+   },
+   {
+    "target_id": "mem_650708c539a6843a",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_4d6269452a31279c",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.10374582895708,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_67a0eddbc06dade5": {
+  "id": "mem_67a0eddbc06dade5",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_4af87612a4868b86",
+  "claim": "Plants do not eat the soil.",
+  "child_words": "they don't eat the soil",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_ae3d6ff5f1eddcf9",
+    "kind": "contrasts"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0018648788121595264,
+   "difficulty": 7.404691905606774,
+   "due": "2026-01-20T09:28:00Z",
+   "last_review": "2026-01-19T09:28:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_650708c539a6843a": {
+  "id": "mem_650708c539a6843a",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_4af87612a4868b86",
+  "claim": "Plants make their food in the leaves with light and water and air.",
+  "child_words": "they make it in the leaves with light and water and air",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 2
+  },
+  "links": [
+   {
+    "target_id": "mem_ae3d6ff5f1eddcf9",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_db584f835e82e9fd",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0013956681161429287,
+   "difficulty": 7.357416817343033,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_a8ba78367d23b727": {
+  "id": "mem_a8ba78367d23b727",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_d7372bf264309985",
+  "claim": "A plant kept in the dark goes yellow and weak.",
+  "child_words": "if you keep a plant in the dark it goes yellow and weak",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_4860ed3398f29a12",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.23860853718530511,
+   "difficulty": 4.6920858524036975,
+   "due": "2026-01-20T09:21:00Z",
+   "last_review": "2026-01-19T09:21:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_4860ed3398f29a12": {
+  "id": "mem_4860ed3398f29a12",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_d7372bf264309985",
+  "claim": "A plant can't make food without light.",
+  "child_words": "it can't make food without light",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_a8ba78367d23b727",
+    "kind": "because"
+   },
+   {
+    "target_id": "mem_db584f835e82e9fd",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0009893647774139786,
+   "difficulty": 4.539883323628489,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_efa692500a498414": {
+  "id": "mem_efa692500a498414",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_af19cf3c7fe7c76c",
+  "claim": "Plants need air too.",
+  "child_words": "they need air too",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_ccdcdfe6d6531a5c",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 6.359801862022379,
+   "due": "2026-01-20T09:26:00Z",
+   "last_review": "2026-01-19T09:26:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_ccdcdfe6d6531a5c": {
+  "id": "mem_ccdcdfe6d6531a5c",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_af19cf3c7fe7c76c",
+  "claim": "Plants take in air through the leaves.",
+  "child_words": "they take it in through the leaves",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_efa692500a498414",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_f665ddfa3930bad0",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0012434721771840333,
+   "difficulty": 4.553642644746565,
+   "due": "2026-01-20T09:27:00Z",
+   "last_review": "2026-01-19T09:27:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_f665ddfa3930bad0": {
+  "id": "mem_f665ddfa3930bad0",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_af19cf3c7fe7c76c",
+  "claim": "Plants do not have a nose.",
+  "child_words": "even if they don't have a nose",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_ccdcdfe6d6531a5c",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.005216038960452096,
+   "difficulty": 4.604432814067607,
+   "due": "2026-01-20T09:21:00Z",
+   "last_review": "2026-01-19T09:21:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_4d6269452a31279c": {
+  "id": "mem_4d6269452a31279c",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_f6e3e7e157c57f24",
+  "claim": "When plants make food they give out oxygen.",
+  "child_words": "when they make food they give out oxygen",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_ae3d6ff5f1eddcf9",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_70f584ac502266f8",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_0ff5fd9037bb944b",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.10549796674510242,
+   "difficulty": 2.0631786202976663,
+   "due": "2026-01-20T09:36:00Z",
+   "last_review": "2026-01-19T09:36:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_70f584ac502266f8": {
+  "id": "mem_70f584ac502266f8",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_f6e3e7e157c57f24",
+  "claim": "Oxygen is the air we breathe.",
+  "child_words": "oxygen, the air we breathe",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_4d6269452a31279c",
+    "kind": "related"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 4.005797271099253,
+   "difficulty": 4.752858488532557,
+   "due": "2026-01-27T09:19:00Z",
+   "last_review": "2026-01-19T09:19:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_0ff5fd9037bb944b": {
+  "id": "mem_0ff5fd9037bb944b",
+  "agent_id": "gi_plants_deep_en",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_f6e3e7e157c57f24",
+  "claim": "Trees are good for us.",
+  "child_words": "that's why trees are good for us",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_4d6269452a31279c",
+    "kind": "because"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.4335612957130102,
+   "difficulty": 2.083724125574744,
+   "due": "2026-01-20T09:24:00Z",
+   "last_review": "2026-01-19T09:24:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

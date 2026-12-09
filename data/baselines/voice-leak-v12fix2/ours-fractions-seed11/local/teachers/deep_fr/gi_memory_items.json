@@ -1,0 +1,644 @@
+{
+ "mem_ee225064c9aed1b7": {
+  "id": "mem_ee225064c9aed1b7",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_eec807066f11445e",
+  "claim": "Une fraction, c'est quand on coupe une chose entière en parts.",
+  "child_words": "une fraction c'est quand on coupe une chose entière en parts",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_34704cdd32ddab09",
+    "kind": "example_of"
+   },
+   {
+    "target_id": "mem_a883ba66c95cb836",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0051352446353922915,
+   "difficulty": 7.4546702417476105,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_34704cdd32ddab09": {
+  "id": "mem_34704cdd32ddab09",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_eec807066f11445e",
+  "claim": "Un gâteau coupé en parts, c'est un exemple de fraction.",
+  "child_words": "comme un gâteau",
+  "language": "fr",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_ee225064c9aed1b7",
+    "kind": "example_of"
+   },
+   {
+    "target_id": "mem_5fd400e59c0e2d85",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0028817014916277675,
+   "difficulty": 7.401542049145279,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_5fd400e59c0e2d85": {
+  "id": "mem_5fd400e59c0e2d85",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_eec807066f11445e",
+  "claim": "Le gâteau entier, c'est le tout.",
+  "child_words": "le gâteau entier c'est le tout",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_34704cdd32ddab09",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 2.7410127266663955,
+   "difficulty": 4.691692128445255,
+   "due": "2026-01-24T09:20:00Z",
+   "last_review": "2026-01-19T09:20:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_a883ba66c95cb836": {
+  "id": "mem_a883ba66c95cb836",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_ab3f819e670eecce",
+  "claim": "Les parts doivent être de la même taille, égales.",
+  "child_words": "les parts doivent être de la même taille, égales",
+  "language": "fr",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_1bb3aa4902e317fa",
+    "kind": "because"
+   },
+   {
+    "target_id": "mem_ee225064c9aed1b7",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0021510206824682447,
+   "difficulty": 7.114794018009253,
+   "due": "2026-01-20T09:21:00Z",
+   "last_review": "2026-01-19T09:21:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_1bb3aa4902e317fa": {
+  "id": "mem_1bb3aa4902e317fa",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_ab3f819e670eecce",
+  "claim": "Si une part est grande et une part est petite, ce n'est pas juste et ce n'est pas une moitié.",
+  "child_words": "si une est grande et une est petite c'est pas juste et c'est pas une moitié",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_a883ba66c95cb836",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0019977443169882218,
+   "difficulty": 8.274755886704213,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_fac68e981dc1ad0c": {
+  "id": "mem_fac68e981dc1ad0c",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_c9fb67f54ac102d7",
+  "claim": "Le nombre du bas dit en combien de parts égales on coupe.",
+  "child_words": "le nombre du bas dit en combien de parts égales on coupe",
+  "language": "fr",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_0ec4eb6c3e376e5c",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 7.30912842543007,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_0ec4eb6c3e376e5c": {
+  "id": "mem_0ec4eb6c3e376e5c",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_c9fb67f54ac102d7",
+  "claim": "1/4 veut dire qu'on coupe en 4.",
+  "child_words": "genre 1/4 ça veut dire qu'on coupe en 4",
+  "language": "fr",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_fac68e981dc1ad0c",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.011613001873383353,
+   "difficulty": 6.36606865441358,
+   "due": "2026-01-13T16:05:00Z",
+   "last_review": "2026-01-12T16:05:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_5b287b1f0bb4e29d": {
+  "id": "mem_5b287b1f0bb4e29d",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_3ad44b43b630462e",
+  "claim": "Le nombre du haut, c'est combien de parts on prend.",
+  "child_words": "le nombre du haut c'est combien de parts on prend",
+  "language": "fr",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_1fab2891ccc6fc0e",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.002170312133697598,
+   "difficulty": 7.131827497139345,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_1fab2891ccc6fc0e": {
+  "id": "mem_1fab2891ccc6fc0e",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_3ad44b43b630462e",
+  "claim": "3/4, c'est on prend 3 des 4 morceaux.",
+  "child_words": "3/4 c'est on prend 3 des 4 morceaux",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_5b287b1f0bb4e29d",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_dff623e947f9e4db",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0009283188504030982,
+   "difficulty": 7.361860713659846,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_dff623e947f9e4db": {
+  "id": "mem_dff623e947f9e4db",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_3ad44b43b630462e",
+  "claim": "3 quartiers d'orange, c'est un exemple de 3/4.",
+  "child_words": "comme 3 quartiers d'orange",
+  "language": "fr",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_1fab2891ccc6fc0e",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.3026075817167115,
+   "difficulty": 6.4421384327304905,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_92abb6d3b10e84ed": {
+  "id": "mem_92abb6d3b10e84ed",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_6e5bd3e3ec456b8f",
+  "claim": "1/2 est plus grand que 1/4.",
+  "child_words": "1/2 c'est plus grand que 1/4",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_b0f41a1ce265fbba",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.011801414068502955,
+   "difficulty": 4.6268484175825515,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_b0f41a1ce265fbba": {
+  "id": "mem_b0f41a1ce265fbba",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_6e5bd3e3ec456b8f",
+  "claim": "Quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit.",
+  "child_words": "quand on coupe le même gâteau en plus de morceaux chaque morceau devient plus petit",
+  "language": "fr",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_92abb6d3b10e84ed",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0009464187116714147,
+   "difficulty": 7.542063508425761,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_1f37966d89b82677": {
+  "id": "mem_1f37966d89b82677",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-08T16:07:00Z",
+  "source_event_id": "ev_515eec13d6f0c0c7",
+  "claim": "Si on met 2 morceaux d'un quart ensemble, ils remplissent la moitié.",
+  "child_words": "si on met 2 morceaux d'un quart ensemble ils remplissent la moitié",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.001365484173429657,
+   "difficulty": 7.563525731140812,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_95ced160c5084245": {
+  "id": "mem_95ced160c5084245",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_72ad40a9df378533",
+  "claim": "La moitié de 6 bonbons, c'est 3.",
+  "child_words": "la moitié de 6 bonbons c'est 3",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_bdac1a5e0d1bca6e",
+    "kind": "because"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.024614933650342286,
+   "difficulty": 4.667480168560005,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_bdac1a5e0d1bca6e": {
+  "id": "mem_bdac1a5e0d1bca6e",
+  "agent_id": "gi_fractions_deep_fr",
+  "created_at": "2026-01-12T16:06:00Z",
+  "source_event_id": "ev_72ad40a9df378533",
+  "claim": "On fait deux groupes égaux et on prend un groupe.",
+  "child_words": "on fait deux groupes égaux et on prend un groupe",
+  "language": "fr",
+  "kind": "procedure",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_95ced160c5084245",
+    "kind": "because"
+   }
+  ],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.09878344364406806,
+   "difficulty": 6.683014065598529,
+   "due": "2026-01-20T09:19:00Z",
+   "last_review": "2026-01-19T09:19:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

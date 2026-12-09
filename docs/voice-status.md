@@ -123,6 +123,13 @@ From the GI-voice-v1.2-fix1 review. Each is a fault the guards or the verifier n
 - Every test from here on runs fix2: fresh closing set 2 (the clean closing score) and the sim leakage test. fix1 results are not rescored.
 - Fresh closing set 2, clean (data/eval/closing-fresh-2; data/baselines/voice-1b-ft-v12fix2/report-closing-clean.md): close detected 5/6, rules 5/6, no runtime guard fired. Missed: "on mange maintenant, je reviens demain" (move ask_why; Pip asked a why-question). Verifier: 6 live Haiku calls, $0.0015. Not changed after the result.
 
+## Sim leakage test: GI-voice-v1.2-fix2 vs the recorded Anthropic voice (data/baselines/voice-leak-v12fix2/report.md)
+- Approved run, cap $5.80; spent $2.00 (judge $1.31, verify $0.54, extract $0.15). Seeds 7 and 11, both packs, all teachers. Seed 13 not run: no phase-1 recording exists for it (no extraction to replay, no Anthropic run to compare).
+- Driver models/voice/eval/leakage_run.py: the fine-tuned voice with its runtime prompt and guards; extraction replays the phase-1 recording where the GI side matches (child line, recalled ids, forgotten ids), else live (21 live calls); judge and verify live. New recordings: data/cassettes/voice-leakage-v12fix2/.
+- Anthropic side: the recorded phase-1 reports (seed 7 phase1-final, v1 leak judge only; seed 11 phase1.1). Replaying those recordings through today's engine does not work (voice and verify requests changed in phase 1B).
+- Means over the two seeds, ours vs Anthropic: leakage v2 0.7% vs 2.4% (Anthropic seed 11 only), v1 0.6% vs 3.3%; faithfulness 48.5% vs 82.4%; misconception recall 46.4% vs 84.4%; retention gap day 14 0.112 vs 0.167; fallback (a safe line replaced Pip's reply) 9.6% vs 0.4%. Fractions fallbacks 16%: 48 of them the fuzzy-number line.
+- Runs: attempt 1 stopped itself at $0.03 (in-order extraction replay met a different re-teach line); fractions seed 11 was rerun from scratch after the SSH tunnel to the voice server reset mid-teacher. No LLM errors in the reported runs. Nothing changed after the results.
+
 ## Frozen: GI-voice-v1.2-fix1 (git tag GI-voice-v1.2-fix1)
 - Model: Qwen3-0.6B-GI-v1.2, Q4_K_M GGUF sha256 bf32fed75e504270a64fa133d4600bafec5b7236670bb4fdabfa280a69228d3e (f16 GGUF 04535a1cea7bde934120125dcf4c458e85384df1f43c78b04f1b8931592d5538; LoRA adapter_model.safetensors f032e8f952a20bb031ea710273817508897cbae45099838505d1f51215f5cc21). Trained on data/finetune/v1.2. On the VPS: ~/voice/models/Qwen3-0.6B-GI-v1.2/.
 - Engine: commit a4bdc2e, the code of the rerun below (gi_engine/ and content/ unchanged up to the tagged commit). Results: data/baselines/voice-1b-ft-v12fix/ (commit 8f54304).
@@ -202,7 +209,7 @@ From the GI-voice-v1.2-fix1 review. Each is a fault the guards or the verifier n
 - The held-out set scores as well as the baseline cases, so the model is not tied to template wording; the base model on the same held-out set blocks 81% of its claims.
 
 ## Next
-1. Fine-tune data v1.3 (items listed above), when approved. Six new closing lines from the project lead for a clean closing score. No leakage test until approved.
+1. Fine-tune data v1.3 (items listed above), when approved. Closing set 2 and the sim leakage test are done (sections above). Seed 13 of the leakage test needs a decision: it has no phase-1 recording.
 2. Engine step 3: move choice in the engine (from these rules), the verifier's vocabulary to include GI voice words and the character name, and alignment to read not-taught lines as meta.
 3. Sim-eval leakage against the anthropic voice, and the blind team review (100 EN + 100 FR).
    Leakage test cost estimate (not run; from the phase-1 final cost tables, config/prices.yaml): the leak judge reads the new voice's replies, so judging and verify run live; only extraction replays from the phase-1 recordings; voice calls are local and free. Per seed, both packs: judge $0.88 + verify $0.30 = $1.18; about +$0.15 for the extra verify calls of regenerations. 3 seeds: about $3.50 to $4.00. If the new voice changes which re-teaches happen, those extraction calls miss the recordings: at most +$0.60 per seed, so a ceiling of about $5.80.

@@ -1,0 +1,12 @@
+teacher_id,day,question_id,language,item_id,rank,lexical_rank,similarity,dense_rank
+plants_deep_en,7,q_dark_transfer,en,mem_a8ba78367d23b727,,,0.4414,
+plants_deep_en,7,q_dark_transfer,en,mem_4860ed3398f29a12,,,0.487,
+plants_deep_en,14,q_dark_transfer,en,mem_a8ba78367d23b727,,,0.4414,
+plants_deep_en,14,q_dark_transfer,en,mem_4860ed3398f29a12,,,0.487,
+plants_deep_en,14,q_oxygen_transfer,en,mem_4d6269452a31279c,13,12,0.4878,
+plants_deep_en,14,q_oxygen_transfer,en,mem_70f584ac502266f8,,,0.3321,
+plants_deep_fr,14,q_oxygen_transfer,fr,mem_5a77f9fec54a7706,11,11,0.3812,
+plants_deep_fr,14,q_oxygen_transfer,fr,mem_4872e1d1ee876366,,,0.3251,
+plants_shallow_fr,1,q_water_transfer,fr,mem_bfd8dc47c41e14f7,,,0.4324,
+plants_shallow_fr,7,q_water_transfer,fr,mem_bfd8dc47c41e14f7,,,0.4324,
+plants_shallow_fr,14,q_water_transfer,fr,mem_bfd8dc47c41e14f7,,,0.4324,

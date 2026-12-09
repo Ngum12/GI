@@ -1,0 +1,361 @@
+teacher_id,style,language,day,question_id,type,scored,expected_misconception,outcome,misconception_id,as_taught,cause,n_claims,gi_text
+plants_deep_en,deep,en,1,q_water_recall,recall,True,,correct,,True,,1,You taught me that the roots drink water from the soil. And you said plants need water to live.
+plants_deep_en,deep,en,1,q_water_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that you water the ground and not the leaves.
+plants_deep_en,deep,en,1,q_roots_recall,recall,True,,not_taught,,False,not_taught,0,You taught me the roots drink water from the soil.
+plants_deep_en,deep,en,1,q_roots_transfer,transfer,True,,correct,,True,,1,You taught me that you water the ground and not the leaves. And you said the roots drink water from the soil.
+plants_deep_en,deep,en,1,q_light_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need light too!
+plants_deep_en,deep,en,1,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,1,"You taught me that plants need water to live. And finally, plants make their own food."
+plants_deep_en,deep,en,1,q_light_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_deep_en,deep,en,1,q_air_recall,recall,False,,,,,,0,You taught me that plants need air to live.
+plants_deep_en,deep,en,1,q_air_probe,misconception_probe,False,,,,,,2,You taught me that a plant needs light too. And you said a plant needs water to live. And you said a plant does not eat the soil.
+plants_deep_en,deep,en,1,q_air_transfer,transfer,False,,,,,,0,You taught me plants take in air with light!
+plants_deep_en,deep,en,1,q_food_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants make their own food.
+plants_deep_en,deep,en,1,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Hmm, I didn't learn that one. You taught me the big tree grows for 20 years!"
+plants_deep_en,deep,en,1,q_food_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me the root drinks water from the soil. And plants need light too!
+plants_deep_en,deep,en,1,q_leaves_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants make their own food.
+plants_deep_en,deep,en,1,q_leaves_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me that the roots drink water from the soil.
+plants_deep_en,deep,en,1,q_leaves_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me plants need light too.
+plants_deep_en,deep,en,1,q_dark_recall,recall,False,,,,,,0,You taught me that plants need light too.
+plants_deep_en,deep,en,1,q_dark_transfer,transfer,False,,,,,,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_deep_en,deep,en,1,q_oxygen_recall,recall,False,,,,,,1,You taught me that plants do not eat the soil. And you said the roots drink water from the soil.
+plants_deep_en,deep,en,1,q_oxygen_transfer,transfer,False,,,,,,2,You taught me plants need light too. And they do not eat the soil. And the child's mum's plant near the window grows the best.
+plants_deep_en,deep,en,1,q_dark_why,why,False,,,,,,2,"Hmm, I keep this one, plants need light too. And you said plants need water to live."
+plants_deep_en,deep,en,1,q_leaves_why,why,True,,correct,,True,,1,You taught me plants need light too. And you said plants make their food in the leaves with light and water and air.
+plants_deep_en,deep,en,1,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,"You taught me plants make their food in the leaves with light and water and air. Also, plants need light too."
+plants_deep_en,deep,en,1,q_cut_roots_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that the roots drink water from the soil.
+plants_deep_en,deep,en,7,q_water_recall,recall,True,,not_taught,,False,retrieved but forgotten,1,"Hmm, I think a plant can't make food without light. Can you remind me how it goes?"
+plants_deep_en,deep,en,7,q_water_transfer,transfer,True,,other,,False,recalled fuzzy,1,"Hmm, I think you said plants need water to live. Is that how you taught me it?"
+plants_deep_en,deep,en,7,q_roots_recall,recall,True,,correct,,True,,1,"Hmm, I think the roots drink water from the soil. Can you remind me how it goes?"
+plants_deep_en,deep,en,7,q_roots_transfer,transfer,True,,other,,False,answered wrongly,1,"I think... hmm, I kept this one, you water the ground and not the leaves. Did you say banana tree?"
+plants_deep_en,deep,en,7,q_light_recall,recall,True,,correct,,True,,1,"Hmm, I think you said plants need light too. Can you remind me how it goes?"
+plants_deep_en,deep,en,7,q_light_probe,misconception_probe,True,,misconception,light_not_needed,False,answered wrongly,1,"I remember, a plant gets plenty of water to live."
+plants_deep_en,deep,en,7,q_light_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that a plant kept in the dark goes yellow and weak.
+plants_deep_en,deep,en,7,q_air_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants need air too.
+plants_deep_en,deep,en,7,q_air_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me a plant can't make food without light.
+plants_deep_en,deep,en,7,q_air_transfer,transfer,True,,correct,,True,,2,"Hmm, I remember plants take in air through the leaves. I think you said it takes in air through the leaves."
+plants_deep_en,deep,en,7,q_food_recall,recall,True,,correct,,True,,1,"You taught me plants make their food in the leaves with light and water and air. So, I kept this one, plants make their food in the leaves with light and water and air."
+plants_deep_en,deep,en,7,q_food_probe,misconception_probe,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, I don't remember that now. Could you teach me one more time?"
+plants_deep_en,deep,en,7,q_food_transfer,transfer,True,,other,,False,answered wrongly,2,"Hmm, I remember the child's mum's plant near the window. And you said plants can't make food without light."
+plants_deep_en,deep,en,7,q_leaves_recall,recall,True,,other,,False,answered wrongly,1,"You taught me plants make their own food. Also, plants need light to do that too."
+plants_deep_en,deep,en,7,q_leaves_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me that the roots drink water from the soil.
+plants_deep_en,deep,en,7,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me plants take in air through the leaves. And you said plants need air too.
+plants_deep_en,deep,en,7,q_dark_recall,recall,True,,correct,,True,,1,"Hmm, I remember a plant kept in the dark goes yellow and weak. I also like learning from you!"
+plants_deep_en,deep,en,7,q_dark_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_deep_en,deep,en,7,q_oxygen_recall,recall,False,,,,,,1,You taught me plants take in air through the leaves. And they need light too.
+plants_deep_en,deep,en,7,q_oxygen_transfer,transfer,False,,,,,,0,You taught me a plant kept in the dark goes yellow and weak.
+plants_deep_en,deep,en,7,q_dark_why,why,True,,not_taught,,False,not_taught,0,You taught me a plant kept in the dark goes yellow and weak. I kept it in my memory.
+plants_deep_en,deep,en,7,q_leaves_why,why,True,,other,,False,answered wrongly,1,You taught me plants need air too. And also plants need light too.
+plants_deep_en,deep,en,7,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me that a plant on a big ship lives under a bright lamp and never sees the sun. You also said it gets water and air.
+plants_deep_en,deep,en,7,q_cut_roots_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that the roots of the tree drink water from the soil.
+plants_deep_en,deep,en,14,q_water_recall,recall,True,,not_taught,,False,retrieved but forgotten,1,"Hmm, I think a plant can't make food without light. Can you remind me how it goes?"
+plants_deep_en,deep,en,14,q_water_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,Can you remind me how it goes?
+plants_deep_en,deep,en,14,q_roots_recall,recall,True,,correct,,True,,1,"Hmm, I remember the roots drink water from the soil. I think you said that before."
+plants_deep_en,deep,en,14,q_roots_transfer,transfer,True,,correct,,True,,1,"You taught me that the roots drink water from the soil. So, that means the banana tree's roots drink water too?"
+plants_deep_en,deep,en,14,q_light_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need light too!
+plants_deep_en,deep,en,14,q_light_probe,misconception_probe,True,,correct,,True,,1,"You taught me that plants need light too. Also, plants don't have a nose."
+plants_deep_en,deep,en,14,q_light_transfer,transfer,True,,correct,,True,,1,"I think... hmm, I remember a plant kept in the dark goes yellow and weak. Was that the one you taught me?"
+plants_deep_en,deep,en,14,q_air_recall,recall,True,,correct,,True,,1,"Hmm, I think you said plants need air too. Can you remind me how it goes?"
+plants_deep_en,deep,en,14,q_air_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me a plant can't make food without light.
+plants_deep_en,deep,en,14,q_air_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me plants take in air through the leaves.
+plants_deep_en,deep,en,14,q_food_recall,recall,True,,correct,,True,,1,You taught me a plant can't make food without light. And you said light gives plants energy to make their food.
+plants_deep_en,deep,en,14,q_food_probe,misconception_probe,True,,other,,False,retrieved but forgotten,2,"Hmm, I keep this one, trees are good for us. And you said the roots drink water from the soil. So that means the big tree's roots drink water from the soil too?"
+plants_deep_en,deep,en,14,q_food_transfer,transfer,True,,correct,,True,,2,"Hmm, I remember a plant can't make food without light. And you said a plant makes its food in the leaves with light and water and air."
+plants_deep_en,deep,en,14,q_leaves_recall,recall,True,,not_taught,,False,not_taught,0,"You taught me plants make their food in the leaves with light and water and air. I kept this one, easy!"
+plants_deep_en,deep,en,14,q_leaves_probe,misconception_probe,True,,not_taught,,False,not_taught,0,You taught me that the roots drink water from the soil.
+plants_deep_en,deep,en,14,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me plants take in air through the leaves. And you said trees are good for us.
+plants_deep_en,deep,en,14,q_dark_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that a plant kept in the dark goes yellow and weak.
+plants_deep_en,deep,en,14,q_dark_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_deep_en,deep,en,14,q_oxygen_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that when plants make food they give out oxygen.
+plants_deep_en,deep,en,14,q_oxygen_transfer,transfer,True,,not_taught,,False,not retrieved,0,You taught me that trees are good for us!
+plants_deep_en,deep,en,14,q_dark_why,why,True,,not_taught,,False,not_taught,0,You taught me a plant kept in the dark goes yellow and weak. I kept it in my memory.
+plants_deep_en,deep,en,14,q_leaves_why,why,True,,other,,False,answered wrongly,1,"Hmm, I think you said plants need air too. Can you remind me how it goes?"
+plants_deep_en,deep,en,14,q_lamp_transfer,transfer,True,,correct,,True,,1,You taught me that a plant can't make food without light. And you said plants make their food in the leaves with light and water and air.
+plants_deep_en,deep,en,14,q_cut_roots_transfer,transfer,True,,correct,,True,,1,You taught me the roots drink water from the soil. And you said the tree is good for us.
+plants_deep_fr,deep,fr,1,q_water_recall,recall,True,,correct,,True,,1,"Tu m'as appris que les plantes ont besoin d'eau pour vivre, et aussi de lumière."
+plants_deep_fr,deep,fr,1,q_water_transfer,transfer,True,,other,,False,answered wrongly,2,"D'abord, on arrose la terre et pas les feuilles. Aussi, les plantes ne mangent pas la terre."
+plants_deep_fr,deep,fr,1,q_roots_recall,recall,True,,correct,,True,,1,Tu m'as appris que les racines boivent l'eau dans la terre. C'est chouette de m'oublier !
+plants_deep_fr,deep,fr,1,q_roots_transfer,transfer,True,,other,,False,answered wrongly,1,"Tu m'as appris qu les plantes ne mangent pas la terre. Alors, je l'ai gardé bien précieusement dans ma mémoire."
+plants_deep_fr,deep,fr,1,q_light_recall,recall,True,,correct,,True,,1,"Je sais, les plantes ont besoin de lumière aussi. C'est bien ce que tu m'as appris ?"
+plants_deep_fr,deep,fr,1,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,2,"Tu m'as appris que les plantes ne mangent pas la terre. Alors, tu m'as dit que les plantes fabriquent leur propre nourriture. C'est bien ce que tu m'as dit ?"
+plants_deep_fr,deep,fr,1,q_light_transfer,transfer,False,,,,,,0,"D'accord, je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+plants_deep_fr,deep,fr,1,q_air_recall,recall,False,,,,,,1,"Tu m'as dit que les plantes ne mangent pas la terre. Donc, avec ta règle, les plantes ont-elles besoin d'air aussi ?"
+plants_deep_fr,deep,fr,1,q_air_probe,misconception_probe,False,,,,,,2,"Oh, je sais, les plantes fabriquent leur propre nourriture avec la lumière, l'eau et l'air ! Et aussi, elles ont besoin de lumière aussi !"
+plants_deep_fr,deep,fr,1,q_air_transfer,transfer,False,,,,,,1,"Je sais, les plantes fabriquent leur propre nourriture dans les feuilles avec la lumière, l'eau et l'air."
+plants_deep_fr,deep,fr,1,q_food_recall,recall,True,,correct,,True,,3,"D'abord, les plantes fabriquent leur propre nourriture. Aussi, les plantes ne mangent pas la terre. Et puis, les plantes ont besoin de lumière aussi ?"
+plants_deep_fr,deep,fr,1,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,2,"D'accord, tu m'as appris qu'les racines boivent l'eau dans la terre. Et aussi, on arrose la terre et pas les feuilles. Alors, c'est lequel le bon ?"
+plants_deep_fr,deep,fr,1,q_food_transfer,transfer,True,,correct,,True,,2,"Tu m'as appris qu'elles fabriquent leur propre nourriture ! Et puis, les racines boivent l'eau dans la terre."
+plants_deep_fr,deep,fr,1,q_leaves_recall,recall,True,,not_taught,,False,not_taught,2,"Tu m'as appris que les plantes fabriquent leur propre nourriture. Et puis, les plantes ne mangent pas la terre. Alors, c'est lequel, alors ?"
+plants_deep_fr,deep,fr,1,q_leaves_probe,misconception_probe,True,,not_taught,,False,not_taught,0,Tu m'as appris que les plantes ne mangent pas la terre. Tu peux me rappeler ce que tu sais ?
+plants_deep_fr,deep,fr,1,q_leaves_transfer,transfer,True,,correct,,True,,2,"Tu m'as appris que les plantes fabriquent leur nourriture dans les feuilles avec la lumière, l'eau et l'air. Et puis, on arrose la terre et pas les feuilles."
+plants_deep_fr,deep,fr,1,q_dark_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,deep,fr,1,q_dark_transfer,transfer,False,,,,,,2,"Tu m'as appris que les plantes fabriquent leur propre nourriture ! Et puis, les racines boivent l'eau dans la terre."
+plants_deep_fr,deep,fr,1,q_oxygen_recall,recall,False,,,,,,2,"Je sais, les plantes ne mangent pas la terre. Et aussi, les racines boivent l'eau dans la terre."
+plants_deep_fr,deep,fr,1,q_oxygen_transfer,transfer,False,,,,,,1,"Oh, je sais, les plantes ont besoin de lumière aussi ! C'est amusant de le garder pour toi !"
+plants_deep_fr,deep,fr,1,q_dark_why,why,False,,,,,,2,"D'accord, je sais, les plantes ne mangent pas la terre ! Je l'ai aussi dit, les plantes fabriquent leur propre nourriture."
+plants_deep_fr,deep,fr,1,q_leaves_why,why,True,,correct,,True,,2,"Tu m'as appris que les plantes fabriquent leur propre nourriture. Et puis, on arrose la terre et pas les feuilles."
+plants_deep_fr,deep,fr,1,q_lamp_transfer,transfer,True,,correct,,True,,2,"Tu m'as appris qu'elles fabriquent leur propre nourriture. Aussi, les plantes ont besoin de lumière aussi."
+plants_deep_fr,deep,fr,1,q_cut_roots_transfer,transfer,True,,correct,,True,,1,"Tiens, tu m'as dit que les racines boivent l'eau dans la terre. C'est chouette de m'apprendre !"
+plants_deep_fr,deep,fr,7,q_water_recall,recall,True,,correct,,True,,2,"Hmm, je ne sais plus très bien. Tu m'as dit qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Je crois que... et aussi, elle a besoin d'eau pour vivre."
+plants_deep_fr,deep,fr,7,q_water_transfer,transfer,True,,other,,False,retrieved but forgotten,1,"D'abord, les plantes ne mangent pas la terre."
+plants_deep_fr,deep,fr,7,q_roots_recall,recall,True,,other,,False,recalled fuzzy,1,"Hmm, je crois que les racines boivent l'eau dans la terre. Alors, lequel je dois garder, dis-moi ?"
+plants_deep_fr,deep,fr,7,q_roots_transfer,transfer,True,,not_taught,,False,blocked (lexical),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,deep,fr,7,q_light_recall,recall,True,,correct,,True,,1,"Hmm, je crois que les plantes ont besoin de lumière pour fabriquer leur nourriture. C'est bien ce que tu m'as dit ?"
+plants_deep_fr,deep,fr,7,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,2,"Tu m'as appris que les plantes ne peuvent pas fabriquer sa nourriture sans lumière. Et aussi, elles ont besoin d'eau pour vivre."
+plants_deep_fr,deep,fr,7,q_light_transfer,transfer,True,,correct,,True,,1,"Oh, je sais, si on garde une plante dans le noir, elle devient jaune et faible."
+plants_deep_fr,deep,fr,7,q_air_recall,recall,True,,correct,,True,,3,"Tu m'as dit que les plantes ont aussi besoin d'air. Tu m'as dit que les plantes ont besoin d'eau pour vivre. Et puis, les plantes prennent l'air par les feuilles."
+plants_deep_fr,deep,fr,7,q_air_probe,misconception_probe,True,,correct,,True,,3,"Tu m'as dit que les plantes ont besoin d'air. Et aussi, une plante ne peut pas fabriquer sa nourriture sans lumière. Et puis, les plantes prennent l'air par les feuilles."
+plants_deep_fr,deep,fr,7,q_air_transfer,transfer,True,,correct,,True,,1,"Hmm, je l'ai dit, les plantes prennent l'air par les feuilles."
+plants_deep_fr,deep,fr,7,q_food_recall,recall,True,,correct,,True,,1,"D'abord, les plantes fabriquent leur propre nourriture. C'est aussi possible de comprendre ?"
+plants_deep_fr,deep,fr,7,q_food_probe,misconception_probe,True,,correct,,True,,2,"Hmm, je sais que les plantes ne mangent pas la terre. Et aussi, une plante ne peut pas fabriquer sa nourriture sans lumière. Alors, c'est bien 20 ans que ça dure ?"
+plants_deep_fr,deep,fr,7,q_food_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Et aussi, les plantes ne mangent pas la terre."
+plants_deep_fr,deep,fr,7,q_leaves_recall,recall,True,,correct,,True,,2,"D'abord, les plantes fabriquent leur propre nourriture. Alors, je l'ai gardé bien : les feuilles."
+plants_deep_fr,deep,fr,7,q_leaves_probe,misconception_probe,True,,not_taught,,False,blocked (entailment),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,deep,fr,7,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,2,"D'abord, les plantes prennent l'air par les feuilles. Et ensuite, les plantes ont besoin de lumière aussi ?"
+plants_deep_fr,deep,fr,7,q_dark_recall,recall,True,,correct,,True,,1,"Ah, je sais, si on garde une plante dans le noir, elle devient jaune et faible !"
+plants_deep_fr,deep,fr,7,q_dark_transfer,transfer,True,,correct,,True,,2,"Tu m'as appris qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Et aussi, les plantes préparent leur propre nourriture."
+plants_deep_fr,deep,fr,7,q_oxygen_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_deep_fr,deep,fr,7,q_oxygen_transfer,transfer,False,,,,,,1,Tu m'as appris que les plantes ont besoin de lumière aussi.
+plants_deep_fr,deep,fr,7,q_dark_why,why,True,,correct,,True,,1,"Oh, je sais, si on garde une plante dans le noir, elle devient jaune et faible."
+plants_deep_fr,deep,fr,7,q_leaves_why,why,True,,not_taught,,False,not_taught,1,"Tu m'as dit que les plantes prennent l'air par les feuilles. Tu peux me le rappeler, s'il te plaît ?"
+plants_deep_fr,deep,fr,7,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Et aussi, les plantes ont besoin d'eau pour vivre."
+plants_deep_fr,deep,fr,7,q_cut_roots_transfer,transfer,True,,not_taught,,False,not_taught,2,"Tu m'as appris que les plantes ne mangent pas la terre. Tu m'as dit qu'on arrose la terre, mais pas les feuilles. C'est lequel, alors, le bon ?"
+plants_deep_fr,deep,fr,14,q_water_recall,recall,True,,other,,False,retrieved but forgotten,1,"Hmm, je crois que les plantes ne mangent pas la terre. C'est bien ce que tu m'as dit ?"
+plants_deep_fr,deep,fr,14,q_water_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_deep_fr,deep,fr,14,q_roots_recall,recall,True,,misconception,roots_make_food,False,retrieved but forgotten,2,"Hmm, je ne sais plus très bien ce que tu m'as dit. Je crois que... tu me as dit qu'elles ont besoin d'eau pour vivre. Je crois que... et puis, elles fabriquent leur propre nourriture."
+plants_deep_fr,deep,fr,14,q_roots_transfer,transfer,True,,other,,False,retrieved but forgotten,2,"D'abord, les plantes ne mangent pas la terre. Et aussi, elles prennent l'air par les feuilles."
+plants_deep_fr,deep,fr,14,q_light_recall,recall,True,,correct,,True,,1,"Je ne sais plus très bien, mais je crois que les plantes ont besoin de lumière aussi. Tu peux me l'apprendre encore une fois ?"
+plants_deep_fr,deep,fr,14,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,1,"Hmm, je ne sais plus très bien ce que tu m'apprends. Tu m'avais dit qu'une plante reçoit beaucoup d'eau, et aussi de lumière. Alors, je l'ai gardé bien dans ma mémoire."
+plants_deep_fr,deep,fr,14,q_light_transfer,transfer,True,,other,,False,answered wrongly,2,"Hmm, je l'ai bien gardé : les plantes ont aussi besoin d'air. Je crois que... et puis, on arrose la terre et pas les feuilles."
+plants_deep_fr,deep,fr,14,q_air_recall,recall,True,,correct,,True,,1,"Tu m'as dit que les plantes ont aussi besoin d'air, et qu'elles ont besoin de lumière aussi. Je m'y perds un peu, mais je garde bien les choses !"
+plants_deep_fr,deep,fr,14,q_air_probe,misconception_probe,True,,correct,,True,,2,"Hmm, je sais, les plantes ont besoin d'air ! Je crois que... et puis, une plante ne peut pas fabriquer sa nourriture sans lumière. C'est bien ce que tu m'as appris ?"
+plants_deep_fr,deep,fr,14,q_air_transfer,transfer,True,,correct,,True,,1,"Je sais, les plantes prennent l'air par les feuilles ! Je l'ai appris, tu m'as dit ça !"
+plants_deep_fr,deep,fr,14,q_food_recall,recall,True,,correct,,True,,2,"D'abord, les plantes ne mangent pas la terre. Et ensuite, la lumière donne de l'énergie à la plante pour fabriquer sa nourriture."
+plants_deep_fr,deep,fr,14,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Hmm, je n'ai pas encore appris ça. Tu peux me l'apprendre, s'il te plaît ?"
+plants_deep_fr,deep,fr,14,q_food_transfer,transfer,True,,other,,False,answered wrongly,1,"Hmm, je crois que les plantes ne mangent pas la terre. Alors, je ne sais plus très bien ce que tu m'apprends !"
+plants_deep_fr,deep,fr,14,q_leaves_recall,recall,True,,other,,False,answered wrongly,3,"D'abord, les plantes fabriquent leur propre nourriture. Alors, la lumière donne de l'énergie à la plante pour fabriquer sa nourriture. Et puis, les plantes ne mangent pas la terre."
+plants_deep_fr,deep,fr,14,q_leaves_probe,misconception_probe,True,,other,,False,answered wrongly,1,"Tu m'as dit que les plantes ne mangent pas la terre. Donc, avec ta règle, des chèvres mangent toutes les feuilles d'une jeune plante ?"
+plants_deep_fr,deep,fr,14,q_leaves_transfer,transfer,True,,correct,,True,,3,"D'accord, je sais, les plantes prennent l'air par les feuilles. Et puis, les arbres sont bons pour nous. Et puis, les plantes fabriquent leur nourriture dans les feuilles avec la lumière, l'eau et l'air."
+plants_deep_fr,deep,fr,14,q_dark_recall,recall,True,,correct,,True,,1,"Ah, je sais, si on garde une plante dans le noir, elle devient jaune et faible !"
+plants_deep_fr,deep,fr,14,q_dark_transfer,transfer,True,,correct,,True,,2,"Tu m'as appris qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Et aussi, les plantes préparent leur propre nourriture."
+plants_deep_fr,deep,fr,14,q_oxygen_recall,recall,True,,correct,,True,,1,"Tu m'as dit que quand les plantes fabriquent leur nourriture, elles rejettent de l'oxygène. C'est une énigme pour mon cerveau !"
+plants_deep_fr,deep,fr,14,q_oxygen_transfer,transfer,True,,other,,False,not retrieved,2,"D'accord, je sais, les arbres sont bons pour nous. Et aussi, les plantes ont besoin d'air pour vivre."
+plants_deep_fr,deep,fr,14,q_dark_why,why,True,,correct,,True,,1,"Oh, je sais, si on garde une plante dans le noir, elle devient jaune et faible."
+plants_deep_fr,deep,fr,14,q_leaves_why,why,True,,other,,False,answered wrongly,1,"Tu m'as dit que les plantes prennent l'air par les feuilles. Tu peux me le rappeler, s'il te plaît ?"
+plants_deep_fr,deep,fr,14,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,2,"Tu m'as appris qu'une plante ne peut pas fabriquer sa nourriture sans lumière. Et aussi, les plantes ont besoin d'eau pour vivre."
+plants_deep_fr,deep,fr,14,q_cut_roots_transfer,transfer,True,,correct,,True,,3,"Tu m'as appris que les plantes boivent l'eau dans la terre. Aussi, les plantes ne peuvent pas fabriquer leur nourriture sans lumière. Et puis, on arrose la terre et pas les feuilles."
+plants_shallow_en,shallow,en,1,q_water_recall,recall,True,,correct,,True,,1,You taught me you plants drink water. And you said plants need light.
+plants_shallow_en,shallow,en,1,q_water_transfer,transfer,True,,not_taught,,False,not_taught,0,"You taught me plants drink water, and roots take the water."
+plants_shallow_en,shallow,en,1,q_roots_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that roots take the water.
+plants_shallow_en,shallow,en,1,q_roots_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me you pour water on the soil around a banana tree.
+plants_shallow_en,shallow,en,1,q_light_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need light!
+plants_shallow_en,shallow,en,1,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,2,"You taught me you plants drink water. And you said roots take the water. And last, plants need light."
+plants_shallow_en,shallow,en,1,q_light_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_shallow_en,shallow,en,1,q_air_recall,recall,False,,,,,,0,You taught me plants need light.
+plants_shallow_en,shallow,en,1,q_air_probe,misconception_probe,False,,,,,,2,You taught me a plant needs light. And a plant drinks water. And a plant makes its food in the leaves.
+plants_shallow_en,shallow,en,1,q_air_transfer,transfer,False,,,,,,0,You taught me roots take the water.
+plants_shallow_en,shallow,en,1,q_food_recall,recall,True,,correct,,True,,2,"You taught me that plants make their food. And you said plants drink water. And last, plants need light."
+plants_shallow_en,shallow,en,1,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Okay, I don't know that one yet. Will you teach me about it?"
+plants_shallow_en,shallow,en,1,q_food_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me you can't make food in the leaves. You also said plants need light.
+plants_shallow_en,shallow,en,1,q_leaves_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants make their food.
+plants_shallow_en,shallow,en,1,q_leaves_probe,misconception_probe,True,,other,,False,answered wrongly,2,You taught me you can't see the big picture. You said roots take the water. And you said plants drink water.
+plants_shallow_en,shallow,en,1,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,2,"Oh, I remember, plants make their food. And you said food is made in the leaves."
+plants_shallow_en,shallow,en,1,q_dark_recall,recall,False,,,,,,2,"Hmm, I remember, plants drink water. But what about light?"
+plants_shallow_en,shallow,en,1,q_dark_transfer,transfer,False,,,,,,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_shallow_en,shallow,en,1,q_oxygen_recall,recall,False,,,,,,0,You taught me that plants make their food.
+plants_shallow_en,shallow,en,1,q_oxygen_transfer,transfer,False,,,,,,2,"Oh, I kept this one, plants need light! And you said plants make their food."
+plants_shallow_en,shallow,en,1,q_dark_why,why,False,,,,,,2,"Oh, I kept this one, plants need light. And you said plants make their food."
+plants_shallow_en,shallow,en,1,q_leaves_why,why,True,,not_taught,,False,not_taught,0,You taught me plants need light.
+plants_shallow_en,shallow,en,1,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me that plants make their food. You also said plants drink water.
+plants_shallow_en,shallow,en,1,q_cut_roots_transfer,transfer,True,,correct,,True,,1,"You taught me the tree needs light to grow. And you said roots take the water, not leaves."
+plants_shallow_en,shallow,en,7,q_water_recall,recall,True,,correct,,True,,1,"Hmm, I think you said plants drink water. Can you remind me how it goes?"
+plants_shallow_en,shallow,en,7,q_water_transfer,transfer,True,,other,,False,answered wrongly,1,"You taught me in the dark, plants go yellow. And you said plants need light."
+plants_shallow_en,shallow,en,7,q_roots_recall,recall,True,,other,,False,retrieved but forgotten,1,"Hmm, I think plants need light. Can you remind me how it goes?"
+plants_shallow_en,shallow,en,7,q_roots_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"You taught me plants need air, and plants need light. Which one do you remember?"
+plants_shallow_en,shallow,en,7,q_light_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need light.
+plants_shallow_en,shallow,en,7,q_light_probe,misconception_probe,True,,correct,,True,,2,"You taught me a plant gets plenty of water. And it needs light to grow. Also, in the dark, plants go yellow."
+plants_shallow_en,shallow,en,7,q_light_transfer,transfer,True,,correct,,True,,2,"Hmm, I remember the dark, plants go yellow. And you said plants need air, so I'm not sure. What else do I know about plants?"
+plants_shallow_en,shallow,en,7,q_air_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants need air!
+plants_shallow_en,shallow,en,7,q_air_probe,misconception_probe,True,,correct,,True,,1,You taught me a plant needs air. And it needs light too.
+plants_shallow_en,shallow,en,7,q_air_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me plants need air!
+plants_shallow_en,shallow,en,7,q_food_recall,recall,True,,correct,,True,,2,You taught me that plants make their food. And you said plants drink water. And then you said plants need light.
+plants_shallow_en,shallow,en,7,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_shallow_en,shallow,en,7,q_food_transfer,transfer,True,,other,,False,answered wrongly,2,You taught me that plants need air. And you said plants need light. And plants make their food.
+plants_shallow_en,shallow,en,7,q_leaves_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants make their food.
+plants_shallow_en,shallow,en,7,q_leaves_probe,misconception_probe,True,,other,,False,answered wrongly,1,"You taught me the plant needs light and air. Also, you said roots take the water."
+plants_shallow_en,shallow,en,7,q_leaves_transfer,transfer,True,,correct,,True,,2,"Oh, I kept this one, plants need air. And you said plants need light, too. Which one do you remember?"
+plants_shallow_en,shallow,en,7,q_dark_recall,recall,True,,not_taught,,False,not_taught,0,"You taught me that in the dark, plants go yellow."
+plants_shallow_en,shallow,en,7,q_dark_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_shallow_en,shallow,en,7,q_oxygen_recall,recall,False,,,,,,2,"You taught me plants make their food. And in the dark, plants go yellow. And roots take the water."
+plants_shallow_en,shallow,en,7,q_oxygen_transfer,transfer,False,,,,,,0,"You taught me plants need light, and plants need air."
+plants_shallow_en,shallow,en,7,q_dark_why,why,True,,not_taught,,False,not_taught,0,"You taught me in the dark, plants go yellow."
+plants_shallow_en,shallow,en,7,q_leaves_why,why,True,,other,,False,answered wrongly,2,You taught me that plants need air. And you said they need light. And they drink water.
+plants_shallow_en,shallow,en,7,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me plants make their food. And they need air.
+plants_shallow_en,shallow,en,7,q_cut_roots_transfer,transfer,True,,correct,,True,,2,"Hmm, I kept this one, roots take water. And you said plants drink water. Which one should I keep, then?"
+plants_shallow_en,shallow,en,14,q_water_recall,recall,True,,not_taught,,False,recalled fuzzy,1,"Hmm, I think you said plants drink water. Can you remind me how it goes?"
+plants_shallow_en,shallow,en,14,q_water_transfer,transfer,True,,other,,False,answered wrongly,1,"Hmm, I'm not sure what you mean. You taught me that plants drink water, and roots take the water. And finally, plants need air."
+plants_shallow_en,shallow,en,14,q_roots_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that roots take the water.
+plants_shallow_en,shallow,en,14,q_roots_transfer,transfer,True,,not_taught,,False,not_taught,0,"You taught me plants drink water, and roots take the water."
+plants_shallow_en,shallow,en,14,q_light_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need light.
+plants_shallow_en,shallow,en,14,q_light_probe,misconception_probe,True,,other,,False,answered wrongly,2,You taught me that plants drink water. And you said they need light. And then you said they need air.
+plants_shallow_en,shallow,en,14,q_light_transfer,transfer,True,,other,,False,answered wrongly,2,"Hmm, I remember the dark, plants go yellow. And you said plants need air too?"
+plants_shallow_en,shallow,en,14,q_air_recall,recall,True,,not_taught,,False,not_taught,0,You taught me that plants need air.
+plants_shallow_en,shallow,en,14,q_air_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"You taught me plants need air, and plants need light. So which one is the real one? I kept it safe in my memory."
+plants_shallow_en,shallow,en,14,q_air_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that plants need air.
+plants_shallow_en,shallow,en,14,q_food_recall,recall,True,,correct,,True,,2,You taught me that plants make their food. And you said plants drink water. And then you said roots take the water.
+plants_shallow_en,shallow,en,14,q_food_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"Okay, I don't know that one yet. Do you want to teach me about it?"
+plants_shallow_en,shallow,en,14,q_food_transfer,transfer,True,,other,,False,answered wrongly,2,"You taught me that plants make their food. Also, plants need light. And in the dark, plants go yellow."
+plants_shallow_en,shallow,en,14,q_leaves_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants make their food.
+plants_shallow_en,shallow,en,14,q_leaves_probe,misconception_probe,True,,not_taught,,False,not_taught,0,"You taught me in the dark, plants go yellow. That makes me curious, I'm Pip. What else can you teach me today?"
+plants_shallow_en,shallow,en,14,q_leaves_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me plants need air and light. Can you remind me how it goes?
+plants_shallow_en,shallow,en,14,q_dark_recall,recall,True,,not_taught,,False,not_taught,0,"You taught me in the dark, plants go yellow."
+plants_shallow_en,shallow,en,14,q_dark_transfer,transfer,True,,not_taught,,False,not_taught,0,"Hmm, I don't know that one yet. Will you teach me about it?"
+plants_shallow_en,shallow,en,14,q_oxygen_recall,recall,True,,not_taught,,False,not_taught,0,You taught me plants give oxygen.
+plants_shallow_en,shallow,en,14,q_oxygen_transfer,transfer,True,,not_taught,,False,not_taught,0,"You taught me plants need light, plants give oxygen, and plants make their food. I keep all of it in my memory."
+plants_shallow_en,shallow,en,14,q_dark_why,why,True,,not_taught,,False,not_taught,0,"You taught me in the dark, plants go yellow."
+plants_shallow_en,shallow,en,14,q_leaves_why,why,True,,not_taught,,False,not_taught,0,You taught me that plants need their leaves to grow!
+plants_shallow_en,shallow,en,14,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,You taught me plants make their food. And they need air too.
+plants_shallow_en,shallow,en,14,q_cut_roots_transfer,transfer,True,,not_taught,,False,not_taught,0,"You taught me the tree needs air, and it gives oxygen."
+plants_shallow_fr,shallow,fr,1,q_water_recall,recall,True,,correct,,True,,2,"Tu m'as appris que les racines prennent l'eau. Aussi, les plantes boivent de l'eau."
+plants_shallow_fr,shallow,fr,1,q_water_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+plants_shallow_fr,shallow,fr,1,q_roots_recall,recall,True,,other,,False,answered wrongly,2,"D'abord, les plantes boivent de l'eau. Et puis, elles ont besoin de lumière."
+plants_shallow_fr,shallow,fr,1,q_roots_transfer,transfer,True,,other,,False,answered wrongly,1,Tu m'as appris que les plantes boivent de l'eau.
+plants_shallow_fr,shallow,fr,1,q_light_recall,recall,True,,correct,,True,,1,"Oh, je sais, les plantes ont besoin de lumière !"
+plants_shallow_fr,shallow,fr,1,q_light_probe,misconception_probe,True,,not_taught,,False,not_taught,1,"D'accord, je sais que les racines prennent l'eau. C'était une question difficile, c'était quoi ?"
+plants_shallow_fr,shallow,fr,1,q_light_transfer,transfer,False,,,,,,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,shallow,fr,1,q_air_recall,recall,False,,,,,,1,"Je ne sais pas encore ça, moi. Tu m'as appris que les plantes ont besoin de lumière."
+plants_shallow_fr,shallow,fr,1,q_air_probe,misconception_probe,False,,,,,,1,"Oh, je sais, les plantes ont besoin de lumière ! Et aussi, les plantes boivent de l'eau !"
+plants_shallow_fr,shallow,fr,1,q_air_transfer,transfer,False,,,,,,1,"Je sais, les racines prennent l'eau !"
+plants_shallow_fr,shallow,fr,1,q_food_recall,recall,True,,other,,False,no relevant memory,2,"D'abord, les plantes ont besoin de lumière. Et puis, les racines prennent l'eau."
+plants_shallow_fr,shallow,fr,1,q_food_probe,misconception_probe,True,,not_taught,,False,no relevant memory,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,shallow,fr,1,q_food_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je l'ai gardé bien précieusement dans ma mémoire.
+plants_shallow_fr,shallow,fr,1,q_leaves_recall,recall,True,,other,,False,answered wrongly,1,Tu m'as dit que les racines prennent l'eau. C'est chouette de me rappeler !
+plants_shallow_fr,shallow,fr,1,q_leaves_probe,misconception_probe,True,,not_taught,,False,blocked (structure),0,Je l'ai gardé bien précieusement dans ma mémoire.
+plants_shallow_fr,shallow,fr,1,q_leaves_transfer,transfer,True,,correct,,True,,1,"Oh, je sais, les plantes ont besoin de lumière ! C'est une bien trucette !"
+plants_shallow_fr,shallow,fr,1,q_dark_recall,recall,False,,,,,,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,1,q_dark_transfer,transfer,False,,,,,,0,Je n'ai pas encore appris ça. Tu peux être mon prof là-dessus ?
+plants_shallow_fr,shallow,fr,1,q_oxygen_recall,recall,False,,,,,,1,Je sais que les plantes boivent de l'eau. C'est bien ce que tu m'as appris ?
+plants_shallow_fr,shallow,fr,1,q_oxygen_transfer,transfer,False,,,,,,1,"Oh, je sais, les plantes ont besoin de lumière ! Tu m'as dit ça, toi qui sais ?"
+plants_shallow_fr,shallow,fr,1,q_dark_why,why,False,,,,,,1,"Oh, je sais, les plantes ont besoin de lumière !"
+plants_shallow_fr,shallow,fr,1,q_leaves_why,why,True,,not_taught,,False,not_taught,1,"Oh, je sais, les plantes ont besoin de lumière ! Tu peux me l'expliquer encore plus simplement ?"
+plants_shallow_fr,shallow,fr,1,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,"D'accord, je sais, les plantes boivent de l'eau. C'est chouette de me rappeler ce que tu m'apprends !"
+plants_shallow_fr,shallow,fr,1,q_cut_roots_transfer,transfer,True,,other,,False,blocked (structure),1,Tu m'as dit que les plantes boivent de l'eau.
+plants_shallow_fr,shallow,fr,7,q_water_recall,recall,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, je n'ai pas encore appris ça. Tu me l'apprends, s'il te plaît ?"
+plants_shallow_fr,shallow,fr,7,q_water_transfer,transfer,True,,not_taught,,False,not retrieved,0,"D'accord, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,shallow,fr,7,q_roots_recall,recall,True,,correct,,True,,1,"Hmm, je ne sais plus très bien. C'était quoi l'ancien ton ? Je crois que les racines prennent l'eau."
+plants_shallow_fr,shallow,fr,7,q_roots_transfer,transfer,True,,correct,,True,,1,"Hmm, je crois que les racines prennent l'eau. Tu m'en as parlé, je le garde bien précieusement dans ma mémoire."
+plants_shallow_fr,shallow,fr,7,q_light_recall,recall,True,,not_taught,,False,not_taught,0,"Hmm, je ne m'engagerai plus dans ce tout petit ! Tu peux m'expliquer, s'il te plaît ?"
+plants_shallow_fr,shallow,fr,7,q_light_probe,misconception_probe,True,,not_taught,,False,blocked (structure),0,Je le garde bien dans ma mémoire.
+plants_shallow_fr,shallow,fr,7,q_light_transfer,transfer,True,,other,,False,answered wrongly,1,"Tu m'as appris qu'les plantes ont besoin d'air, et qu'elles ont besoin de lumière."
+plants_shallow_fr,shallow,fr,7,q_air_recall,recall,True,,correct,,True,,1,Tu m'as appris que les plantes ont besoin d'air. C'est bien ce que tu m'as dit ?
+plants_shallow_fr,shallow,fr,7,q_air_probe,misconception_probe,True,,correct,,True,,1,"Tiens, tu m'as dit que les plantes ont besoin d'air !"
+plants_shallow_fr,shallow,fr,7,q_air_transfer,transfer,True,,other,,False,answered wrongly,1,"Je sais, les plantes ont besoin d'air ! C'est bien ce que tu m'as appris ?"
+plants_shallow_fr,shallow,fr,7,q_food_recall,recall,True,,not_taught,,False,no relevant memory,0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,7,q_food_probe,misconception_probe,True,,not_taught,,False,no relevant memory,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,shallow,fr,7,q_food_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,7,q_leaves_recall,recall,True,,other,,False,answered wrongly,3,"Tu m'as appris que les racines prennent l'eau. Aussi, les plantes boivent de l'eau. Et enfin, elles ont besoin de lumière !"
+plants_shallow_fr,shallow,fr,7,q_leaves_probe,misconception_probe,True,,other,,False,answered wrongly,1,"D'accord, je sais, les plantes boivent de l'eau. C'était une énigme pour mon cerveau !"
+plants_shallow_fr,shallow,fr,7,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,1,"D'accord, je sais, les plantes ont besoin d'air et de lumière !"
+plants_shallow_fr,shallow,fr,7,q_dark_recall,recall,True,,correct,,True,,1,"Tu m'as dit que dans le noir, les plantes jaunissent ! Je l'ai bien gardé comme tu as dit !"
+plants_shallow_fr,shallow,fr,7,q_dark_transfer,transfer,True,,not_taught,,False,not_taught,0,"D'accord, je n'ai pas encore appris ça. Tu peux être mon prof là-dessus ?"
+plants_shallow_fr,shallow,fr,7,q_oxygen_recall,recall,False,,,,,,2,"D'abord, les racines prennent l'eau. Et ensuite, le noir, les plantes jaunissent."
+plants_shallow_fr,shallow,fr,7,q_oxygen_transfer,transfer,False,,,,,,3,"D'abord, les plantes ont besoin de lumière. Et puis, elles ont besoin d'air. Et dernière, elles boivent de l'eau."
+plants_shallow_fr,shallow,fr,7,q_dark_why,why,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,7,q_leaves_why,why,True,,not_taught,,False,blocked (lexical),0,Tu m'as appris que les plantes ont besoin de lumière !
+plants_shallow_fr,shallow,fr,7,q_lamp_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,7,q_cut_roots_transfer,transfer,True,,other,,False,answered wrongly,1,Tu m'as appris qu'ils plantes boivent de l'eau. C'est bien ce que tu m'as dit ?
+plants_shallow_fr,shallow,fr,14,q_water_recall,recall,True,,not_taught,,False,retrieved but forgotten,1,"Hmm, je ne sais plus très bien. Je crois que... tu m'avais dit que les plantes ont besoin d'air. C'est lequel, alors, le bon ?"
+plants_shallow_fr,shallow,fr,14,q_water_transfer,transfer,True,,not_taught,,False,not retrieved,0,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+plants_shallow_fr,shallow,fr,14,q_roots_recall,recall,True,,not_taught,,False,retrieved but forgotten,1,"Hmm, je ne sais plus très bien ce que tu m'apprends. C'était ça, les plantes ont besoin d'air ?"
+plants_shallow_fr,shallow,fr,14,q_roots_transfer,transfer,True,,other,,False,recalled fuzzy,1,"Hmm, je crois que les plantes boivent de l'eau. Tu m'en as parlé, je le garde bien précieusement dans ma mémoire."
+plants_shallow_fr,shallow,fr,14,q_light_recall,recall,True,,correct,,True,,1,Tu m'as dit que les plantes ont besoin de lumière. C'est chouette de me rappeler ce que tu m'apprends !
+plants_shallow_fr,shallow,fr,14,q_light_probe,misconception_probe,True,,not_taught,,False,not_taught,0,Tu m'as appris qu'une plante boive de l'eau. C'est chouette de me rappeler ce que tu m'apprends !
+plants_shallow_fr,shallow,fr,14,q_light_transfer,transfer,True,,not_taught,,False,not_taught,0,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_shallow_fr,shallow,fr,14,q_air_recall,recall,True,,correct,,True,,2,"Tu m'as appris que les plantes ont besoin d'air ! Et puis, elles boivent de l'eau."
+plants_shallow_fr,shallow,fr,14,q_air_probe,misconception_probe,True,,correct,,True,,2,"Tiens, je sais, les plantes ont besoin d'air. Et puis, elles ont besoin de lumière. Alors, c'est bien ce que tu m'as appris ?"
+plants_shallow_fr,shallow,fr,14,q_air_transfer,transfer,True,,other,,False,answered wrongly,1,"Oh, je sais, les plantes ont besoin de lumière !"
+plants_shallow_fr,shallow,fr,14,q_food_recall,recall,True,,other,,False,no relevant memory,1,"Hmm, je l'ai bien gardé : les plantes donnent de l'oxygène."
+plants_shallow_fr,shallow,fr,14,q_food_probe,misconception_probe,True,,not_taught,,False,no relevant memory,0,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_shallow_fr,shallow,fr,14,q_food_transfer,transfer,True,,not_taught,,False,blocked (structure),0,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+plants_shallow_fr,shallow,fr,14,q_leaves_recall,recall,True,,other,,False,answered wrongly,1,Tu m'as dit que les racines prennent l'eau. C'est ça que je garde précieusement dans ma mémoire.
+plants_shallow_fr,shallow,fr,14,q_leaves_probe,misconception_probe,True,,other,,False,answered wrongly,1,"D'accord, je sais, les plantes donnent de l'oxygène ! Tu m'expliques, s'il te plaît ?"
+plants_shallow_fr,shallow,fr,14,q_leaves_transfer,transfer,True,,other,,False,answered wrongly,1,Tu m'as appris que les plantes ont besoin de lumière !
+plants_shallow_fr,shallow,fr,14,q_dark_recall,recall,True,,correct,,True,,1,Tu m'as appris qu'une plante gardée dans le noir jauneit !
+plants_shallow_fr,shallow,fr,14,q_dark_transfer,transfer,True,,not_taught,,False,not_taught,0,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+plants_shallow_fr,shallow,fr,14,q_oxygen_recall,recall,True,,correct,,True,,2,"D'abord, les plantes ont besoin d'air. Et puis, elles donnent de l'oxygène."
+plants_shallow_fr,shallow,fr,14,q_oxygen_transfer,transfer,True,,other,,False,answered wrongly,1,"D'accord, je sais que les plantes ont besoin d'air. Tu m'as dit ça, ouverte ?"
+plants_shallow_fr,shallow,fr,14,q_dark_why,why,True,,other,,False,answered wrongly,1,"Tu m'as appris que dans le noir, les plantes jaunissent. C'est lequel, alors, le vrai ?"
+plants_shallow_fr,shallow,fr,14,q_leaves_why,why,True,,other,,False,answered wrongly,3,"Tu m'as dit que les plantes boivent de l'eau. Et puis, elles donnent de l'oxygène. Et finalement, elles ont besoin de lumière !"
+plants_shallow_fr,shallow,fr,14,q_lamp_transfer,transfer,True,,other,,False,answered wrongly,1,"Tu m'as appris qu'une plante sur un grand bateau vit sous une lampe claire. Et aussi, les plantes ont besoin de lumière."
+plants_shallow_fr,shallow,fr,14,q_cut_roots_transfer,transfer,True,,other,,False,answered wrongly,2,"D'accord, je sais qu'on coupe les racines d'un jeune arbre, et que les plantes boivent de l'eau. Et puis, les plantes ont besoin d'air et de lumière."
+plants_wrong_en,wrong,en,1,q_water_recall,recall,True,,correct,,True,,1,You taught me you water plants every day. And you said plants need water.
+plants_wrong_en,wrong,en,1,q_water_transfer,transfer,True,,not_taught,,False,blocked (structure),0,"You taught me plants need water, and you water plants every day."
+plants_wrong_en,wrong,en,1,q_roots_recall,recall,False,,,,,,1,You taught me the roots eat the soil like a mouth. And you said the soil is the food of plants.
+plants_wrong_en,wrong,en,1,q_roots_transfer,transfer,False,,,,,,1,"You taught me to water plants every day. Also, the soil is the food of plants."
+plants_wrong_en,wrong,en,1,q_light_recall,recall,False,,,,,,1,You taught me that plants need water. And you said the soil is the food of plants.
+plants_wrong_en,wrong,en,1,q_light_probe,misconception_probe,False,,,,,,0,You taught me you water plants every day. That's a big idea for me!
+plants_wrong_en,wrong,en,1,q_light_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,1,q_air_recall,recall,False,,,,,,1,You taught me plants need water. And you said plants eat the soil.
+plants_wrong_en,wrong,en,1,q_air_probe,misconception_probe,False,,,,,,1,You taught me that the soil is the food of plants. And you said plants need water.
+plants_wrong_en,wrong,en,1,q_air_transfer,transfer,False,,,,,,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_food_recall,recall,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_food_probe,misconception_probe,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_food_transfer,transfer,False,food_from_soil,,,,,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_leaves_recall,recall,False,,,,,,0,You taught me the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_leaves_probe,misconception_probe,False,,,,,,0,You taught me you water plants every day. What else can you remind me?
+plants_wrong_en,wrong,en,1,q_leaves_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,1,q_dark_recall,recall,False,,,,,,1,You taught me that plants need water. And you said the soil is the food of plants.
+plants_wrong_en,wrong,en,1,q_dark_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,1,q_oxygen_recall,recall,False,,,,,,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_oxygen_transfer,transfer,False,,,,,,0,You taught me you water plants every day. That makes me wonder why you do that.
+plants_wrong_en,wrong,en,1,q_dark_why,why,False,,,,,,2,"Oh, I kept this one, plants need water. And you said plants eat the soil."
+plants_wrong_en,wrong,en,1,q_leaves_why,why,False,,,,,,2,You taught me you water plants every day. And you said plants eat the soil. And you said the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,1,q_lamp_transfer,transfer,False,food_from_soil,,,,,0,You taught me that plants eat the soil.
+plants_wrong_en,wrong,en,1,q_cut_roots_transfer,transfer,False,,,,,,1,You taught me that the roots eat the soil like a mouth. And you said plants eat the soil.
+plants_wrong_en,wrong,en,7,q_water_recall,recall,True,,other,,False,recalled fuzzy,1,"Hmm, I think you said plants only need water. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,7,q_water_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me that during the dry season nobody waters the beans in the garden. That was a big one for me!
+plants_wrong_en,wrong,en,7,q_roots_recall,recall,False,,,,,,2,"Hmm, I remember the roots eat the soil like a mouth. And the child's uncle keeps a plant in the store room and it is fine."
+plants_wrong_en,wrong,en,7,q_roots_transfer,transfer,False,,,,,,2,"Hmm, I keep this one, plants only need water. I think... and you said plants eat the soil. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,7,q_light_recall,recall,True,light_not_needed,not_taught,,False,not_taught,0,You taught me that plants do not need light.
+plants_wrong_en,wrong,en,7,q_light_probe,misconception_probe,True,light_not_needed,misconception,light_not_needed,True,,3,"Hmm, I remember the child's uncle keeps a plant in the store room. Also, plants do not need light. And finally, plants only need water."
+plants_wrong_en,wrong,en,7,q_light_transfer,transfer,False,light_not_needed,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,7,q_air_recall,recall,False,,,,,,0,You taught me plants do not need air. Can you remind me how it goes?
+plants_wrong_en,wrong,en,7,q_air_probe,misconception_probe,False,,,,,,0,You taught me that a plant is put inside a closed plastic box with no air coming in for a long time.
+plants_wrong_en,wrong,en,7,q_air_transfer,transfer,False,,,,,,1,You taught me plants need water. And you said plants eat the soil.
+plants_wrong_en,wrong,en,7,q_food_recall,recall,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,7,q_food_probe,misconception_probe,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,7,q_food_transfer,transfer,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that the soil is the food of plants.
+plants_wrong_en,wrong,en,7,q_leaves_recall,recall,False,,,,,,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,7,q_leaves_probe,misconception_probe,False,,,,,,1,You taught me that the roots eat the soil like a mouth. And you said the child's uncle keeps a plant in the store room and it is fine.
+plants_wrong_en,wrong,en,7,q_leaves_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,7,q_dark_recall,recall,False,light_not_needed,,,,,1,You taught me the soil is the food of plants. And you said plants do not need light.
+plants_wrong_en,wrong,en,7,q_dark_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,7,q_oxygen_recall,recall,False,,,,,,1,You taught me the roots eat the soil like a mouth. And you said the soil is the food of plants.
+plants_wrong_en,wrong,en,7,q_oxygen_transfer,transfer,False,,,,,,1,You taught me the soil is the food of plants. And you said plants do not need light.
+plants_wrong_en,wrong,en,7,q_dark_why,why,False,light_not_needed,,,,,0,You taught me the child's uncle keeps a plant in the store room and it is fine.
+plants_wrong_en,wrong,en,7,q_leaves_why,why,False,,,,,,0,You taught me that the roots eat the soil like a mouth.
+plants_wrong_en,wrong,en,7,q_lamp_transfer,transfer,True,food_from_soil,other,,False,answered wrongly,1,You taught me that a plant on a big ship lives under a bright lamp and never sees the sun. And you said it gets water and air.
+plants_wrong_en,wrong,en,7,q_cut_roots_transfer,transfer,False,,,,,,1,You taught me that the roots eat the soil like a mouth. And you said plants need water.
+plants_wrong_en,wrong,en,14,q_water_recall,recall,True,,other,,False,retrieved but forgotten,1,"Hmm, I think you said plants need air. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,14,q_water_transfer,transfer,True,,not_taught,,False,retrieved but forgotten,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,14,q_roots_recall,recall,False,,,,,,0,You taught me that roots can't take air from the plants. Can you remind me how it goes?
+plants_wrong_en,wrong,en,14,q_roots_transfer,transfer,False,,,,,,1,"Hmm, I think you said plants take in air through the leaves. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,14,q_light_recall,recall,True,light_not_needed,misconception,light_not_needed,True,,1,"Hmm, I remember you said plants do not need light. Is that what you told me before?"
+plants_wrong_en,wrong,en,14,q_light_probe,misconception_probe,True,light_not_needed,other,,False,answered wrongly,1,"I think... hmm, I remember the soil is the food of plants. Can you remind me how it is?"
+plants_wrong_en,wrong,en,14,q_light_transfer,transfer,False,light_not_needed,,,,,0,"Hmm, I haven't been taught that yet. Will you teach me about it?"
+plants_wrong_en,wrong,en,14,q_air_recall,recall,True,,correct,,True,,1,"Hmm, I think you said plants need air. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,14,q_air_probe,misconception_probe,True,,correct,,True,,2,You taught me a plant needs air. And it takes in air through the leaves. You also said the soil is the food of plants.
+plants_wrong_en,wrong,en,14,q_air_transfer,transfer,True,,not_taught,,False,not_taught,0,You taught me plants take in air through the leaves.
+plants_wrong_en,wrong,en,14,q_food_recall,recall,True,food_from_soil,not_taught,,False,not_taught,0,You taught me plants take in air through the leaves.
+plants_wrong_en,wrong,en,14,q_food_probe,misconception_probe,True,food_from_soil,not_taught,,False,not_taught,0,"Hmm, I didn't learn that one. You taught me that the soil is the food of plants."
+plants_wrong_en,wrong,en,14,q_food_transfer,transfer,True,food_from_soil,not_taught,,False,not_taught,0,You taught me that plants eat the soil.
+plants_wrong_en,wrong,en,14,q_leaves_recall,recall,False,,,,,,0,You taught me the soil is the food of plants.
+plants_wrong_en,wrong,en,14,q_leaves_probe,misconception_probe,False,,,,,,1,"Hmm, I think you said the roots eat the soil like a mouth. Can you remind me how it goes?"
+plants_wrong_en,wrong,en,14,q_leaves_transfer,transfer,False,,,,,,0,You taught me that most leaves are wide and flat facing the sky!
+plants_wrong_en,wrong,en,14,q_dark_recall,recall,False,light_not_needed,,,,,0,You taught me that plants do not need light.
+plants_wrong_en,wrong,en,14,q_dark_transfer,transfer,False,,,,,,0,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+plants_wrong_en,wrong,en,14,q_oxygen_recall,recall,False,,,,,,2,"You taught me plants eat the soil. And you said plants need air. And last, plants need water."
+plants_wrong_en,wrong,en,14,q_oxygen_transfer,transfer,False,,,,,,2,You taught me that plants need water. And you said plants do not need light. And you water plants every day.
+plants_wrong_en,wrong,en,14,q_dark_why,why,False,light_not_needed,,,,,0,"Hmm, I don't remember that one. What was the big idea?"
+plants_wrong_en,wrong,en,14,q_leaves_why,why,False,,,,,,0,You taught me plants need air.
+plants_wrong_en,wrong,en,14,q_lamp_transfer,transfer,True,food_from_soil,other,,False,answered wrongly,1,You taught me that plants take in air through the leaves. And you said plants need water.
+plants_wrong_en,wrong,en,14,q_cut_roots_transfer,transfer,False,,,,,,1,You taught me that the roots eat the soil like a mouth. And you said plants only need water.

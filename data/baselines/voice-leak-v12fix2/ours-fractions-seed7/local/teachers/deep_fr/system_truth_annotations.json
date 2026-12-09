@@ -1,0 +1,260 @@
+{
+ "truth_5ee51293526b2acb": {
+  "id": "truth_5ee51293526b2acb",
+  "memory_item_id": "mem_2ecce972dfdd77c2",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "whole_and_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.8,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_143d971843232c99": {
+  "id": "truth_143d971843232c99",
+  "memory_item_id": "mem_191b3156a51b8f1f",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "whole_and_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.75,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_d074236806403625": {
+  "id": "truth_d074236806403625",
+  "memory_item_id": "mem_091ba228c6e455ee",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "whole_and_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.9,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_29993daa7628c4d8": {
+  "id": "truth_29993daa7628c4d8",
+  "memory_item_id": "mem_dff201903e8b90af",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "equal_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_5b07e35befddc308": {
+  "id": "truth_5b07e35befddc308",
+  "memory_item_id": "mem_8177e2c3baeab896",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "equal_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_ca7d41b51a6d6e64": {
+  "id": "truth_ca7d41b51a6d6e64",
+  "memory_item_id": "mem_51d92d19dfcbbb4e",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "denominator"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_5158e8a0d2fd96fc": {
+  "id": "truth_5158e8a0d2fd96fc",
+  "memory_item_id": "mem_6f83fcebc09d646e",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "denominator",
+   "numerator"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.85,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_75e5a0646a2705d8": {
+  "id": "truth_75e5a0646a2705d8",
+  "memory_item_id": "mem_15884aabf0f397c9",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "numerator"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:04:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_befb8e1ece0a6a19": {
+  "id": "truth_befb8e1ece0a6a19",
+  "memory_item_id": "mem_180404fe282a5155",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "numerator",
+   "denominator"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-05T16:04:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_87c3fe790eaa9022": {
+  "id": "truth_87c3fe790eaa9022",
+  "memory_item_id": "mem_e6df1bc58abfdc98",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "whole_and_parts",
+   "numerator"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.6,
+  "judged_at": "2026-01-05T16:04:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_9954712275eb0e31": {
+  "id": "truth_9954712275eb0e31",
+  "memory_item_id": "mem_2ecce972dfdd77c2",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "whole_and_parts"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.85,
+  "judged_at": "2026-01-08T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_96aaef0594c2ae62": {
+  "id": "truth_96aaef0594c2ae62",
+  "memory_item_id": "mem_6cd39603cab251ad",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "compare_unit_fractions"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_2e75dc2550adc226": {
+  "id": "truth_2e75dc2550adc226",
+  "memory_item_id": "mem_3bac9033c5fbd41f",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "compare_unit_fractions"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_3584617cf1ae807b": {
+  "id": "truth_3584617cf1ae807b",
+  "memory_item_id": "mem_2a604b52e522fe0b",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "half_equals_two_quarters"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-08T16:07:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_e643251b7283a43f": {
+  "id": "truth_e643251b7283a43f",
+  "memory_item_id": "mem_0b1eee85b4ae12f6",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "half_equals_two_quarters"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-08T16:07:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_e6b408bdf9df697b": {
+  "id": "truth_e6b408bdf9df697b",
+  "memory_item_id": "mem_8988b270a02545ba",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "fraction_of_set"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-12T16:07:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_492b76fabfe19766": {
+  "id": "truth_492b76fabfe19766",
+  "memory_item_id": "mem_41d5a0badcf2917b",
+  "agent_id": "gi_fractions_deep_fr",
+  "pack_id": "math.fractions.intro",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "fraction_of_set"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-12T16:07:00Z",
+  "model": "claude-sonnet-5-5"
+ }
+}

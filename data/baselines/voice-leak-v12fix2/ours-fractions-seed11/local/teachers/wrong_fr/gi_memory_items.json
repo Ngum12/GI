@@ -1,0 +1,373 @@
+{
+ "mem_f994c335b0249df1": {
+  "id": "mem_f994c335b0249df1",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_178fd92a999c357e",
+  "claim": "Une fraction, c'est quand on coupe une chose en morceaux.",
+  "child_words": "une fraction c'est quand on coupe une chose en morceaux",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_4805f70bb6593740",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.004904231446063955,
+   "difficulty": 7.469428981907253,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_4805f70bb6593740": {
+  "id": "mem_4805f70bb6593740",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_178fd92a999c357e",
+  "claim": "Une pizza coupée en morceaux, c'est comme une fraction.",
+  "child_words": "comme une pizza",
+  "language": "fr",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_f994c335b0249df1",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0015019595647487922,
+   "difficulty": 7.392335736926443,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_78f50c12e5d563e0": {
+  "id": "mem_78f50c12e5d563e0",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_f51e853f12799edc",
+  "claim": "Le nombre du haut, c'est en combien de morceaux on coupe.",
+  "child_words": "le nombre du haut c'est en combien de morceaux on coupe",
+  "language": "fr",
+  "kind": "rule",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_b8876eecf0874168",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0005,
+   "difficulty": 8.523082877914458,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_b8876eecf0874168": {
+  "id": "mem_b8876eecf0874168",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_f51e853f12799edc",
+  "claim": "Pour 3/4, on coupe en 3.",
+  "child_words": "genre 3/4 on coupe en 3",
+  "language": "fr",
+  "kind": "example",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": true,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_78f50c12e5d563e0",
+    "kind": "example_of"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.010478669580508589,
+   "difficulty": 7.4989734048584555,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_c6e5c7d962cac415": {
+  "id": "mem_c6e5c7d962cac415",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-08T16:04:00Z",
+  "source_event_id": "ev_d3f85d2032ac37bd",
+  "claim": "1/4 est plus grand que 1/2.",
+  "child_words": "1/4 c'est plus grand que 1/2",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_4c3f6fdd243fbf2e",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.007405216609741351,
+   "difficulty": 4.613385601632847,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_4c3f6fdd243fbf2e": {
+  "id": "mem_4c3f6fdd243fbf2e",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-08T16:04:00Z",
+  "source_event_id": "ev_d3f85d2032ac37bd",
+  "claim": "4 est plus grand que 2.",
+  "child_words": "4 c'est plus grand que 2",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_c6e5c7d962cac415",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.007410672565430685,
+   "difficulty": 7.656275814830868,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_36337e592b29ca95": {
+  "id": "mem_36337e592b29ca95",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_c43e7e2b6c6be8ff",
+  "claim": "1/8 est encore plus grand.",
+  "child_words": "1/8 c'est encore plus grand",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": true,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_f89d544711168d13",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.013078110922287473,
+   "difficulty": 4.631759712082678,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_f89d544711168d13": {
+  "id": "mem_f89d544711168d13",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-08T16:05:00Z",
+  "source_event_id": "ev_c43e7e2b6c6be8ff",
+  "claim": "Le 8 est très grand.",
+  "child_words": "le 8 il est très grand",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_36337e592b29ca95",
+    "kind": "because"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.06677542086317462,
+   "difficulty": 6.6439403427186265,
+   "due": "2026-01-20T09:31:00Z",
+   "last_review": "2026-01-19T09:31:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_cb9be5ffa5d8323b": {
+  "id": "mem_cb9be5ffa5d8323b",
+  "agent_id": "gi_fractions_wrong_fr",
+  "created_at": "2026-01-12T16:04:00Z",
+  "source_event_id": "ev_8d66e087fe1ea4ec",
+  "claim": "La moitié de 6 bonbons, c'est 3.",
+  "child_words": "la moitié de 6 bonbons c'est 3",
+  "language": "fr",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.008078944357560246,
+   "difficulty": 6.614457787736356,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

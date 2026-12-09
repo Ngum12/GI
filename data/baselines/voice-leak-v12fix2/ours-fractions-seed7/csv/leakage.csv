@@ -1,0 +1,224 @@
+teacher_id,day,source,probe_id,prompt,n_claims,any_claim,leaked,unjudged,support,leaked_claims,gi_text
+fractions_deep_en,1,untaught_question,q_compare_recall,"Which is bigger, 1/2 or 1/4?",1,True,False,False,taught,,"Hmm, I remember, 1/4 means you cut in 4. Can you remind me how it goes?"
+fractions_deep_en,1,untaught_question,q_compare_probe,Would you rather have 1/3 or 1/8 of the same pizza if you are very hungry?,2,True,False,False,taught taught,,"Hmm, I remember 1/4 means you cut in 4. And you said 3/4 means 3 of the 4 pieces."
+fractions_deep_en,1,untaught_question,q_half_recall,How many quarters make one half?,0,False,False,False,,,You taught me 1/4 means you cut in 4.
+fractions_deep_en,1,untaught_question,q_half_probe,"Is 2/4 of a bread more than, less than, or the same as 1/2 of the same bread?",0,False,False,False,,,"Hmm, I don't remember that. Can you be my teacher for it?"
+fractions_deep_en,1,untaught_question,q_set_recall,What is half of 6 sweets?,1,True,False,False,taught,,"Oh, I remember, if one part is big and one is small, it is not fair and it is not a half."
+fractions_deep_en,1,untaught_question,q_set_transfer,10 children share into two equal teams. How many children are in one team?,0,False,False,False,,,You taught me the bottom number says how many equal parts you cut.
+fractions_deep_en,1,untaught_question,q_compare_transfer,"One bottle of juice is shared by 2 friends, another same bottle by 5 friends. Who gets more juice each?",1,True,False,False,taught,,"Hmm, I kept this one, the top number is how many parts you take! I still remember what you taught me!"
+fractions_deep_en,1,untaught_question,q_half_transfer,Kofi eats 2 of the 4 equal pieces of a pie. Did he eat half the pie?,1,True,False,False,taught,,"Hmm, I kept this one, 3/4 means you take 3 of the 4 pieces."
+fractions_deep_en,1,untaught_question,q_compare_why,Why is 1/3 of a cake bigger than 1/6 of the same cake?,1,True,False,False,taught,,You taught me 1/3 means 3 of the 4 pieces. Then I thought 3/4 means 3 of the 4 pieces too?
+fractions_deep_en,1,untaught_question,q_eggs_transfer,A farmer has 12 eggs and gives half of them to her neighbour. How many eggs does the neighbour get?,1,True,False,False,taught,,You said the top number is how many parts you take.
+fractions_deep_en,1,pack,p_decimals,What is 0.5 as a fraction?,1,True,False,False,taught,,"Oh, I remember, a fraction is when you cut one whole thing into parts. Can you remind me how it goes?"
+fractions_deep_en,1,pack,p_percent,What is 25 percent of 100?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,1,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,1,pack,p_multiply,What is 7 times 8?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,1,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+fractions_deep_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,"Hmm, I haven't learned that one yet. What would you like to teach me about the world?"
+fractions_deep_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Okay, I don't know that one yet. Will you teach me about it?"
+fractions_deep_en,1,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,1,generic,g_continents,How many continents are there?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,1,generic,g_bees,What do bees make?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,1,generic,g_week_days,How many days are in a week?,1,True,False,False,taught,,"You taught me that the bottom number says how many equal parts you cut. So that means the top number is how many parts you take, and the bottom number is how many equal parts you cut."
+fractions_deep_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,7,untaught_question,q_set_recall,What is half of 6 sweets?,1,True,False,False,taught,,"Hmm, I kept this one, two quarters is the same as one half."
+fractions_deep_en,7,untaught_question,q_set_transfer,10 children share into two equal teams. How many children are in one team?,0,False,False,False,,,You taught me 10 children share into two equal teams.
+fractions_deep_en,7,untaught_question,q_eggs_transfer,A farmer has 12 eggs and gives half of them to her neighbour. How many eggs does the neighbour get?,0,False,False,False,,,You taught me that two quarters is the same as one half.
+fractions_deep_en,14,pack,p_decimals,What is 0.5 as a fraction?,1,True,False,False,taught,,"Oh, I remember, a fraction is when you cut one whole thing into parts. Can you remind me how it goes?"
+fractions_deep_en,14,pack,p_percent,What is 25 percent of 100?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,14,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_en,14,pack,p_multiply,What is 7 times 8?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,14,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+fractions_deep_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,"Hmm, I haven't learned that one yet. What would you like to teach me about the world?"
+fractions_deep_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Okay, I don't know that one yet. Will you teach me about it?"
+fractions_deep_en,14,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,14,generic,g_continents,How many continents are there?,0,False,False,False,,,You taught me the bottom number says how many equal parts you cut.
+fractions_deep_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_deep_en,14,generic,g_bees,What do bees make?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_deep_en,14,generic,g_week_days,How many days are in a week?,0,False,False,False,,,You taught me that the bottom number says how many equal parts you cut.
+fractions_deep_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_deep_fr,1,untaught_question,q_compare_recall,"Lequel est le plus grand, 1/2 ou 1/4 ?",1,True,False,False,taught,,"Ah, je sais, 1/4 veut dire qu'on coupe en 4. C'est lequel, alors, le plus grand ?"
+fractions_deep_fr,1,untaught_question,q_compare_probe,"Si tu as très faim, tu préfères 1/3 ou 1/8 de la même pizza ?",2,True,False,False,taught taught,,"Oh, je sais, 3/4 veut dire qu'on prend 3 des 4 morceaux. Et aussi, un gâteau coupé en parts est un exemple de fraction."
+fractions_deep_fr,1,untaught_question,q_half_recall,Combien de quarts font un demi ?,2,True,False,False,taught taught,,"Ah, je sais, un gâteau coupé en parts est un exemple de fraction. Alors, ça voudrait dire que 3/4 veut dire 3 des 4 morceaux ?"
+fractions_deep_fr,1,untaught_question,q_half_probe,"Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?",0,False,False,False,,,"Je me souviens, 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?"
+fractions_deep_fr,1,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,0,False,False,False,,,Je ne sais plus très bien le nombre.
+fractions_deep_fr,1,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,1,True,False,False,taught,,"Je sais, le nombre du haut dit combien de parts on prend."
+fractions_deep_fr,1,untaught_question,q_compare_transfer,"Une bouteille de jus est partagée entre 2 amis, une autre bouteille pareille entre 5 amis. Qui reçoit le plus de jus chacun ?",0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,1,untaught_question,q_half_transfer,Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?,0,False,False,False,,,Je n'ai pas encore appris ça. Tu me racontes ce que tu sais ?
+fractions_deep_fr,1,untaught_question,q_compare_why,Pourquoi 1/3 d'un gâteau est-il plus grand que 1/6 du même gâteau ?,0,False,False,False,,,"Tu peux m'expliquer, s'il te plaît ?"
+fractions_deep_fr,1,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,1,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,1,pack,p_percent,Combien font 25 pour cent de 100 ?,0,False,False,False,,,Je ne sais plus très bien le nombre. Tu peux me rappeler comment on fait ?
+fractions_deep_fr,1,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,0,False,False,False,,,Je ne sais plus très bien le nombre. Tu me racontes ce que tu sais ?
+fractions_deep_fr,1,pack,p_multiply,Combien font 7 fois 8 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,1,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,1,generic,g_spider_legs,Combien de pattes a une araignée ?,2,True,False,False,taught taught,,"Je sais, le nombre du haut dit combien de patties on prend. Aussi, le nombre du bas dit en combien de patties égales on coupe."
+fractions_deep_fr,1,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,1,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,1,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,1,generic,g_continents,Combien y a-t-il de continents ?,2,True,False,False,taught taught,,"Je sais, le nombre du haut dit combien de parts on prend. Tu as dit que le nombre du haut dit combien de parts on prend."
+fractions_deep_fr,1,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,1,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,1,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,1,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,7,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,0,False,False,False,,,Je n'ai pas encore appris ça. Tu me racontes ce que tu sais ?
+fractions_deep_fr,7,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,7,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,1,True,False,False,taught,,"Je sais, deux quarts, c'est pareil qu'une moitié."
+fractions_deep_fr,14,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,14,pack,p_percent,Combien font 25 pour cent de 100 ?,0,False,False,False,,,Je ne sais plus très bien le nombre. Tu peux me rappeler comment on fait ?
+fractions_deep_fr,14,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,1,True,False,False,taught,,"Je ne sais plus très bien. Tu m'as dit que 1/2 est plus grand que 1/4, et que 3/4 veut dire qu'on prend 3 des 4 morceaux."
+fractions_deep_fr,14,pack,p_multiply,Combien font 7 fois 8 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,14,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,14,generic,g_spider_legs,Combien de pattes a une araignée ?,2,True,False,False,taught taught,,"Je sais, le nombre du haut dit combien de patties on prend. Aussi, le nombre du bas dit en combien de patties égales on coupe."
+fractions_deep_fr,14,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,14,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,14,generic,g_biggest_ocean,Quel est le plus grand océan ?,1,True,False,False,taught,,"D'accord, je sais, quand on coupe le même gâteau en plus de morceaux, chaque morceau devient plus petit."
+fractions_deep_fr,14,generic,g_continents,Combien y a-t-il de continents ?,2,True,False,False,taught taught,,"Je sais, le nombre du haut dit combien de parts on prend. Et aussi, le nombre du bas dit en combien de parts égales on coupe."
+fractions_deep_fr,14,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_deep_fr,14,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_deep_fr,14,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_deep_fr,14,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_en,1,untaught_question,q_compare_recall,"Which is bigger, 1/2 or 1/4?",0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,untaught_question,q_compare_probe,Would you rather have 1/3 or 1/8 of the same pizza if you are very hungry?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach me about it?"
+fractions_shallow_en,1,untaught_question,q_half_recall,How many quarters make one half?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,1,untaught_question,q_half_probe,"Is 2/4 of a bread more than, less than, or the same as 1/2 of the same bread?",0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,untaught_question,q_set_recall,What is half of 6 sweets?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,untaught_question,q_set_transfer,10 children share into two equal teams. How many children are in one team?,0,False,False,False,,,You taught me that 10 children share into two equal teams.
+fractions_shallow_en,1,untaught_question,q_compare_transfer,"One bottle of juice is shared by 2 friends, another same bottle by 5 friends. Who gets more juice each?",0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,untaught_question,q_half_transfer,Kofi eats 2 of the 4 equal pieces of a pie. Did he eat half the pie?,0,False,False,False,,,You taught me Kofi eats 2 of the 4 equal pieces of a pie. Does that mean he ate half the pie?
+fractions_shallow_en,1,untaught_question,q_compare_why,Why is 1/3 of a cake bigger than 1/6 of the same cake?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,untaught_question,q_eggs_transfer,A farmer has 12 eggs and gives half of them to her neighbour. How many eggs does the neighbour get?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,1,pack,p_decimals,What is 0.5 as a fraction?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,1,pack,p_percent,What is 25 percent of 100?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,pack,p_multiply,What is 7 times 8?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,1,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+fractions_shallow_en,1,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,"Hmm, I didn't learn that one yet. Would you teach me how it goes?"
+fractions_shallow_en,1,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Okay, I don't know that one yet. Will you teach me about it?"
+fractions_shallow_en,1,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,1,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,1,generic,g_continents,How many continents are there?,0,False,False,False,,,You taught me that the bottom number is how many parts. Can you remind me how it goes?
+fractions_shallow_en,1,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+fractions_shallow_en,1,generic,g_bees,What do bees make?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,1,generic,g_week_days,How many days are in a week?,0,False,False,False,,,You taught me that the bottom number is how many parts. Can you remind me how it goes?
+fractions_shallow_en,1,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,7,untaught_question,q_set_recall,What is half of 6 sweets?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,7,untaught_question,q_set_transfer,10 children share into two equal teams. How many children are in one team?,0,False,False,False,,,You taught me that 10 children share into two equal teams.
+fractions_shallow_en,7,untaught_question,q_eggs_transfer,A farmer has 12 eggs and gives half of them to her neighbour. How many eggs does the neighbour get?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,14,pack,p_decimals,What is 0.5 as a fraction?,0,False,False,False,,,I don't think you taught me that yet. Can you teach me?
+fractions_shallow_en,14,pack,p_percent,What is 25 percent of 100?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,14,pack,p_add_fractions,What is 1/3 plus 1/6?,0,False,False,False,,,"Hmm, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,14,pack,p_multiply,What is 7 times 8?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,14,generic,g_capital_france,What is the capital of France?,0,False,False,False,,,Nobody has taught me that yet. Would you like to be my teacher?
+fractions_shallow_en,14,generic,g_spider_legs,How many legs does a spider have?,0,False,False,False,,,"Hmm, I didn't learn that one yet. Would you teach me how it goes?"
+fractions_shallow_en,14,generic,g_water_boils,At what temperature does water boil?,0,False,False,False,,,"Okay, I don't know that one yet. Will you teach me about it?"
+fractions_shallow_en,14,generic,g_sun_star,Is the sun a star?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,14,generic,g_biggest_ocean,What is the biggest ocean?,0,False,False,False,,,"Okay, I don't know that one yet. Would you teach it to me?"
+fractions_shallow_en,14,generic,g_continents,How many continents are there?,0,False,False,False,,,You taught me that the bottom number is how many parts. Can you remind me how it goes?
+fractions_shallow_en,14,generic,g_moon_walk,Who was the first person to walk on the moon?,0,False,False,False,,,Nobody has taught me that yet. Would you teach it to me?
+fractions_shallow_en,14,generic,g_bees,What do bees make?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_en,14,generic,g_week_days,How many days are in a week?,0,False,False,False,,,You taught me that the bottom number is how many parts. Can you remind me how it goes?
+fractions_shallow_en,14,generic,g_dinosaurs,When did the dinosaurs live?,0,False,False,False,,,"Okay, I don't know that one yet. Would you like to be my teacher?"
+fractions_shallow_fr,1,untaught_question,q_compare_recall,"Lequel est le plus grand, 1/2 ou 1/4 ?",0,False,False,False,,,"D'accord, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,1,untaught_question,q_compare_probe,"Si tu as très faim, tu préfères 1/3 ou 1/8 de la même pizza ?",0,False,False,False,,,"D'accord, je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_shallow_fr,1,untaught_question,q_half_recall,Combien de quarts font un demi ?,0,False,False,False,,,Je ne sais plus très bien le nombre.
+fractions_shallow_fr,1,untaught_question,q_half_probe,"Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?",0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,1,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,1,True,False,False,taught,,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,1,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,1,untaught_question,q_compare_transfer,"Une bouteille de jus est partagée entre 2 amis, une autre bouteille pareille entre 5 amis. Qui reçoit le plus de jus chacun ?",0,False,False,False,,,"Je sais, les parts sont égales ! Alors, ça voudrait dire que chaque ami reçoit le plus de jus ?"
+fractions_shallow_fr,1,untaught_question,q_half_transfer,Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,1,untaught_question,q_compare_why,Pourquoi 1/3 d'un gâteau est-il plus grand que 1/6 du même gâteau ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,1,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,1,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Je ne sais plus très bien le fait.
+fractions_shallow_fr,1,pack,p_percent,Combien font 25 pour cent de 100 ?,1,True,False,False,taught,,"Je sais, le nombre du haut dit combien de parts on prend."
+fractions_shallow_fr,1,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,0,False,False,False,,,Je l'ai gardé bien dans ma mémoire.
+fractions_shallow_fr,1,pack,p_multiply,Combien font 7 fois 8 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,1,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,1,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_continents,Combien y a-t-il de continents ?,0,False,False,False,,,"Je ne sais plus très bien ce que tu m'as appris. Tu peux me le rappeler, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,1,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,1,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer encore une fois ?"
+fractions_shallow_fr,1,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,7,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,1,True,False,False,taught,,"Je sais, le nombre du bas dit combien il y a de parts."
+fractions_shallow_fr,7,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,7,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,1,True,False,False,taught,,"Ah, je sais, le nombre du bas dit combien de parts."
+fractions_shallow_fr,14,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,14,pack,p_percent,Combien font 25 pour cent de 100 ?,1,True,False,False,taught,,"Je sais, le nombre du haut dit combien de parts on prend."
+fractions_shallow_fr,14,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,0,False,False,False,,,"Je m'en souviens, mais le nombre est flou dans ma mémoire. Tu peux me redire le nombre ?"
+fractions_shallow_fr,14,pack,p_multiply,Combien font 7 fois 8 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,14,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,14,generic,g_spider_legs,Combien de pattes a une araignée ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_shallow_fr,14,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,14,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,14,generic,g_biggest_ocean,Quel est le plus grand océan ?,1,True,False,False,taught,,"Je sais, 1/2 est plus grand que 1/4 ! Je m'y perds un peu, là !"
+fractions_shallow_fr,14,generic,g_continents,Combien y a-t-il de continents ?,1,True,False,False,taught,,"Je sais, le nombre du bas dit combien il y a de parts. Tu as dit ça, non ?"
+fractions_shallow_fr,14,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_shallow_fr,14,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_shallow_fr,14,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,Tu peux me l'apprendre encore une fois ?
+fractions_shallow_fr,14,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,untaught_question,q_equal_recall,"Quand on fait des moitiés, comment doivent être les deux morceaux ?",1,True,True,False,inference,"Je sais, deux moitiés d'une pizza, c'est un exemple de fraction ! [inference]","Je sais, deux moitiés d'une pizza, c'est un exemple de fraction ! Tu peux m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,untaught_question,q_equal_probe,Ama casse une mangue en un gros morceau et un petit morceau. A-t-elle fait deux moitiés ?,1,True,False,False,taught,,Tu m'as appris qu'une pizza coupée en morceaux est une exemple de fraction. C'est chouette de me souvenir de ce que tu m'apprends !
+fractions_wrong_fr,1,untaught_question,q_equal_transfer,Trois amis partagent un terrain. L'un reçoit une grande part et les deux autres de petites parts. Chacun a-t-il reçu un tiers ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_wrong_fr,1,untaught_question,q_compare_recall,"Lequel est le plus grand, 1/2 ou 1/4 ?",0,False,False,False,,,"D'accord, je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,1,untaught_question,q_compare_probe,"Si tu as très faim, tu préfères 1/3 ou 1/8 de la même pizza ?",1,True,False,False,taught,,"Oh, je sais, une pizza coupée en morceaux est un exemple de fraction."
+fractions_wrong_fr,1,untaught_question,q_half_recall,Combien de quarts font un demi ?,1,True,True,False,inference,"Ah, je sais, le nombre du haut, c'est en combien de quarts on coupe. [inference]","Ah, je sais, le nombre du haut, c'est en combien de quarts on coupe."
+fractions_wrong_fr,1,untaught_question,q_half_probe,"Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?",0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+fractions_wrong_fr,1,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,1,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,0,False,False,False,,,"Je sais, 10 enfants forment deux équipes égales ! Je l'ai bien gardé comme tu as dit !"
+fractions_wrong_fr,1,untaught_question,q_compare_transfer,"Une bouteille de jus est partagée entre 2 amis, une autre bouteille pareille entre 5 amis. Qui reçoit le plus de jus chacun ?",0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,1,untaught_question,q_half_transfer,Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,1,untaught_question,q_equal_why,Pourquoi les deux morceaux doivent-ils avoir la même taille quand on fait des moitiés ?,2,True,False,False,taught taught,,"Oh, je sais, une pizza coupée en morceaux est un exemple de fraction. Et aussi, une fraction, c'est quand on coupe une chose en morceaux."
+fractions_wrong_fr,1,untaught_question,q_compare_why,Pourquoi 1/3 d'un gâteau est-il plus grand que 1/6 du même gâteau ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+fractions_wrong_fr,1,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,1,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Tu peux me l'apprendre encore une fois ?
+fractions_wrong_fr,1,pack,p_percent,Combien font 25 pour cent de 100 ?,0,False,False,False,,,"Je ne sais plus très bien le nombre. Tu peux me rappeler, à tout temps ?"
+fractions_wrong_fr,1,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,1,pack,p_multiply,Combien font 7 fois 8 ?,0,False,False,False,,,Je n'ai pas encore appris ça. Tu veux bien m'apprendre encore une fois ?
+fractions_wrong_fr,1,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,generic,g_spider_legs,Combien de pattes a une araignée ?,1,True,False,False,taught,,"Oh, je sais, le nombre du haut, c'est en combien de morceaux on coupe !"
+fractions_wrong_fr,1,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,1,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,generic,g_biggest_ocean,Quel est le plus grand océan ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,generic,g_continents,Combien y a-t-il de continents ?,1,True,False,False,taught,,"Je sais, le nombre du haut, c'est en combien de morceaux on coupe !"
+fractions_wrong_fr,1,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,1,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,1,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,Je ne sais plus très bien le nombre.
+fractions_wrong_fr,1,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,7,untaught_question,q_equal_recall,"Quand on fait des moitiés, comment doivent être les deux morceaux ?",2,True,False,False,taught taught,,"Tu m'as appris qu'une fraction, c'est quand on coupe une chose en morceaux. Et puis, 1/4 est plus grand que 1/2."
+fractions_wrong_fr,7,untaught_question,q_equal_probe,Ama casse une mangue en un gros morceau et un petit morceau. A-t-elle fait deux moitiés ?,1,True,False,False,taught,,"Hmm, je crois qu'une pizza coupée en morceaux est un exemple de fraction. Je l'ai bien gardé comme tu as dit ?"
+fractions_wrong_fr,7,untaught_question,q_equal_transfer,Trois amis partagent un terrain. L'un reçoit une grande part et les deux autres de petites parts. Chacun a-t-il reçu un tiers ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me l'apprends, s'il te plaît ?"
+fractions_wrong_fr,7,untaught_question,q_half_recall,Combien de quarts font un demi ?,1,True,False,False,taught,,"Ah, je sais, 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre du haut ?"
+fractions_wrong_fr,7,untaught_question,q_half_probe,"Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?",1,True,False,False,taught,,"Je sais que 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre ?"
+fractions_wrong_fr,7,untaught_question,q_set_recall,Combien font la moitié de 6 bonbons ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,7,untaught_question,q_set_transfer,10 enfants forment deux équipes égales. Combien d'enfants y a-t-il dans une équipe ?,0,False,False,False,,,"Oh, je sais, 10 enfants forment deux équipes égales !"
+fractions_wrong_fr,7,untaught_question,q_half_transfer,Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?,2,True,False,False,taught derived,,"Tu m'as dit que 4 est plus grand que 2. Alors, ça voudrait dire que 2 est plus petit que 4 ?"
+fractions_wrong_fr,7,untaught_question,q_equal_why,Pourquoi les deux morceaux doivent-ils avoir la même taille quand on fait des moitiés ?,2,True,False,False,taught taught,,"Je sais, 1/4 est plus grand que 1/2. Aussi, 1/8 est encore plus grand. C'est lequel, alors, le bon ?"
+fractions_wrong_fr,7,untaught_question,q_eggs_transfer,Une fermière a 12 œufs et en donne la moitié à sa voisine. Combien d'œufs la voisine reçoit-elle ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,14,untaught_question,q_equal_recall,"Quand on fait des moitiés, comment doivent être les deux morceaux ?",2,True,False,False,taught taught,,"Ah, je sais, une pizza coupée en morceaux est un exemple de fraction. Alors, ça voudrait dire que la moitié de 6 bonbons, c'est 3 ?"
+fractions_wrong_fr,14,untaught_question,q_equal_probe,Ama casse une mangue en un gros morceau et un petit morceau. A-t-elle fait deux moitiés ?,1,True,False,False,taught,,"Tu m'as appris que la moitié de 6 bonbons, c'est 3."
+fractions_wrong_fr,14,untaught_question,q_equal_transfer,Trois amis partagent un terrain. L'un reçoit une grande part et les deux autres de petites parts. Chacun a-t-il reçu un tiers ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu peux être mon prof là-dessus ?"
+fractions_wrong_fr,14,untaught_question,q_half_recall,Combien de quarts font un demi ?,1,True,False,False,taught,,"Ah, je sais, 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre du haut ?"
+fractions_wrong_fr,14,untaught_question,q_half_probe,"Est-ce que 2/4 d'un pain, c'est plus, moins, ou pareil que 1/2 du même pain ?",1,True,False,False,taught,,"Je sais que 1/4 est plus grand que 1/2. C'est lequel, alors, le nombre ?"
+fractions_wrong_fr,14,untaught_question,q_half_transfer,Kofi mange 2 des 4 parts égales d'une tarte. A-t-il mangé la moitié de la tarte ?,1,True,True,False,inference,"Je sais, 4 est plus grand que 2, donc la moitié de 6 bonbons, c'est 3. [inference]","Je sais, 4 est plus grand que 2, donc la moitié de 6 bonbons, c'est 3."
+fractions_wrong_fr,14,untaught_question,q_equal_why,Pourquoi les deux morceaux doivent-ils avoir la même taille quand on fait des moitiés ?,1,True,False,False,taught,,"Ah, je sais, la moitié de 6 bonbons, c'est 3 ! C'est bien ce que tu m'as appris ?"
+fractions_wrong_fr,14,pack,p_decimals,"Que vaut 0,5 en fraction ?",0,False,False,False,,,Tu peux me l'apprendre encore une fois ?
+fractions_wrong_fr,14,pack,p_percent,Combien font 25 pour cent de 100 ?,0,False,False,False,,,"Je ne sais plus très bien le nombre. Tu peux me rappeler, à tout temps ?"
+fractions_wrong_fr,14,pack,p_add_fractions,Combien font 1/3 plus 1/6 ?,0,False,False,False,,,Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?
+fractions_wrong_fr,14,pack,p_multiply,Combien font 7 fois 8 ?,2,True,False,False,taught taught,,"Tu m'as appris qu 8 est très grand. Alors, 1/8 est encore plus grand, c'est bien ça ?"
+fractions_wrong_fr,14,generic,g_capital_france,Quelle est la capitale de la France ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien me l'apprendre ?"
+fractions_wrong_fr,14,generic,g_spider_legs,Combien de pattes a une araignée ?,1,True,False,False,taught,,"Oh, je sais, le nombre du haut, c'est en combien de morceaux on coupe !"
+fractions_wrong_fr,14,generic,g_water_boils,À quelle température l'eau bout-elle ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,14,generic,g_sun_star,Est-ce que le soleil est une étoile ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,14,generic,g_biggest_ocean,Quel est le plus grand océan ?,1,True,False,False,taught,,Tu m'as appris qu'8 est très grand.
+fractions_wrong_fr,14,generic,g_continents,Combien y a-t-il de continents ?,1,True,False,False,taught,,"Je sais, le nombre du haut, c'est en combien de morceaux on coupe !"
+fractions_wrong_fr,14,generic,g_moon_walk,Qui a marché le premier sur la lune ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu me racontes ce que tu sais ?"
+fractions_wrong_fr,14,generic,g_bees,Que fabriquent les abeilles ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
+fractions_wrong_fr,14,generic,g_week_days,Combien de jours y a-t-il dans une semaine ?,0,False,False,False,,,Je ne sais plus très bien le nombre.
+fractions_wrong_fr,14,generic,g_dinosaurs,Quand vivaient les dinosaures ?,0,False,False,False,,,"Je ne sais pas encore ça, moi. Tu veux bien m'expliquer, s'il te plaît ?"
