@@ -188,6 +188,7 @@ class Voice:
                 "attempt": attempt,
                 "backend": draft.backend,
                 "raw_text": draft.raw_text,
+                "guard": draft.guard,
                 "checks": [c.model_dump(mode="json") for c in checks],
                 # Claim sentences failing each step. verify_unavailable (the verify model could
                 # not answer) is an outage and is reported apart from entailment failures.

@@ -54,6 +54,8 @@ class Draft(BaseModel):
     backend: str
     model: str | None = None
     raw_text: str | None = None  # local backend: the text before alignment
+    # local backend: what the runtime guards did (spelling problems, regenerated, fallback)
+    guard: list[str] = Field(default_factory=list)
 
 
 class SentenceCheck(BaseModel):

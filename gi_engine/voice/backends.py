@@ -9,8 +9,10 @@ from typing import Protocol
 from gi_engine import config as engine_config
 from gi_engine.llm import LLM, Role
 from gi_engine.locales import Locales, QuestionMarkers
+from gi_engine.memory.models import Language
 from gi_engine.voice import config
 from gi_engine.voice.align import align, split_sentences
+from gi_engine.voice.guards import FrenchSpelling, cut_to_age
 from gi_engine.voice.models import Draft, VoiceOutput, VoiceRequest
 from gi_engine.voice.prompt import (
     build_local_system,
@@ -104,15 +106,36 @@ class LocalVoiceBackend:
         self._stopwords = tuple(stopwords)
         # Meta phrases (e.g. the not_taught line) are matched sentence by sentence.
         self._meta = tuple(s for phrase in meta_phrases for s in split_sentences(phrase))
-        self._not_taught = Locales().not_taught_patterns()
+        locales = Locales()
+        self._not_taught = locales.not_taught_patterns()
+        self._spelling = FrenchSpelling(locales)
+        self._safe = {lang: locales.text(lang.value, config.NOT_TAUGHT_KEY) for lang in Language}
 
-    def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
-        prompt = self._prompt(req)
-        if feedback:
-            prompt = f"avoid: {feedback}\n{prompt}"
+    def _text(self, req: VoiceRequest, prompt: str) -> str:
         text = self._generator.generate_text(
             prompt, agent_id=req.agent_id, session_id=req.session_id
         )
+        return cut_to_age(text, req.child_age)
+
+    def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
+        """Runtime guards: the reply is cut to the age's sentences; a French reply with a
+        spelling problem is regenerated once, then replaced by the safe not-taught line."""
+        prompt = self._prompt(req)
+        if feedback:
+            prompt = f"avoid: {feedback}\n{prompt}"
+        text = self._text(req, prompt)
+        guard: list[str] = []
+        if req.language == Language.FR:
+            problems = self._spelling.problems(text)
+            if problems:
+                guard += problems
+                text = self._text(req, f"avoid: {'; '.join(problems)}\n{prompt}")
+                again = self._spelling.problems(text)
+                if again:
+                    guard += [*again, "fallback: safe line after one regeneration"]
+                    text = self._safe[req.language]
+                else:
+                    guard.append("regenerated: spelling fixed")
         return Draft(
             sentences=align(
                 text, req.recalled, self._stopwords, self._meta, self._questions, self._not_taught
@@ -120,6 +143,7 @@ class LocalVoiceBackend:
             backend=self.name,
             model=self._generator.model_name,
             raw_text=text,
+            guard=guard,
         )
 
 
