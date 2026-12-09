@@ -43,11 +43,13 @@ from gi_engine.llm import (
     AnthropicTransport,
     Cassette,
     LlamaCppTransport,
+    LLMError,
     LLMRequest,
     LLMResponse,
     RecordingTransport,
     Role,
     RoutedTransport,
+    TransientLLMError,
     Transport,
 )
 from gi_engine.locales import Locales
@@ -74,6 +76,16 @@ class SpendCapReached(Exception):  # noqa: N818 - not an LLMError: nothing may c
 
 
 # ------------------------------------------------------------------------------ spend
+
+
+class VoiceTransportError(Exception):  # noqa: N818 - not an LLMError: Voice must not catch it
+    """The voice server could not be reached or rejected the request. The run fails: a
+    fallback here would be scored as Pip's reply."""
+
+
+def is_transport_error(e: LLMError) -> bool:
+    """Network trouble, server errors and rejected requests; not refusals or bad output."""
+    return isinstance(e, TransientLLMError) or type(e) is LLMError
 
 
 @dataclass
@@ -215,7 +227,8 @@ class PhaseOneReplay:
 
 
 class GuardProbe:
-    """Wraps the local backend and keeps each draft's runtime-guard record for the turn."""
+    """Wraps the local backend and keeps each draft's runtime-guard record for the turn. A
+    voice-transport error fails the run (VoiceTransportError) instead of falling back."""
 
     def __init__(self, inner: LocalVoiceBackend) -> None:
         self._inner = inner
@@ -223,7 +236,12 @@ class GuardProbe:
         self.drafts: list[Draft] = []
 
     def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
-        draft = self._inner.generate(req, feedback)
+        try:
+            draft = self._inner.generate(req, feedback)
+        except LLMError as e:
+            if is_transport_error(e):
+                raise VoiceTransportError(f"voice server: {e}") from e
+            raise
         self.drafts.append(draft)
         return draft
 
@@ -393,7 +411,7 @@ def main() -> int:
                 status = f"stopped at {pack} seed {seed}: {e}"
                 write_jsonl(out / "voice_turns_partial.jsonl", turn_log.take())
                 break
-            except simulate.SimError as e:
+            except (simulate.SimError, VoiceTransportError) as e:
                 status = f"failed at {pack} seed {seed}: {e}"
                 write_jsonl(out / "voice_turns_partial.jsonl", turn_log.take())
                 break

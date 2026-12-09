@@ -214,6 +214,18 @@ class Locales:
         data = self._guards().get("voice_only_self") or {}
         return frozenset(fold(w) for ws in data.values() for w in ws or [])
 
+    def comparison_patterns(
+        self,
+    ) -> tuple[tuple[re.Pattern[str], ...], tuple[re.Pattern[str], ...]]:
+        """(a claim that compares, a source that makes a comparison), every language."""
+        data = self._guards().get("comparison") or {}
+
+        def compile_all(key: str) -> tuple[re.Pattern[str], ...]:
+            langs = data.get(key) or {}
+            return tuple(re.compile(p) for ps in langs.values() for p in ps or [])
+
+        return compile_all("sentence"), compile_all("made")
+
     def french_spelling(self) -> dict:
         return self._guards().get("fr_spelling") or {}
 

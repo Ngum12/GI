@@ -54,6 +54,16 @@ CASE_FILES = [
         ("thats all for today", "en", "stopping"),
         ("we r done", "en", None),  # "r" for "are" is not a slip the detector mends
         ("cest fini pour aujourdhui", "fr", "stopping"),
+        # leakage-review fixes: the eating form and "I'll come back tomorrow"
+        ("on mange maintenant", "fr", "eating"),
+        ("on mange !", "fr", "eating"),
+        ("on va manger", "fr", "eating"),
+        ("we're eating now", "en", "eating"),
+        ("we are having dinner", "en", "eating"),
+        ("dinner time", "en", "eating"),
+        ("je reviens demain", "fr", "see_you"),
+        ("I'll come back tomorrow", "en", "see_you"),
+        ("i will be back later", "en", "see_you"),
     ],
 )
 def test_closing_types(text: str, lang: str, kind: str | None) -> None:
@@ -74,6 +84,12 @@ def test_closing_types(text: str, lang: str, kind: str | None) -> None:
         ("le chat mange des souris", "fr"),
         ("maman dit que les abeilles font du miel", "fr"),
         ("les marmottes dorment tout l'hiver", "fr"),
+        ("on mange des pommes pour grandir", "fr"),
+        ("les lapins mangent des carottes", "fr"),
+        ("the cows are eating grass", "en"),
+        ("we are eating fractions today?", "en"),
+        ("i am having fun", "en"),
+        ("the swallows come back in spring", "en"),
     ],
 )
 def test_teaching_lines_do_not_close(text: str, lang: str) -> None:

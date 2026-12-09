@@ -21,7 +21,8 @@ not_taught:
 # ("tomoro" -> "tomorrow"). A child teaching ("my mum says spiders have eight legs", "I'm going
 # to tell you about snails") must not match.
 closing_keywords:
-  en: [goodbye, tomorrow, dinner, sleepy, calling, finished, outside, breakfast, leaving]
+  en: [goodbye, tomorrow, dinner, sleepy, calling, finished, outside, breakfast, leaving,
+    eating, having]
   fr: [aurevoir, revoir, demain, sommeil, dormir, partir, manger, coucher, prochaine, bientot,
     fatigue, mappelle, aujourdhui]
 closing_types:
@@ -48,8 +49,11 @@ closing_types:
       '\btime (for|to) (dinner|lunch|tea|eat|breakfast|supper)\b',
       '\b(go|going|have to|got to|need to|gotta)( and)? (eat|have (dinner|lunch|tea|supper))\b',
       '\bfor (food|dinner|lunch|tea|supper|breakfast)\b',
-      '\b(food|dinner|lunch|tea|supper) is ready\b']
+      '\b(food|dinner|lunch|tea|supper) is ready\b',
+      '\b(were|we are) (eating|having (dinner|lunch|tea|supper|breakfast))( now| soon)?$',
+      '\b(were|we are) (eating|having (dinner|lunch|tea|supper|breakfast)) (now|soon)\b']
     fr: ['\b(aller|vais|dois|faut|va) (aller )?manger\b', '\ba table\b',
+      '\bon (va )?manger? (maintenant|tout de suite|bientot|la)\b', '\bon (va )?manger?$',
       '\bl?heure (de manger|du (diner|dejeuner|gouter|repas))\b',
       '\b(diner|dejeuner|gouter|repas) est pret\b']
   called:
@@ -59,9 +63,11 @@ closing_types:
       '\bon mappelle\b']
   see_you:
     en: ['\bsee (you|ya|u)\b', '\b(cya|c u|later alligator)\b', '\btalk (to you )?later\b',
-      '\buntil (tomorrow|next time)\b']
+      '\buntil (tomorrow|next time)\b',
+      '\bi(ll| will) (come back|be back|see you)( again)? (tomorrow|later|soon|next time)\b']
     fr: ['\ba (demain|plus|plus tard|tout a lheure|toute|la prochaine|bientot|ce soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b',
-      '\bon se (voit|revoit|dit a)\b']
+      '\bon se (voit|revoit|dit a)\b',
+      '\bje (reviens|reviendrai|repasse|repasserai) (demain|plus tard|bientot|ce soir|apres)\b']
   bye:
     en: ['\b(bye|byebye|goodbye|good bye|ciao|ta ta)\b']
     fr: ['\b(au ?revoir|aurevoir|bye|tchao|ciao|bisous)\b', '\bsalut( pip)?$', '\bsalut a\b']
@@ -162,3 +168,16 @@ rule_steps:
 voice_only_self:
   en: [i, me, my, myself]
   fr: [je, j, me, m, moi, mon, ma, mes]
+# A comparison ("X is like Y", "X c'est comme Y") in a claim is an inference, not something
+# taught, unless the child made it: some one source (the child's turn or one recalled item)
+# has a comparison word ("made") and words of both sides. Matched on the sentence's word
+# tokens joined by spaces ("c'est" is "c est", "it's" is "it s").
+comparison:
+  sentence:
+    en: ['\b(is|are|s|re|was|were)( just| a bit| kind of| sort of| a little)? like\b',
+      '\b(looks?|works?) (just )?like\b']
+    fr: ['\b(c est|est|sont|ce sont|c etait|etait)( un peu| tout| exactement| pareil)? comme\b',
+      '\bressemblen?t? a\b']
+  made:
+    en: ['\blike\b', '\bsame as\b']
+    fr: ['\bcomme\b', '\bressembl', '\bpareil\b']

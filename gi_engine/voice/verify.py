@@ -27,6 +27,10 @@ A one-step result of a rule the child taught passes in code when the sentence us
 words and the result follows from the child's rule on the child's number, right or wrong
 ("double means add 1": "double 7 is 8?" passes, "double 7 is 14?" is blocked as knowledge from
 outside). The rule wordings are locale data (gi_engine/voice/numbers.py).
+A claim that compares ("roots are like a mouth", "1/8 c'est comme 1/4") is an inference unless
+the child made that comparison: one source (the child's turn or one recalled item) has a
+comparison word and words of both sides. Otherwise it fails entailment in code, whatever the
+verify model says. The comparison wordings are locale data (voice_guards.yaml, comparison).
 A sentence where GI talks about itself in stop words and voice words only ("Je serai là quand tu
 reviendras") states no fact: it is settled as meta in code.
 """
@@ -121,6 +125,7 @@ class _Candidate:
     hard: list[str]  # lexical failures no derivation can excuse
     needs_derivation: list[str]  # numbers and terms found in neither memory nor the child turn
     question: bool = False  # a question checked like a claim
+    comparison: str | None = None  # a comparison the child never made (inference, in code)
 
 
 # Added to the verify payload for a question checked like a claim. Only such questions carry
@@ -170,6 +175,7 @@ class Verifier:
         self._not_taught = locales.not_taught_patterns()
         self._questions = questions or locales.question_markers()
         self._subject = locales.subject_rules()
+        self._compares, self._compare_made = locales.comparison_patterns()
         q = self._questions
         self._question_words = frozenset(w for p in (*q.openers, *q.lead_ins) for w in words(p))
         self._question_words |= locales.question_free_words()
@@ -335,6 +341,37 @@ class Verifier:
                 return r.item.id, step.results(operands), new
         return None
 
+    def unmade_comparison(self, s: Sentence, req: VoiceRequest) -> str | None:
+        """The comparison words of a claim comparing two things that no one source compares:
+        the child's turn or one recalled item must have a comparison word and a word of each
+        side. None when the claim compares nothing or the child made the comparison."""
+        joined = " ".join(words(s.text))
+        match = next((m for p in self._compares if (m := p.search(joined))), None)
+        if match is None:
+            return None
+        sides = [self._side(joined[: match.start()]), self._side(joined[match.end() :])]
+        sides = [side for side in sides if side]
+        if not sides:
+            return None
+        sources = [req.child_turn, *(t for r in req.recalled for t in (r.item.claim,
+                                                                        r.item.child_words))]
+        for src in sources:
+            src_joined = " ".join(words(src))
+            if not any(p.search(src_joined) for p in self._compare_made):
+                continue
+            have = {stem(t) for t in words(src)}
+            prefixes = {t[:_PREFIX] for t in have if len(t) >= _PREFIX}
+            if all(
+                any(t in have or (len(t) >= _PREFIX and t[:_PREFIX] in prefixes) for t in side)
+                for side in sides
+            ):
+                return None
+        return match.group(0)
+
+    def _side(self, text: str) -> set[str]:
+        """Content words and numbers of one side of a comparison, stemmed."""
+        return {stem(t) for t in words(text) if _DIGIT.search(t) or not self._common(t)}
+
     def _topic_words(self, s: Sentence, req: VoiceRequest) -> list[str]:
         """Meta sentences: words outside the child vocabulary must come from the context."""
         source = {stem(t) for c in self._context(req) for t in words(c)}
@@ -451,7 +488,8 @@ class Verifier:
                     s = s.model_copy(update={"memory_ids": [rule_id]})
                 hard, needs = self._lexical_claim(s, req)
                 structure = self._structure(s, req)
-                candidates.append(_Candidate(i, s, structure, hard, needs, question))
+                compares = self.unmade_comparison(s, req)
+                candidates.append(_Candidate(i, s, structure, hard, needs, question, compares))
             elif s.type == SentenceType.META:
                 reasons = self._lexical_other(s, req) + self._topic_words(s, req)
                 self._fail(check, LEXICAL, reasons)
@@ -483,6 +521,9 @@ class Verifier:
                 self._fail(check, VERIFY_UNAVAILABLE, [verdict.reason])
             elif c.hard:
                 self._fail(check, LEXICAL, c.hard)
+            elif c.comparison:
+                detail = f"inference: a comparison the child never made ({c.comparison})"
+                self._fail(check, ENTAILMENT, [detail])
             elif not verdict.follows:
                 if c.needs_derivation:
                     detail = f"not in memory and not derived: {', '.join(c.needs_derivation)}"
