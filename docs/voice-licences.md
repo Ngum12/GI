@@ -5,9 +5,9 @@ Pip's sound voice (text to speech) in the playground. This is not the GI's own v
 | Component | Use | Licence | Credit / source |
 |---|---|---|---|
 | Kokoro-82M (model weights, voice packs) | Speech synthesis | Apache-2.0 | hexgrad, https://huggingface.co/hexgrad/Kokoro-82M |
-| Kokoro-82M ONNX export, timestamped (`onnx/model.onnx`, `voices/*.bin`) | Main /tts backend: the same weights converted to ONNX, with phoneme durations | Apache-2.0 | onnx-community, https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped |
+| Kokoro-82M ONNX export, timestamped (`onnx/model.onnx`, `voices/*.bin`) | Fallback /tts backend: the same weights converted to ONNX, with phoneme durations | Apache-2.0 | onnx-community, https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped |
 | `onnxruntime` (Python package) | Runs the ONNX model on the CPU | MIT | Microsoft, https://github.com/microsoft/onnxruntime |
-| `kokoro` (Python package) | Text to phonemes and chunking for both backends; runs the PyTorch model (the fallback backend) | Apache-2.0 | https://github.com/hexgrad/kokoro |
+| `kokoro` (Python package) | Text to phonemes and chunking for both backends; runs the PyTorch model (the main backend) | Apache-2.0 | https://github.com/hexgrad/kokoro |
 | English voices `af_sky`, `am_eric`, `af_aoede`, `af_alloy` | Base voices of the English settings | Apache-2.0 (part of Kokoro-82M) | hexgrad |
 | French voice `ff_siwis` | Base voice of the French settings | CC BY 4.0 | Trained on the SIWIS French Speech Synthesis Database (Honnet, Lazaridis, Garner and Yamagishi, Idiap Research Institute, 2017). Credit SIWIS wherever Pip's French voice is heard or shipped. |
 | `misaki` | English text to phonemes | MIT | hexgrad |

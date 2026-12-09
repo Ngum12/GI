@@ -211,3 +211,8 @@ def test_fallback_uses_the_next_backend_and_says_which() -> None:
 def test_fallback_raises_when_every_backend_fails() -> None:
     with pytest.raises(RuntimeError):
         tts.speak(tts.FallbackSynth([Broken(), Broken()]), "One.", "en", _first("en")["id"])
+
+
+def test_pytorch_is_the_main_backend_and_onnx_the_fallback() -> None:
+    synth = tts.default_synth()  # constructing loads nothing
+    assert [type(b) for b in synth.backends] == [tts.KokoroSynth, tts.OnnxSynth]

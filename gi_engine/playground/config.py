@@ -39,8 +39,8 @@ STORE_DIR = "store"
 # docs/voice-licences.md). Young-learner settings, four per language: a base voice, a small
 # pitch raise and a speed. Pitch is capped: past +3 semitones it starts to sound like a chipmunk.
 TTS_REPO = "hexgrad/Kokoro-82M"
-# Main backend: the same weights exported to ONNX with phoneme durations (onnxruntime, CPU).
-# The PyTorch model above is the fallback.
+# Fallback backend: the same weights exported to ONNX with phoneme durations (onnxruntime,
+# CPU). The PyTorch model above is the main backend: on this PC it measured about twice as fast.
 TTS_ONNX_REPO = "onnx-community/Kokoro-82M-v1.0-ONNX-timestamped"
 TTS_ONNX_FILE = "onnx/model.onnx"  # full precision: the same voice as the PyTorch model
 TTS_FRAME_SECONDS = 600 / 24_000  # one Kokoro duration frame: 600 samples at 24 kHz

@@ -193,7 +193,7 @@ def speak(synth: Synth, text: str, lang: str, key: str) -> Speech:
 
 
 class KokoroSynth:
-    """hexgrad/Kokoro-82M with PyTorch on this machine's CPU (the fallback backend). Loaded on
+    """hexgrad/Kokoro-82M with PyTorch on this machine's CPU: the main backend. Loaded on
     first use; one pipeline per language. Kokoro's predicted phoneme durations give the
     timings."""
 
@@ -231,7 +231,7 @@ class KokoroSynth:
 
 class OnnxSynth:
     """The same Kokoro-82M weights converted to ONNX (onnx-community, Apache-2.0), run by
-    onnxruntime on the CPU: the main backend. Text to phonemes and chunking are Kokoro's own
+    onnxruntime on the CPU: the fallback backend. Text to phonemes and chunking are Kokoro's own
     pipeline with no model, so both backends speak the same phonemes. The timestamped export
     also returns each phoneme's duration."""
 
@@ -287,7 +287,7 @@ class OnnxSynth:
 
 
 class FallbackSynth:
-    """The first backend that works: ONNX, then PyTorch. A backend that fails is skipped
+    """The first backend that works: PyTorch, then ONNX. A backend that fails is skipped
     for that request and noted; it is tried again on the next one."""
 
     def __init__(self, backends: list[Synth]) -> None:
@@ -306,7 +306,7 @@ class FallbackSynth:
 
 
 def default_synth() -> Synth:
-    return FallbackSynth([OnnxSynth(), KokoroSynth()])
+    return FallbackSynth([KokoroSynth(), OnnxSynth()])
 
 
 def _durations(phonemes: str, pred_dur) -> list[Timed] | None:  # noqa: ANN001
