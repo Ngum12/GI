@@ -1,0 +1,23 @@
+[13:29:14] serve Qwen3-0.6B-GI-v1.2 Q4_K_M (finetuned, baseline_cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 80, "p50_ms": 292.4, "p95_ms": 517.0, "max_ms": 565.5}
+[13:29:54] done, peak rss 905784 KB
+[13:29:54] serve Qwen3-0.6B-GI-v1.2 Q4_K_M (finetuned, heldout_cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 40, "p50_ms": 311.0, "p95_ms": 522.2, "max_ms": 1294.2}
+[13:30:17] done, peak rss 905232 KB
+[13:30:17] serve Qwen3-0.6B-GI-v1.2 Q4_K_M (finetuned, cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 80, "p50_ms": 302.8, "p95_ms": 532.0, "max_ms": 644.1}
+[13:31:00] done, peak rss 905460 KB
+[13:31:00] serve Qwen3-0.6B Q4_K_M (persona, baseline_cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B", "quant": "Q4_K_M", "n": 80, "p50_ms": 390.9, "p95_ms": 580.2, "max_ms": 615.6}
+[13:31:55] done, peak rss 1012128 KB
+[13:31:55] serve Qwen3-0.6B Q4_K_M (persona, heldout_cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B", "quant": "Q4_K_M", "n": 40, "p50_ms": 410.5, "p95_ms": 622.6, "max_ms": 654.7}
+[13:32:24] done, peak rss 1012312 KB
+[13:32:24] serve Qwen3-0.6B Q4_K_M (persona, cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B", "quant": "Q4_K_M", "n": 80, "p50_ms": 414.1, "p95_ms": 627.1, "max_ms": 686.3}
+[13:33:20] done, peak rss 1012372 KB
+[13:33:20] serve Qwen3-0.6B-GI-v1 Q4_K_M (finetuned, cases.yaml)
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1", "quant": "Q4_K_M", "n": 80, "p50_ms": 309.3, "p95_ms": 508.9, "max_ms": 545.4}
+[13:34:02] done, peak rss 906060 KB
+[13:34:02] ALL DONE
+STEP6 EXIT 0

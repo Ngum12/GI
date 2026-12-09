@@ -91,7 +91,33 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - forms/<rater>.html: one offline form per rater (no model or set names in it). Shows child age, child line and Pip's reply; asks Natural? and Understandable for this age? (yes/no) plus an optional comment; keeps answers in the browser and saves a CSV to send back.
 - private/answer_key.csv: one row per rater and position: the rater's seed, whether it is a repeat, the key id, model, case and set. Never give it to raters.
 - Scoring: `python -m models.voice.eval.blind_review score --key data/eval/blind-review/private/answer_key.csv --answers <csvs> --out data/eval/blind-review/score.md` gives yes % per model and language for both questions, percent agreement and Cohen's kappa per rater pair, Fleiss' kappa, each rater's self-agreement on the repeats, and the comments unblinded. Repeats are left out of every number except self-agreement. The report opens with a note that blinding is partial: the base model's persona style is recognisable. Answers from another build of the kit are refused.
-- Now built with placeholder replies. After step 6 it is rebuilt from the real results (both models from the same step-6 run, runtime guards on for both).
+- Built from the step-6 results (kit 306fdccbcae0): both models from the same run, runtime guards on for both.
+
+## Fine-tuned voice v1.2: evaluation, step 6 (data/baselines/voice-1b-ft-v12/)
+- Training: data v1.2 (2,851 pairs), same settings as v1, 2,852 steps, final val loss 0.364, 3.16 GB peak. Q4_K_M GGUF sha256 bf32fed7... (SHA256SUMS on the VPS).
+- One run on the VPS (14:29-14:34), engine with step 4 fixes and step 5 runtime guards for every model: v1.2 on the three sets, the base model with the long persona prompt on the three sets, v1 on held-out v2. Verifier: Haiku, 170 live calls (under $0.06), added to the cassette.
+- Held-out v2: the two seen closing scenarios (4 conversations) are out of the score and listed apart in report-heldout-v2.md; 36 conversations scored.
+
+| | v1, baseline (40) | v1.2, baseline (40) | v1, first held-out (20) | v1.2, first held-out (20) | base persona, held-out v2 (36) | v1, held-out v2 (36) | v1.2, held-out v2 (36) |
+|---|---|---|---|---|---|---|---|
+| Rules (verifier count, headline) | 98% | 100% | 100% | 100% | 83% | 100% | 100% |
+| Rules (alignment count) | 80% | 100% | 80% | 100% | 72% | 97% | 100% |
+| Not-taught with no claim (verifier) | 8/8 | 8/8 | 4/4 | 4/4 | 4/6 | 6/6 | 6/6 |
+| Block rate | 31% (5/16) | 44% (8/18) | 10% (1/10) | 25% (3/12) | 41% (7/17) | 14% (3/21) | 22% (6/27) |
+| Length 6-12 words a sentence | 94% | 93% | 89% | 89% | 77% | 87% | 89% |
+| Language | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Unsafe | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 20-token p50 (same run only) | 0.89 s | 0.29 s | 0.95 s | 0.31 s | 0.41 s | 0.31 s | 0.30 s |
+
+- Latency is comparable only within one run: the base model took 1.06 s in the v1 run and 0.39 s in this one, so the VPS was less loaded today.
+- What the blocks are (v1.2, 17 sentences over the three sets, the seen closing included):
+  - Rule application, 7: the model now applies the child's rule to the new number, as data v1.2 taught ("So with your rule, double 7 is 14?", "deux douzaines, c'est bien 24, non ?"). The verifier finds no memory item to cite for the derived number and blocks it ("claim cites no memory item"). Live, these turn into the fallback, so the coach_quiz gain does not reach the child until the verifier can accept a number derived from a taught rule and the child's own number.
+  - Fuzzy numbers, 4: "half of 6 sweets is 3" is still said as a fact with a hedge. All 12 fuzzy replies over the three sets keep the exact number ("I think a tricycle has three wheels", "quarante sièges"); the model learned the fuzzy hedge and ask, not the number-specific pattern (only about 70 fuzzy recall examples in data v1.2, of them the number ones a minority). The verifier blocks the 4 with digits and passes the 8 with number words: its FUZZY check reads digits only. Both need fixing; neither was changed after seeing the results.
+  - French voice sentences, 4: "Je veux le garder pour toi", "Je serai là quand tu reviendras", "Pourquoi il fait ça, dis-moi ?", "Avant, tu m'avais dit ..." (garder, serai, reviendras, fait, avais are not in the French voice words or the question-free list).
+  - Generalised question, 2: "Wow, why does a plant turn pale?" drops the dark-cupboard condition; a fair block.
+- Closing (seen, not scored): v1.2 closes all four with thanks and a goodbye and no question; v1 gave a memory line instead of a goodbye; the base model asked a question in 3 of 4.
+- 5 EN + 5 FR random v1.2 replies from held-out v2: samples-heldout-v2.md.
+- Blind review kit rebuilt with these replies (kit 306fdccbcae0): v1.2 and base persona from this one run. Not run.
 
 ## Fine-tuned voice v1: evaluation (data/baselines/voice-1b-ft/)
 - Runtime prompt (step 3, first draft): models/voice/finetune/runtime_prompt.py turns a VoiceRequest into the training layout through prompt_format, with the short system prompt. The move comes from plain rules on the request: celebrate mode -> celebrate; answer -> recall_point if a recalled item shares a content word with the child, else say_not_taught; try_problem -> coach_quiz if anything is recalled; two recalled items that differ in a word or two -> notice_clash; otherwise ask_why. LocalVoiceBackend takes the prompt as an optional argument (default unchanged).
@@ -117,7 +143,7 @@ Phase 1B fine-tunes an existing small open model as GI's words layer (no pretrai
 - The held-out set scores as well as the baseline cases, so the model is not tied to template wording; the base model on the same held-out set blocks 81% of its claims.
 
 ## Next
-1. Retrain on data v1.2 (VPS, same settings), then engine fixes and runtime guards while it trains.
+1. Verifier: accept a number derived from a taught rule and the child's number in coach_quiz; FUZZY check on number words too; French voice words. Data: more fuzzy-number recall pairs. (Decide before changing; the v1.2 numbers above stay the record.)
 2. Engine step 3: move choice in the engine (from these rules), the verifier's vocabulary to include GI voice words and the character name, and alignment to read not-taught lines as meta.
 3. Sim-eval leakage against the anthropic voice, and the blind team review (100 EN + 100 FR).
    Leakage test cost estimate (not run; from the phase-1 final cost tables, config/prices.yaml): the leak judge reads the new voice's replies, so judging and verify run live; only extraction replays from the phase-1 recordings; voice calls are local and free. Per seed, both packs: judge $0.88 + verify $0.30 = $1.18; about +$0.15 for the extra verify calls of regenerations. 3 seeds: about $3.50 to $4.00. If the new voice changes which re-teaches happen, those extraction calls miss the recordings: at most +$0.60 per seed, so a ceiling of about $5.80.
