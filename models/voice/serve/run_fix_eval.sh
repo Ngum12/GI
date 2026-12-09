@@ -4,7 +4,7 @@
 # score) and the fresh closing lines. No retraining, no other model. One llama-server.
 # Run inside tmux. Output files are prefixed with the tag.
 # Usage: run_fix_eval.sh MODEL TAG [SET...]   (SET: baseline, heldout, heldout-v2, heldout-v3,
-#   closing-fresh; default all)   e.g. run_fix_eval.sh Qwen3-0.6B-GI-v1.2 v12fix
+#   closing-fresh, closing-fresh-2; default all)   e.g. run_fix_eval.sh Qwen3-0.6B-GI-v1.2 v12fix
 set -euo pipefail
 
 BASE="$HOME/voice"
@@ -38,7 +38,8 @@ for pair in \
   heldout:models/voice/eval/heldout_cases.yaml \
   heldout-v2:data/eval/heldout-v2/cases.yaml \
   heldout-v3:data/eval/heldout-v3/cases.yaml \
-  closing-fresh:data/eval/closing-fresh/cases.yaml; do
+  closing-fresh:data/eval/closing-fresh/cases.yaml \
+  closing-fresh-2:data/eval/closing-fresh-2/cases.yaml; do
   name=${pair%%:*}
   cases=${pair#*:}
   if [ "$ONLY" != "  " ] && [[ "$ONLY" != *" $name "* ]]; then
