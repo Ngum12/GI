@@ -15,6 +15,12 @@ PIP_DIR_NAME = "pip"
 PIP_POSES = ("listening", "thinking", "confused", "celebrating", "forgetting", "pointing")
 # Per-stage timings of a turn: stage -> LLM role (retrieval and embedding is timed apart).
 STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "judge": "judge"}
+# Pip's body engine (/rig, /pip-lab): the art kit parts, and the rig the engine reads (pivots,
+# placement, scale), written by the rig editor.
+PIP_KIT_DIR = PROJECT_ROOT / "design" / "characters" / "kits"
+PIP_KIT_GROUPS = ("body", "face", "hands", "mouth")
+PIP_RIG_FILE = PROJECT_ROOT / "design" / "characters" / "pip-rig.json"
+PIP_RIG_MAX_PARTS = 200
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Age band -> child age given to the voice (it sets sentence limits).

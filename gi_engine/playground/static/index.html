@@ -39,6 +39,10 @@
                    opacity: 0; transition: opacity .35s ease; mix-blend-mode: multiply; }
   .pip-stage img.on { opacity: 1; }
   @media (max-width: 900px) { .pip-stage { width: 170px; } }
+  /* The body engine (static/pip-engine): replaces the pose images once it has loaded. */
+  .pip-body { width: 100%; aspect-ratio: 46 / 56; position: relative; }
+  .pip-body[hidden], #pipBox.engine .pip-stage { display: none; }
+  @media (max-width: 900px) { .pip-body { width: 200px; } }
   .pip-label { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
   .pip-label b { color: var(--ink); font-weight: 600; }
   .pip-why { margin-top: 2px; font-size: 10px; color: var(--muted); text-align: center;
@@ -152,6 +156,7 @@
         <img id="pipB" alt="">
       </div>
     </div>
+    <div class="pip-body" id="pipBody" hidden></div>
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
     <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button></div>
@@ -223,7 +228,7 @@ const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSe
 let pipFront = "pipA";
 let pipPose = "";
 
-function showPip(pose, why, memoryIds = []) {
+function showPip(pose, why, memoryIds = [], childText = "") {
   $("pipState").textContent = pose;
   $("pipWhy").textContent = why;
   const stage = $("pipStage");
@@ -240,6 +245,7 @@ function showPip(pose, why, memoryIds = []) {
   stage.classList.add(pose);
   pipPose = pose;
   if (pose === "pointing") glowMemories(memoryIds);
+  if (window.pipEngine) window.pipEngine.show(pose, why, memoryIds, childText, language);
 }
 
 // Pointing: the recalled memory items glow in the Brain panel for 2 seconds.
@@ -284,12 +290,15 @@ function endTalk() {
 
 function stopSpeaking() {
   speaking = null;
+  if (window.pipEngine) window.pipEngine.stop();
   if (synth) synth.cancel();
   endTalk();
 }
 
 function speak(text, lang) {
   stopSpeaking();
+  // The body engine speaks with lip sync; with the speaker off, Pip still mouths the reply.
+  if (window.pipEngine && text) { window.pipEngine.say(text, lang, !synth || !speakerOn); return; }
   if (!synth || !speakerOn || !text) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "fr" ? "fr-FR" : "en-US";
@@ -520,7 +529,7 @@ function render(state, fresh = false) {
     const last = state.history[state.history.length - 1];
     const p = last && last.pip ? last.pip :
       { pose: "listening", why: "waiting for the child", memory_ids: [] };
-    showPip(p.pose, p.why, p.memory_ids);
+    showPip(p.pose, p.why, p.memory_ids, last && last.child);
     if (last && last.kind !== "sleep") speak(last.gi, language);
   }
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
@@ -586,5 +595,6 @@ setMic(false);
 showPip("listening", "waiting for the child");
 refreshOptions().catch((e) => { $("error").textContent = e.message; });
 </script>
+<script type="module" src="/static/pip-engine/playground.js"></script>
 </body>
 </html>

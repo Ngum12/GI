@@ -3,6 +3,7 @@ server's environment: no endpoint returns it or any other env value."""
 
 from __future__ import annotations
 
+import mimetypes
 import os
 import re
 import threading
@@ -14,6 +15,7 @@ from typing import Any
 import yaml
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from gi_engine.env import api_key_present
@@ -24,11 +26,16 @@ from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import config
+from gi_engine.playground import rig as pip_rig
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
 
 _GI_ID = re.compile(r"^gi-[0-9a-z-]+$")
+_KIT_FILE = re.compile(r"^pip_[A-Za-z0-9_]{1,60}\.png$")
+# Windows may map .js / .mjs to text/plain, which browsers refuse for module scripts.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
 
 
 class NewGI(BaseModel):
@@ -59,6 +66,8 @@ class Pick(BaseModel):
 def create_app(
     *,
     data_dir: Path = config.DATA_DIR,
+    kit_dir: Path = config.PIP_KIT_DIR,
+    rig_file: Path = config.PIP_RIG_FILE,
     packs_dir: Path = config.PACKS_DIR,
     transport_factory: Callable[[], Transport] = AnthropicTransport,
     retriever_kind: str | None = None,
@@ -137,6 +146,8 @@ def create_app(
             )
         return sorted(out, key=lambda s: s["created_at"], reverse=True)
 
+    app.mount("/static", StaticFiles(directory=static), name="static")
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         return HTMLResponse(page)
@@ -153,6 +164,48 @@ def create_app(
             "active": current["gi"].agent_id if "gi" in current else None,
             "pip": {"poses": list(config.PIP_POSES), "cues": pip_cues},
         }
+
+    @app.get("/rig", response_class=HTMLResponse)
+    def rig_page() -> HTMLResponse:
+        return HTMLResponse((static / "rig.html").read_bytes())
+
+    @app.get("/pip-lab", response_class=HTMLResponse)
+    def lab_page() -> HTMLResponse:
+        return HTMLResponse((static / "pip-lab.html").read_bytes())
+
+    @app.get("/api/pip-kit")
+    def kit_files() -> dict[str, list[str]]:
+        return {
+            group: sorted(p.name for p in (kit_dir / group).glob("pip_*.png"))
+            for group in config.PIP_KIT_GROUPS
+            if (kit_dir / group).is_dir()
+        }
+
+    @app.get("/pip-kit/{group}/{name}")
+    def kit_file(group: str, name: str) -> FileResponse:
+        path = kit_dir / group / name
+        if group not in config.PIP_KIT_GROUPS or not _KIT_FILE.match(name) or not path.is_file():
+            raise HTTPException(404, "no such kit part")
+        return FileResponse(path, media_type="image/png")
+
+    @app.get("/api/rig")
+    def get_rig() -> dict[str, Any]:
+        try:
+            saved = pip_rig.read(rig_file)
+        except ValueError as e:
+            raise HTTPException(422, f"rig file is not valid: {e}") from e
+        if saved is None:
+            raise HTTPException(404, "no rig saved yet")
+        return saved.model_dump(mode="json")
+
+    @app.post("/api/rig")
+    def save_rig(body: pip_rig.Rig) -> dict[str, Any]:
+        with lock:
+            try:
+                pip_rig.write(body, rig_file)
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from e
+        return {"saved": len(body.parts)}
 
     @app.get("/pip/{pose}.png")
     def pip(pose: str) -> FileResponse:
