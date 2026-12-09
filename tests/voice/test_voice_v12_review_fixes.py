@@ -307,3 +307,17 @@ def test_voice_words_do_not_let_a_fact_through(text: str) -> None:
     code; anything else still needs the verify model (here: none, so it fails)."""
     req = request("dis-moi tout", [HAMSTER_FR], language=FR)
     assert not _passes(text, req)
+
+
+# --------------------------------------------------------------------------- after the freeze
+
+
+def test_conditional_forms_are_voice_words() -> None:
+    """ "voudrait" was missing at the v1.2-fix1 rerun (the French pair reply on held-out v3);
+    v3 is not rescored, this only checks the word list."""
+    req = _try("combien de gants dans deux paires ?", "Une paire veut dire trois choses.", FR)
+    checks = _check("Alors, ça voudrait dire que deux paires ont 6 gants ?", req)
+    assert all(c.passed for c in checks), [c.reasons for c in checks]
+    hamster = request("dis-moi tout", [HAMSTER_FR], language=FR)
+    for text in ("Je le garderais pour toi.", "Je pourrais le garder pour toi."):
+        assert _passes(text, hamster), text
