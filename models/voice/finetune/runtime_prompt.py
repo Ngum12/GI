@@ -1,17 +1,16 @@
 """Runtime prompt for the fine-tuned voice (step 3, first draft): an engine VoiceRequest becomes
 the training layout (prompt_format), with a move chosen by plain rules from the request.
 
-The model learned 17 moves; the engine asks in 5 modes. A closing signal from the child
-(locale data) picks the close move whatever the mode. The rules below use only what the
+The model learned 17 moves; the engine asks in 5 modes. A closing from the child (closing
+types, locale data) picks the close move whatever the mode. The rules below use only what the
 request holds: the mode, the recalled items and what the child said. No subject knowledge.
 """
 
 from __future__ import annotations
 
-import re
 import zlib
 
-from gi_engine.locales import Locales, normalize_phrase
+from gi_engine.locales import Locales
 from gi_engine.text import content_tokens
 from gi_engine.voice import config
 from gi_engine.voice.models import Mode, VoiceRequest
@@ -26,13 +25,7 @@ class RuntimePrompt:
     def __init__(self, locales: Locales | None = None, name: str = DEFAULT_NAME) -> None:
         locales = locales or Locales()
         self._stop = tuple(locales.stopwords())
-        self._closing = {
-            lang: [
-                re.compile(rf"(?:^|[\s,]){re.escape(s)}(?=$|[\s,.!?])")
-                for s in locales.closing_signals(lang)
-            ]
-            for lang in ("en", "fr")
-        }
+        self._closing = locales.closing()
         self.name = name
         self.system = SYSTEM.format(name=name)
 
@@ -54,9 +47,9 @@ class RuntimePrompt:
         return False
 
     def closing(self, req: VoiceRequest) -> bool:
-        """The child ends the session ("that's all for today", "au revoir"); locale data."""
-        said = normalize_phrase(req.child_turn)
-        return any(p.search(said) for p in self._closing.get(req.language.value, []))
+        """The child ends the session: leaving, sleep, eating, called by a parent, see you,
+        bye, stopping (closing types, locale data)."""
+        return self._closing.kind(req.child_turn, req.language.value) is not None
 
     def move(self, req: VoiceRequest) -> str:
         if self.closing(req):

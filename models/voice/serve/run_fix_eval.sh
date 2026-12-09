@@ -3,8 +3,8 @@
 # the baseline cases, the first held-out set, held-out v2 (seen), held-out v3 (the clean
 # score) and the fresh closing lines. No retraining, no other model. One llama-server.
 # Run inside tmux. Output files are prefixed with the tag.
-# Usage: run_fix_eval.sh MODEL TAG
-#   e.g. run_fix_eval.sh Qwen3-0.6B-GI-v1.2 v12fix
+# Usage: run_fix_eval.sh MODEL TAG [SET...]   (SET: baseline, heldout, heldout-v2, heldout-v3,
+#   closing-fresh; default all)   e.g. run_fix_eval.sh Qwen3-0.6B-GI-v1.2 v12fix
 set -euo pipefail
 
 BASE="$HOME/voice"
@@ -18,6 +18,8 @@ log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
 MODEL=${1:?model name}
 TAG=${2:?output tag}
+shift 2
+ONLY=" $* "
 GGUF="$BASE/models/$MODEL/$MODEL-Q4_K_M.gguf"
 
 log "serve $MODEL Q4_K_M (finetuned)"
@@ -39,6 +41,9 @@ for pair in \
   closing-fresh:data/eval/closing-fresh/cases.yaml; do
   name=${pair%%:*}
   cases=${pair#*:}
+  if [ "$ONLY" != "  " ] && [[ "$ONLY" != *" $name "* ]]; then
+    continue
+  fi
   out="$RES/$TAG-$name.jsonl"
   rm -f "$out"
   log "cases $name"

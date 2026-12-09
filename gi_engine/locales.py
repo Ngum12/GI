@@ -13,6 +13,7 @@ import yaml
 from gi_engine.text import fold
 
 if TYPE_CHECKING:
+    from gi_engine.voice.closing import Closing
     from gi_engine.voice.numbers import NumberWords, RuleSteps
 
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
@@ -176,9 +177,12 @@ class Locales:
         data = self._guards().get("not_taught") or {}
         return tuple(re.compile(p) for ps in data.values() for p in ps or [])
 
-    def closing_signals(self, language: str) -> tuple[str, ...]:
-        """What a child says to end the session, folded."""
-        return tuple(_phrase(s) for s in (self._guards().get("closing") or {}).get(language, []))
+    def closing(self) -> Closing:
+        """Closing types (leaving, sleep, eating, called, see you, bye, stopping), every
+        language (voice_guards.yaml)."""
+        from gi_engine.voice.closing import closing
+
+        return closing(self._guards())
 
     def subject_rules(self) -> dict:
         """Word lists for the subject-kept check (voice_guards.yaml), folded."""

@@ -14,16 +14,64 @@ not_taught:
     '\bje ne (sais|connais) pas (encore )?\b', '\bpas dans ma memoire\b',
     '\btu ne m''as pas (encore )?appris\b', '\bnouveau pour moi\b',
     '\bon ne m''a encore rien appris\b', '\bma memoire est vide\b']
-# The child ends the session: the close move (thanks once, goodbye, no question).
-closing:
-  en: ["that's all for today", "that is all for today", "bye", "goodbye", "see you",
-    "goodnight", "good night", "i have to go", "i need to go", "i must go", "i'm off",
-    "we're done", "we are done", "i'm done", "i'm finished", "let's stop", "lesson over",
-    "enough for today", "time to go", "talk later"]
-  fr: ["c'est tout pour aujourd'hui", "au revoir", "salut", "a demain", "a plus tard",
-    "bonne nuit", "je dois partir", "je dois y aller", "je dois aller", "je file",
-    "on arrete", "on s'arrete", "j'ai fini", "c'est fini", "ca suffit pour aujourd'hui",
-    "a la prochaine", "a bientot"]
+# The child ends the session: the close move (thanks once, goodbye, no question). Closing
+# types, not phrases (gi_engine/voice/closing.py): each pattern describes a way of closing and
+# is matched on normalized text: folded, apostrophes removed ("im", "jai", "cest"), punctuation
+# a space, a letter said three times once ("byeee"), and slips in closing_keywords mended
+# ("tomoro" -> "tomorrow"). A child teaching ("my mum says spiders have eight legs", "I'm going
+# to tell you about snails") must not match.
+closing_keywords:
+  en: [goodbye, tomorrow, dinner, sleepy, calling, finished, outside, breakfast, leaving]
+  fr: [aurevoir, revoir, demain, sommeil, dormir, partir, manger, coucher, prochaine, bientot,
+    fatigue, mappelle, aujourdhui]
+closing_types:
+  leaving:
+    en: ['\b(have|has|need|needs|got|must|gotta|should|better)( got)?( to)? (go|leave|run|head off|get going)\b',
+      '\b(im|i am|were|we are) (off|leaving|out of here)\b',
+      '\b(im|i am|were|we are) going (now|home|out|outside|away|to (play|bed|sleep|eat|school|the park|my|watch|go))\b',
+      '\b(im|i am) gonna (go|play|leave)\b', '\btime to (go|leave)\b', '\bi (go|leave) now\b']
+    fr: ['\b(je|j) ?(dois|vais|doit) (partir|y aller|aller|filer|men aller)\b',
+      '\bje (pars|file|men vais)\b', '\bjy vais\b', '\bjvais (partir|jouer|dormir|manger|y aller)\b',
+      '\b(il )?faut (que )?(je|j) ?(parte|y aille|aille|men aille|file)\b',
+      '\bje vais (jouer|dormir|manger|me coucher|au lit|a lecole|partir|filer)\b',
+      '\bon (y va|sen va)\b']
+  sleep:
+    en: ['\b(go(ing)? to (bed|sleep)|night night|nighty night|good ?night|nite)\b',
+      '\b(its|it is) (bed ?time|time for bed)\b', '\b(bed ?time|time for bed) now\b',
+      '\b(im|i am|im so|i am so) (so |really |very )?(sleepy|tired)\b', '\b(time|have) to sleep\b']
+    fr: ['\b(jai|j ai) (trop |tellement |tres )?sommeil\b',
+      '\b(aller|vais|dois|faut|va) (aller )?(dormir|me coucher|au lit|faire dodo|au dodo)\b',
+      '\b(dodo|bonne nuit)\b', '\bl?heure (de dormir|du dodo|daller au lit|de (se|me) coucher)\b',
+      '\bje suis (trop |tres |super |tellement )?fatigue']
+  eating:
+    en: ['\b(dinner|lunch|tea|breakfast|supper|snack|food) ?time\b',
+      '\btime (for|to) (dinner|lunch|tea|eat|breakfast|supper)\b',
+      '\b(go|going|have to|got to|need to|gotta)( and)? (eat|have (dinner|lunch|tea|supper))\b',
+      '\bfor (food|dinner|lunch|tea|supper|breakfast)\b',
+      '\b(food|dinner|lunch|tea|supper) is ready\b']
+    fr: ['\b(aller|vais|dois|faut|va) (aller )?manger\b', '\ba table\b',
+      '\bl?heure (de manger|du (diner|dejeuner|gouter|repas))\b',
+      '\b(diner|dejeuner|gouter|repas) est pret\b']
+  called:
+    en: ['\b(mum|mom|mummy|mommy|mam|dad|daddy|grandma|granny|nana|grandpa|grandad|papa|mama|auntie|aunt|uncle)( is|s)? (calling|wants me|says i (have|need|must)|says its time|told me to (go|come))\b',
+      '\bcalling me\b']
+    fr: ['\b(maman|papa|mamie|mami|papi|mamy|tata|tonton|ma mere|mon pere) (mappelle|veut que je|me dit de|dit (quil )?faut|a dit (quil )?faut)\b',
+      '\bon mappelle\b']
+  see_you:
+    en: ['\bsee (you|ya|u)\b', '\b(cya|c u|later alligator)\b', '\btalk (to you )?later\b',
+      '\buntil (tomorrow|next time)\b']
+    fr: ['\ba (demain|plus|plus tard|tout a lheure|toute|la prochaine|bientot|ce soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b',
+      '\bon se (voit|revoit|dit a)\b']
+  bye:
+    en: ['\b(bye|byebye|goodbye|good bye|ciao|ta ta)\b']
+    fr: ['\b(au ?revoir|aurevoir|bye|tchao|ciao|bisous)\b', '\bsalut( pip)?$', '\bsalut a\b']
+  stopping:
+    en: ['\b(thats|that is) (all|it) for (today|now)\b', '\b(were|we are|im|i am) (done|finished)\b',
+      '\blets stop\b', '\blesson (is )?over\b', '\benough for (today|now)\b',
+      '\b(more|the rest) (another|next) (day|time)\b']
+    fr: ['\b(cest|c est) (tout|fini) pour (aujourdhui|ce soir|maintenant)\b', '\bcest fini\b',
+      '\bjai fini\b', '\bon (arrete|sarrete)\b', '\bca suffit\b', '\bfini pour aujourdhui\b',
+      '\b(la suite|le reste) (un autre jour|la prochaine fois|demain)\b']
 # French spelling guard on the local voice's text (step 5). A hit makes the voice regenerate
 # once, then fall back to the safe not-taught line.
 fr_spelling:

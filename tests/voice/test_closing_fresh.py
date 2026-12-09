@@ -21,4 +21,5 @@ def test_six_lines_verbatim_one_language_each() -> None:
     assert [(c.language, c.request.child_turn) for c in cases] == LINES
     assert Counter(c.language for c in cases) == {"en": 3, "fr": 3}
     assert {c.age for c in cases} == set(range(6, 12))
-    assert all(c.expect == {"no_question": True} and not c.seen for c in cases)
+    # seen since the closing types were written knowing them (v1.2-fix1 review)
+    assert all(c.expect == {"no_question": True} and c.seen for c in cases)

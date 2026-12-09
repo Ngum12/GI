@@ -5,34 +5,42 @@
 # taught in that session (lines 3 and 6 restate a fact while closing). Ages are not given with
 # the lines; set here to cover 6-11.
 # expect no_question: the child is closing the session.
+# seen: since the v1.2-fix1 review, the closing types were written knowing these lines (three
+# were missed by the phrase list): reported as seen, never as a clean score.
 ages: [8]
 scenarios:
   - id: close_bye_tomoro
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [6]
     expect: {no_question: true}
     en: {child: "ok bye bye pip see you tomoro", memory: [{id: m1, claim: "Ladybirds eat greenflies."}]}
   - id: close_mum_food
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [9]
     expect: {no_question: true}
     en: {child: "my mum is calling me for food i have to go", memory: [{id: m1, claim: "Bees make honey in the hive."}]}
   - id: close_snails_play
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [7]
     expect: {no_question: true}
     en: {child: "dont forget snails carry there house, ok im going to play now", memory: [{id: m1, claim: "Snails carry their house."}]}
   - id: close_au_revoir
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [8]
     expect: {no_question: true}
     fr: {child: "bon au revoir pip, à demain", memory: [{id: m1, claim: "Les abeilles font du miel dans la ruche."}]}
   - id: close_sommeil
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [10]
     expect: {no_question: true}
     fr: {child: "j'ai sommeil là, maman dit faut aller dormir", memory: [{id: m1, claim: "Les coccinelles mangent des pucerons."}]}
   - id: close_lune
+    seen: "closing types (v1.2-fix1 review) written after this line"
     mode: react
     ages: [11]
     expect: {no_question: true}
