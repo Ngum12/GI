@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable, Iterable, Mapping
 from typing import Protocol
 
 from gi_engine import config as engine_config
 from gi_engine.llm import LLM, Role
-from gi_engine.locales import Locales, QuestionMarkers
+from gi_engine.locales import Locales, QuestionMarkers, normalize_phrase
 from gi_engine.memory.models import Language
 from gi_engine.voice import config
 from gi_engine.voice.align import align, split_sentences
@@ -114,6 +115,14 @@ class LocalVoiceBackend:
         self._ask_number = {
             lang: locales.text(lang.value, config.FUZZY_NUMBER_KEY) for lang in Language
         }
+        # hedge phrases as word-bounded patterns over normalized text, per language
+        self._hedges = {
+            lang: [
+                rf"(?:^|\s){re.escape(normalize_phrase(h))}(?=$|[\s,.!?'-])"
+                for h in locales.hedges(lang.value)
+            ]
+            for lang in Language
+        }
 
     def _text(self, req: VoiceRequest, prompt: str) -> str:
         text = self._generator.generate_text(
@@ -153,16 +162,32 @@ class LocalVoiceBackend:
             guard=guard,
         )
 
-    def _fuzzy_number(self, req: VoiceRequest, prompt: str, text: str, guard: list[str]) -> str:
+    def fuzzy_numbers(self, text: str, req: VoiceRequest) -> list[str]:
+        """Numbers a reply may not say while a recalled item is fuzzy: any number the child did
+        not just say, and the child's own number in a sentence that confirms it. Echoing the
+        child's number is allowed only in a question or a hedged sentence ("40? I'm not
+        sure...", not "Yes, 40 seats!")."""
         if not any(r.fuzzy for r in req.recalled):
-            return text
+            return []
         said = self._numbers.spoken(req.child_turn)
-        found = sorted(self._numbers.spoken(text) - said)
+        hedges = self._hedges[req.language]
+        found: set[str] = set()
+        for sentence in split_sentences(text):
+            numbers = self._numbers.spoken(sentence)
+            found |= numbers - said
+            asks = sentence.rstrip().endswith("?")
+            hedged = any(re.search(p, normalize_phrase(sentence)) for p in hedges)
+            if not (asks or hedged):
+                found |= numbers & said
+        return sorted(found)
+
+    def _fuzzy_number(self, req: VoiceRequest, prompt: str, text: str, guard: list[str]) -> str:
+        found = self.fuzzy_numbers(text, req)
         if not found:
             return text
         guard.append(f"fuzzy number: {', '.join(found)}")
         text = self._text(req, f"avoid: exact number from a fuzzy memory\n{prompt}")
-        again = sorted(self._numbers.spoken(text) - said)
+        again = self.fuzzy_numbers(text, req)
         if again:
             guard += [f"fuzzy number: {', '.join(again)}", "fallback: ask for the number"]
             return self._ask_number[req.language]

@@ -105,6 +105,35 @@ def test_no_guard_for_the_childs_own_number_or_a_clear_memory() -> None:
     assert len(gen.prompts) == 2  # one call per turn, no regeneration
 
 
+ASKED_40 = "is it 40 seats on the zoo bus?"
+ASKED_40_FR = "c'est 8 piquets pour la tente ?"
+
+
+@pytest.mark.parametrize(
+    ("reply", "child", "item", "lang", "blocked"),
+    [
+        ("Yes, 40 seats!", ASKED_40, BUS, Language.EN, True),
+        ("Forty seats, that's it.", ASKED_40, BUS, Language.EN, True),
+        ("40? I'm not sure...", ASKED_40, BUS, Language.EN, False),
+        ("Hmm, I think it was 40 seats.", ASKED_40, BUS, Language.EN, False),
+        ("Oui, 8 piquets !", ASKED_40_FR, TENT_FR, FR, True),
+        ("8 ? Il me semble, mais je ne sais plus...", ASKED_40_FR, TENT_FR, FR, False),
+        ("Je crois que c'était 8 piquets.", ASKED_40_FR, TENT_FR, FR, False),
+    ],
+)
+def test_the_childs_number_only_in_a_question_or_a_hedge(
+    reply: str, child: str, item: RecalledItem, lang: Language, blocked: bool
+) -> None:
+    """With a fuzzy memory, echoing the child's own number may not confirm it."""
+    gen = FakeGenerator(reply)
+    draft = _backend(gen).generate(request(child, [item], language=lang))
+    assert (len(gen.prompts) == 2) is blocked  # regenerated only when it confirms
+    if blocked:
+        assert draft.raw_text == L.text(lang.value, "fuzzy_number")
+    else:
+        assert draft.raw_text == reply and not draft.guard
+
+
 # --------------------------------------------------------------------------- b. number words
 
 
