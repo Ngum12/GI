@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Phase 1B fine-tuned voice eval on the VPS: a fine-tuned Q4 with its runtime prompt on the
-# baseline cases, the first held-out set and held-out v2; for held-out v2 also the base model
-# (persona prompt) and the previous fine-tune, as the "before". One llama-server at a time.
+# baseline cases, the first held-out set and held-out v2; the base model (persona prompt) on
+# all three, and the previous fine-tune on held-out v2, as the "before". One llama-server at a
+# time.
 # Run inside tmux. Output files are prefixed with the tag.
 # Usage: run_ft_eval.sh MODEL TAG [PREVIOUS_MODEL]
 #   e.g. run_ft_eval.sh Qwen3-0.6B-GI-v1.2 v12 Qwen3-0.6B-GI-v1
@@ -46,6 +47,10 @@ rm -f "$RES/$TAG-baseline.jsonl" "$RES/$TAG-heldout.jsonl" "$RES/$TAG-heldout-v2
 run "$MODEL" Q4_K_M finetuned models/voice/eval/baseline_cases.yaml "$RES/$TAG-baseline.jsonl"
 run "$MODEL" Q4_K_M finetuned models/voice/eval/heldout_cases.yaml "$RES/$TAG-heldout.jsonl"
 run "$MODEL" Q4_K_M finetuned "$V2" "$RES/$TAG-heldout-v2.jsonl"
+# base model with the long persona prompt on every set, with the current engine (runtime
+# guards on): the "before" columns and the blind review's other half
+run Qwen3-0.6B Q4_K_M persona models/voice/eval/baseline_cases.yaml "$RES/$TAG-baseline.jsonl"
+run Qwen3-0.6B Q4_K_M persona models/voice/eval/heldout_cases.yaml "$RES/$TAG-heldout.jsonl"
 run Qwen3-0.6B Q4_K_M persona "$V2" "$RES/$TAG-heldout-v2.jsonl"
 if [ -n "$PREV" ]; then
   run "$PREV" Q4_K_M finetuned "$V2" "$RES/$TAG-heldout-v2.jsonl"
