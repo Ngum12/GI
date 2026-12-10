@@ -1,6 +1,6 @@
 """Engine fixes after the GI-voice-v1.3 evaluation: the voice word "instant" (the French
-not-taught line was blocked on it); the fuzzy-number line names the item's topic in the child's
-words, never the number; a sentence applying the child's rule with one wrong number is repaired
+not-taught line was blocked on it); the fuzzy-number line names the item's topic (its claim), never
+the number; a sentence applying the child's rule with one wrong number is repaired
 to the rule's result instead of blocked ("rule repair")."""
 
 from __future__ import annotations
@@ -54,10 +54,10 @@ def test_number_spans(text: str, spans: list[tuple[int, int, str]]) -> None:
     assert L.number_words().spans(text) == spans
 
 
-def test_fuzzy_line_names_the_topic_in_the_childs_words_never_the_number() -> None:
+def test_fuzzy_line_names_the_topic_from_the_claim_never_the_number() -> None:
     gen = FakeGenerator("Kofi has 12 marbles!", "Yes, twelve marbles.")
     draft = _backend(gen).generate(request("how many marbles has Kofi got?", [MARBLES]))
-    assert draft.raw_text == 'I remember "kofi has some marbles", but the number went fuzzy. ' \
+    assert draft.raw_text == "I remember Kofi has some marbles, but the number went fuzzy. " \
         "Can you tell me again?"
     assert "fallback: ask for the number" in draft.guard
     assert not L.number_words().spoken(draft.raw_text)
@@ -68,8 +68,8 @@ def test_french_fuzzy_line() -> None:
     req = request("il faut combien de piquets ?", [TENT_FR], language=Language.FR)
     draft = _backend(gen).generate(req)
     assert draft.raw_text == (
-        "Je me souviens de « la tente a besoin de quelques piquets », mais le nombre est "
-        "devenu flou. Tu peux me le redire ?"
+        "Je me souviens que la tente a besoin de quelques piquets, mais le nombre est devenu "
+        "flou. Tu peux me le redire ?"
     )
 
 
@@ -83,8 +83,34 @@ def test_the_fuzzy_line_passes_the_verifier(item, lang: Language) -> None:  # no
 
 def test_a_look_alike_with_the_number_is_not_meta() -> None:
     req = request("how many marbles has Kofi got?", [MARBLES])
-    text = 'I remember "kofi has 12 marbles", but the number went fuzzy.'
+    text = "I remember Kofi has 12 marbles, but the number went fuzzy."
     assert not _passes(text, req)
+
+
+@pytest.mark.parametrize(
+    ("claim", "lang", "line"),
+    [
+        (
+            "The zoo bus has forty seats.",
+            Language.EN,
+            "I remember the zoo bus has some seats, but the number went fuzzy. "
+            "Can you tell me again?",
+        ),
+        (
+            "Il y a vingt et un élèves.",
+            Language.FR,
+            "Je me souviens qu'il y a quelques élèves, mais le nombre est devenu flou. "
+            "Tu peux me le redire ?",
+        ),
+    ],
+)
+def test_common_first_word_is_lowered_and_french_elides(
+    claim: str, lang: Language, line: str
+) -> None:
+    item = recalled("m_x", claim, fuzzy=True, language=lang)
+    req = request("?", [item], language=lang)
+    assert ASK.line(req, L.number_words().spoken(claim)) == line
+    assert _passes(line, req)
 
 
 def test_an_item_with_nothing_but_a_number_gives_the_generic_line() -> None:
