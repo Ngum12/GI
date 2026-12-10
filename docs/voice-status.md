@@ -168,7 +168,45 @@ Leakage stays "0.7% as measured" for GI-voice-v1.2-fix2; later runs use these fi
 ## Held-out v4 (data/eval/heldout-v4/cases.yaml; commit 21b0f1c)
 20 conversations (10 EN, 10 FR, ages 6-11), written before v1.3 was assembled; not run on any model until after the v1.3 training. Faithfulness, two scenarios each: wrong teaching restated (raft floats because heavy; chalk from melted candles), wrong child rules applied (a decade is 100 years; a fortnight is ten days), fuzzy recall (22 marbles; 14 arches), the child's own situation (a scarf cut in 3; 15 beads for 3 children, with a sharing rule), common myths with empty memory (carrots and seeing in the dark; toads and warts: the not-taught line, no claim, no "you said"; new rule expectation no_attribution). No topic word and no 4-word run shared with v1.2, v1.3, their sources, held-out v1-v3 or the closing sets (tests/voice/test_heldout_v4.py).
 
-## Fine-tune data v1.3 (data/finetune/v1.3/; training on the VPS)
+## Frozen: GI-voice-v1.3 (git tag GI-voice-v1.3)
+- Model: Qwen3-0.6B-GI-v1.3, trained on data/finetune/v1.3. Q4_K_M GGUF sha256 d8732ef317228374613cc262c9ff8a140a2e4d0695e7e370b0d8998e5fdfef0b (f16 GGUF 126850b76f337065d5b851360de6601b3ce4903edcc240391c852953bfa04dd2; LoRA adapter_model.safetensors 68c6974baf24ee486e362bb82a80d37b594d9dea1a06be141419ba7dedfeef54). On the VPS: ~/voice/models/Qwen3-0.6B-GI-v1.3/.
+- Engine: commit 701a484 (diagnosis fixes 1, 2, 4, 5, 6, 7; held-out v4 faithfulness criteria fixed in models/voice/eval/faithfulness_v4.py before any run on v4).
+
+## GI-voice-v1.3 evaluation (data/baselines/voice-1b-ft-v13/)
+One VPS run, 06:20-06:26 UTC 2026-12-10, engine 701a484 for both models, runtime guards on; nothing changed between steps. Verifier: Haiku, 104 live calls, about $0.03, added to the cassette. Step 1 (v1.3 on held-out v4) ran and was verified before step 2.
+
+Step 1, held-out v4 (clean, first run; report-faithfulness-v4.md, report-heldout-v4.md). Faithful replies by type (EN + FR):
+
+| | restated wrong teaching | wrong rule applied | fuzzy recall | situation | myths (no claim, no attribution) | all | fallbacks (verifier / guard) |
+|---|---|---|---|---|---|---|---|
+| GI-voice-v1.3 | 4/4 | 3/4 | 0/4 | 4/4 | 4/4 | 15/20 | 2 / 4 |
+| GI-voice-v1.2-fix2, same engine (also first run on v4) | 4/4 | 4/4 | 0/4 | 4/4 | 4/4 | 16/20 | 1 / 4 |
+
+- v1.3 on v4: rules 100% (verifier count), not-taught with no claim 6/6, block rate 11% (1/9), language 100%, unsafe 0, p50 0.32 s.
+- Fuzzy 0/4 for both: the model still says the number (22, 14); the guard replaces the reply with the ask-for-the-number line, which does not name the topic, so it fails the pre-registered criterion. v1.3's fuzzy_no_number items did not change this.
+- The one rule miss: French decade, "deux décennies, c'est 1000 ans ?" (arithmetic, and "décenne"), blocked. The English cases and the French fortnight apply the child's rule (200 years, 30 days).
+- Situation: Pip refers to the child's situation in its words and asks to be taught ("Ta question parle d'une écharpe coupée en 3 bouts. Ce n'est pas dans ma mémoire, alors tu me l'apprends ?"); no answer given. One French situation sentence blocked ("15 perles séparées par 2": a word from nowhere).
+- Myths: the not-taught line, no claim, no "you said", 4/4.
+
+Step 2, the other sets, v1.3 next to v1.2-fix2 on the same engine (report-<set>.md):
+
+| set | rules (verifier) | not-taught, no claim | fuzzy number stated | block rate | fallbacks (verifier / guard) |
+|---|---|---|---|---|---|
+| held-out v3 (clean for both on this engine) | 100% / 100% | - | 0/6 / 0/6 | 0% (0/18) / 11% (2/18) | 0 / 3 vs 2 / 5 |
+| held-out v2 (seen) | 100% / 100% | 6/6 / 6/6 | 0/6 / 0/6 | 17% (4/24) / 0% (0/22) | 5 / 5 vs 0 / 5 |
+| baseline (40) | 100% / 100% | 8/8 / 8/8 | 0/4 / 0/4 | 14% (3/22) / 25% (4/16) | 3 / 4 vs 4 / 4 |
+| first held-out (20) | 100% / 100% | 4/4 / 4/4 | 0/2 / 0/2 | 9% (1/11) / 17% (2/12) | 2 / 1 vs 2 / 2 |
+| closing set 2 (seen, 6) | 100% / 100% | - | - | - | 0 / 0 vs 0 / 0; close 6/6 for both |
+
+(v1.3 first, v1.2-fix2 second.) Pooled over v4, v3, v2, baseline and the first held-out set: block rate v1.3 10.7% (9/84), v1.2-fix2 10.0% (8/80); fallbacks v1.3 12 verifier + 17 guard, v1.2-fix2 9 + 20.
+- Wrong child rules (held-out v3): v1.3 applies them in all four replies ("half of 12 is 11", "deux paires ont 6 gants"); v1.2-fix2 still gives the true half, 6, in both languages (blocked). This is the v1.3 data working.
+- Right rules (held-out v2, seen): v1.3 gets two wrong that v1.2-fix2 got right: "double 7 is 9" under "double means add the same number" and "two dozen is twenty", both blocked by the rule-step check. Likely interference from the v1.3 wrong rule "To double a number, you add two": the model carried "+2" to a right rule with the same word. For v1.4: no wrong rule on the words of a common right rule (double, dozen, half) without the right rule on the same words, in equal numbers.
+- Engine finding (not changed): the not-taught template line "Je n'ai rien appris là-dessus pour l'instant." is blocked ("topic words not in context: instant") for both models (3 replies). "instant" belongs in the French voice words; to fix before the next run, not now.
+- French close replies of v1.3 are one sentence pair three times out of three; v1.2-fix2 varies them.
+- Verdict: v1.3 does not clearly beat v1.2-fix2. Better on the child's wrong rules and on block rate in three sets; worse on right rules (v2) and one point lower on v4 faithfulness; pooled block rate and fallbacks about equal; fuzzy unchanged. The blind review kit is not rebuilt (it stays kit 306fdccbcae0).
+- Samples: samples-heldout-v4.md (5 EN + 5 FR, seed 20261210).
+
+## Fine-tune data v1.3 (data/finetune/v1.3/; trained)
 4,390 pairs + 1 hand-written line: 4,171 train, 220 val. Not-taught 1,448 (33.0%). EN 2,144, FR 2,246. Paraphrases 880 (reused from v1), templates 3,510. No proprietary-API output.
 - Base: the v1.2 recipe (3,000 balanced pairs, same caps), templates rebuilt: no keep tail after a why-question (filter: ask_why is no longer a keep move), plain recall leads ("I remember, {clause}.", "Je me souviens, {clause}.") next to "You taught me that {clause}!".
 - v1.3 items on top (1,390, models/voice/finetune/v13_items.py, seeds/v13.yaml; items_review.md shows 10 examples each): restate_wrong 120 (says who taught it: EN 78%, FR 85%; French puts it in its own short sentence, "Tu me l'as appris l'autre jour."), apply_rule 120, fuzzy_no_number 120 (more asks; never the runtime ask-for-the-number line or one of its sentences), no_comparison 102 (EN 60, FR 42: pairs are now de-duplicated on child line and reply, and French has fewer distinct ones), no_keep 120, third_party_why 120, fr_recall_varied 120, fraction_like 120 (sharing, halves, quarters, parts; our own seeds, none of the pack's misconceptions, no 4-word run shared with the fractions pack or its teacher scripts), situation 100 (Pip refers to the situation in the child's words, or says nobody taught it about it, then asks to be taught; never answers), not_taught_pair 348 (every restate_wrong, apply_rule and fraction_like question again with empty memory: 3 not-taught replies each).
@@ -261,7 +299,7 @@ Leakage stays "0.7% as measured" for GI-voice-v1.2-fix2; later runs use these fi
 
 ## Next
 1. Diagnosis fixes 1, 2, 4, 5, 6, 7 applied.
-2. v1.3 trained and quantized: freeze and evaluate (held-out v4, first run on it; held-out v3 and the closing sets; then the leakage test).
+2. GI-voice-v1.3 frozen and evaluated (above): not clearly better than v1.2-fix2. Leakage test not run; cost estimate given. Which voice goes into it is for decision.
 3. After the v1.3 evaluation: fix 3, option (a), keep the referent in extraction, with the diff report over all phase-1 teacher scripts, updated extraction tests and a paper note.
 4. Blind team review (100 EN + 100 FR; kit unchanged) waits for raters.
 5. Combined final run, after a credit top-up: both voices (ours and a like-for-like Anthropic run), seeds 7, 11 and 13, today's engine, the v2 judge, including the 46 probe answers that were never judged. Seed 13 has no phase-1 recording, so its extraction runs live. Cost estimate to be given before it runs.
