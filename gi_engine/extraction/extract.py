@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from gi_engine.extraction import config
 from gi_engine.extraction.checks import invented_numbers, looks_like_personal_data
 from gi_engine.extraction.models import (
     DroppedClaim,
@@ -21,8 +22,9 @@ REFUSED = "model refused"
 
 
 class Extractor:
-    def __init__(self, llm: LLM) -> None:
+    def __init__(self, llm: LLM, system: str = SYSTEM) -> None:
         self._llm = llm
+        self._system = system  # another prompt only for the fix 3 diff report
 
     def extract(
         self, inp: ExtractionInput, agent_id: str | None = None, session_id: str | None = None
@@ -34,7 +36,7 @@ class Extractor:
         try:
             result = self._llm.call(
                 Role.EXTRACT,
-                system=SYSTEM,
+                system=self._system,
                 messages=[("user", build_user_message(inp))],
                 output=ExtractionOutput,
                 agent_id=agent_id,
@@ -80,8 +82,12 @@ def check_output(out: ExtractionOutput, inp: ExtractionInput) -> ExtractionResul
 
 
 def _sources(inp: ExtractionInput, claim: ExtractedClaim) -> Iterable[str]:
-    """What a claim may take numbers from: the child's words, and the GI's own items."""
+    """What a claim may take numbers from: the child's words (this turn and the child's own
+    turns the model was shown, for a comparison's referent), and the GI's own items."""
     yield inp.utterance
+    for turn in inp.recent_turns[-config.CONTEXT_TURNS :]:
+        if turn.speaker == config.CHILD_SPEAKER:
+            yield turn.text
     for ref in [*inp.recalled, *inp.reteach_candidates]:
         yield ref.claim
 

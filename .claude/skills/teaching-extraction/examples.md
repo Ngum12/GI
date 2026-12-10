@@ -61,3 +61,11 @@ Output: teaching false, no claims.
 Child: "I think maybe plants need air? not sure"
 Claims:
 - "Plants need air." child_certainty unsure [correct]
+
+## 11. A comparison that goes on from an earlier one (fr)
+Child, earlier in the session: "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2"
+Child: "et 1/8 c'est encore plus grand, le 8 il est très grand"
+Claims:
+- "1/8 est encore plus grand que 1/4." because-link to the next claim [misconception: bigger_denominator_bigger_fraction]
+- "Le 8 est très grand." [correct]
+Note: the referent (1/4) comes from the child's own earlier turn and is kept, so the claim says what is compared. Without it the item cannot back "1/8 est plus grand que 1/4".

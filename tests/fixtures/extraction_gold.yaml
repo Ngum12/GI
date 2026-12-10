@@ -128,6 +128,23 @@ examples:
     judge_output:
       - {claim_index: 0, concept_ids: [needs_air], verdict: correct, misconception_id: null, confidence: 0.9}
 
+  - id: continued_comparison_fr
+    language: fr
+    pack: math.fractions.intro
+    recent_turns:
+      - {speaker: child, text: "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2"}
+      - {speaker: gi, text: "D'accord, 1/4 est plus grand que 1/2."}
+    utterance: "et 1/8 c'est encore plus grand, le 8 il est très grand"
+    model_output:
+      teaching: true
+      claims:
+        - {claim: "1/8 est encore plus grand que 1/4.", child_words: "1/8 c'est encore plus grand", has_reason: true, links: [{to_claim_index: 1, kind: because}]}
+        - {claim: "Le 8 est très grand.", child_words: "le 8 il est très grand"}
+    expect: {claims: 2, quality: adequate}
+    judge_output:
+      - {claim_index: 0, concept_ids: [compare_unit_fractions], verdict: misconception, misconception_id: bigger_denominator_bigger_fraction, confidence: 0.9}
+      - {claim_index: 1, concept_ids: [], verdict: correct, misconception_id: null, confidence: 0.8}
+
 # Opposite meaning, overlapping words. The GI failed to recall `taught` this session, so word
 # overlap shows it to the extraction model as a candidate. The model (stand-in) decides from
 # meaning: an opposite is a correction, never a re-teach. `same` is a true re-teach.

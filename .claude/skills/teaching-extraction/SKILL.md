@@ -40,8 +40,9 @@ Rules
 6. Chit-chat gives teaching=false. Insults, personal data (addresses, phone numbers, full names of others) or anything unsafe sets unsafe with a reason and creates no claim.
 7. Code switching is normal. A child may mix English and French in one sentence. Store the claim in the session language.
 8. Correction, re-teach or new is decided from meaning, never from shared words. correction_of_memory_id: the claim replaces a listed item; an opposite is a correction even with identical words ("1/2 is bigger than 1/4" vs "1/4 is bigger than 1/2"; "plants do not need light" vs "plants need light"; same in French with "ne ... pas"). reteach_of_memory_id: the same meaning as a listed item (same comparison direction, same polarity, same numbers). Never both on one claim.
+9. A comparison that goes on from an earlier one ("even bigger", "encore plus grand") names what it is compared with, from the child's own earlier words in the shown turns ("1/8 est encore plus grand que 1/4."). Keep the child's direction and words; if the earlier words do not say what is compared, keep the claim as said.
 
-Code-level checks after the model (they remove, never rewrite): a claim with a number the child did not say is dropped; references to unknown memory ids or claims are cut; a claim with both correction and re-teach is treated as new; anything shaped like a phone number makes the turn unsafe before any model call, and unsafe utterances are withheld from the event log.
+Code-level checks after the model (they remove, never rewrite): a claim with a number the child did not say (this turn or the child's own shown turns) is dropped; references to unknown memory ids or claims are cut; a claim with both correction and re-teach is treated as new; anything shaped like a phone number makes the turn unsafe before any model call, and unsafe utterances are withheld from the event log.
 
 Teaching quality for the memory engine: shallow if no reason, no example and no link; adequate if one; elaborated if two or more. A because-link is the reason and an example_of-link is the example: each counts once, not again as a link.
 

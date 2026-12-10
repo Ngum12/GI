@@ -22,6 +22,7 @@ from gi_engine.extraction.checks import (
     looks_like_personal_data,
     unsupported_terms,
 )
+from gi_engine.extraction.config import CONTEXT_TURNS
 from gi_engine.extraction.pipeline import WITHHELD
 from gi_engine.extraction.prompt import SYSTEM
 from gi_engine.llm import LLM, FakeTransport, LLMRequest, Role, refusal
@@ -79,10 +80,16 @@ def test_gold_examples(example: dict[str, Any], events: EventLog) -> None:
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=[e["id"] for e in EXAMPLES])
 def test_gold_claims_invent_nothing(example: dict[str, Any]) -> None:
-    """Content words in claims come from the child's words or the GI's recalled items,
+    """Content words in claims come from the child's words (this turn or the child's earlier
+    turns, for a comparison's referent) or the GI's recalled items,
     apart from simple rewording (shared prefix) and the gold set's listed rewordings."""
     stop = Locales().stopwords()
-    sources = [example["utterance"], *[m["claim"] for m in example.get("recalled", [])]]
+    child_turns = [t["text"] for t in example.get("recent_turns", []) if t["speaker"] == "child"]
+    sources = [
+        example["utterance"],
+        *child_turns,
+        *[m["claim"] for m in example.get("recalled", [])],
+    ]
     allowed = set(example.get("allowed_rewording", []))
     for c in example["model_output"].get("claims", []):
         assert unsupported_terms(c["claim"], sources, stop) - allowed == set(), c["claim"]
@@ -101,7 +108,7 @@ def test_gold_qualities_after_encoding(clock: FakeClock, events: EventLog) -> No
             session=session,
             utterance=example["utterance"],
             language=Language(example["language"]),
-            recent_turns=[],
+            recent_turns=gold_input(example).recent_turns,
             gi_last_question=None,
             recalled=[],
         )
@@ -140,6 +147,46 @@ def test_claim_with_number_the_child_never_said_is_dropped() -> None:
     )
     assert [c.claim for c in result.claims] == ["The top number is how many you take."]
     assert "3/4" in result.dropped[0].reason
+
+
+# --------------------------------------------------------------------------- referent (fix 3)
+
+
+def _continuation(recent: list[Turn]) -> ExtractionInput:
+    return ExtractionInput(
+        utterance="et 1/8 c'est encore plus grand, le 8 il est très grand",
+        language=Language.FR,
+        recent_turns=recent,
+    )
+
+
+REFERENT = {"claim": "1/8 est encore plus grand que 1/4.", "child_words": "x"}
+EARLIER = "1/4 c'est plus grand que 1/2 parce que 4 c'est plus grand que 2"
+
+
+def test_prompt_asks_for_the_referent_of_a_continued_comparison() -> None:
+    assert "encore plus grand que 1/4" in SYSTEM and "even bigger than 1/4" in SYSTEM
+
+
+def test_referent_number_from_the_childs_earlier_turn_is_kept() -> None:
+    inp = _continuation([Turn(speaker="child", text=EARLIER), Turn(speaker="gi", text="Ah bon ?")])
+    result = check_output(output(teaching=True, claims=[REFERENT]), inp)
+    assert [c.claim for c in result.claims] == [REFERENT["claim"]]
+    assert result.dropped == []
+
+
+def test_referent_number_only_the_gi_said_is_dropped() -> None:
+    inp = _continuation([Turn(speaker="gi", text=EARLIER)])
+    result = check_output(output(teaching=True, claims=[REFERENT]), inp)
+    assert result.claims == []
+    assert "4" in result.dropped[0].reason
+
+
+def test_referent_number_outside_the_shown_turns_is_dropped() -> None:
+    later = [Turn(speaker="gi", text=f"turn {n}") for n in range(CONTEXT_TURNS)]
+    inp = _continuation([Turn(speaker="child", text=EARLIER), *later])
+    result = check_output(output(teaching=True, claims=[REFERENT]), inp)
+    assert result.claims == []
 
 
 def test_links_are_remapped_after_a_drop_and_bad_links_cut() -> None:

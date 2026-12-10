@@ -7,7 +7,7 @@ import json
 from gi_engine.extraction import config
 from gi_engine.extraction.models import ExtractionInput
 
-SYSTEM = """\
+_HEAD = """\
 You turn what a child says into memory claims for a learner called the GI. The GI knows \
 nothing except what this child teaches it. Children are 6 to 11 years old.
 
@@ -33,6 +33,19 @@ numbers, full names of other people) or anything unsafe: set unsafe to a short r
 give no claims.
 7. child_words is the exact span of the child's utterance the claim came from. \
 child_certainty is "unsure" when the child hedges ("I think maybe", "not sure", "je crois").
+"""
+
+# Fix 3 (after the voice leakage diagnosis): keep the referent of a continued comparison.
+REFERENT_RULE = """\
+8. A comparison that goes on from an earlier one ("even bigger", "encore plus grand", \
+"smaller than that one") names what it is compared with, taken from the child's own \
+earlier words in recent_turns: after "1/4 is bigger than 1/2", the child saying "and 1/8 \
+is even bigger" gives "1/8 is even bigger than 1/4.", and "et 1/8 c'est encore plus \
+grand" gives "1/8 est encore plus grand que 1/4.". Keep the child's direction and words. \
+If the child's earlier words do not say what is compared, keep the claim as the child said it.
+"""
+
+_TAIL = """\
 
 Memory items the GI already has are listed with ids. Decide from MEANING, never from \
 shared words:
@@ -49,6 +62,11 @@ Links may point to listed items with to_memory_id, or to another claim of this t
 to_claim_index (0-based). Use only ids from the lists.
 
 Return JSON only, matching the schema."""
+
+SYSTEM = _HEAD + REFERENT_RULE + _TAIL
+
+# The phase-1 prompt, without the referent rule: only for the fix 3 diff report.
+PHASE1_SYSTEM = _HEAD + _TAIL
 
 
 def build_user_message(inp: ExtractionInput) -> str:
