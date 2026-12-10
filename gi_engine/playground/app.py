@@ -25,7 +25,7 @@ from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import config
+from gi_engine.playground import characters, config
 from gi_engine.playground import rig as pip_rig
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
@@ -76,6 +76,7 @@ def create_app(
     kit_dir: Path = config.PIP_KIT_DIR,
     rig_file: Path = config.PIP_RIG_FILE,
     packs_dir: Path = config.PACKS_DIR,
+    characters_dir: Path = config.CHARACTER_PACKS_DIR,
     transport_factory: Callable[[], Transport] = AnthropicTransport,
     retriever_kind: str | None = None,
     embedder: Embedder | None = None,
@@ -190,8 +191,10 @@ def create_app(
         }
 
     @app.get("/rig", response_class=HTMLResponse)
-    def rig_page() -> HTMLResponse:
-        return HTMLResponse((static / "rig.html").read_bytes())
+    def rig_page(character: str = characters.PIP_ID) -> HTMLResponse:
+        # Pip's rig editor, or the human characters' one (?character=<pack id>).
+        name = "rig.html" if character == characters.PIP_ID else "human-rig.html"
+        return HTMLResponse((static / name).read_bytes())
 
     # Pip's sound voice: text in, WAV and a viseme track out. Nothing is recorded; no audio
     # comes in. Loopback callers only (the server also listens on loopback only).
@@ -249,6 +252,61 @@ def create_app(
         with lock:
             try:
                 pip_rig.write(body, rig_file)
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from e
+        return {"saved": len(body.parts)}
+
+    # Character packs: the human characters (Pip first, it is not a pack).
+    def pack_or_404(cid: str) -> characters.Pack:
+        try:
+            pack = characters.load(cid, characters_dir)
+        except ValueError as e:
+            raise HTTPException(422, f"character pack is not valid: {e}") from e
+        if pack is None:
+            raise HTTPException(404, "no such character")
+        return pack
+
+    @app.get("/api/characters")
+    def character_list() -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = [{"id": characters.PIP_ID, "name": "Pip", "kind": "pip"}]
+        for cid in characters.ids(characters_dir):
+            pack = pack_or_404(cid)
+            out.append({"id": cid, "name": pack.name, "kind": pack.kind})
+        return out
+
+    @app.get("/api/character/{cid}")
+    def character(cid: str) -> dict[str, Any]:
+        pack = pack_or_404(cid)
+        return {
+            "id": cid,
+            **pack.model_dump(mode="json"),
+            "files": characters.kit_files(pack, kit_dir),
+        }
+
+    @app.get("/character-kit/{cid}/{group}/{name}")
+    def character_kit_file(cid: str, group: str, name: str) -> FileResponse:
+        path = characters.kit_file(pack_or_404(cid), group, name, kit_dir)
+        if path is None:
+            raise HTTPException(404, "no such kit part")
+        return FileResponse(path, media_type="image/png")
+
+    @app.get("/api/character/{cid}/rig")
+    def get_character_rig(cid: str) -> dict[str, Any]:
+        pack_or_404(cid)
+        try:
+            saved = characters.read_rig(cid, characters_dir)
+        except ValueError as e:
+            raise HTTPException(422, f"rig file is not valid: {e}") from e
+        if saved is None:
+            raise HTTPException(404, "no rig saved yet")
+        return saved.model_dump(mode="json")
+
+    @app.post("/api/character/{cid}/rig")
+    def save_character_rig(cid: str, body: pip_rig.Rig) -> dict[str, Any]:
+        pack_or_404(cid)
+        with lock:
+            try:
+                characters.write_rig(cid, body, characters_dir)
             except ValueError as e:
                 raise HTTPException(400, str(e)) from e
         return {"saved": len(body.parts)}

@@ -222,6 +222,19 @@ export const ACTIONS = {
     },
   },
 
+  count: {  // counting hands (characters that have them): opts.n fingers held up beside the chest
+    dur: 2.8, side: "R",
+    run(a, p, c) {
+      const n = clamp(Math.round(a.opts.n || 1), 1, 5);
+      const show = bell(a.t, 0.35, 0.75) * 0.06;  // a small lift as the hand arrives
+      c.arm(p, a.s, out(74), out(-78) - RIGHT * show, TAU + tilt(-4), a.w, `count_${n}`);
+      p.lean += sideSign(a.s) * 0.02 * a.w;
+      p.nod += 1.6 * Math.max(0, Math.sin((a.t - 0.5) * TAU * 0.9)) * a.w;
+      p.look = [sideSign(a.s) * 0.12, -0.04];
+      p.expr = "happy";
+    },
+  },
+
   beat: {  // a small hand lift while talking (excited)
     dur: 0.9, side: "R", attack: 0.25, release: 0.4,
     run(a, p, c) {
@@ -356,5 +369,5 @@ function this_arm(p, s, w) {
   if (w > 0.12) { a.hand = "relaxed"; a.hw = w; }
 }
 
-export const ACTION_NAMES = Object.keys(ACTIONS).filter((n) => n !== "beat" && ACTIONS[n].kind !== "idle");
+export const ACTION_NAMES = Object.keys(ACTIONS).filter((n) => n !== "beat" && n !== "count" && ACTIONS[n].kind !== "idle");
 export const IDLE_NAMES = Object.keys(ACTIONS).filter((n) => ACTIONS[n].kind === "idle" && n !== "yawn");

@@ -1,5 +1,6 @@
 """Pip's sound voice for the playground: local Kokoro-82M speech plus a viseme track for the body
-engine's lip sync. Text in, WAV and {time, viseme} out; no audio ever comes in.
+engine's lip sync. Text in, WAV and {time, viseme} out (plus the timed phonemes themselves, stress
+marks and word gaps included, for characters with a full mouth set); no audio ever comes in.
 
 Pitch: Kokoro has a speed setting but no pitch setting. A raise of n semitones is made by
 synthesising at speed / r (r = 2 ** (n / 12)) and then playing the samples r times faster
@@ -14,7 +15,7 @@ import threading
 import time
 import wave
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
@@ -91,6 +92,11 @@ def viseme_track(timed: Iterable[Timed], end: float) -> list[dict]:
     return track
 
 
+def phone_track(timed: Iterable[Timed]) -> list[dict]:
+    """[{time ms, ph}]: every symbol as spoken, stress marks, spaces and punctuation included."""
+    return [{"time": round(t.start * 1000), "ph": t.phoneme} for t in timed]
+
+
 def pitch_ratio(semitones: float) -> float:
     return 2.0 ** (min(semitones, config.TTS_MAX_SEMITONES) / 12.0)
 
@@ -138,6 +144,7 @@ class Speech:
     timing: str  # "model": the model's phoneme durations; "spread": evenly shared
     seconds: float = 0.0  # synthesis time
     backend: str = ""
+    phones: list[dict] = field(default_factory=list)
 
     def as_json(self) -> dict:
         return {
@@ -145,6 +152,7 @@ class Speech:
             "mime": "audio/wav",
             "duration": round(self.duration, 3),
             "track": self.track,
+            "phones": self.phones,
             "timing": self.timing,
             "synth_seconds": round(self.seconds, 3),
             "backend": self.backend,
@@ -186,6 +194,7 @@ def speak(synth: Synth, text: str, lang: str, key: str) -> Speech:
         wav=wav_bytes(audio),
         duration=len(audio) / SAMPLE_RATE,
         track=viseme_track(timed, at),
+        phones=phone_track(timed),
         timing="model" if model_timed else "spread",
         seconds=time.perf_counter() - t0,
         backend="+".join(backends),

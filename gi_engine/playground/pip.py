@@ -4,10 +4,12 @@ The engine's own results come first: the recall attempts it logged (clear, fuzzy
 the not-taught fallback, the grade, and whether the reply answered a question with any claim
 grounded in memory. Phrases in the reply (content/locales/pip_cues.yaml, and the locale's
 not_taught fallback line) are a backup for when the voice words a not-taught answer itself.
+A number from 1 to 5 the reply shares with a memory it cites is the "count" for counting hands.
 """
 
 from __future__ import annotations
 
+import re
 from functools import cache
 from typing import Any
 
@@ -17,6 +19,7 @@ from gi_engine.locales import Locales
 from gi_engine.playground import config
 
 ANSWER_MODE = "answer_question"
+COUNT_MAX = 5  # counting hands show 1 to 5
 
 
 @cache
@@ -30,6 +33,7 @@ def cues() -> dict[str, Any]:
         "celebrate_words": list(data.get("celebrate_words") or []),
         "praise": data.get("praise") or {},
         "not_taught": not_taught,
+        "numbers": {lang: dict(words) for lang, words in (data.get("numbers") or {}).items()},
     }
 
 
@@ -41,12 +45,30 @@ def _find(text: str, phrases: list[str]) -> str | None:
     return next((p for p in phrases if _norm(p) in text), None)
 
 
+def numbers_in(text: str, language: str) -> list[int]:
+    """Numbers 1..COUNT_MAX in a text, in order: digits, and the locale's number words."""
+    words = cues()["numbers"].get(language, {})
+    out = []
+    for tok in re.findall(r"\w+", _norm(text)):
+        n = int(tok) if tok.isdecimal() else words.get(tok)
+        if n is not None and 1 <= n <= COUNT_MAX:
+            out.append(n)
+    return out
+
+
+def count(reply: str, cited: list[str], brain: list[dict[str, Any]], language: str) -> int | None:
+    """The first number in the reply that a cited memory also holds (the child taught it)."""
+    taught: set[int] = set()
+    for item in brain:
+        if item["id"] in cited:
+            for field in ("child_words", "claim"):
+                taught.update(numbers_in(item.get(field) or "", language))
+    return next((n for n in numbers_in(reply, language) if n in taught), None)
+
+
 def pose(entry: dict[str, Any], brain: list[dict[str, Any]], language: str) -> dict[str, Any]:
-    """{"pose", "why", "memory_ids"} for a teach, quiz or probe entry."""
-
-    def out(name: str, why: str, ids: list[str] | None = None) -> dict[str, Any]:
-        return {"pose": name, "why": why, "memory_ids": ids or []}
-
+    """{"pose", "why", "memory_ids"} for a teach, quiz or probe entry, plus "count" when the
+    reply says a number the child taught."""
     c = cues()
     text = _norm(entry.get("gi") or "")
     details = entry.get("details") or {}
@@ -54,6 +76,14 @@ def pose(entry: dict[str, Any], brain: list[dict[str, Any]], language: str) -> d
     cited = list(
         dict.fromkeys(i for s in sentences if s["type"] == "claim" for i in s["memory_ids"])
     )
+    shown = count(entry.get("gi") or "", cited, brain, language)
+
+    def out(name: str, why: str, ids: list[str] | None = None) -> dict[str, Any]:
+        got: dict[str, Any] = {"pose": name, "why": why, "memory_ids": ids or []}
+        if shown is not None:
+            got["count"] = shown
+        return got
+
     attempts = entry.get("recall") or []
     outcome = {a["item_id"]: a for a in attempts}
 

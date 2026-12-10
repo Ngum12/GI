@@ -105,10 +105,8 @@ export class Pip {
     this.kit = kit;
     this.random = rng(seed);
     this.life = life;
-    this.sk = new Skeleton(kit.tex);
-    this.sk.bodyShape = kit.shapes.body || null;
+    this._build(kit);
     this.root = this.sk.root;
-    this.face = new Face(this.sk, this.random, kit.shapes);
     this.speaker = new Speaker();
     this.speaker.onWord = () => { this.wordKick = 1; };
     this.speed = 1;
@@ -142,7 +140,15 @@ export class Pip {
     this.words = 0; this.nextTypingFace = 0;
     this.surpriseUntil = -1;
     this.lastActivity = 0; this.nextIdle = 5; this.lastIdle = ""; this.yawned = false;
+    this.idleNames = IDLE_NAMES;
     this.setRig(rig);
+  }
+
+  // The skeleton and face (a human character builds its own: human.js).
+  _build(kit) {
+    this.sk = new Skeleton(kit.tex);
+    this.sk.bodyShape = kit.shapes.body || null;
+    this.face = new Face(this.sk, this.random, kit.shapes);
   }
 
   setRig(rig) {
@@ -395,7 +401,8 @@ export class Pip {
     }
     if (t < this.nextIdle) return;
     let name = this.lastIdle;
-    for (let i = 0; i < 6 && name === this.lastIdle; i++) name = IDLE_NAMES[Math.floor(this.random() * IDLE_NAMES.length)];
+    const names = this.idleNames;
+    for (let i = 0; i < 6 && name === this.lastIdle; i++) name = names[Math.floor(this.random() * names.length)];
     this.lastIdle = name;
     const opts = name === "shift_weight" ? { dir: this.random() < 0.5 ? -1 : 1 } : {};
     this.play(name, { ...opts, side: this.random() < 0.5 ? SIDE_R : SIDE_L });
@@ -611,9 +618,15 @@ function pathAt(path, k, out) {
 // What Pip does for a server pose (gi_engine/playground/pip.py), with the acting energy:
 // calm and small while the child explains, big at greetings, celebrations and mistakes.
 export function actForTurn(pip, turn, { greeting = false, memoryTarget = null, chatTarget = null } = {}) {
-  const { pose, why = "" } = turn;
+  const { pose, why = "", count = null } = turn;
   // A greeting turns an ordinary listening turn into a wave; the engine's own cues come first.
   if (greeting && pose === "listening") { pip.excited(); pip.expression("big_smile", 3); return pip.play("wave"); }
+  // The reply says a number the child taught: characters with counting hands show it.
+  if (count && pip.canCount && (pose === "pointing" || pose === "listening")) {
+    pip.setEnergy(0.6);
+    pip.expression("happy", 2.5);
+    return pip.play("count", { n: count });
+  }
   switch (pose) {
     case "listening":
       pip.calm();

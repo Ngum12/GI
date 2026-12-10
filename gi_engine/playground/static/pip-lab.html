@@ -7,6 +7,7 @@
 <style>
   :root { --ink: #2b2118; --muted: #7a6a5a; --line: #e8dccb; --bg: #fff8ef; --accent: #e07b2a; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--bg);
          display: flex; flex-direction: column; height: 100vh; }
   header { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -38,8 +39,9 @@
   <h1>Pip lab</h1>
   <span id="fps">-- fps</span>
   <span id="doing" class="doing">doing: -</span>
+  <select id="charPick" aria-label="Character"></select>
   <span id="rigNote">loading…</span>
-  <a href="/rig">rig editor</a>
+  <a href="/rig" id="rigLink">rig editor</a>
   <a href="/">playground</a>
 </header>
 <main>
@@ -48,6 +50,12 @@
     <h2>Actions</h2>
     <div class="grid" id="actions"></div>
     <p class="hint">Pip follows the mouse; tap near Pip to startle it. Click the stage to move the target (point, listen). Draw on the board to give "write" a path. Type in the speak box and Pip watches you type. Leave it alone and it does its own small things (a yawn after 30 s).</p>
+    <div id="humanTools" hidden>
+      <h2>Character</h2>
+      <div class="grid" id="counts"></div>
+      <div class="row"><span>View</span><select id="view"><option value="auto">turns by itself</option><option value="front">front</option><option value="q">3/4 left</option><option value="q-right">3/4 right</option></select>
+        <label><input type="checkbox" id="reduced"> reduced motion</label></div>
+    </div>
     <h2>Expressions</h2>
     <div class="grid" id="expressions"></div>
     <h2>Speak</h2>

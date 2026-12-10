@@ -26,3 +26,9 @@ not_taught:
 greetings:
   en: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "hiya", "howdy"]
   fr: ["bonjour", "salut", "coucou", "bonsoir", "allô", "hello"]
+# Counting hands (human characters): a reply that says a number from 1 to 5 the child taught (it
+# is in a memory the reply cites) shows it on the fingers. Digits count; these words too. "One",
+# "un" and "une" are left out: they are also pronouns and articles, so 1 counts as a digit only.
+numbers:
+  en: {two: 2, three: 3, four: 4, five: 5}
+  fr: {deux: 2, trois: 3, quatre: 4, cinq: 5}

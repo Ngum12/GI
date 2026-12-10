@@ -95,3 +95,22 @@ def test_other_poses() -> None:
     just_taught = entry("Plants need water!", sentences=claim, extracted=[{"item_id": "m1"}])
     assert pose(just_taught, [], "en")["pose"] == "listening"
     assert pose(entry("Hi! What will you teach me today?"), [], "en")["pose"] == "listening"
+
+
+def _counting(reply: str, taught: str, language: str = "en", cite: bool = True) -> dict[str, Any]:
+    ids = ["m1"] if cite else []
+    e = entry(reply, sentences=[sentence(reply, "claim", ids)])
+    return pose(e, [{"id": "m1", "child_words": taught, "claim": ""}], language)
+
+
+def test_count_when_the_reply_says_a_number_the_child_taught() -> None:
+    assert _counting("Plants need three hours of sun.", "plants need 3 hours of sun")["count"] == 3
+    assert _counting("Une plante a cinq feuilles.", "cinq feuilles", "fr")["count"] == 5
+    assert _counting("A spider has 8 legs.", "8 legs").get("count") is None  # only 1 to 5
+
+
+def test_no_count_without_a_cited_memory_or_for_one() -> None:
+    assert "count" not in _counting("Plants need three hours.", "3 hours", cite=False)
+    assert "count" not in _counting("Plants need three hours.", "4 hours")
+    # "one" / "un" / "une" are words more often than numbers: never counted.
+    assert "count" not in _counting("Une plante a un pot.", "une plante, un pot", "fr")

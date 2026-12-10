@@ -158,6 +158,9 @@ def test_tts_route_returns_wav_and_track(make_client) -> None:  # noqa: ANN001
     assert body["track"][0] == {"time": 0, "viseme": "MBP"}  # the first phoneme, at once
     assert body["track"][-1]["viseme"] == "closed"
     assert body["timing"] == "model"
+    # Every phoneme with its time, stress marks included (the human characters' mouths).
+    assert body["phones"][0] == {"time": 0, "ph": "p"}
+    assert "ˈ" in [p["ph"] for p in body["phones"]]
 
 
 def test_tts_route_refuses_bad_input_and_other_hosts(make_client) -> None:  # noqa: ANN001

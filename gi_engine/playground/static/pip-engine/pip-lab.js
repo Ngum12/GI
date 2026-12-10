@@ -1,22 +1,29 @@
 // /pip-lab: a button for every action and expression, a speak box, speed and energy, fps.
-// Pip follows the mouse (or the last touch), reacts to taps near it and to typing in the
-// speak box, and does its own small things when nobody is doing anything.
+// The character (Pip or a character pack: ?character=<id>) follows the mouse (or the last
+// touch), reacts to taps near it and to typing in the speak box, and does its own small things
+// when nobody is doing anything.
 
 import { Graphics, RenderTexture, Sprite } from "../vendor/pixi-8.23.0.min.mjs";
-import { loadKit, loadRig, createStage, Pip, EXPRESSION_NAMES, ACTION_NAMES } from "./pip.js";
+import { createStage, EXPRESSION_NAMES, ACTION_NAMES } from "./pip.js";
 import { voicePicker } from "./voices.js";
+import { PIP, chosenCharacter, rememberCharacter, listCharacters, loadCharacter } from "./character.js";
 
 const $ = (id) => document.getElementById(id);
 const stageEl = $("stage");
 const app = await createStage(stageEl);
-const kit = await loadKit();
-const { rig, saved } = await loadRig(kit);
-const pip = new Pip(kit, rig, { seed: 11 });
+const cid = chosenCharacter();
+const [ch, characters] = await Promise.all([loadCharacter(cid), listCharacters()]);
+rememberCharacter(cid);
+const pip = ch.make(cid === PIP ? { seed: 11 } : {});
 window.pip = pip;
 window.pipApp = app;
 
-$("rigNote").textContent = saved ? "rig: design/characters/pip-rig.json" : "no rig saved yet: showing the automatic guess (fix it in the rig editor)";
-$("rigNote").classList.toggle("warn", !saved);
+$("rigNote").textContent = ch.saved ? `rig: ${ch.rigFile}` : "no rig saved yet: showing the automatic guess (fix it in the rig editor)";
+$("rigNote").classList.toggle("warn", !ch.saved);
+$("rigLink").href = cid === PIP ? "/rig" : `/rig?character=${encodeURIComponent(cid)}`;
+for (const c of characters) $("charPick").append(new Option(c.name, c.id));
+$("charPick").value = cid;
+$("charPick").onchange = (e) => { rememberCharacter(e.target.value); location.search = `?character=${encodeURIComponent(e.target.value)}`; };
 
 // Board (for write), ink, target marker.
 const board = new Graphics();
@@ -126,7 +133,7 @@ for (const name of EXPRESSION_NAMES) {
 
 // Voice: the /tts settings, the browser's speech as the fallback.
 const options = await fetch("/api/options").then((r) => r.json()).catch(() => ({}));
-const picker = voicePicker($("voicePick"), options.voices || {}, pip, (lang) => { if (lang) $("lang").value = lang; });
+const picker = voicePicker($("voicePick"), options.voices || {}, pip, (lang) => { if (lang) $("lang").value = lang; }, ch);
 $("lang").onchange = () => picker.show($("lang").value);
 const SOURCE_NOTE = { kokoro: "spoke with Kokoro (this computer)", browser: "spoke with the browser's voice (fallback)", mime: "mouthed the words (sound off)" };
 $("say").onclick = async () => {
@@ -141,6 +148,23 @@ $("energy").oninput = (e) => { pip.setEnergy(+e.target.value); showEnergy(e.targ
 $("calm").onclick = () => { pip.calm(); showEnergy(0.3); };
 $("excited").onclick = () => { pip.excited(); showEnergy(1); };
 $("lookOff").onclick = () => pip.lookAt(null);
+
+// Human characters: counting hands, a fixed view, reduced motion.
+if (pip.canCount) {
+  $("humanTools").hidden = false;
+  for (let n = 1; n <= 5; n++) {
+    const b = document.createElement("button");
+    b.textContent = `count ${n}`;
+    b.onclick = () => pip.play("count", { n });
+    $("counts").append(b);
+  }
+  $("view").onchange = (e) => {
+    const v = e.target.value;
+    if (v === "auto") pip.turnHold = null; else pip.turnHold = v === "front" ? 0 : v === "q" ? -1 : 1;
+  };
+  $("reduced").checked = pip.reduced;
+  $("reduced").onchange = (e) => { pip.reduced = e.target.checked; };
+}
 
 // Awareness: the pointer anywhere on the page (in canvas pixels), typing in the speak box.
 const toCanvas = (e) => { const r = app.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };

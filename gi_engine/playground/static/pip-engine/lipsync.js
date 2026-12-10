@@ -154,7 +154,13 @@ export class Speaker {
     this.track = []; this.start = 0; this.speaking = false; this.utterance = null;
     this.onWord = null; this.voices = {}; this.source = null; this.serial = 0; this.lastOpen = false;
     this.lastSource = "";  // "kokoro", "browser" or "mime": what spoke last
+    // The sentence playing now with Pip's own voice: its timed phonemes ({ time ms, ph }, stress
+    // marks and word gaps included) and length, for characters with a full mouth set.
+    this.phones = null; this.partMs = 0;
   }
+
+  // Milliseconds since the current sentence (or browser utterance) started.
+  elapsed(now = performance.now()) { return now - this.start; }
   supported() { return typeof speechSynthesis !== "undefined"; }
 
   // Current viseme (null when not speaking). With /tts audio, each word start nods the head.
@@ -173,7 +179,7 @@ export class Speaker {
     this.serial++;
     if (this.supported()) speechSynthesis.cancel();
     if (this.source) { try { this.source.stop(); } catch { /* already stopped */ } }
-    this.speaking = false; this.track = []; this.utterance = null; this.source = null;
+    this.speaking = false; this.track = []; this.utterance = null; this.source = null; this.phones = null;
   }
 
   // Pip's own voice: the server synthesises a sentence at a time and this plays each one
@@ -193,7 +199,7 @@ export class Speaker {
       if (!r.ok) throw new Error(`/tts ${r.status}`);
       const data = await r.json();
       const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
-      return { buffer: await ctx.decodeAudioData(bytes.buffer), track: fromPhonemes(data.track) };
+      return { buffer: await ctx.decodeAudioData(bytes.buffer), track: fromPhonemes(data.track), phones: data.phones || null };
     };
     let i = 0;
     try {
@@ -214,13 +220,14 @@ export class Speaker {
     }
   }
 
-  _play(ctx, { buffer, track }) {
+  _play(ctx, { buffer, track, phones }) {
     const src = ctx.createBufferSource();
     src.buffer = buffer; src.connect(ctx.destination);
     this.track = track;
+    this.phones = phones; this.partMs = buffer.duration * 1000;
     this.source = src; this.lastOpen = false; this.lastSource = "kokoro";
     return new Promise((done) => {
-      src.onended = () => { if (this.source === src) { this.source = null; this.track = []; } done(); };
+      src.onended = () => { if (this.source === src) { this.source = null; this.track = []; this.phones = null; } done(); };
       src.start();
       this.start = performance.now() + (ctx.outputLatency || 0) * 1000;
       this.speaking = true;

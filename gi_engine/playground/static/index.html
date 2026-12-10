@@ -159,7 +159,7 @@
     <div class="pip-body" id="pipBody" hidden></div>
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
-    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select></div>
+    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select><select id="charPick" hidden aria-label="Character"></select></div>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -226,7 +226,7 @@ const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSe
 let pipFront = "pipA";
 let pipPose = "";
 
-function showPip(pose, why, memoryIds = [], childText = "") {
+function showPip(pose, why, memoryIds = [], childText = "", count = null) {
   $("pipState").textContent = pose;
   $("pipWhy").textContent = why;
   const stage = $("pipStage");
@@ -243,7 +243,7 @@ function showPip(pose, why, memoryIds = [], childText = "") {
   stage.classList.add(pose);
   pipPose = pose;
   if (pose === "pointing") glowMemories(memoryIds);
-  if (window.pipEngine) window.pipEngine.show(pose, why, memoryIds, childText, language);
+  if (window.pipEngine) window.pipEngine.show(pose, why, memoryIds, childText, language, count);
 }
 
 // Pointing: the recalled memory items glow in the Brain panel for 2 seconds.
@@ -501,7 +501,7 @@ function render(state, fresh = false) {
     const last = state.history[state.history.length - 1];
     const p = last && last.pip ? last.pip :
       { pose: "listening", why: "waiting for the child", memory_ids: [] };
-    showPip(p.pose, p.why, p.memory_ids, last && last.child);
+    showPip(p.pose, p.why, p.memory_ids, last && last.child, p.count);
     if (last && last.kind !== "sleep") speak(last.gi, language);
   }
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);

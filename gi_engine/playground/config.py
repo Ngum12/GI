@@ -23,6 +23,22 @@ PIP_KIT_GROUPS = ("body", "face", "hands", "mouth")
 PIP_RIG_FILE = PROJECT_ROOT / "design" / "characters" / "pip-rig.json"
 PIP_RIG_MAX_PARTS = 200
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
+# Character packs: the human characters of the body engine. One folder each under
+# design/characters/packs: character.json (name, art kit, settings) and rig.json (written by the
+# rig editor). Pip keeps its own kit and rig file above.
+CHARACTER_PACKS_DIR = PROJECT_ROOT / "design" / "characters" / "packs"
+CHARACTER_KIT_GROUPS = (
+    "body-front",
+    "body-3q",
+    "face-front",
+    "face-3q",
+    "mouth-front",
+    "mouth-3q",
+    "hands-palm",
+    "hands-back",
+    "hands-teach",
+)
+CHARACTER_RIG_MAX_PARTS = 600
 
 # Age band -> child age given to the voice (it sets sentence limits).
 AGE_BANDS: dict[str, int] = {"6-8": 7, "9-11": 10}

@@ -1,5 +1,6 @@
-"""Pip's rig file (design/characters/pip-rig.json): what the rig editor saves and the body
-engine reads. Only its shape is checked here; the part names live in the page's engine."""
+"""Rig files (design/characters/pip-rig.json, and each character pack's rig.json): what the rig
+editor saves and the body engine reads. Only its shape is checked here; the part names live in
+the page's engine."""
 
 from __future__ import annotations
 
@@ -45,8 +46,10 @@ def read(path: Path = config.PIP_RIG_FILE) -> Rig | None:
     return Rig.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-def write(rig: Rig, path: Path = config.PIP_RIG_FILE) -> None:
-    if len(rig.parts) > config.PIP_RIG_MAX_PARTS:
+def write(
+    rig: Rig, path: Path = config.PIP_RIG_FILE, max_parts: int = config.PIP_RIG_MAX_PARTS
+) -> None:
+    if len(rig.parts) > max_parts:
         raise ValueError("too many parts")
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(rig.model_dump(mode="json"), indent=1, ensure_ascii=False) + "\n"
