@@ -29,6 +29,8 @@ FRAC_BOTTOM, FRAC_TOP = "frac_bottom", "frac_top"
 OPS = (ADD_SAME, ADD, SUB, MUL, DIV, UNIT, FRAC_BOTTOM, FRAC_TOP)
 NO_OPERAND = (ADD_SAME, FRAC_BOTTOM, FRAC_TOP)  # rules that name no number
 _TOKEN = re.compile(r"\d+(?:[.,/]\d+)?|[a-z]+")
+# The same tokens over the original (unfolded) text, so a number's place can be found.
+_SPAN_TOKEN = re.compile(r"\d+(?:[.,/]\d+)?|[^\W\d_]+")
 _N = "{n}"
 
 
@@ -70,6 +72,47 @@ class NumberWords:
         if group:
             found.add(str(_group_value(group)))
         return found
+
+    def spans(self, text: str) -> list[tuple[int, int, str]]:
+        """(start, end, value) of each number in the original text, digits and words, read as
+        spoken() reads them (a joiner inside a number belongs to it). Phrases that are not
+        numbers ("tous les deux") are not skipped: callers compare with spoken()."""
+        out: list[tuple[int, int, str]] = []
+        group: list[int] = []
+        start = end = 0
+        pending_joiner = False
+
+        def flush() -> None:
+            if group:
+                out.append((start, end, str(_group_value(group))))
+            group.clear()
+
+        for m in _SPAN_TOKEN.finditer(text):
+            raw = m.group()
+            if raw[0].isdigit():
+                flush()
+                pending_joiner = False
+                out += [(m.start(), m.end(), v) for v in sorted(numbers(raw))]
+                continue
+            token = fold(raw)
+            v = self._value(token, group[-1] if group else None)
+            if v is not None and (not group or _joins(group, v)):
+                if not group:
+                    start = m.start()
+                group.append(v)
+                end = m.end()
+                pending_joiner = False
+                continue
+            if group and token in self.joiners and not pending_joiner:
+                pending_joiner = True
+                continue
+            flush()
+            pending_joiner = False
+            if v is not None:
+                group.append(v)
+                start, end = m.start(), m.end()
+        flush()
+        return out
 
     def operand(self, token: str) -> int | None:
         """A number in a rule: digits or any number word, "one" / "un" included."""

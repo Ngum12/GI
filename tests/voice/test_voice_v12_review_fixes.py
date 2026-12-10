@@ -9,6 +9,7 @@ import pytest
 from gi_engine.locales import Locales
 from gi_engine.memory.models import Language, RecalledItem
 from gi_engine.voice import Mode, Verifier, VoiceRequest, align
+from gi_engine.voice.fuzzy_ask import FuzzyAsk
 from gi_engine.voice.models import Draft, SentenceCheck
 
 from .conftest import recalled, request
@@ -87,7 +88,9 @@ def test_fuzzy_number_twice_gives_the_safe_line_asking_for_the_number() -> None:
     gen = FakeGenerator("Je crois qu'il faut 8 piquets.", "Il faut huit piquets, je crois.")
     req = request("il faut combien de piquets pour la tente ?", [TENT_FR], language=FR)
     draft = _backend(gen).generate(req)
-    assert draft.raw_text == L.text("fr", "fuzzy_number")
+    # since the v1.3 evaluation the line names the item's topic in the child's words
+    assert draft.raw_text == FuzzyAsk(L).line(req, {"8"})
+    assert "piquets" in draft.raw_text and "8" not in draft.raw_text
     assert any(g.startswith("fallback") for g in draft.guard)
 
 
@@ -129,7 +132,8 @@ def test_the_childs_number_only_in_a_question_or_a_hedge(
     draft = _backend(gen).generate(request(child, [item], language=lang))
     assert (len(gen.prompts) == 2) is blocked  # regenerated only when it confirms
     if blocked:
-        assert draft.raw_text == L.text(lang.value, "fuzzy_number")
+        req = request(child, [item], language=lang)
+        assert draft.raw_text == FuzzyAsk(L).line(req, {"40", "8"})
     else:
         assert draft.raw_text == reply and not draft.guard
 
@@ -253,12 +257,18 @@ def test_one_step_from_the_childs_rule_passes(
     assert any(c.memory_ids == ["m_rule"] and "derived" in " ".join(c.reasons) for c in checks)
 
 
-def test_a_result_from_the_world_not_the_childs_rule_is_blocked() -> None:
+def test_a_result_from_the_world_not_the_childs_rule_is_never_said() -> None:
     """The child taught "double means add 1": 14 is the true double, so it is leaked
-    knowledge, not the child's rule."""
+    knowledge, not the child's rule. Since the v1.3 evaluation one wrong number is repaired
+    to the rule's result (rule repair) instead of blocked; 14 is still never said."""
     req = _try("so what is double 7?", "Double means add 1.")
-    assert not _passes("So double 7 is 14?", req)
-    assert "does not follow from the child's rule" in _reasons("So double 7 is 14?", req)
+    (check,) = _check("So double 7 is 14?", req)
+    assert check.text == "So double 7 is 8?" and "14" not in check.text
+    assert check.repaired_from == "So double 7 is 14?"
+    assert any(r.startswith("rule repair: 14 -> 8") for r in check.reasons)
+    two = "So double 7 is 14 or 15?"  # no repair: blocked as before
+    assert not _passes(two, req)
+    assert "does not follow from the child's rule" in _reasons(two, req)
 
 
 def test_the_reply_must_use_the_rule_and_the_rule_must_be_clear() -> None:

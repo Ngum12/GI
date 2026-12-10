@@ -59,6 +59,7 @@ from gi_engine.memory.models import RecalledItem
 from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
 from gi_engine.voice.align import cite, normalize, split_sentences
+from gi_engine.voice.fuzzy_ask import FuzzyAsk
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
 from gi_engine.voice.numbers import UNIT, as_values
 
@@ -98,6 +99,9 @@ grounding, not truth.
 
 Give one verdict per sentence, using its index. Return JSON only."""
 
+
+# A sentence whose number was replaced by the result of the child's rule (logged by name).
+RULE_REPAIR = "rule repair"
 
 class SentenceKind(StrEnum):
     STATEMENT = "statement"
@@ -204,6 +208,7 @@ class Verifier:
         self._compares, self._compare_made = locales.comparison_patterns()
         self._attribution = locales.guard_patterns("attribution")
         self._situation = locales.guard_patterns("situation")
+        self._fuzzy_ask = FuzzyAsk(locales)
         q = self._questions
         self._question_words = frozenset(w for p in (*q.openers, *q.lead_ins) for w in words(p))
         self._question_words |= locales.question_free_words()
@@ -346,9 +351,16 @@ class Verifier:
         clear memory item defining a rule: (that item's id, what the child's rule gives for
         the child's numbers, the sentence's new numbers). None when no rule applies. When
         several rules fit, the one whose result the sentence gives is chosen."""
+        matches = self.rule_matches(s, req)
+        new = matches[0][2] if matches else set()
+        # the rule whose result the sentence gives, else the first rule it uses the words of
+        return next((m for m in matches if new <= m[1]), matches[0] if matches else None)
+
+    def rule_matches(self, s: Sentence, req: VoiceRequest) -> list[tuple[str, set[str], set[str]]]:
+        """Every rule a sentence with a new number uses the words of (see rule_step)."""
         new = self._num(s.text) - self._context_numbers(req)
         if not new:
-            return None
+            return []
         used = {stem(t) for t in words(s.text) if not _DIGIT.search(t) and t not in self._known}
         used_prefixes = {t[:_PREFIX] for t in used if len(t) >= _PREFIX}
         operands = as_values(self._num(req.child_turn))
@@ -369,8 +381,33 @@ class Verifier:
                 t in used or (len(t) >= _PREFIX and t[:_PREFIX] in used_prefixes) for t in terms
             ):
                 matches.append((r.item.id, step.results(operands), new))
-        # the rule whose result the sentence gives, else the first rule it uses the words of
-        return next((m for m in matches if new <= m[1]), matches[0] if matches else None)
+        return matches
+
+    def rule_repair(self, s: Sentence, req: VoiceRequest) -> tuple[str, str, str, str] | None:
+        """A sentence applying the child's rule with a wrong result, repaired: (the sentence
+        with the result, the rule's item id, the wrong number, the result). Only when exactly
+        one rule fits, it gives exactly one result, exactly one new number differs from it,
+        that number stands once in the sentence, and the sentence adds no name or topic word.
+        Then the number is replaced in place, written in digits."""
+        matches = self.rule_matches(s, req)
+        if len(matches) != 1:
+            return None
+        rule_id, results, new = matches[0]
+        if len(results) != 1 or len(new) != 1 or new <= results:
+            return None
+        (wrong,), (result,) = new, results
+        spans = [sp for sp in self._number_words.spans(s.text) if sp[2] == wrong]
+        if len(spans) != 1 or self._new_names(s, req) + self._topic_words(s, req):
+            return None
+        start, end, _ = spans[0]
+        text = f"{s.text[:start]}{result}{s.text[end:]}"
+        repaired = s.model_copy(update={"text": text})
+        if self._num(text) != (self._num(s.text) - {wrong}) | {result}:
+            return None  # the number was also part of something else ("tous les deux")
+        check = self.rule_step(repaired, req)
+        if check is None or check[0] != rule_id or not check[2] <= check[1]:
+            return None
+        return text, rule_id, wrong, result
 
     def attributes_fact(self, text: str) -> bool:
         """Says the child taught it something, and has a word or number beyond GI's voice."""
@@ -498,11 +535,13 @@ class Verifier:
     # ---------------------------------------------------------------- all steps
 
     def check(self, draft: Draft, req: VoiceRequest) -> list[SentenceCheck]:
+        # the backend's own line asking for a fuzzy number again is meta, word for word
+        asks = tuple(p for line in self._fuzzy_ask.lines(req) for p in split_sentences(line))
         sentences = normalize(
             draft.sentences,
             req.recalled,
             self._stopwords,
-            self._meta,
+            (*self._meta, *asks),
             self._questions,
             self._not_taught,
         )
@@ -534,6 +573,15 @@ class Verifier:
                 if derived is not None:
                     rule_id, results, new = derived
                     check.type, check.memory_ids = SentenceType.CLAIM, [rule_id]
+                    repair = None if new <= results else self.rule_repair(s, req)
+                    if repair is not None:
+                        text, rule_id, wrong, result = repair
+                        check.repaired_from, check.text = s.text, text
+                        check.reasons.append(
+                            f"{RULE_REPAIR}: {wrong} -> {result}, the result of the child's "
+                            f"rule {rule_id}"
+                        )
+                        continue
                     if not new <= results:
                         gives = ", ".join(sorted(results)) or "nothing"
                         detail = (

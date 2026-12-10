@@ -26,6 +26,10 @@ CELEBRATE_KEY = "celebrate"
 FUZZY_PREFIX_KEY = "fuzzy_prefix"
 # safe line when a reply keeps a number from a fuzzy memory after one regeneration
 FUZZY_NUMBER_KEY = "fuzzy_number"
+# the same, naming the item's topic in the child's words; {topic} is the item's child_words
+# with each number replaced by the gap word (fix after the v1.3 evaluation)
+FUZZY_NUMBER_TOPIC_KEY = "fuzzy_number_topic"
+FUZZY_GAP_KEY = "fuzzy_gap"
 HEDGES_FILE = "hedges.yaml"
 
 

@@ -65,6 +65,8 @@ class SentenceCheck(BaseModel):
     passed: bool
     failures: list[str] = Field(default_factory=list)  # structure | lexical | entailment
     reasons: list[str] = Field(default_factory=list)
+    # set when the verifier replaced a wrong number with the child's rule's result
+    repaired_from: str | None = None
 
 
 class GITurn(BaseModel):

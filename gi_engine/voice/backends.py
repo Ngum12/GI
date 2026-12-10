@@ -13,6 +13,7 @@ from gi_engine.locales import Locales, QuestionMarkers, normalize_phrase
 from gi_engine.memory.models import Language
 from gi_engine.voice import config
 from gi_engine.voice.align import align, split_sentences
+from gi_engine.voice.fuzzy_ask import FuzzyAsk
 from gi_engine.voice.guards import FrenchSpelling, cut_to_age
 from gi_engine.voice.models import Draft, VoiceOutput, VoiceRequest
 from gi_engine.voice.prompt import (
@@ -112,9 +113,7 @@ class LocalVoiceBackend:
         self._spelling = FrenchSpelling(locales)
         self._safe = {lang: locales.text(lang.value, config.NOT_TAUGHT_KEY) for lang in Language}
         self._numbers = locales.number_words()
-        self._ask_number = {
-            lang: locales.text(lang.value, config.FUZZY_NUMBER_KEY) for lang in Language
-        }
+        self._ask_number = FuzzyAsk(locales)
         # hedge phrases as word-bounded patterns over normalized text, per language
         self._hedges = {
             lang: [
@@ -134,7 +133,8 @@ class LocalVoiceBackend:
         """Runtime guards: the reply is cut to the age's sentences; a French reply with a
         spelling problem is regenerated once, then replaced by the safe not-taught line; a
         reply that states a number from a fuzzy recalled item (see fuzzy_numbers) is
-        regenerated once, then replaced by a line asking for the number."""
+        regenerated once, then replaced by a line asking for the number again that names the
+        item's topic in the child's words (FuzzyAsk), never the number."""
         prompt = self._prompt(req)
         if feedback:
             prompt = f"avoid: {feedback}\n{prompt}"
@@ -199,7 +199,7 @@ class LocalVoiceBackend:
         again = self.fuzzy_numbers(text, req)
         if again:
             guard += [f"fuzzy number: {', '.join(again)}", "fallback: ask for the number"]
-            return self._ask_number[req.language]
+            return self._ask_number.line(req, again)
         guard.append("regenerated: fuzzy number gone")
         return text
 
