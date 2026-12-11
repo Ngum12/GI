@@ -147,6 +147,12 @@ TTS_FRAME_SECONDS = 600 / 24_000  # one Kokoro duration frame: 600 samples at 24
 TTS_MAX_SEMITONES = 3.0
 TTS_CHUNK_GAP = 0.12  # seconds of silence between Kokoro's text chunks
 TTS_MAX_CHARS = 1200
+# The page speaks a reply in parts: sentences, a part shorter than this joins the next
+# (static/companion/lipsync.js sentences(); early_speech.parts() splits the same way).
+TTS_JOIN_MIN_CHARS = 12
+# Early speech: the first part's audio is made while the verifier checks the draft. /tts waits
+# at most this long for it before making the audio itself.
+EARLY_SPEECH_WAIT_S = 30.0
 TTS_WARM_UP_TEXT = "Pip."  # spoken (not played) once per language at server start
 # English bases were picked by measured median pitch in the gender-neutral band (about 145-180 Hz):
 # af_sky 155, am_eric 159, af_aoede 168, af_alloy 145. Kokoro has one French voice, ff_siwis

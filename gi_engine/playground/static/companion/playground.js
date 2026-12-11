@@ -58,6 +58,8 @@ try {
     // The child's reaction buttons, on or off for this session.
     childReactions(on) { pip.setChildReactions(on); },
     say(text, l, silent) { pip.setLang(l); return pip.say(text, l, { silent }); },
+    // The /tts voice setting for a language, or null when Pip uses the browser's voice.
+    ttsVoice(l) { return pip.speaker.voices[l] || null; },
     stop() { pip.stopSpeaking(); },
   };
   window.pipReady = true;

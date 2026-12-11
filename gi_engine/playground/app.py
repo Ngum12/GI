@@ -27,6 +27,7 @@ from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import companion, config, reactions, voices
 from gi_engine.playground import tts as pip_tts
+from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
@@ -61,6 +62,8 @@ class SettingsChange(BaseModel):
 
 class Say(BaseModel):
     text: str
+    # The page's /tts voice setting when it will speak the reply aloud: early speech.
+    speak_voice: str | None = Field(default=None, max_length=40)
 
 
 class Sleep(BaseModel):
@@ -115,14 +118,26 @@ def create_app(
         voice_up = lambda: voices.health_check(voice_url)  # noqa: E731
     new_voice = default_voice or voices.default_voice()
     synth_lock = threading.Lock()
+    speak_lock = threading.Lock()  # Kokoro makes one piece of audio at a time
+
+    def get_synth() -> pip_tts.Synth:
+        with synth_lock:
+            if "s" not in synth:
+                synth["s"] = synth_factory()
+            return synth["s"]
+
+    def synthesize(text: str, lang: str, voice: str) -> dict[str, Any]:
+        s = get_synth()
+        with speak_lock:
+            return pip_tts.speak(s, text, lang, voice).as_json()
+
+    early = EarlySpeech(synthesize)
 
     def warm_voice() -> None:
         # Kokoro takes seconds to load: do it now, off the request path, one line per language.
         try:
-            with synth_lock:
-                synth.setdefault("s", synth_factory())
             for lang, settings in config.TTS_VOICES.items():
-                pip_tts.speak(synth["s"], config.TTS_WARM_UP_TEXT, lang, settings[0]["id"])
+                synthesize(config.TTS_WARM_UP_TEXT, lang, settings[0]["id"])
         except Exception as e:  # noqa: BLE001  the page falls back to the browser's voice
             print(f"Pip's voice not ready ({type(e).__name__}); pages use the browser's voice.")
 
@@ -265,14 +280,11 @@ def create_app(
             pip_tts.setting(lang, body.voice)
         except KeyError as e:
             raise HTTPException(400, "unknown voice setting") from e
-        with synth_lock:
-            if "s" not in synth:
-                try:
-                    synth["s"] = synth_factory()
-                except ImportError as e:
-                    raise HTTPException(503, "Kokoro is not installed") from e
+        made = early.take(body.text, lang, body.voice)  # verified text only (keep_only)
+        if made is not None:
+            return made
         try:
-            return pip_tts.speak(synth["s"], body.text, lang, body.voice).as_json()
+            return synthesize(body.text, lang, body.voice)
         except ImportError as e:
             raise HTTPException(503, "Kokoro is not installed") from e
 
@@ -342,9 +354,32 @@ def create_app(
             except Exception as e:  # noqa: BLE001  system side only: never breaks the next turn
                 print(f"after-reply work failed: {type(e).__name__}: {e}")
 
+    def speak_setting(lang: str, voice: str | None) -> str | None:
+        if voice is None:
+            return None
+        try:
+            pip_tts.setting(lang, voice)
+        except KeyError:
+            return None
+        return voice
+
     @app.post("/api/teach")
     def teach(body: Say, background: BackgroundTasks) -> dict[str, Any]:
-        out = act(lambda: {"entry": gi().teach(body.text), "state": gi().state()})
+        def run() -> dict[str, Any]:
+            g = gi()
+            lang = g.lang.value
+            voice = speak_setting(lang, body.speak_voice)
+            if voice is not None:
+                g.on_draft = lambda draft: early.start(draft, lang, voice)
+            try:
+                entry = g.teach(body.text)
+            finally:
+                g.on_draft = None
+            if voice is not None:
+                early.keep_only(entry["gi"], lang, voice)  # only the verified reply's audio
+            return {"entry": entry, "state": g.state()}
+
+        out = act(run)
         background.add_task(after_reply, current["gi"])  # the pack judge, after the reply
         return out
 

@@ -43,6 +43,7 @@ from gi_engine.truth.grade import Grader, QuizAnswer
 from gi_engine.truth.judge import Judge, TruthStore
 from gi_engine.truth.leakage import LeakJudge, SpokenClaim, TaughtMemory
 from gi_engine.voice import (
+    Draft,
     GITurn,
     Mode,
     SentenceType,
@@ -90,6 +91,25 @@ class Meta(BaseModel):
 
 class PlaygroundError(ValueError):
     pass
+
+
+class DraftTap:
+    """A voice backend that also hands each draft's text (not yet verified) to on_draft:
+    early speech makes its audio while the verifier checks it. Everything else is the inner
+    backend's."""
+
+    def __init__(self, inner: VoiceBackend, on_draft: Callable[[str], None]) -> None:
+        self._inner = inner
+        self._on_draft = on_draft
+        self.name = inner.name
+
+    def __getattr__(self, attr: str) -> Any:
+        return getattr(self._inner, attr)
+
+    def generate(self, req: VoiceRequest, feedback: str | None = None) -> Draft:
+        draft = self._inner.generate(req, feedback)
+        self._on_draft(" ".join(s.text for s in draft.sentences))
+        return draft
 
 
 class PlaygroundGI:
@@ -153,6 +173,7 @@ class PlaygroundGI:
         self.set_voice(meta.settings.voice)
         self.pack: Pack | None = None
         self._pending_judge: tuple[list[str], dict[int, str], str] | None = None
+        self.on_draft: Callable[[str], None] | None = None  # set per turn: early speech
         self.set_pack(meta.settings.pack_id)
         self.conversation: list[Turn] = []
         self.last_question: str | None = None
@@ -179,8 +200,13 @@ class PlaygroundGI:
             backend = voices.OfflineAware(ours, self.voice_up)
         else:
             backend = VOICE_FACTORIES["anthropic"](self.llm, self.events, self.locales)
+        backend = DraftTap(backend, self._draft_ready)
         self.voice = Voice(backend, self.verifier, self.events, self.locales)
         self.meta.settings.voice = name
+
+    def _draft_ready(self, text: str) -> None:
+        if self.on_draft is not None:
+            self.on_draft(text)
 
     def voice_status(self) -> dict[str, Any]:
         backend = self.voice.backend

@@ -478,7 +478,10 @@ $("pack").onchange = () => run(async () => {
 const send = () => run(async () => {
   const text = $("say").value.trim();
   if (!text) return;
-  const r = await api("/api/teach", { text });
+  // Speaking aloud with Pip's own voice: the server starts the first sentence's audio early
+  // (it is handed out only if it passes verification).
+  const speak = speakerOn && window.pipEngine ? window.pipEngine.ttsVoice(language) : null;
+  const r = await api("/api/teach", { text, speak_voice: speak });
   $("say").value = "";
   render(r.state, true);
   if (r.state.settings.pack_id) refreshSystem();
