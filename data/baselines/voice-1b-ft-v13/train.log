@@ -1,0 +1,480 @@
+23:46:22 start step 0/4172 train=4171 val=220 rss=2.87GB
+23:47:05 step 10/4172 loss 2.440 lr 4.40e-05 rss 3.09GB eta 5.01h
+23:47:51 step 20/4172 loss 2.156 lr 8.40e-05 rss 3.14GB eta 5.13h
+23:48:36 step 30/4172 loss 1.449 lr 1.24e-04 rss 3.14GB eta 5.15h
+23:49:24 step 40/4172 loss 1.526 lr 1.64e-04 rss 3.13GB eta 5.21h
+23:50:11 step 50/4172 loss 1.546 lr 2.00e-04 rss 3.13GB eta 5.25h
+23:50:55 step 60/4172 loss 1.423 lr 2.00e-04 rss 3.15GB eta 5.20h
+23:51:37 step 70/4172 loss 1.620 lr 2.00e-04 rss 3.13GB eta 5.14h
+23:52:22 step 80/4172 loss 1.398 lr 2.00e-04 rss 3.11GB eta 5.11h
+23:53:09 step 90/4172 loss 1.587 lr 2.00e-04 rss 3.13GB eta 5.12h
+23:53:53 step 100/4172 loss 1.128 lr 2.00e-04 rss 3.11GB eta 5.10h
+23:54:36 step 110/4172 loss 1.220 lr 2.00e-04 rss 3.11GB eta 5.07h
+23:55:18 step 120/4172 loss 1.493 lr 2.00e-04 rss 3.11GB eta 5.03h
+23:56:00 step 130/4172 loss 0.870 lr 2.00e-04 rss 3.14GB eta 5.00h
+23:56:45 step 140/4172 loss 1.182 lr 1.99e-04 rss 3.11GB eta 4.98h
+23:57:30 step 150/4172 loss 1.171 lr 1.99e-04 rss 3.11GB eta 4.97h
+23:58:14 step 160/4172 loss 1.124 lr 1.99e-04 rss 3.11GB eta 4.96h
+23:59:00 step 170/4172 loss 1.097 lr 1.99e-04 rss 3.13GB eta 4.96h
+23:59:42 step 180/4172 loss 0.969 lr 1.99e-04 rss 3.14GB eta 4.93h
+00:00:22 step 190/4172 loss 1.235 lr 1.99e-04 rss 3.11GB eta 4.89h
+00:01:08 step 200/4172 loss 1.069 lr 1.99e-04 rss 3.11GB eta 4.89h
+00:01:52 step 210/4172 loss 0.888 lr 1.99e-04 rss 3.11GB eta 4.87h
+00:02:36 step 220/4172 loss 1.011 lr 1.99e-04 rss 3.11GB eta 4.86h
+00:03:20 step 230/4172 loss 0.889 lr 1.99e-04 rss 3.11GB eta 4.85h
+00:04:06 step 240/4172 loss 1.042 lr 1.98e-04 rss 3.11GB eta 4.84h
+00:04:49 step 250/4172 loss 1.049 lr 1.98e-04 rss 3.14GB eta 4.83h
+00:05:35 step 260/4172 loss 1.076 lr 1.98e-04 rss 3.14GB eta 4.82h
+00:06:17 step 270/4172 loss 0.757 lr 1.98e-04 rss 3.11GB eta 4.80h
+00:07:00 step 280/4172 loss 0.879 lr 1.98e-04 rss 3.11GB eta 4.78h
+00:07:40 step 290/4172 loss 0.931 lr 1.98e-04 rss 3.11GB eta 4.75h
+00:08:22 step 300/4172 loss 0.868 lr 1.97e-04 rss 3.11GB eta 4.73h
+00:08:25 SAMPLE step 300 [en recall_point] child: When do you play football?
+00:08:25   model: Hmm, I think we play football on Friday after lunch, but am I right?
+00:08:25   data:  Hmm, I think you play football on Friday after lunch. Is that what you told me before?
+00:08:28 SAMPLE step 300 [fr celebrate] child: Voilà pourquoi on rentre le linge quand il pleut !
+00:08:28   model: Hmm, c'était tout nouveau pour moi. Tu me l'apprends, s'il te plaît ?
+00:08:28   data:  Keyoŋe, j'ai enfin compris ! Je veux le garder pour toi.
+00:08:31 SAMPLE step 300 [en recall_point] child: What do you wear on a bike?
+00:08:31   model: Hmm, I think you wear a helmet when you ride a bike.
+00:08:31   data:  Hmm, I think you wear a helmet when you ride a bike. Did I keep it the way you said?
+00:08:32 SAMPLE step 300 [en ask_why] child: auntie Efua sings loudly while she cooks
+00:08:32   model: Why does Auntie Efua sing so loudly?
+00:08:32   data:  Oh wow, what makes Auntie Efua sing so loudly?
+00:08:37 SAMPLE step 300 [fr notice_clash] child: le marché ouvre le dimanche
+00:08:37   model: Hmm, il y a eu le samedi, et maintenant le dimanche. Qu'est-ce qui change entre le samedi et le dimanche ?
+00:08:37   data:  Tu m'avais dit le samedi, et maintenant le dimanche. Alors, lequel je dois garder, moi ?
+00:08:40 SAMPLE step 300 [fr explain_smaller] child: Tu vois, seul le gardien peut prendre le ballon avec les mains.
+00:08:40   model: Hmm, c'était tout petit, moi aussi. Tu veux bien me l'apprendre ?
+00:08:40   data:  Mon cerveau est encore tout petit ! Tu peux le dire plus simplement ?
+00:08:42 SAMPLE step 300 [fr recall_point] child: Qu'est-ce qu'on tient dans le bus ?
+00:08:42   model: Je me souviens, on tient la barre dans le bus.
+00:08:42   data:  Tiens, je me souviens, on tient la barre dans le bus.
+00:08:44 SAMPLE step 300 [en ask_example] child: Rice needs a lid on the pot.
+00:08:44   model: Can you give me an example of that?
+00:08:44   data:  Whoa, can you tell me one example, please? Real things are easier for my brain.
+00:08:48 SAMPLE step 300 [fr coach_quiz] child: Combien de coins sur 2 carrés ?
+00:08:48   model: Tu m'as appris que 1 carré a trois coins, donc 2 carrés ont 6 coins.
+00:08:48   data:  Avec ta règle, 2 carrés ont 6 coins, c'est bien ça ?
+00:08:50 SAMPLE step 300 [en notice_clash] child: the sea is warm in the morning
+00:08:50   model: So, was it cold or warm in the morning?
+00:08:50   data:  Hmm, earlier it was cold, now it is warm. So which one is it, then?
+00:09:37 step 310/4172 loss 0.907 lr 1.97e-04 rss 3.12GB eta 4.83h
+00:10:22 step 320/4172 loss 0.848 lr 1.97e-04 rss 3.11GB eta 4.81h
+00:11:04 step 330/4172 loss 0.974 lr 1.97e-04 rss 3.13GB eta 4.79h
+00:11:50 step 340/4172 loss 0.987 lr 1.97e-04 rss 3.12GB eta 4.78h
+00:12:35 step 350/4172 loss 0.798 lr 1.97e-04 rss 3.14GB eta 4.77h
+00:13:18 step 360/4172 loss 0.512 lr 1.96e-04 rss 3.11GB eta 4.75h
+00:14:01 step 370/4172 loss 0.992 lr 1.96e-04 rss 3.12GB eta 4.74h
+00:14:43 step 380/4172 loss 1.001 lr 1.96e-04 rss 3.11GB eta 4.71h
+00:15:30 step 390/4172 loss 0.976 lr 1.96e-04 rss 3.11GB eta 4.71h
+00:16:14 step 400/4172 loss 0.794 lr 1.95e-04 rss 3.11GB eta 4.69h
+00:16:56 step 410/4172 loss 0.810 lr 1.95e-04 rss 3.11GB eta 4.68h
+00:17:40 step 420/4172 loss 0.838 lr 1.95e-04 rss 3.11GB eta 4.66h
+00:18:23 step 430/4172 loss 0.631 lr 1.95e-04 rss 3.11GB eta 4.64h
+00:19:07 step 440/4172 loss 0.585 lr 1.95e-04 rss 3.12GB eta 4.63h
+00:19:51 step 450/4172 loss 0.910 lr 1.94e-04 rss 3.11GB eta 4.61h
+00:20:35 step 460/4172 loss 0.825 lr 1.94e-04 rss 3.11GB eta 4.60h
+00:21:18 step 470/4172 loss 0.712 lr 1.94e-04 rss 3.14GB eta 4.59h
+00:22:03 step 480/4172 loss 0.645 lr 1.94e-04 rss 3.14GB eta 4.57h
+00:22:48 step 490/4172 loss 0.663 lr 1.93e-04 rss 3.14GB eta 4.56h
+00:23:30 step 500/4172 loss 0.836 lr 1.93e-04 rss 3.11GB eta 4.54h
+00:24:14 step 510/4172 loss 0.671 lr 1.93e-04 rss 3.11GB eta 4.53h
+00:24:57 step 520/4172 loss 0.860 lr 1.92e-04 rss 3.11GB eta 4.52h
+00:25:48 step 530/4172 loss 0.963 lr 1.92e-04 rss 3.11GB eta 4.52h
+00:26:34 step 540/4172 loss 0.684 lr 1.92e-04 rss 3.12GB eta 4.51h
+00:27:18 step 550/4172 loss 0.829 lr 1.92e-04 rss 3.13GB eta 4.49h
+00:28:04 step 560/4172 loss 0.656 lr 1.91e-04 rss 3.11GB eta 4.48h
+00:28:46 step 570/4172 loss 0.793 lr 1.91e-04 rss 3.11GB eta 4.47h
+00:29:28 step 580/4172 loss 0.706 lr 1.91e-04 rss 3.11GB eta 4.45h
+00:30:13 step 590/4172 loss 0.929 lr 1.90e-04 rss 3.11GB eta 4.44h
+00:31:01 step 600/4172 loss 0.707 lr 1.90e-04 rss 3.12GB eta 4.43h
+00:31:46 step 610/4172 loss 0.712 lr 1.90e-04 rss 3.12GB eta 4.42h
+00:32:30 step 620/4172 loss 0.672 lr 1.89e-04 rss 3.12GB eta 4.41h
+00:33:12 step 630/4172 loss 0.591 lr 1.89e-04 rss 3.11GB eta 4.39h
+00:33:55 step 640/4172 loss 0.595 lr 1.89e-04 rss 3.11GB eta 4.37h
+00:34:36 step 650/4172 loss 0.545 lr 1.88e-04 rss 3.11GB eta 4.36h
+00:35:22 step 660/4172 loss 0.584 lr 1.88e-04 rss 3.11GB eta 4.35h
+00:36:03 step 670/4172 loss 0.664 lr 1.88e-04 rss 3.11GB eta 4.33h
+00:36:49 step 680/4172 loss 0.557 lr 1.87e-04 rss 3.11GB eta 4.32h
+00:37:33 step 690/4172 loss 0.587 lr 1.87e-04 rss 3.15GB eta 4.30h
+00:38:19 step 700/4172 loss 0.705 lr 1.86e-04 rss 3.12GB eta 4.29h
+00:39:01 step 710/4172 loss 0.635 lr 1.86e-04 rss 3.14GB eta 4.28h
+00:39:43 step 720/4172 loss 0.585 lr 1.86e-04 rss 3.11GB eta 4.26h
+00:40:25 step 730/4172 loss 0.738 lr 1.85e-04 rss 3.14GB eta 4.25h
+00:41:12 step 740/4172 loss 0.678 lr 1.85e-04 rss 3.12GB eta 4.24h
+00:41:55 step 750/4172 loss 0.594 lr 1.84e-04 rss 3.14GB eta 4.22h
+00:42:41 step 760/4172 loss 0.609 lr 1.84e-04 rss 3.12GB eta 4.21h
+00:43:22 step 770/4172 loss 0.599 lr 1.84e-04 rss 3.11GB eta 4.20h
+00:44:10 step 780/4172 loss 0.567 lr 1.83e-04 rss 3.11GB eta 4.19h
+00:44:55 step 790/4172 loss 0.540 lr 1.83e-04 rss 3.11GB eta 4.18h
+00:45:43 step 800/4172 loss 0.650 lr 1.82e-04 rss 3.11GB eta 4.17h
+00:46:31 step 810/4172 loss 0.671 lr 1.82e-04 rss 3.11GB eta 4.16h
+00:47:14 step 820/4172 loss 0.580 lr 1.82e-04 rss 3.11GB eta 4.15h
+00:48:00 step 830/4172 loss 0.661 lr 1.81e-04 rss 3.13GB eta 4.14h
+00:48:45 step 840/4172 loss 0.610 lr 1.81e-04 rss 3.11GB eta 4.12h
+00:49:29 step 850/4172 loss 0.638 lr 1.80e-04 rss 3.11GB eta 4.11h
+00:50:11 step 860/4172 loss 0.742 lr 1.80e-04 rss 3.11GB eta 4.10h
+00:50:56 step 870/4172 loss 0.620 lr 1.79e-04 rss 3.11GB eta 4.08h
+00:51:41 step 880/4172 loss 0.477 lr 1.79e-04 rss 3.11GB eta 4.07h
+00:52:22 step 890/4172 loss 0.590 lr 1.78e-04 rss 3.14GB eta 4.06h
+00:53:05 step 900/4172 loss 0.661 lr 1.78e-04 rss 3.11GB eta 4.04h
+00:53:49 step 910/4172 loss 0.611 lr 1.77e-04 rss 3.11GB eta 4.03h
+00:54:37 step 920/4172 loss 0.542 lr 1.77e-04 rss 3.12GB eta 4.02h
+00:55:23 step 930/4172 loss 0.572 lr 1.76e-04 rss 3.11GB eta 4.01h
+00:56:11 step 940/4172 loss 0.604 lr 1.76e-04 rss 3.11GB eta 4.00h
+00:56:53 step 950/4172 loss 0.813 lr 1.75e-04 rss 3.16GB eta 3.99h
+00:57:44 step 960/4172 loss 0.540 lr 1.75e-04 rss 3.14GB eta 3.98h
+00:58:27 step 970/4172 loss 0.626 lr 1.74e-04 rss 3.11GB eta 3.97h
+00:59:10 step 980/4172 loss 0.437 lr 1.74e-04 rss 3.12GB eta 3.95h
+00:59:54 step 990/4172 loss 0.659 lr 1.73e-04 rss 3.11GB eta 3.94h
+01:00:40 step 1000/4172 loss 0.555 lr 1.73e-04 rss 3.15GB eta 3.93h
+01:01:25 step 1010/4172 loss 0.625 lr 1.72e-04 rss 3.15GB eta 3.92h
+01:02:06 step 1020/4172 loss 0.493 lr 1.72e-04 rss 3.12GB eta 3.90h
+01:02:48 step 1030/4172 loss 0.494 lr 1.71e-04 rss 3.14GB eta 3.89h
+01:03:34 step 1040/4172 loss 0.600 lr 1.71e-04 rss 3.11GB eta 3.87h
+01:04:17 step 1050/4172 loss 0.431 lr 1.70e-04 rss 3.11GB eta 3.86h
+01:04:58 step 1060/4172 loss 0.517 lr 1.70e-04 rss 3.11GB eta 3.85h
+01:05:40 step 1070/4172 loss 0.600 lr 1.69e-04 rss 3.14GB eta 3.83h
+01:06:26 step 1080/4172 loss 0.424 lr 1.69e-04 rss 3.11GB eta 3.82h
+01:07:07 step 1090/4172 loss 0.596 lr 1.68e-04 rss 3.11GB eta 3.81h
+01:07:52 step 1100/4172 loss 0.532 lr 1.68e-04 rss 3.11GB eta 3.79h
+01:08:36 step 1110/4172 loss 0.430 lr 1.67e-04 rss 3.14GB eta 3.78h
+01:09:18 step 1120/4172 loss 0.589 lr 1.66e-04 rss 3.12GB eta 3.77h
+01:09:58 step 1130/4172 loss 0.695 lr 1.66e-04 rss 3.14GB eta 3.75h
+01:10:46 step 1140/4172 loss 0.491 lr 1.65e-04 rss 3.11GB eta 3.74h
+01:11:30 step 1150/4172 loss 0.559 lr 1.65e-04 rss 3.11GB eta 3.73h
+01:12:19 step 1160/4172 loss 0.578 lr 1.64e-04 rss 3.12GB eta 3.72h
+01:13:03 step 1170/4172 loss 0.447 lr 1.64e-04 rss 3.11GB eta 3.71h
+01:13:46 step 1180/4172 loss 0.521 lr 1.63e-04 rss 3.15GB eta 3.69h
+01:14:32 step 1190/4172 loss 0.533 lr 1.62e-04 rss 3.12GB eta 3.68h
+01:15:18 step 1200/4172 loss 0.538 lr 1.62e-04 rss 3.12GB eta 3.67h
+01:16:03 step 1210/4172 loss 0.423 lr 1.61e-04 rss 3.11GB eta 3.66h
+01:16:47 step 1220/4172 loss 0.476 lr 1.61e-04 rss 3.13GB eta 3.65h
+01:17:35 step 1230/4172 loss 0.572 lr 1.60e-04 rss 3.11GB eta 3.64h
+01:18:21 step 1240/4172 loss 0.563 lr 1.59e-04 rss 3.12GB eta 3.62h
+01:19:05 step 1250/4172 loss 0.496 lr 1.59e-04 rss 3.16GB eta 3.61h
+01:19:51 step 1260/4172 loss 0.554 lr 1.58e-04 rss 3.11GB eta 3.60h
+01:20:37 step 1270/4172 loss 0.440 lr 1.58e-04 rss 3.11GB eta 3.59h
+01:21:20 step 1280/4172 loss 0.445 lr 1.57e-04 rss 3.11GB eta 3.58h
+01:22:06 step 1290/4172 loss 0.412 lr 1.56e-04 rss 3.11GB eta 3.56h
+01:22:49 step 1300/4172 loss 0.554 lr 1.56e-04 rss 3.11GB eta 3.55h
+01:23:37 step 1310/4172 loss 0.359 lr 1.55e-04 rss 3.12GB eta 3.54h
+01:24:21 step 1320/4172 loss 0.505 lr 1.55e-04 rss 3.11GB eta 3.53h
+01:25:08 step 1330/4172 loss 0.452 lr 1.54e-04 rss 3.14GB eta 3.52h
+01:25:51 step 1340/4172 loss 0.394 lr 1.53e-04 rss 3.15GB eta 3.50h
+01:26:33 step 1350/4172 loss 0.531 lr 1.53e-04 rss 3.11GB eta 3.49h
+01:27:17 step 1360/4172 loss 0.485 lr 1.52e-04 rss 3.14GB eta 3.48h
+01:28:01 step 1370/4172 loss 0.452 lr 1.51e-04 rss 3.14GB eta 3.46h
+01:28:47 step 1380/4172 loss 0.379 lr 1.51e-04 rss 3.12GB eta 3.45h
+01:29:32 step 1390/4172 loss 0.451 lr 1.50e-04 rss 3.15GB eta 3.44h
+01:30:19 step 1400/4172 loss 0.418 lr 1.49e-04 rss 3.17GB eta 3.43h
+01:31:03 step 1410/4172 loss 0.509 lr 1.49e-04 rss 3.16GB eta 3.42h
+01:31:46 step 1420/4172 loss 0.581 lr 1.48e-04 rss 3.16GB eta 3.40h
+01:32:32 step 1430/4172 loss 0.415 lr 1.47e-04 rss 3.17GB eta 3.39h
+01:33:16 step 1440/4172 loss 0.568 lr 1.47e-04 rss 3.16GB eta 3.38h
+01:34:03 step 1450/4172 loss 0.405 lr 1.46e-04 rss 3.17GB eta 3.37h
+01:34:49 step 1460/4172 loss 0.367 lr 1.45e-04 rss 3.17GB eta 3.36h
+01:35:35 step 1470/4172 loss 0.361 lr 1.45e-04 rss 3.17GB eta 3.35h
+01:36:18 step 1480/4172 loss 0.389 lr 1.44e-04 rss 3.17GB eta 3.33h
+01:37:01 step 1490/4172 loss 0.378 lr 1.43e-04 rss 3.15GB eta 3.32h
+01:37:44 step 1500/4172 loss 0.442 lr 1.43e-04 rss 3.16GB eta 3.31h
+01:38:30 step 1510/4172 loss 0.504 lr 1.42e-04 rss 3.13GB eta 3.29h
+01:39:14 step 1520/4172 loss 0.507 lr 1.41e-04 rss 3.16GB eta 3.28h
+01:39:55 step 1530/4172 loss 0.489 lr 1.41e-04 rss 3.16GB eta 3.27h
+01:40:39 step 1540/4172 loss 0.433 lr 1.40e-04 rss 3.17GB eta 3.26h
+01:41:19 step 1550/4172 loss 0.510 lr 1.39e-04 rss 3.17GB eta 3.24h
+01:42:00 step 1560/4172 loss 0.488 lr 1.39e-04 rss 3.17GB eta 3.23h
+01:42:44 step 1570/4172 loss 0.335 lr 1.38e-04 rss 3.16GB eta 3.21h
+01:43:25 step 1580/4172 loss 0.429 lr 1.37e-04 rss 3.16GB eta 3.20h
+01:44:08 step 1590/4172 loss 0.457 lr 1.36e-04 rss 3.17GB eta 3.19h
+01:44:48 step 1600/4172 loss 0.523 lr 1.36e-04 rss 3.16GB eta 3.17h
+01:45:32 step 1610/4172 loss 0.320 lr 1.35e-04 rss 3.17GB eta 3.16h
+01:46:17 step 1620/4172 loss 0.417 lr 1.34e-04 rss 3.16GB eta 3.15h
+01:47:02 step 1630/4172 loss 0.415 lr 1.34e-04 rss 3.17GB eta 3.14h
+01:47:47 step 1640/4172 loss 0.365 lr 1.33e-04 rss 3.16GB eta 3.12h
+01:48:32 step 1650/4172 loss 0.462 lr 1.32e-04 rss 3.17GB eta 3.11h
+01:49:16 step 1660/4172 loss 0.504 lr 1.32e-04 rss 3.16GB eta 3.10h
+01:49:58 step 1670/4172 loss 0.419 lr 1.31e-04 rss 3.15GB eta 3.09h
+01:50:44 step 1680/4172 loss 0.346 lr 1.30e-04 rss 3.16GB eta 3.07h
+01:51:25 step 1690/4172 loss 0.467 lr 1.29e-04 rss 3.15GB eta 3.06h
+01:52:09 step 1700/4172 loss 0.351 lr 1.29e-04 rss 3.17GB eta 3.05h
+01:52:55 step 1710/4172 loss 0.334 lr 1.28e-04 rss 3.16GB eta 3.04h
+01:53:37 step 1720/4172 loss 0.384 lr 1.27e-04 rss 3.17GB eta 3.02h
+01:54:17 step 1730/4172 loss 0.408 lr 1.26e-04 rss 3.17GB eta 3.01h
+01:55:03 step 1740/4172 loss 0.369 lr 1.26e-04 rss 3.17GB eta 3.00h
+01:55:46 step 1750/4172 loss 0.621 lr 1.25e-04 rss 3.17GB eta 2.98h
+01:56:25 step 1760/4172 loss 0.435 lr 1.24e-04 rss 3.17GB eta 2.97h
+01:57:08 step 1770/4172 loss 0.437 lr 1.24e-04 rss 3.17GB eta 2.96h
+01:57:53 step 1780/4172 loss 0.403 lr 1.23e-04 rss 3.16GB eta 2.95h
+01:58:33 step 1790/4172 loss 0.349 lr 1.22e-04 rss 3.16GB eta 2.93h
+01:59:14 step 1800/4172 loss 0.400 lr 1.21e-04 rss 3.16GB eta 2.92h
+01:59:55 step 1810/4172 loss 0.442 lr 1.21e-04 rss 3.17GB eta 2.90h
+02:00:40 step 1820/4172 loss 0.386 lr 1.20e-04 rss 3.17GB eta 2.89h
+02:01:21 step 1830/4172 loss 0.385 lr 1.19e-04 rss 3.15GB eta 2.88h
+02:02:01 step 1840/4172 loss 0.581 lr 1.18e-04 rss 3.17GB eta 2.87h
+02:02:46 step 1850/4172 loss 0.348 lr 1.18e-04 rss 3.15GB eta 2.85h
+02:03:27 step 1860/4172 loss 0.501 lr 1.17e-04 rss 3.17GB eta 2.84h
+02:04:10 step 1870/4172 loss 0.516 lr 1.16e-04 rss 3.16GB eta 2.83h
+02:04:49 step 1880/4172 loss 0.432 lr 1.15e-04 rss 3.16GB eta 2.81h
+02:05:34 step 1890/4172 loss 0.510 lr 1.15e-04 rss 3.16GB eta 2.80h
+02:06:17 step 1900/4172 loss 0.434 lr 1.14e-04 rss 3.17GB eta 2.79h
+02:07:02 step 1910/4172 loss 0.585 lr 1.13e-04 rss 3.16GB eta 2.78h
+02:07:46 step 1920/4172 loss 0.348 lr 1.12e-04 rss 3.17GB eta 2.76h
+02:08:27 step 1930/4172 loss 0.403 lr 1.12e-04 rss 3.16GB eta 2.75h
+02:09:09 step 1940/4172 loss 0.424 lr 1.11e-04 rss 3.16GB eta 2.74h
+02:09:54 step 1950/4172 loss 0.370 lr 1.10e-04 rss 3.16GB eta 2.73h
+02:10:37 step 1960/4172 loss 0.333 lr 1.09e-04 rss 3.16GB eta 2.71h
+02:11:23 step 1970/4172 loss 0.470 lr 1.09e-04 rss 3.16GB eta 2.70h
+02:12:05 step 1980/4172 loss 0.547 lr 1.08e-04 rss 3.16GB eta 2.69h
+02:12:48 step 1990/4172 loss 0.407 lr 1.07e-04 rss 3.16GB eta 2.68h
+02:13:30 step 2000/4172 loss 0.375 lr 1.06e-04 rss 3.16GB eta 2.66h
+02:14:11 step 2010/4172 loss 0.531 lr 1.06e-04 rss 3.17GB eta 2.65h
+02:14:52 step 2020/4172 loss 0.389 lr 1.05e-04 rss 3.17GB eta 2.64h
+02:15:36 step 2030/4172 loss 0.338 lr 1.04e-04 rss 3.17GB eta 2.62h
+02:16:18 step 2040/4172 loss 0.323 lr 1.03e-04 rss 3.17GB eta 2.61h
+02:17:01 step 2050/4172 loss 0.378 lr 1.03e-04 rss 3.16GB eta 2.60h
+02:17:48 step 2060/4172 loss 0.399 lr 1.02e-04 rss 3.14GB eta 2.59h
+02:18:27 step 2070/4172 loss 0.442 lr 1.01e-04 rss 3.16GB eta 2.57h
+02:19:12 step 2080/4172 loss 0.413 lr 1.00e-04 rss 3.15GB eta 2.56h
+02:19:54 step 2090/4172 loss 0.382 lr 9.97e-05 rss 3.16GB eta 2.55h
+02:20:38 step 2100/4172 loss 0.303 lr 9.89e-05 rss 3.17GB eta 2.54h
+02:21:21 step 2110/4172 loss 0.428 lr 9.82e-05 rss 3.16GB eta 2.52h
+02:22:02 step 2120/4172 loss 0.321 lr 9.74e-05 rss 3.17GB eta 2.51h
+02:22:44 step 2130/4172 loss 0.427 lr 9.67e-05 rss 3.16GB eta 2.50h
+02:23:28 step 2140/4172 loss 0.400 lr 9.59e-05 rss 3.16GB eta 2.49h
+02:24:07 step 2150/4172 loss 0.329 lr 9.52e-05 rss 3.17GB eta 2.47h
+02:24:51 step 2160/4172 loss 0.357 lr 9.44e-05 rss 3.13GB eta 2.46h
+02:25:35 step 2170/4172 loss 0.409 lr 9.37e-05 rss 3.16GB eta 2.45h
+02:26:23 step 2180/4172 loss 0.286 lr 9.29e-05 rss 3.15GB eta 2.44h
+02:27:10 step 2190/4172 loss 0.257 lr 9.22e-05 rss 3.16GB eta 2.43h
+02:27:55 step 2200/4172 loss 0.365 lr 9.14e-05 rss 3.14GB eta 2.41h
+02:28:38 step 2210/4172 loss 0.358 lr 9.07e-05 rss 3.17GB eta 2.40h
+02:29:18 step 2220/4172 loss 0.380 lr 8.99e-05 rss 3.14GB eta 2.39h
+02:30:01 step 2230/4172 loss 0.329 lr 8.92e-05 rss 3.17GB eta 2.38h
+02:30:48 step 2240/4172 loss 0.355 lr 8.84e-05 rss 3.16GB eta 2.36h
+02:31:29 step 2250/4172 loss 0.349 lr 8.77e-05 rss 3.16GB eta 2.35h
+02:32:12 step 2260/4172 loss 0.278 lr 8.69e-05 rss 3.14GB eta 2.34h
+02:32:57 step 2270/4172 loss 0.348 lr 8.62e-05 rss 3.16GB eta 2.33h
+02:33:43 step 2280/4172 loss 0.393 lr 8.54e-05 rss 3.14GB eta 2.31h
+02:34:26 step 2290/4172 loss 0.307 lr 8.47e-05 rss 3.17GB eta 2.30h
+02:35:12 step 2300/4172 loss 0.356 lr 8.40e-05 rss 3.17GB eta 2.29h
+02:35:56 step 2310/4172 loss 0.409 lr 8.32e-05 rss 3.16GB eta 2.28h
+02:36:38 step 2320/4172 loss 0.376 lr 8.25e-05 rss 3.16GB eta 2.27h
+02:37:22 step 2330/4172 loss 0.327 lr 8.17e-05 rss 3.16GB eta 2.25h
+02:38:08 step 2340/4172 loss 0.282 lr 8.10e-05 rss 3.16GB eta 2.24h
+02:38:49 step 2350/4172 loss 0.349 lr 8.03e-05 rss 3.16GB eta 2.23h
+02:39:35 step 2360/4172 loss 0.373 lr 7.95e-05 rss 3.17GB eta 2.22h
+02:40:19 step 2370/4172 loss 0.260 lr 7.88e-05 rss 3.16GB eta 2.20h
+02:41:01 step 2380/4172 loss 0.330 lr 7.80e-05 rss 3.16GB eta 2.19h
+02:41:45 step 2390/4172 loss 0.335 lr 7.73e-05 rss 3.16GB eta 2.18h
+02:42:30 step 2400/4172 loss 0.444 lr 7.66e-05 rss 3.15GB eta 2.17h
+02:43:15 step 2410/4172 loss 0.294 lr 7.58e-05 rss 3.15GB eta 2.16h
+02:43:56 step 2420/4172 loss 0.323 lr 7.51e-05 rss 3.16GB eta 2.14h
+02:44:37 step 2430/4172 loss 0.334 lr 7.44e-05 rss 3.16GB eta 2.13h
+02:45:20 step 2440/4172 loss 0.329 lr 7.37e-05 rss 3.17GB eta 2.12h
+02:46:06 step 2450/4172 loss 0.358 lr 7.29e-05 rss 3.16GB eta 2.11h
+02:46:46 step 2460/4172 loss 0.325 lr 7.22e-05 rss 3.15GB eta 2.09h
+02:47:27 step 2470/4172 loss 0.430 lr 7.15e-05 rss 3.16GB eta 2.08h
+02:48:11 step 2480/4172 loss 0.283 lr 7.08e-05 rss 3.16GB eta 2.07h
+02:48:54 step 2490/4172 loss 0.319 lr 7.00e-05 rss 3.16GB eta 2.06h
+02:49:37 step 2500/4172 loss 0.276 lr 6.93e-05 rss 3.16GB eta 2.04h
+02:50:22 step 2510/4172 loss 0.245 lr 6.86e-05 rss 3.17GB eta 2.03h
+02:51:06 step 2520/4172 loss 0.292 lr 6.79e-05 rss 3.16GB eta 2.02h
+02:51:50 step 2530/4172 loss 0.320 lr 6.72e-05 rss 3.16GB eta 2.01h
+02:52:32 step 2540/4172 loss 0.338 lr 6.65e-05 rss 3.17GB eta 1.99h
+02:53:15 step 2550/4172 loss 0.267 lr 6.58e-05 rss 3.16GB eta 1.98h
+02:54:00 step 2560/4172 loss 0.297 lr 6.51e-05 rss 3.17GB eta 1.97h
+02:54:43 step 2570/4172 loss 0.289 lr 6.44e-05 rss 3.17GB eta 1.96h
+02:55:30 step 2580/4172 loss 0.273 lr 6.37e-05 rss 3.15GB eta 1.95h
+02:56:12 step 2590/4172 loss 0.412 lr 6.30e-05 rss 3.17GB eta 1.93h
+02:56:55 step 2600/4172 loss 0.311 lr 6.23e-05 rss 3.16GB eta 1.92h
+02:57:37 step 2610/4172 loss 0.336 lr 6.16e-05 rss 3.16GB eta 1.91h
+02:58:16 step 2620/4172 loss 0.384 lr 6.09e-05 rss 3.16GB eta 1.89h
+02:58:57 step 2630/4172 loss 0.336 lr 6.02e-05 rss 3.17GB eta 1.88h
+02:59:36 step 2640/4172 loss 0.363 lr 5.95e-05 rss 3.17GB eta 1.87h
+03:00:22 step 2650/4172 loss 0.313 lr 5.88e-05 rss 3.17GB eta 1.86h
+03:01:23 step 2660/4172 loss 0.318 lr 5.81e-05 rss 3.16GB eta 1.85h
+03:02:07 step 2670/4172 loss 0.284 lr 5.74e-05 rss 3.17GB eta 1.84h
+03:02:48 step 2680/4172 loss 0.369 lr 5.67e-05 rss 3.17GB eta 1.82h
+03:03:29 step 2690/4172 loss 0.320 lr 5.61e-05 rss 3.17GB eta 1.81h
+03:04:10 step 2700/4172 loss 0.314 lr 5.54e-05 rss 3.17GB eta 1.80h
+03:04:54 step 2710/4172 loss 0.268 lr 5.47e-05 rss 3.14GB eta 1.79h
+03:05:39 step 2720/4172 loss 0.311 lr 5.41e-05 rss 3.16GB eta 1.77h
+03:06:25 step 2730/4172 loss 0.372 lr 5.34e-05 rss 3.16GB eta 1.76h
+03:07:05 step 2740/4172 loss 0.329 lr 5.27e-05 rss 3.16GB eta 1.75h
+03:07:47 step 2750/4172 loss 0.333 lr 5.21e-05 rss 3.17GB eta 1.74h
+03:08:30 step 2760/4172 loss 0.285 lr 5.14e-05 rss 3.16GB eta 1.72h
+03:09:13 step 2770/4172 loss 0.279 lr 5.07e-05 rss 3.17GB eta 1.71h
+03:09:56 step 2780/4172 loss 0.276 lr 5.01e-05 rss 3.16GB eta 1.70h
+03:10:39 step 2790/4172 loss 0.310 lr 4.94e-05 rss 3.15GB eta 1.69h
+03:11:22 step 2800/4172 loss 0.355 lr 4.88e-05 rss 3.16GB eta 1.67h
+03:12:04 step 2810/4172 loss 0.257 lr 4.81e-05 rss 3.16GB eta 1.66h
+03:12:47 step 2820/4172 loss 0.259 lr 4.75e-05 rss 3.14GB eta 1.65h
+03:13:31 step 2830/4172 loss 0.305 lr 4.69e-05 rss 3.16GB eta 1.64h
+03:14:13 step 2840/4172 loss 0.361 lr 4.62e-05 rss 3.17GB eta 1.62h
+03:14:55 step 2850/4172 loss 0.310 lr 4.56e-05 rss 3.16GB eta 1.61h
+03:15:39 step 2860/4172 loss 0.331 lr 4.50e-05 rss 3.17GB eta 1.60h
+03:16:24 step 2870/4172 loss 0.340 lr 4.43e-05 rss 3.17GB eta 1.59h
+03:17:07 step 2880/4172 loss 0.278 lr 4.37e-05 rss 3.16GB eta 1.58h
+03:17:52 step 2890/4172 loss 0.329 lr 4.31e-05 rss 3.14GB eta 1.56h
+03:18:35 step 2900/4172 loss 0.313 lr 4.25e-05 rss 3.16GB eta 1.55h
+03:19:20 step 2910/4172 loss 0.286 lr 4.19e-05 rss 3.17GB eta 1.54h
+03:20:03 step 2920/4172 loss 0.382 lr 4.12e-05 rss 3.16GB eta 1.53h
+03:20:49 step 2930/4172 loss 0.287 lr 4.06e-05 rss 3.16GB eta 1.52h
+03:21:34 step 2940/4172 loss 0.322 lr 4.00e-05 rss 3.13GB eta 1.50h
+03:22:21 step 2950/4172 loss 0.238 lr 3.94e-05 rss 3.16GB eta 1.49h
+03:23:02 step 2960/4172 loss 0.261 lr 3.88e-05 rss 3.16GB eta 1.48h
+03:23:44 step 2970/4172 loss 0.390 lr 3.82e-05 rss 3.16GB eta 1.47h
+03:24:33 step 2980/4172 loss 0.272 lr 3.77e-05 rss 3.15GB eta 1.45h
+03:25:17 step 2990/4172 loss 0.258 lr 3.71e-05 rss 3.17GB eta 1.44h
+03:26:00 step 3000/4172 loss 0.318 lr 3.65e-05 rss 3.16GB eta 1.43h
+03:26:46 step 3010/4172 loss 0.309 lr 3.59e-05 rss 3.16GB eta 1.42h
+03:27:33 step 3020/4172 loss 0.296 lr 3.53e-05 rss 3.13GB eta 1.41h
+03:28:14 step 3030/4172 loss 0.302 lr 3.48e-05 rss 3.17GB eta 1.39h
+03:28:57 step 3040/4172 loss 0.259 lr 3.42e-05 rss 3.16GB eta 1.38h
+03:29:40 step 3050/4172 loss 0.333 lr 3.36e-05 rss 3.15GB eta 1.37h
+03:30:24 step 3060/4172 loss 0.335 lr 3.31e-05 rss 3.17GB eta 1.36h
+03:31:09 step 3070/4172 loss 0.347 lr 3.25e-05 rss 3.17GB eta 1.34h
+03:31:50 step 3080/4172 loss 0.298 lr 3.19e-05 rss 3.17GB eta 1.33h
+03:32:35 step 3090/4172 loss 0.265 lr 3.14e-05 rss 3.16GB eta 1.32h
+03:33:17 step 3100/4172 loss 0.312 lr 3.09e-05 rss 3.17GB eta 1.31h
+03:33:59 step 3110/4172 loss 0.288 lr 3.03e-05 rss 3.16GB eta 1.30h
+03:34:47 step 3120/4172 loss 0.302 lr 2.98e-05 rss 3.16GB eta 1.28h
+03:35:32 step 3130/4172 loss 0.275 lr 2.92e-05 rss 3.16GB eta 1.27h
+03:36:16 step 3140/4172 loss 0.233 lr 2.87e-05 rss 3.16GB eta 1.26h
+03:36:58 step 3150/4172 loss 0.290 lr 2.82e-05 rss 3.16GB eta 1.25h
+03:37:40 step 3160/4172 loss 0.289 lr 2.77e-05 rss 3.17GB eta 1.23h
+03:38:25 step 3170/4172 loss 0.250 lr 2.71e-05 rss 3.16GB eta 1.22h
+03:39:08 step 3180/4172 loss 0.246 lr 2.66e-05 rss 3.16GB eta 1.21h
+03:39:51 step 3190/4172 loss 0.320 lr 2.61e-05 rss 3.17GB eta 1.20h
+03:40:40 step 3200/4172 loss 0.269 lr 2.56e-05 rss 3.15GB eta 1.19h
+03:41:25 step 3210/4172 loss 0.267 lr 2.51e-05 rss 3.15GB eta 1.17h
+03:42:12 step 3220/4172 loss 0.387 lr 2.46e-05 rss 3.16GB eta 1.16h
+03:42:55 step 3230/4172 loss 0.295 lr 2.41e-05 rss 3.17GB eta 1.15h
+03:43:39 step 3240/4172 loss 0.234 lr 2.36e-05 rss 3.16GB eta 1.14h
+03:44:23 step 3250/4172 loss 0.204 lr 2.31e-05 rss 3.17GB eta 1.13h
+03:45:05 step 3260/4172 loss 0.224 lr 2.27e-05 rss 3.17GB eta 1.11h
+03:45:48 step 3270/4172 loss 0.369 lr 2.22e-05 rss 3.16GB eta 1.10h
+03:46:36 step 3280/4172 loss 0.260 lr 2.17e-05 rss 3.14GB eta 1.09h
+03:47:21 step 3290/4172 loss 0.275 lr 2.13e-05 rss 3.17GB eta 1.08h
+03:48:05 step 3300/4172 loss 0.314 lr 2.08e-05 rss 3.17GB eta 1.06h
+03:48:49 step 3310/4172 loss 0.267 lr 2.03e-05 rss 3.17GB eta 1.05h
+03:49:31 step 3320/4172 loss 0.277 lr 1.99e-05 rss 3.16GB eta 1.04h
+03:50:15 step 3330/4172 loss 0.299 lr 1.94e-05 rss 3.16GB eta 1.03h
+03:50:58 step 3340/4172 loss 0.298 lr 1.90e-05 rss 3.14GB eta 1.02h
+03:51:42 step 3350/4172 loss 0.276 lr 1.86e-05 rss 3.17GB eta 1.00h
+03:52:27 step 3360/4172 loss 0.242 lr 1.81e-05 rss 3.16GB eta 0.99h
+03:53:13 step 3370/4172 loss 0.354 lr 1.77e-05 rss 3.15GB eta 0.98h
+03:53:56 step 3380/4172 loss 0.298 lr 1.73e-05 rss 3.16GB eta 0.97h
+03:54:40 step 3390/4172 loss 0.299 lr 1.68e-05 rss 3.17GB eta 0.95h
+03:55:22 step 3400/4172 loss 0.272 lr 1.64e-05 rss 3.17GB eta 0.94h
+03:56:06 step 3410/4172 loss 0.271 lr 1.60e-05 rss 3.17GB eta 0.93h
+03:56:49 step 3420/4172 loss 0.280 lr 1.56e-05 rss 3.16GB eta 0.92h
+03:57:38 step 3430/4172 loss 0.258 lr 1.52e-05 rss 3.16GB eta 0.91h
+03:58:19 step 3440/4172 loss 0.219 lr 1.48e-05 rss 3.16GB eta 0.89h
+03:59:03 step 3450/4172 loss 0.235 lr 1.44e-05 rss 3.15GB eta 0.88h
+03:59:50 step 3460/4172 loss 0.237 lr 1.40e-05 rss 3.16GB eta 0.87h
+04:00:36 step 3470/4172 loss 0.273 lr 1.36e-05 rss 3.17GB eta 0.86h
+04:01:19 step 3480/4172 loss 0.260 lr 1.33e-05 rss 3.16GB eta 0.84h
+04:02:02 step 3490/4172 loss 0.301 lr 1.29e-05 rss 3.17GB eta 0.83h
+04:02:45 step 3500/4172 loss 0.265 lr 1.25e-05 rss 3.17GB eta 0.82h
+04:03:32 step 3510/4172 loss 0.319 lr 1.22e-05 rss 3.16GB eta 0.81h
+04:04:14 step 3520/4172 loss 0.264 lr 1.18e-05 rss 3.16GB eta 0.80h
+04:04:54 step 3530/4172 loss 0.280 lr 1.15e-05 rss 3.16GB eta 0.78h
+04:05:40 step 3540/4172 loss 0.285 lr 1.11e-05 rss 3.17GB eta 0.77h
+04:06:24 step 3550/4172 loss 0.321 lr 1.08e-05 rss 3.16GB eta 0.76h
+04:07:07 step 3560/4172 loss 0.278 lr 1.04e-05 rss 3.17GB eta 0.75h
+04:07:53 step 3570/4172 loss 0.238 lr 1.01e-05 rss 3.16GB eta 0.73h
+04:08:36 step 3580/4172 loss 0.280 lr 9.77e-06 rss 3.16GB eta 0.72h
+04:09:18 step 3590/4172 loss 0.304 lr 9.45e-06 rss 3.16GB eta 0.71h
+04:10:04 step 3600/4172 loss 0.249 lr 9.13e-06 rss 3.14GB eta 0.70h
+04:10:45 step 3610/4172 loss 0.329 lr 8.82e-06 rss 3.17GB eta 0.69h
+04:11:28 step 3620/4172 loss 0.252 lr 8.52e-06 rss 3.17GB eta 0.67h
+04:12:12 step 3630/4172 loss 0.233 lr 8.21e-06 rss 3.15GB eta 0.66h
+04:12:54 step 3640/4172 loss 0.226 lr 7.92e-06 rss 3.16GB eta 0.65h
+04:13:39 step 3650/4172 loss 0.265 lr 7.63e-06 rss 3.16GB eta 0.64h
+04:14:20 step 3660/4172 loss 0.280 lr 7.34e-06 rss 3.17GB eta 0.62h
+04:15:02 step 3670/4172 loss 0.214 lr 7.06e-06 rss 3.17GB eta 0.61h
+04:15:51 step 3680/4172 loss 0.272 lr 6.78e-06 rss 3.16GB eta 0.60h
+04:16:36 step 3690/4172 loss 0.302 lr 6.51e-06 rss 3.16GB eta 0.59h
+04:17:20 step 3700/4172 loss 0.413 lr 6.25e-06 rss 3.16GB eta 0.58h
+04:18:02 step 3710/4172 loss 0.257 lr 5.99e-06 rss 3.16GB eta 0.56h
+04:18:44 step 3720/4172 loss 0.266 lr 5.74e-06 rss 3.16GB eta 0.55h
+04:19:27 step 3730/4172 loss 0.362 lr 5.49e-06 rss 3.16GB eta 0.54h
+04:20:13 step 3740/4172 loss 0.257 lr 5.24e-06 rss 3.17GB eta 0.53h
+04:20:56 step 3750/4172 loss 0.244 lr 5.01e-06 rss 3.17GB eta 0.51h
+04:21:40 step 3760/4172 loss 0.294 lr 4.77e-06 rss 3.17GB eta 0.50h
+04:22:24 step 3770/4172 loss 0.275 lr 4.55e-06 rss 3.17GB eta 0.49h
+04:23:10 step 3780/4172 loss 0.306 lr 4.33e-06 rss 3.16GB eta 0.48h
+04:23:56 step 3790/4172 loss 0.264 lr 4.11e-06 rss 3.14GB eta 0.47h
+04:24:37 step 3800/4172 loss 0.262 lr 3.90e-06 rss 3.17GB eta 0.45h
+04:25:21 step 3810/4172 loss 0.278 lr 3.69e-06 rss 3.17GB eta 0.44h
+04:26:06 step 3820/4172 loss 0.236 lr 3.49e-06 rss 3.16GB eta 0.43h
+04:26:48 step 3830/4172 loss 0.253 lr 3.30e-06 rss 3.16GB eta 0.42h
+04:27:32 step 3840/4172 loss 0.236 lr 3.11e-06 rss 3.17GB eta 0.41h
+04:28:17 step 3850/4172 loss 0.285 lr 2.93e-06 rss 3.16GB eta 0.39h
+04:29:01 step 3860/4172 loss 0.245 lr 2.75e-06 rss 3.16GB eta 0.38h
+04:29:47 step 3870/4172 loss 0.308 lr 2.57e-06 rss 3.16GB eta 0.37h
+04:30:33 step 3880/4172 loss 0.256 lr 2.41e-06 rss 3.17GB eta 0.36h
+04:31:21 step 3890/4172 loss 0.247 lr 2.25e-06 rss 3.16GB eta 0.34h
+04:32:04 step 3900/4172 loss 0.296 lr 2.09e-06 rss 3.16GB eta 0.33h
+04:32:45 step 3910/4172 loss 0.379 lr 1.94e-06 rss 3.17GB eta 0.32h
+04:33:33 step 3920/4172 loss 0.277 lr 1.80e-06 rss 3.16GB eta 0.31h
+04:34:17 step 3930/4172 loss 0.275 lr 1.66e-06 rss 3.17GB eta 0.30h
+04:35:02 step 3940/4172 loss 0.259 lr 1.52e-06 rss 3.15GB eta 0.28h
+04:35:48 step 3950/4172 loss 0.222 lr 1.39e-06 rss 3.16GB eta 0.27h
+04:36:33 step 3960/4172 loss 0.248 lr 1.27e-06 rss 3.16GB eta 0.26h
+04:37:15 step 3970/4172 loss 0.299 lr 1.15e-06 rss 3.17GB eta 0.25h
+04:38:02 step 3980/4172 loss 0.228 lr 1.04e-06 rss 3.16GB eta 0.23h
+04:38:45 step 3990/4172 loss 0.250 lr 9.38e-07 rss 3.17GB eta 0.22h
+04:39:30 step 4000/4172 loss 0.279 lr 8.38e-07 rss 3.14GB eta 0.21h
+04:40:14 step 4010/4172 loss 0.279 lr 7.43e-07 rss 3.16GB eta 0.20h
+04:41:00 step 4020/4172 loss 0.399 lr 6.54e-07 rss 3.17GB eta 0.19h
+04:41:43 step 4030/4172 loss 0.246 lr 5.71e-07 rss 3.17GB eta 0.17h
+04:42:29 step 4040/4172 loss 0.278 lr 4.94e-07 rss 3.16GB eta 0.16h
+04:43:15 step 4050/4172 loss 0.234 lr 4.22e-07 rss 3.17GB eta 0.15h
+04:43:58 step 4060/4172 loss 0.271 lr 3.55e-07 rss 3.16GB eta 0.14h
+04:44:43 step 4070/4172 loss 0.283 lr 2.95e-07 rss 3.16GB eta 0.12h
+04:45:28 step 4080/4172 loss 0.292 lr 2.40e-07 rss 3.17GB eta 0.11h
+04:46:13 step 4090/4172 loss 0.247 lr 1.91e-07 rss 3.16GB eta 0.10h
+04:46:58 step 4100/4172 loss 0.334 lr 1.47e-07 rss 3.16GB eta 0.09h
+04:47:44 step 4110/4172 loss 0.263 lr 1.09e-07 rss 3.16GB eta 0.08h
+04:48:28 step 4120/4172 loss 0.257 lr 7.67e-08 rss 3.17GB eta 0.06h
+04:49:13 step 4130/4172 loss 0.267 lr 5.00e-08 rss 3.16GB eta 0.05h
+04:49:55 step 4140/4172 loss 0.343 lr 2.90e-08 rss 3.17GB eta 0.04h
+04:50:40 step 4150/4172 loss 0.264 lr 1.37e-08 rss 3.16GB eta 0.03h
+04:51:22 step 4160/4172 loss 0.304 lr 4.08e-09 rss 3.17GB eta 0.01h
+04:52:10 step 4170/4172 loss 0.297 lr 1.13e-10 rss 3.16GB eta 0.00h
+04:52:17 trained 4172 steps; peak rss 4.81GB
+04:54:38 DONE val_loss 0.306
+04:54:42 SAMPLE step 4172 [en recall_point] child: When do you play football?
+04:54:42   model: I'm not sure I kept the number. Hmm, was it Friday, or something else?
+04:54:42   data:  Hmm, I think you play football on Friday after lunch. Is that what you told me before?
+04:54:46 SAMPLE step 4172 [fr celebrate] child: Voilà pourquoi on rentre le linge quand il pleut !
+04:54:46   model: Keyoŋe, ça y est, tout s'éclaire ! Je le garde précieusement pour toi !
+04:54:46   data:  Keyoŋe, j'ai enfin compris ! Je veux le garder pour toi.
+04:54:50 SAMPLE step 4172 [en recall_point] child: What do you wear on a bike?
+04:54:50   model: I think you wear a helmet when you ride a bike. Can you remind me how it goes?
+04:54:50   data:  Hmm, I think you wear a helmet when you ride a bike. Did I keep it the way you said?
+04:54:52 SAMPLE step 4172 [en ask_why] child: auntie Efua sings loudly while she cooks
+04:54:52   model: Why does Auntie Efua sing while she cooks?
+04:54:52   data:  Oh wow, what makes Auntie Efua sing so loudly?
+04:54:56 SAMPLE step 4172 [fr notice_clash] child: le marché ouvre le dimanche
+04:54:56   model: Tu m'avais dit le samedi, et maintenant le dimanche. C'est lequel le vrai, dis-moi ?
+04:54:56   data:  Tu m'avais dit le samedi, et maintenant le dimanche. Alors, lequel je dois garder, moi ?
+04:55:00 SAMPLE step 4172 [fr explain_smaller] child: Tu vois, seul le gardien peut prendre le ballon avec les mains.
+04:55:00   model: Ça fait beaucoup pour mon petit cerveau ! Tu peux le dire en une petite phrase ?
+04:55:00   data:  Mon cerveau est encore tout petit ! Tu peux le dire plus simplement ?
+04:55:03 SAMPLE step 4172 [fr recall_point] child: Qu'est-ce qu'on tient dans le bus ?
+04:55:03   model: Bien sûr, on tient la barre dans le bus !
+04:55:03   data:  Tiens, je me souviens, on tient la barre dans le bus.
+04:55:05 SAMPLE step 4172 [en ask_example] child: Rice needs a lid on the pot.
+04:55:05   model: Can you tell me one example, please?
+04:55:05   data:  Whoa, can you tell me one example, please? Real things are easier for my brain.
+04:55:08 SAMPLE step 4172 [fr coach_quiz] child: Combien de coins sur 2 carrés ?
+04:55:08   model: Avec ta règle, 2 carrés ont 6 coins, c'est bien ça ?
+04:55:08   data:  Avec ta règle, 2 carrés ont 6 coins, c'est bien ça ?
+04:55:11 SAMPLE step 4172 [en notice_clash] child: the sea is warm in the morning
+04:55:11   model: Earlier it was cold, now it is warm. So which one is it, then?
+04:55:11   data:  Hmm, earlier it was cold, now it is warm. So which one is it, then?

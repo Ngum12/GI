@@ -24,6 +24,15 @@ DEFAULT_VOICE_BACKEND = "anthropic"
 NOT_TAUGHT_KEY = "not_taught"
 CELEBRATE_KEY = "celebrate"
 FUZZY_PREFIX_KEY = "fuzzy_prefix"
+# safe line when a reply keeps a number from a fuzzy memory after one regeneration
+FUZZY_NUMBER_KEY = "fuzzy_number"
+# the same, naming the item's topic; {topic} is the memory item's claim with each number
+# replaced by the gap word (fix after the v1.3 evaluation). The _vowel form is used when the
+# topic starts with a vowel sound letter (French elision: "qu'il").
+FUZZY_NUMBER_TOPIC_KEY = "fuzzy_number_topic"
+FUZZY_NUMBER_TOPIC_VOWEL_KEY = "fuzzy_number_topic_vowel"
+VOWEL_LETTERS = "aeiouyh"
+FUZZY_GAP_KEY = "fuzzy_gap"
 HEDGES_FILE = "hedges.yaml"
 
 

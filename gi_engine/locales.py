@@ -6,10 +6,15 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
 from gi_engine.text import fold
+
+if TYPE_CHECKING:
+    from gi_engine.voice.closing import Closing
+    from gi_engine.voice.numbers import NumberWords, RuleSteps
 
 DEFAULT_LOCALES_DIR = Path(__file__).resolve().parents[1] / "content" / "locales"
 STOPWORDS_FILE = "stopwords.yaml"
@@ -19,6 +24,8 @@ NORMALIZE_FILE = "normalize.yaml"
 VOCABULARY_FILE = "vocabulary_{language}.yaml"
 QUESTIONS_FILE = "questions.yaml"
 QUERY_FRAMING_FILE = "query_framing.yaml"
+VOICE_WORDS_FILE = "voice_words.yaml"
+VOICE_GUARDS_FILE = "voice_guards.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
@@ -148,6 +155,85 @@ class Locales:
         phrases = [str(h) for items in data.values() for h in (items or [])]
         return frozenset(w for p in phrases for w in re.findall(r"[^\W\d_]+", p.lower()))
 
+    def voice_words(self) -> frozenset[str]:
+        """GI's own voice words (memory, learning, the lesson), every language, folded: they
+        carry no subject knowledge."""
+        data = _load_yaml(self.root / VOICE_WORDS_FILE)
+        return frozenset(fold(str(w)) for lang in data.values() for w in lang.get("words") or [])
+
+    def character_names(self) -> frozenset[str]:
+        """Names a GI may have, folded; a reply may say its own name."""
+        data = _load_yaml(self.root / VOICE_WORDS_FILE)
+        return frozenset(
+            fold(str(n)) for lang in data.values() for n in lang.get("character_names") or []
+        )
+
+    def _guards(self) -> dict:
+        path = self.root / VOICE_GUARDS_FILE
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader) or {}
+
+    def not_taught_patterns(self) -> tuple[re.Pattern[str], ...]:
+        """Sentences that only say GI was not taught something, every language (folded)."""
+        data = self._guards().get("not_taught") or {}
+        return tuple(re.compile(p) for ps in data.values() for p in ps or [])
+
+    def closing(self) -> Closing:
+        """Closing types (leaving, sleep, eating, called, see you, bye, stopping), every
+        language (voice_guards.yaml)."""
+        from gi_engine.voice.closing import closing
+
+        return closing(self._guards())
+
+    def subject_rules(self) -> dict:
+        """Word lists for the subject-kept check (voice_guards.yaml), folded."""
+        data = self._guards().get("subject") or {}
+        out: dict = {
+            k: frozenset(fold(w) for w in v) for k, v in data.items() if isinstance(v, list)
+        }
+        out["lookahead"] = int(data.get("lookahead", 3))
+        return out
+
+    def question_free_words(self) -> frozenset[str]:
+        """Words that carry no fact in a question (voice_guards.yaml), folded."""
+        return frozenset(fold(w) for w in self._guards().get("question_free") or [])
+
+    def number_words(self) -> NumberWords:
+        """Numbers said as words, every language (voice_guards.yaml)."""
+        from gi_engine.voice.numbers import number_words
+
+        return number_words(self._guards().get("number_words") or {})
+
+    def rule_steps(self) -> RuleSteps:
+        """Wordings of a taught rule that give one arithmetic step (voice_guards.yaml)."""
+        from gi_engine.voice.numbers import RuleSteps
+
+        return RuleSteps(self._guards().get("rule_steps") or {}, self.number_words())
+
+    def voice_only_self(self) -> frozenset[str]:
+        """Words by which GI talks about itself, every language, folded."""
+        data = self._guards().get("voice_only_self") or {}
+        return frozenset(fold(w) for ws in data.values() for w in ws or [])
+
+    def guard_patterns(self, key: str) -> tuple[re.Pattern[str], ...]:
+        """Patterns of one voice_guards.yaml section, every language (folded text)."""
+        data = self._guards().get(key) or {}
+        return tuple(re.compile(p) for ps in data.values() for p in ps or [])
+
+    def comparison_patterns(
+        self,
+    ) -> tuple[tuple[re.Pattern[str], ...], tuple[re.Pattern[str], ...]]:
+        """(a claim that compares, a source that makes a comparison), every language."""
+        data = self._guards().get("comparison") or {}
+
+        def compile_all(key: str) -> tuple[re.Pattern[str], ...]:
+            langs = data.get(key) or {}
+            return tuple(re.compile(p) for ps in langs.values() for p in ps or [])
+
+        return compile_all("sentence"), compile_all("made")
+
+    def french_spelling(self) -> dict:
+        return self._guards().get("fr_spelling") or {}
+
     def stopwords(self) -> frozenset[str]:
         """Every language's stop words together: children mix languages in one sentence."""
         data = _load_yaml(self.root / STOPWORDS_FILE)
@@ -162,6 +248,12 @@ def _phrase(text: str) -> str:
     text = fold(text).translate(_APOSTROPHE)
     text = re.sub(r"[^\w'\-/.,]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_phrase(text: str) -> str:
+    """Folded text with one apostrophe form and no punctuation but ' and -: how locale phrases
+    are matched."""
+    return _phrase(text)
 
 
 @dataclass(frozen=True)

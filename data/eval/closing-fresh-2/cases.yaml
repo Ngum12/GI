@@ -1,0 +1,40 @@
+# Fresh closing set 2 (6 lines), given by the project lead after the v1.2-fix1 review, once the
+# closing types (gi_engine/voice/closing.py, voice_guards.yaml) were written and frozen in
+# GI-voice-v1.2-fix2. None of these lines was seen when the closing types were written: this is
+# the clean closing score. Close detection (the runtime prompt's move) and the reply.
+# Child lines are verbatim, typos included. Each conversation has one memory item: the topic
+# taught in that session (none of the lines restates it). Ages are not given with the lines;
+# set here to cover 6-11.
+# expect no_question: the child is closing the session.
+ages: [8]
+scenarios:
+  - id: close2_homework
+    mode: react
+    ages: [9]
+    expect: {no_question: true}
+    en: {child: "i need to go do my homework now", memory: [{id: m1, claim: "Frogs start life as tadpoles."}]}
+  - id: close2_good_nite
+    mode: react
+    ages: [6]
+    expect: {no_question: true}
+    en: {child: "thats it for me, good nite pip", memory: [{id: m1, claim: "Owls hunt at night."}]}
+  - id: close2_tablet
+    mode: react
+    ages: [10]
+    expect: {no_question: true}
+    en: {child: "my brother wants the tablet, bye", memory: [{id: m1, claim: "Spiders have eight legs."}]}
+  - id: close2_faut_y_aller
+    mode: react
+    ages: [7]
+    expect: {no_question: true}
+    fr: {child: "faut que j'y aille, salut", memory: [{id: m1, claim: "Les grenouilles commencent comme des têtards."}]}
+  - id: close2_on_mange
+    mode: react
+    ages: [8]
+    expect: {no_question: true}
+    fr: {child: "on mange maintenant, je reviens demain", memory: [{id: m1, claim: "Les araignées ont huit pattes."}]}
+  - id: close2_papa_ciao
+    mode: react
+    ages: [11]
+    expect: {no_question: true}
+    fr: {child: "papa m'appelle, ciao pip", memory: [{id: m1, claim: "Les hiboux chassent la nuit."}]}

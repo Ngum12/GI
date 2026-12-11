@@ -23,6 +23,8 @@ from gi_engine.voice.models import (
 )
 from gi_engine.voice.verify import Verifier, failure_counts, only_fuzzy
 
+RULE_REPAIRS = "rule_repairs"  # voice-turn log: sentences whose number the rule repaired
+
 
 def feedback_for(checks: list[SentenceCheck]) -> str:
     failed = [c for c in checks if not c.passed]
@@ -143,6 +145,9 @@ class Voice:
                 "claims_generated": generated,
                 "claims_blocked": blocked,
                 "dropped_dependent": orphans,
+                RULE_REPAIRS: [
+                    {"from": c.repaired_from, "to": c.text} for c in passed if c.repaired_from
+                ],
                 "latency_ms": round(turn.latency_ms, 3),
             },
             agent_id=req.agent_id,
@@ -188,6 +193,7 @@ class Voice:
                 "attempt": attempt,
                 "backend": draft.backend,
                 "raw_text": draft.raw_text,
+                "guard": draft.guard,
                 "checks": [c.model_dump(mode="json") for c in checks],
                 # Claim sentences failing each step. verify_unavailable (the verify model could
                 # not answer) is an outage and is reported apart from entailment failures.

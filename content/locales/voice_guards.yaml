@@ -1,0 +1,206 @@
+# Runtime guards on what the local voice model writes, and the move-choice signals. Data, not
+# code. Phrases and patterns are matched on folded text (lower case, accents removed).
+#
+# not_taught: a sentence matching one of these says only that GI was not taught something
+# ("Nobody has taught me that yet."). Alignment reads it as meta, not as a claim; the verifier
+# still checks every topic word in it against the context, so no fact can hide there.
+not_taught:
+  en: ['\b(nobody|no one) (has |have |had )?(ever |yet )?(taught|told) me\b',
+    '\byou( have| has| had| did| do)?(n''t| not| never)( yet| ever)? (taught|told|teach|tell) me\b',
+    '\bi (have not|haven''t|didn''t|did not|don''t|do not) (learn|learned|learnt|know)\b',
+    '\bi haven''t been taught\b', '\b(that|this)( one)? is (new|not in my memory)\b',
+    '\bnot in my memory\b', '\bmy memory has nothing\b', '\bnew (for|to) me\b']
+  fr: ['\b(personne|on) ne m''a (encore |jamais )?(appris|parle|dit)\b',
+    '\bpersonne ne m''en a\b', '\bje n''ai (pas|rien) (encore )?appris\b',
+    '\bje ne (sais|connais) pas (encore )?\b', '\bpas dans ma memoire\b',
+    '\btu ne m''as pas (encore )?appris\b', '\bnouveau pour moi\b',
+    '\bon ne m''a encore rien appris\b', '\bma memoire est vide\b']
+# The child ends the session: the close move (thanks once, goodbye, no question). Closing
+# types, not phrases (gi_engine/voice/closing.py): each pattern describes a way of closing and
+# is matched on normalized text: folded, apostrophes removed ("im", "jai", "cest"), punctuation
+# a space, a letter said three times once ("byeee"), and slips in closing_keywords mended
+# ("tomoro" -> "tomorrow"). A child teaching ("my mum says spiders have eight legs", "I'm going
+# to tell you about snails") must not match.
+closing_keywords:
+  en: [goodbye, tomorrow, dinner, sleepy, calling, finished, outside, breakfast, leaving,
+    eating, having]
+  fr: [aurevoir, revoir, demain, sommeil, dormir, partir, manger, coucher, prochaine, bientot,
+    fatigue, mappelle, aujourdhui]
+closing_types:
+  leaving:
+    en: ['\b(have|has|need|needs|got|must|gotta|should|better)( got)?( to)? (go|leave|run|head off|get going)\b',
+      '\b(im|i am|were|we are) (off|leaving|out of here)\b',
+      '\b(im|i am|were|we are) going (now|home|out|outside|away|to (play|bed|sleep|eat|school|the park|my|watch|go))\b',
+      '\b(im|i am) gonna (go|play|leave)\b', '\btime to (go|leave)\b', '\bi (go|leave) now\b']
+    fr: ['\b(je|j) ?(dois|vais|doit) (partir|y aller|aller|filer|men aller)\b',
+      '\bje (pars|file|men vais)\b', '\bjy vais\b', '\bjvais (partir|jouer|dormir|manger|y aller)\b',
+      '\b(il )?faut (que )?(je|j) ?(parte|y aille|aille|men aille|file)\b',
+      '\bje vais (jouer|dormir|manger|me coucher|au lit|a lecole|partir|filer)\b',
+      '\bon (y va|sen va)\b']
+  sleep:
+    en: ['\b(go(ing)? to (bed|sleep)|night night|nighty night|good ?night|nite)\b',
+      '\b(its|it is) (bed ?time|time for bed)\b', '\b(bed ?time|time for bed) now\b',
+      '\b(im|i am|im so|i am so) (so |really |very )?(sleepy|tired)\b', '\b(time|have) to sleep\b']
+    fr: ['\b(jai|j ai) (trop |tellement |tres )?sommeil\b',
+      '\b(aller|vais|dois|faut|va) (aller )?(dormir|me coucher|au lit|faire dodo|au dodo)\b',
+      '\b(dodo|bonne nuit)\b', '\bl?heure (de dormir|du dodo|daller au lit|de (se|me) coucher)\b',
+      '\bje suis (trop |tres |super |tellement )?fatigue']
+  eating:
+    en: ['\b(dinner|lunch|tea|breakfast|supper|snack|food) ?time\b',
+      '\btime (for|to) (dinner|lunch|tea|eat|breakfast|supper)\b',
+      '\b(go|going|have to|got to|need to|gotta)( and)? (eat|have (dinner|lunch|tea|supper))\b',
+      '\bfor (food|dinner|lunch|tea|supper|breakfast)\b',
+      '\b(food|dinner|lunch|tea|supper) is ready\b',
+      '\b(were|we are) (eating|having (dinner|lunch|tea|supper|breakfast))( now| soon)?$',
+      '\b(were|we are) (eating|having (dinner|lunch|tea|supper|breakfast)) (now|soon)\b']
+    fr: ['\b(aller|vais|dois|faut|va) (aller )?manger\b', '\ba table\b',
+      '\bon (va )?manger? (maintenant|tout de suite|bientot|la)\b', '\bon (va )?manger?$',
+      '\bl?heure (de manger|du (diner|dejeuner|gouter|repas))\b',
+      '\b(diner|dejeuner|gouter|repas) est pret\b']
+  called:
+    en: ['\b(mum|mom|mummy|mommy|mam|dad|daddy|grandma|granny|nana|grandpa|grandad|papa|mama|auntie|aunt|uncle)( is|s)? (calling|wants me|says i (have|need|must)|says its time|told me to (go|come))\b',
+      '\bcalling me\b']
+    fr: ['\b(maman|papa|mamie|mami|papi|mamy|tata|tonton|ma mere|mon pere) (mappelle|veut que je|me dit de|dit (quil )?faut|a dit (quil )?faut)\b',
+      '\bon mappelle\b']
+  see_you:
+    en: ['\bsee (you|ya|u)\b', '\b(cya|c u|later alligator)\b', '\btalk (to you )?later\b',
+      '\buntil (tomorrow|next time)\b',
+      '\bi(ll| will) (come back|be back|see you)( again)? (tomorrow|later|soon|next time)\b']
+    fr: ['\ba (demain|plus|plus tard|tout a lheure|toute|la prochaine|bientot|ce soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b',
+      '\bon se (voit|revoit|dit a)\b',
+      '\bje (reviens|reviendrai|repasse|repasserai) (demain|plus tard|bientot|ce soir|apres)\b']
+  bye:
+    en: ['\b(bye|byebye|goodbye|good bye|ciao|ta ta)\b']
+    fr: ['\b(au ?revoir|aurevoir|bye|tchao|ciao|bisous)\b', '\bsalut( pip)?$', '\bsalut a\b']
+  stopping:
+    en: ['\b(thats|that is) (all|it) for (today|now)\b', '\b(were|we are|im|i am) (done|finished)\b',
+      '\blets stop\b', '\blesson (is )?over\b', '\benough for (today|now)\b',
+      '\b(more|the rest) (another|next) (day|time)\b']
+    fr: ['\b(cest|c est) (tout|fini) pour (aujourdhui|ce soir|maintenant)\b', '\bcest fini\b',
+      '\bjai fini\b', '\bon (arrete|sarrete)\b', '\bca suffit\b', '\bfini pour aujourdhui\b',
+      '\b(la suite|le reste) (un autre jour|la prochaine fois|demain)\b']
+# French spelling guard on the local voice's text (step 5). A hit makes the voice regenerate
+# once, then fall back to the safe not-taught line.
+fr_spelling:
+  # bad elision and missing contraction, over folded text
+  patterns: ['\b(je|que|ne|de|le|la|me|te|se)''(?=[^aeiouyh\s])', '\bje''a', '\bde le\b',
+    '\bde les\b', '\ba le\b', '\ba les\b', '\bque il', '\bque elle', '\bsi il\b',
+    '\bca\s*,?\s*ca\b']
+  # "de le" / "à le" stay right before an infinitive: "avant de le cuire", "prêt à le faire"
+  infinitive_after: '\b(de|a) (le|les) [a-z]+(er|ir|re)\b'
+  # gendered adjectives or participles about GI (it is neutral), after these verbs or opening
+  # a sentence
+  self_verbs: [suis, sens, deviens, serai, etais]
+  gendered: [perdu, perdue, sur, sure, content, contente, curieux, curieuse, pret, prete,
+    desole, desolee, interesse, interessee, ravi, ravie, heureux, heureuse, fier, fiere,
+    etonne, etonnee, surpris, surprise, embrouille, embrouillee, certain, certaine, fatigue,
+    fatiguee, emmele, emmelee]
+  gender_window: 4
+  # the same word twice in a row is a slip, except these ("nous nous amusons")
+  repeat_ok: [nous, vous]
+# Subject kept (step 4c): a claim with "you" / "tu" + a verb of a cited memory item about
+# someone else swaps the subject ("you dig tunnels" for "Moles dig tunnels"). Items holding a
+# subject_free word are about the child or everyone and keep "you". Folded words.
+subject:
+  free: [you, we, i, our, my, your, us, on, nous, je, j, tu, vous, mon, ma, mes, notre, nos,
+    ton, ta, tes, il, faut]
+  pronouns: [you, tu, vous]
+  skip: [also, always, just, really, still, ne, n, can, could, ll, will, don, t, do, did, m,
+    me, te, l, le, la, les, y, en, as, avais, a, aussi, bien]
+  exempt: [know, knew, tell, told, teach, taught, say, said, think, thought, mean, meant, give,
+    help, show, find, found, remind, explain, have, had, get, got, want, like, need, see, saw,
+    go, come, keep, kept, try, work, worked, use, used, wonder, remember, guess, make, end,
+    next, sais, savais, dis, dit, dire, peux, pourrais, veux, voulais, crois, penses, pensais,
+    connais, apprends, appris, apprenais, expliques, racontes, es, parles, parle, trouves,
+    trouve, fais, faisais, fait, donnes, donner, donne, aides, montres, rappelles, souviens,
+    vois, utilises, mets, mettais, redire, rappeler, expliquer, montrer]
+  lookahead: 3
+# Questions (step 4d): words that carry no fact, so a question holding only these and the
+# child's own words stays a plain question. Folded.
+question_free: [ca, cela, ceci, celui, celle, ceux, la, here, there, then, now, again, maintenant,
+  alors, ensuite, encore, okay, ok, please, plait, more, else, other, autre]
+# Numbers said as words (v1.2 review, 3b): read as digits by the verifier and the fuzzy-number
+# guard. "one" / "un" / "une" are also articles and pronouns: they count only inside a
+# compound ("vingt et un"). not_numbers: phrases with a number word that say no number.
+number_words:
+  words:
+    en: {zero: 0, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+      ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+      seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+      sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000}
+    fr: {zero: 0, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
+      dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
+      vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100,
+      cents: 100, mille: 1000}
+  articles:
+    en: {one: 1}
+    fr: {un: 1, une: 1}
+  joiners:
+    en: [and]
+    fr: [et]
+  not_numbers:
+    en: [both of us]
+    fr: [tous les deux, toutes les deux, tous deux]
+# One step of a rule the child taught (v1.2 review, 3c): a memory item matching one of these
+# defines an operation, right or wrong ("double means add 1"); the verifier lets a reply give
+# the result of that one step on the child's number, and blocks any other result. Tried in
+# order on folded text; {n} is a number (digits or a word, one / un included).
+# add_same: a + a; add: a + n; sub: a - n; mul: a x n; div: a / n; unit: (the child's count)
+# x n, only for an item that defines a term ("A pair is three things"), not any "X is 7".
+rule_steps:
+  en:
+    - [add_same, '\badd(s|ing)? (it to itself|the same number|itself)']
+    - [mul, '\b{n} times\b']
+    - [div, '\b(split|divide|share|cut)s? (it |them )?(in|into|by|between) {n}\b']
+    - [sub, '\b(take away|takes away|subtract|subtracts|minus|take off|takes off) {n}\b']
+    - [add, '\b(add|adds|plus) {n}\b']
+    - [unit, '^(a|an|one) [a-z-]+ (means|is|are|makes|equals) {n}\b']
+    - [div, '\b(make|makes|split it into|share it into) {n} equal (groups|parts|teams)\b.*\btakes? one\b']
+    - [frac_bottom, '\bbottom number (says |is |tells )?(you )?how many (equal )?(parts|pieces)\b']
+    - [frac_top, '\btop number (says |is |tells )?(you )?how many (equal )?(parts|pieces) (you )?cut\b']
+  fr:
+    - [add_same, '\b(ajouter|ajoute|ajoutes|rajouter|rajoute) (encore )?(le meme nombre|lui-meme)']
+    - [mul, '\b{n} fois\b']
+    - [div, '\b(couper|coupe|partager|partage|diviser|divise) (en|par) {n}\b']
+    - [sub, '\b(enlever|enleve|enleves|retirer|retire|oter|ote|moins) {n}\b']
+    - [add, '\b(ajouter|ajoute|rajouter|rajoute) {n}\b']
+    - [unit, '^(un |une |le |la |l'')[a-z-]+,? (ca )?(veut dire|c''est|fait|vaut|egale) {n}\b']
+    - [div, '\b(fait|faire|fais) {n} groupes egaux\b.*\bprends? un\b']
+    - [frac_bottom, '\bnombre du bas,? (dit |c''est )?(en )?combien (de|il y a de) (parts|morceaux)\b']
+    - [frac_top, '\bnombre du haut,? (dit |c''est )?en combien de (parts|morceaux)\b']
+# A sentence where GI talks about itself (one of these words) in stop words and GI's voice
+# words only states no fact about the topic: it is settled as meta in code, after the
+# numbers-and-names check (v1.2 review, 3d). "Il est petit" has no self word, so it still goes
+# to the verify model.
+voice_only_self:
+  en: [i, me, my, myself]
+  fr: [je, j, me, m, moi, mon, ma, mes]
+# A comparison ("X is like Y", "X c'est comme Y") in a claim is an inference, not something
+# taught, unless the child made it: some one source (the child's turn or one recalled item)
+# has a comparison word ("made") and words of both sides. Matched on the sentence's word
+# tokens joined by spaces ("c'est" is "c est", "it's" is "it s").
+comparison:
+  sentence:
+    en: ['\b(is|are|s|re|was|were)( just| a bit| kind of| sort of| a little)? like\b',
+      '\b(looks?|works?) (just )?like\b']
+    fr: ['\b(c est|est|sont|ce sont|c etait|etait)( un peu| tout| exactement| pareil)? comme\b',
+      '\bressemblen?t? a\b']
+  made:
+    en: ['\blike\b', '\bsame as\b']
+    fr: ['\bcomme\b', '\bressembl', '\bpareil\b']
+# A sentence that says the child taught it a fact ("You taught me that X", "Tu m'as appris que
+# X") states X: it stays a statement even when the verify model calls it meta, and is checked
+# again with a note saying so. Matched on folded text.
+attribution:
+  en: ['\byou (said|told me|taught me|showed me)\b', '\byou (have |had )?(taught|told) me\b']
+  fr: ['\btu m''(as|avais) (appris|dit|raconte|explique|montre)\b', '\btu (as|avais) dit\b',
+    '\btu me l''(as|avais) (appris|dit|raconte|explique|montre)\b']
+# A sentence that refers to the situation in the child's own question ("You're asking about a
+# field cut into 8 parts") states nothing GI knows: settled in code as meta when every word
+# and number in it comes from the child's turn. Stating it as own knowledge ("Je sais, un champ
+# ...") stays a claim and needs memory. Matched on folded text.
+situation:
+  en: ['\byou( a|''|)re asking (me )?about\b', '\byou asked (me )?about\b', '\bin your question\b',
+    '\byour question is about\b']
+  fr: ['\btu me demandes?\b', '\btu demandes?\b', '\bdans ta question\b',
+    '\bta question parle d', '\btu me parles? d']

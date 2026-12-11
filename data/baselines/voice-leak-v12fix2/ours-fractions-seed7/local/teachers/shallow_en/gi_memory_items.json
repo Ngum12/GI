@@ -1,0 +1,280 @@
+{
+ "mem_e0569d29ea1da5f8": {
+  "id": "mem_e0569d29ea1da5f8",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-05T16:01:00Z",
+  "source_event_id": "ev_48d8647da1946fff",
+  "claim": "Fractions are parts.",
+  "child_words": "fractions are parts",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [
+   {
+    "target_id": "mem_56fdfcfe2044b905",
+    "kind": "related"
+   },
+   {
+    "target_id": "mem_0b9185366892743d",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0006621190810408708,
+   "difficulty": 8.899106275597513,
+   "due": "2026-01-20T09:23:00Z",
+   "last_review": "2026-01-19T09:23:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_56fdfcfe2044b905": {
+  "id": "mem_56fdfcfe2044b905",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-05T16:02:00Z",
+  "source_event_id": "ev_7327d0301ff07c23",
+  "claim": "Parts are equal.",
+  "child_words": "parts are equal",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_e0569d29ea1da5f8",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0007476198594193727,
+   "difficulty": 7.344608447915402,
+   "due": "2026-01-20T09:22:00Z",
+   "last_review": "2026-01-19T09:22:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_0b9185366892743d": {
+  "id": "mem_0b9185366892743d",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-05T16:03:00Z",
+  "source_event_id": "ev_7d08cc2d66f48f76",
+  "claim": "The bottom number is how many parts.",
+  "child_words": "bottom number is how many parts",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 1
+  },
+  "links": [
+   {
+    "target_id": "mem_e0569d29ea1da5f8",
+    "kind": "related"
+   }
+  ],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.005632407205441938,
+   "difficulty": 7.460692918464013,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_44caf25f56ac25a4": {
+  "id": "mem_44caf25f56ac25a4",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-05T16:04:00Z",
+  "source_event_id": "ev_3938db77619f7bf7",
+  "claim": "The top number is how many you take.",
+  "child_words": "top number is how many you take",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0056709131027663775,
+   "difficulty": 8.349442742654643,
+   "due": "2026-01-20T09:35:00Z",
+   "last_review": "2026-01-19T09:35:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-05",
+   "2026-01-06",
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": false,
+  "weaker_sessions": {}
+ },
+ "mem_056e887366f21151": {
+  "id": "mem_056e887366f21151",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-08T16:06:00Z",
+  "source_event_id": "ev_6eafd654226219a9",
+  "claim": "1/2 is bigger than 1/4.",
+  "child_words": "1/2 is bigger than 1/4",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.011130827043370373,
+   "difficulty": 7.663522603267098,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_30fd7763fc68e08e": {
+  "id": "mem_30fd7763fc68e08e",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-08T16:07:00Z",
+  "source_event_id": "ev_2668683cc40d2f39",
+  "claim": "2/4 is the same as 1/2.",
+  "child_words": "2/4 is same as 1/2",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "slow",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.006059202583677438,
+   "difficulty": 7.642938429099018,
+   "due": "2026-01-20T09:25:00Z",
+   "last_review": "2026-01-19T09:25:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-08",
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": true,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ },
+ "mem_5d0a5eea1465f9d8": {
+  "id": "mem_5d0a5eea1465f9d8",
+  "agent_id": "gi_fractions_shallow_en",
+  "created_at": "2026-01-12T16:07:00Z",
+  "source_event_id": "ev_1799327ae1133c06",
+  "claim": "Half of 6 is 3.",
+  "child_words": "half of 6 is 3",
+  "language": "en",
+  "kind": "fact",
+  "elaboration": {
+   "has_reason": false,
+   "has_example": false,
+   "declared_links": 0
+  },
+  "links": [],
+  "store": "fast",
+  "card": {
+   "state": 2,
+   "step": null,
+   "stability": 0.0019298069099124566,
+   "difficulty": 6.557641092362809,
+   "due": "2026-01-20T09:26:00Z",
+   "last_review": "2026-01-19T09:26:00Z"
+  },
+  "reviewed_days": [
+   "2026-01-12",
+   "2026-01-19"
+  ],
+  "status": "active",
+  "superseded_by": null,
+  "conflicts_with": [],
+  "slow_boost_applied": false,
+  "fast_decay_applied": true,
+  "weaker_sessions": {}
+ }
+}

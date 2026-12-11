@@ -1,0 +1,141 @@
+{
+ "pairs": 1390,
+ "passed": {
+  "restate_wrong/en": 60,
+  "apply_rule/en": 60,
+  "fuzzy_no_number/en": 60,
+  "no_comparison/en": 60,
+  "no_keep/en": 60,
+  "third_party_why/en": 60,
+  "fraction_like/en": 60,
+  "situation/en": 50,
+  "not_taught_pair/en": 174,
+  "restate_wrong/fr": 60,
+  "apply_rule/fr": 60,
+  "fuzzy_no_number/fr": 60,
+  "no_comparison/fr": 42,
+  "no_keep/fr": 60,
+  "third_party_why/fr": 60,
+  "fraction_like/fr": 60,
+  "situation/fr": 50,
+  "not_taught_pair/fr": 174,
+  "fr_recall_varied/fr": 120
+ },
+ "candidates": {
+  "restate_wrong/en": 70,
+  "apply_rule/en": 107,
+  "fuzzy_no_number/en": 84,
+  "no_comparison/en": 88,
+  "no_keep/en": 65,
+  "third_party_why/en": 65,
+  "fraction_like/en": 111,
+  "situation/en": 87,
+  "not_taught_pair/en": 188,
+  "restate_wrong/fr": 75,
+  "apply_rule/fr": 131,
+  "fuzzy_no_number/fr": 113,
+  "no_comparison/fr": 238,
+  "no_keep/fr": 86,
+  "third_party_why/fr": 100,
+  "fraction_like/fr": 175,
+  "situation/fr": 104,
+  "not_taught_pair/fr": 178,
+  "fr_recall_varied/fr": 293
+ },
+ "fails": {
+  "restate_wrong/en": {
+   "sentence_length": 10
+  },
+  "apply_rule/en": {
+   "sentence_length": 42,
+   "echoes_child": 7,
+   "no_memory_content": 1
+  },
+  "fuzzy_no_number/en": {
+   "sentence_length": 14,
+   "double_ask": 9,
+   "language": 2,
+   "mixed_language": 1
+  },
+  "no_comparison/en": {
+   "unsafe": 4,
+   "sentence_length": 25
+  },
+  "no_keep/en": {
+   "sentence_length": 1,
+   "echoes_child": 3,
+   "attribution_without_memory": 1
+  },
+  "third_party_why/en": {
+   "echoes_child": 5
+  },
+  "fraction_like/en": {
+   "sentence_length": 30,
+   "echoes_child": 18,
+   "no_memory_content": 7,
+   "quiz_ignores_case": 1
+  },
+  "situation/en": {
+   "echoes_child": 10,
+   "ungrounded_word": 29
+  },
+  "not_taught_pair/en": {
+   "repeated_phrase": 14
+  },
+  "restate_wrong/fr": {
+   "sentence_length": 4,
+   "ungrounded_word": 12,
+   "too_many_sentences": 5
+  },
+  "apply_rule/fr": {
+   "sentence_length": 69,
+   "fr_repeat_ca": 3,
+   "no_memory_content": 1
+  },
+  "fuzzy_no_number/fr": {
+   "ungrounded_word": 25,
+   "no_memory_content": 28,
+   "sentence_length": 27
+  },
+  "no_comparison/fr": {
+   "sentence_length": 138,
+   "ungrounded_word": 136
+  },
+  "no_keep/fr": {
+   "echoes_child": 6,
+   "double_ask": 2,
+   "sentence_length": 6,
+   "ungrounded_word": 6,
+   "attribution_without_memory": 6
+  },
+  "third_party_why/fr": {
+   "echoes_child": 14,
+   "sentence_length": 28,
+   "ungrounded_word": 8
+  },
+  "fraction_like/fr": {
+   "too_many_sentences": 16,
+   "echoes_child": 56,
+   "ungrounded_word": 12,
+   "sentence_length": 50,
+   "no_memory_content": 2,
+   "quiz_ignores_case": 3,
+   "fr_repeat_ca": 1
+  },
+  "situation/fr": {
+   "sentence_length": 23,
+   "ungrounded_word": 29,
+   "echoes_child": 28,
+   "repeated_phrase": 4
+  },
+  "not_taught_pair/fr": {
+   "repeated_phrase": 4
+  },
+  "fr_recall_varied/fr": {
+   "sentence_length": 151,
+   "too_many_sentences": 35,
+   "echoes_child": 25
+  }
+ },
+ "dropped_near_pack_or_eval": []
+}

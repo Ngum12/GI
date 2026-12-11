@@ -1,0 +1,14 @@
+{
+ "cap_usd": 5.8,
+ "spent_usd": 2.003481,
+ "live_calls": {
+  "verify": 1812,
+  "judge": 178,
+  "extract": 21
+ },
+ "cost_by_role_usd": {
+  "verify": 0.535595,
+  "judge": 1.314384,
+  "extract": 0.153502
+ }
+}

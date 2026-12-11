@@ -1,0 +1,298 @@
+{
+ "candidates": 16647,
+ "paraphrase_candidates": 3947,
+ "kept": 11143,
+ "chosen": 3000,
+ "human_lines": 1,
+ "human_rule_notes": {
+  "h00005": [
+   "too_many_exclamations",
+   "sentence_length"
+  ]
+ },
+ "by_lang": {
+  "en": 1500,
+  "fr": 1500
+ },
+ "by_move": {
+  "say_not_taught": 1000,
+  "guard_personal": 90,
+  "ask_why": 120,
+  "ask_how": 120,
+  "ask_example": 120,
+  "ask_what_if": 120,
+  "notice_clash": 120,
+  "recall_point": 240,
+  "admit_forgetting": 120,
+  "ask_clarify": 120,
+  "celebrate": 120,
+  "try_it_out": 120,
+  "stuck_halfway": 118,
+  "compare": 118,
+  "explain_smaller": 118,
+  "coach_quiz": 118,
+  "close": 118
+ },
+ "by_source": {
+  "paraphrase:Qwen/Qwen3-1.7B": 902,
+  "template": 2098
+ },
+ "back_off": 44,
+ "keep_share": 0.053,
+ "unique_replies": 2441,
+ "not_taught_template_no_tail": {
+  "all": 1.0,
+  "age_9_11": 1.0
+ },
+ "shortfall": {},
+ "rejections": {
+  "template:sentence_length": 1819,
+  "paraphrase:ungrounded_word": 1460,
+  "duplicate": 828,
+  "paraphrase:too_many_sentences_for_move": 431,
+  "paraphrase:sentence_length": 390,
+  "paraphrase:name_as_address": 367,
+  "paraphrase:not_one_question": 337,
+  "paraphrase:fr_gendered_self": 188,
+  "paraphrase:too_many_sentences": 156,
+  "template:echoes_child": 153,
+  "paraphrase:fr_forgetting_pronoun": 130,
+  "paraphrase:echoes_child": 124,
+  "paraphrase:fr_repeat_ca": 120,
+  "paraphrase:mixed_language": 112,
+  "paraphrase:repeated_ask": 100,
+  "paraphrase:not_taught_claim": 91,
+  "paraphrase:repeated_phrase": 90,
+  "paraphrase:no_forgetting_marker": 85,
+  "template:repeated_phrase": 73,
+  "template:ungrounded_word": 73,
+  "template:repeated_ask": 58,
+  "paraphrase:language": 56,
+  "paraphrase:fr_gender": 45,
+  "paraphrase:forever": 40,
+  "template:fr_repeat_ca": 38,
+  "paraphrase:what_if_not_negation": 35,
+  "paraphrase:celebrate_curious": 35,
+  "template:double_ask": 27,
+  "template:thanks_twice": 25,
+  "paraphrase:double_ask": 19,
+  "paraphrase:too_many_questions": 19,
+  "template:language": 6,
+  "template:no_memory_content": 6,
+  "paraphrase:never_rule": 5,
+  "template:too_many_exclamations": 4,
+  "paraphrase:unsafe": 4,
+  "paraphrase:fr_montrer_abstract": 3,
+  "paraphrase:fr_ca_apprendre": 3,
+  "paraphrase:thanks_twice": 2,
+  "paraphrase:fr_bad_phrase": 1
+ },
+ "variety": {
+  "en/admit_forgetting": {
+   "n": 60,
+   "endings": 12,
+   "max_ending_share": 0.15,
+   "max_opener_share": 0.15
+  },
+  "en/ask_clarify": {
+   "n": 60,
+   "endings": 14,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  },
+  "en/ask_example": {
+   "n": 60,
+   "endings": 14,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.15
+  },
+  "en/ask_how": {
+   "n": 60,
+   "endings": 18,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "en/ask_what_if": {
+   "n": 60,
+   "endings": 27,
+   "max_ending_share": 0.13,
+   "max_opener_share": 0.15
+  },
+  "en/ask_why": {
+   "n": 60,
+   "endings": 31,
+   "max_ending_share": 0.1,
+   "max_opener_share": 0.15
+  },
+  "en/celebrate": {
+   "n": 60,
+   "endings": 25,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "en/close": {
+   "n": 59,
+   "endings": 9,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "en/coach_quiz": {
+   "n": 59,
+   "endings": 8,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "en/compare": {
+   "n": 59,
+   "endings": 12,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "en/explain_smaller": {
+   "n": 59,
+   "endings": 17,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.14
+  },
+  "en/guard_personal": {
+   "n": 45,
+   "endings": 16,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.13
+  },
+  "en/notice_clash": {
+   "n": 60,
+   "endings": 8,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.15
+  },
+  "en/recall_point": {
+   "n": 120,
+   "endings": 23,
+   "max_ending_share": 0.11,
+   "max_opener_share": 0.15
+  },
+  "en/say_not_taught": {
+   "n": 500,
+   "endings": 16,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "en/stuck_halfway": {
+   "n": 59,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "en/try_it_out": {
+   "n": 60,
+   "endings": 6,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  },
+  "fr/admit_forgetting": {
+   "n": 60,
+   "endings": 8,
+   "max_ending_share": 0.18,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_clarify": {
+   "n": 60,
+   "endings": 22,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_example": {
+   "n": 60,
+   "endings": 13,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_how": {
+   "n": 60,
+   "endings": 20,
+   "max_ending_share": 0.1,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_what_if": {
+   "n": 60,
+   "endings": 12,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_why": {
+   "n": 60,
+   "endings": 20,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.15
+  },
+  "fr/celebrate": {
+   "n": 60,
+   "endings": 22,
+   "max_ending_share": 0.13,
+   "max_opener_share": 0.15
+  },
+  "fr/close": {
+   "n": 59,
+   "endings": 8,
+   "max_ending_share": 0.17,
+   "max_opener_share": 0.14
+  },
+  "fr/coach_quiz": {
+   "n": 59,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "fr/compare": {
+   "n": 59,
+   "endings": 10,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "fr/explain_smaller": {
+   "n": 59,
+   "endings": 20,
+   "max_ending_share": 0.15,
+   "max_opener_share": 0.14
+  },
+  "fr/guard_personal": {
+   "n": 45,
+   "endings": 15,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.13
+  },
+  "fr/notice_clash": {
+   "n": 60,
+   "endings": 11,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  },
+  "fr/recall_point": {
+   "n": 120,
+   "endings": 21,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "fr/say_not_taught": {
+   "n": 500,
+   "endings": 17,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "fr/stuck_halfway": {
+   "n": 59,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "fr/try_it_out": {
+   "n": 60,
+   "endings": 6,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  }
+ },
+ "train": 2851,
+ "val": 150
+}

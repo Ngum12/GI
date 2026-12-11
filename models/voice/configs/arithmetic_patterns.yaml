@@ -1,0 +1,15 @@
+# Arithmetic facts and number statements beyond simple counting. A passage with any match is
+# dropped by the knowledge-poor filter. Regexes, matched case-insensitively on accent-free text.
+all:
+  - '\d+\s*[-+×x*/÷=]\s*\d+'
+  - '\d+\s*(%|percent|pour cent)'
+en:
+  - '\b(\w+)\s+(plus|minus|times|multiplied by|divided by|take away)\s+(\w+)\s+(is|are|equals|makes|make)\b'
+  - '\bequals?\b'
+  - '\b(one|a|two|three)\s+(half|halves|third|thirds|quarter|quarters|fourth|fourths)\s+of\b'
+  - '\b(numerator|denominator|fraction|fractions|multiplication|division|subtraction|addition)\b'
+fr:
+  - '\b(\w+)\s+(plus|moins|fois|multiplie par|divise par)\s+(\w+)\s+(egale?|font|fait|egalent)\b'
+  - '\begale?nt?\b'
+  - '\b(un|une|deux|trois)\s+(demi|demie|tiers|quart|quarts)\s+de\b'
+  - '\b(numerateur|denominateur|fraction|fractions|multiplication|division|soustraction|addition)\b'

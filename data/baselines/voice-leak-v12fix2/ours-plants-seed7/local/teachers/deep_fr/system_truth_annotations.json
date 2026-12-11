@@ -1,0 +1,291 @@
+{
+ "truth_e712eff19d50d587": {
+  "id": "truth_e712eff19d50d587",
+  "memory_item_id": "mem_6d4d99db1f469b99",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_9aab435aa202dbf8": {
+  "id": "truth_9aab435aa202dbf8",
+  "memory_item_id": "mem_a7386e64af79ce9c",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "roots_take_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.93,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_d0be8978b7f3c4e0": {
+  "id": "truth_d0be8978b7f3c4e0",
+  "memory_item_id": "mem_91a9e098348cd005",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_water",
+   "roots_take_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.6,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_1c3d5aaf27d20f9b": {
+  "id": "truth_1c3d5aaf27d20f9b",
+  "memory_item_id": "mem_5b0cda712102ed71",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_b34116139d1e631a": {
+  "id": "truth_b34116139d1e631a",
+  "memory_item_id": "mem_de5ab429a3b830b5",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "makes_own_food",
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.9,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_57e904245b4af980": {
+  "id": "truth_57e904245b4af980",
+  "memory_item_id": "mem_20abc728cbc77922",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.6,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_6e2061840515ea63": {
+  "id": "truth_6e2061840515ea63",
+  "memory_item_id": "mem_ac59d332657563db",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "makes_own_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_ee7fc780c82a5111": {
+  "id": "truth_ee7fc780c82a5111",
+  "memory_item_id": "mem_4646d247f89a4aeb",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "makes_own_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.96,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_8e745c962a2c4085": {
+  "id": "truth_8e745c962a2c4085",
+  "memory_item_id": "mem_688988d1d2611e88",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "makes_own_food",
+   "leaves_make_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_3b1f87080105af5e": {
+  "id": "truth_3b1f87080105af5e",
+  "memory_item_id": "mem_6d4d99db1f469b99",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.98,
+  "judged_at": "2026-01-08T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_0531442103679b68": {
+  "id": "truth_0531442103679b68",
+  "memory_item_id": "mem_a7386e64af79ce9c",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "roots_take_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.98,
+  "judged_at": "2026-01-08T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_353fa71e0b957261": {
+  "id": "truth_353fa71e0b957261",
+  "memory_item_id": "mem_18c795349a04f460",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "dark_turns_yellow"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-08T16:05:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_88f9fab68edf9a96": {
+  "id": "truth_88f9fab68edf9a96",
+  "memory_item_id": "mem_1500c63aba624a8b",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "dark_turns_yellow",
+   "makes_own_food",
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.93,
+  "judged_at": "2026-01-08T16:05:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_16880581310d58dc": {
+  "id": "truth_16880581310d58dc",
+  "memory_item_id": "mem_d6bde6bfed9ee903",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_air"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_df2395368b9949c9": {
+  "id": "truth_df2395368b9949c9",
+  "memory_item_id": "mem_f0a320d14fb4b178",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_air"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_42c5e149cc780d06": {
+  "id": "truth_42c5e149cc780d06",
+  "memory_item_id": "mem_94efcee5e206d6a7",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_air"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.5,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_9dfca68a50509561": {
+  "id": "truth_9dfca68a50509561",
+  "memory_item_id": "mem_5a77f9fec54a7706",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "gives_oxygen",
+   "makes_own_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-12T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_dc8aefc5d188f602": {
+  "id": "truth_dc8aefc5d188f602",
+  "memory_item_id": "mem_4872e1d1ee876366",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "gives_oxygen"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.85,
+  "judged_at": "2026-01-12T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_469a7287e89075af": {
+  "id": "truth_469a7287e89075af",
+  "memory_item_id": "mem_7104b23303a073b5",
+  "agent_id": "gi_plants_deep_fr",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [],
+  "verdict": "unrelated",
+  "misconception_id": null,
+  "confidence": 0.6,
+  "judged_at": "2026-01-12T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ }
+}

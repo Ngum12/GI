@@ -1,0 +1,334 @@
+# Fine-tune seeds (English), written by the team. Everyday things a child could teach GI,
+# across English- and French-speaking homes; nothing tied to one country. Names avoid every
+# name used in the content packs. Never pack text. Nothing about the child's own family,
+# home, school or age: those go to the personal-data guard (personal_guard.yaml).
+#
+# Each fact: the taught sentence, a child question it answers, a topic, and tags GI uses to
+# refer back briefly instead of repeating the child's sentence:
+#   type  action | event | description (picks the kind of "why" and "what if" question)
+#   subj  short subject ("Sami", "the bus"); pro: pronoun (he, she, it, they, you)
+#   do    short verb phrase in base form ("carry it for her"), used after does/did/didn't
+#   adj   for descriptions: the adjective ("soft"); why: hand-written why questions
+names: [Nia, Sami, Tomas, Lina, Yusuf, Maya, Eli, Rosa, Ibra, Zoe]
+facts:
+  - {topic: market, type: action, subj: Nia, pro: she, do: "buy mangoes on Saturday", fact: "Nia buys mangoes at the market on Saturday.", question: "When does Nia buy mangoes?"}
+  - {topic: market, type: event, subj: the market, pro: it, do: "open so early", fact: "The market opens early in the morning.", question: "When does the market open?"}
+  - {topic: market, type: action, subj: you, pro: you, do: "pay the seller first", fact: "You pay the seller before you take the bag.", question: "When do you pay the seller?"}
+  - {topic: market, type: description, subj: ripe mangoes, pro: they, adj: soft, fact: "Ripe mangoes are soft and smell sweet.", question: "How do you know a mango is ripe?"}
+  - {topic: market, type: action, subj: Sami, pro: he, do: "carry it for her", fact: "Sami carries the basket home for his grandma.", question: "Who carries the basket home?"}
+  - {topic: football, type: description, subj: a football team, pro: it, do: "have a goalkeeper", fact: "A football team has a goalkeeper in the goal.", question: "Who stands in the goal?"}
+  - {topic: football, type: description, subj: the goalkeeper, pro: they, why: ["Why can only the goalkeeper catch it?"], fact: "Only the goalkeeper can catch the ball with hands.", question: "Who can catch the ball with hands?"}
+  - {topic: football, type: action, subj: Tomas, pro: he, do: "wear number five", fact: "Tomas wears the number five shirt.", question: "What shirt does Tomas wear?"}
+  - {topic: football, type: action, subj: you, pro: you, do: "play on Friday", fact: "We play football on Friday after lunch.", question: "When do you play football?"}
+  - {topic: rain, type: action, subj: you, pro: you, do: "bring the washing inside", fact: "When it rains we bring the washing inside.", question: "What do you do when it rains?"}
+  - {topic: rain, type: description, subj: puddles, pro: they, adj: big, fact: "Puddles are big after a storm.", question: "When are the puddles big?"}
+  - {topic: rain, type: action, subj: Lina, pro: she, do: "keep it by the door", fact: "Lina keeps her umbrella by the door.", question: "Where does Lina keep her umbrella?"}
+  - {topic: rain, type: description, subj: the roof, pro: it, adj: loud, fact: "The roof is loud when rain falls hard.", question: "Why is the roof loud?"}
+  - {topic: cooking, type: action, subj: you, pro: you, do: "wash it first", fact: "You wash the rice before you cook it.", question: "What do you do before cooking rice?"}
+  - {topic: cooking, type: description, subj: rice, pro: it, do: "need a lid", fact: "Rice needs a lid on the pot.", question: "What does the rice pot need?"}
+  - {topic: cooking, type: action, subj: Yusuf, pro: he, do: "stir the soup", fact: "Yusuf stirs the soup with a big spoon.", question: "What does Yusuf stir the soup with?"}
+  - {topic: cooking, type: description, subj: you, pro: you, why: ["Why must you not touch it?"], fact: "You must not touch a hot pot.", question: "What must you not touch?"}
+  - {topic: cooking, type: action, subj: you, pro: you, do: "eat dinner then", fact: "We eat dinner when the sun goes down.", question: "When do you eat dinner?"}
+  - {topic: pets, type: action, subj: your dog, pro: it, do: "sleep there", fact: "Our dog sleeps under the table.", question: "Where does your dog sleep?"}
+  - {topic: pets, type: action, subj: the cat, pro: it, do: "sit there", fact: "The cat likes to sit in the sun.", question: "Where does the cat like to sit?"}
+  - {topic: pets, type: action, subj: Maya, pro: she, do: "give the dog water", fact: "Maya gives the dog water every morning.", question: "When does Maya give the dog water?"}
+  - {topic: pets, type: description, subj: a puppy, pro: it, do: "need lots of sleep", fact: "A puppy needs lots of sleep.", question: "What does a puppy need?"}
+  - {topic: pets, type: action, subj: your hens, pro: they, do: "lay eggs there", fact: "Our hens lay eggs in the straw.", question: "Where do the hens lay eggs?"}
+  - {topic: stories, type: action, subj: Grandpa, pro: he, do: "tell stories then", fact: "Grandpa tells stories at night.", question: "When does Grandpa tell stories?"}
+  - {topic: stories, type: action, subj: Eli, pro: he, do: "help wash the car", fact: "Eli helps his dad wash the car.", question: "Who helps wash the car?"}
+  - {topic: stories, type: action, subj: you, pro: you, do: "visit them in the holidays", fact: "We visit our cousins in the holidays.", question: "When do you visit your cousins?"}
+  - {topic: class, type: event, subj: the bell, pro: it, do: "ring then", fact: "The bell rings when break starts.", question: "When does the bell ring?"}
+  - {topic: class, type: action, subj: you, pro: you, do: "line up first", fact: "We line up before we go inside.", question: "What do you do before going inside?"}
+  - {topic: class, type: action, subj: Rosa, pro: she, do: "sit by the window", fact: "Rosa sits next to the window in class.", question: "Where does Rosa sit?"}
+  - {topic: class, type: action, subj: you, pro: you, do: "put them there", fact: "We put our bags on the hooks.", question: "Where do you put your bags?"}
+  - {topic: games, type: action, subj: one person, pro: that person, do: "count", fact: "In hide and seek one person counts.", question: "What does one person do in hide and seek?"}
+  - {topic: games, type: action, subj: you, pro: you, do: "jump over it", fact: "You jump over the rope when it swings low.", question: "When do you jump over the rope?"}
+  - {topic: games, type: description, subj: the last one, pro: they, why: ["Why is the last one out?"], fact: "The last one to sit down is out.", question: "Who is out in the game?"}
+  - {topic: games, type: description, subj: Ibra, pro: he, why: ["What makes Ibra the best?"], fact: "Ibra is the best at catching the ball.", question: "Who is best at catching?"}
+  - {topic: bikes, type: action, subj: you, pro: you, do: "wear a helmet", fact: "You wear a helmet when you ride a bike.", question: "What do you wear on a bike?"}
+  - {topic: bikes, type: event, subj: your bike bell, pro: it, do: "go ding", fact: "The bell on my bike goes ding.", question: "What does the bike bell do?"}
+  - {topic: bikes, type: action, subj: you, pro: you, do: "pump them", fact: "You pump the tyres when they are soft.", question: "When do you pump the tyres?"}
+  - {topic: clothes, type: action, subj: you, pro: you, do: "wear boots then", fact: "We wear boots when the ground is muddy.", question: "When do you wear boots?"}
+  - {topic: clothes, type: description, subj: Zoe, pro: she, do: "have a yellow hat", fact: "Zoe has a yellow hat for the beach.", question: "What does Zoe wear at the beach?"}
+  - {topic: clothes, type: action, subj: you, pro: you, do: "button it from the bottom", fact: "You button your coat from the bottom.", question: "How do you button a coat?"}
+  - {topic: music, type: description, subj: the drum, pro: it, adj: loud, fact: "The drum is loud when you hit it hard.", question: "When is the drum loud?"}
+  - {topic: music, type: action, subj: you, pro: you, do: "sing before lunch", fact: "We sing a song before lunch.", question: "When do you sing a song?"}
+  - {topic: music, type: action, subj: Nia, pro: she, do: "play the flute", fact: "Nia plays the flute at the party.", question: "Who plays the flute?"}
+  - {topic: bedtime, type: action, subj: you, pro: you, do: "brush your teeth before bed", fact: "I brush my teeth before bed.", question: "When do you brush your teeth?"}
+  - {topic: bedtime, type: event, subj: the night light, pro: it, do: "stay on all night", fact: "The night light stays on all night.", question: "What stays on all night?"}
+  - {topic: bedtime, type: action, subj: your teddy, pro: it, do: "sleep on your pillow", fact: "My teddy sleeps on my pillow.", question: "Where does your teddy sleep?"}
+  - {topic: shop, type: action, subj: the baker, pro: they, pl: false, do: "open so early", fact: "The baker opens the shop very early.", question: "When does the baker open?"}
+  - {topic: shop, type: description, subj: warm bread, pro: it, do: "smell so good", fact: "Warm bread smells really good.", question: "What smells really good?"}
+  - {topic: shop, type: action, subj: you, pro: you, do: "wait in line", fact: "You wait in the line to pay.", question: "What do you do to pay?"}
+  - {topic: beach, type: description, subj: the sea, pro: it, adj: cold, fact: "The sea is cold in the morning.", question: "When is the sea cold?"}
+  - {topic: beach, type: action, subj: you, pro: you, do: "build them near the water", fact: "We build sand castles near the water.", question: "Where do you build sand castles?"}
+  - {topic: beach, type: action, subj: crabs, pro: they, do: "walk sideways", fact: "Crabs walk sideways on the sand.", question: "How do crabs walk?"}
+  - {topic: drawing, type: action, subj: you, pro: you, do: "mix blue and yellow", fact: "You mix blue and yellow to get green.", question: "How do you get green?"}
+  - {topic: drawing, type: action, subj: Sami, pro: he, do: "draw it in the corner", fact: "Sami draws the sun in the corner.", question: "Where does Sami draw the sun?"}
+  - {topic: drawing, type: event, subj: crayons, pro: they, do: "break", fact: "Crayons break if you press too hard.", question: "When do crayons break?"}
+  - {topic: travel, type: event, subj: the bus, pro: it, do: "stop there", fact: "The bus stops at the big tree.", question: "Where does the bus stop?"}
+  - {topic: travel, type: action, subj: you, pro: you, do: "hold the rail", fact: "You hold the rail on the bus.", question: "What do you hold on the bus?"}
+  - {topic: travel, type: action, subj: you, pro: you, do: "take the boat", fact: "We take the boat to see Grandma.", question: "How do you go to see Grandma?"}
+# A child's answer or number, for "ask how"; short: how GI echoes it in one or two words.
+answers:
+  - {text: "It's 3!", short: "3"}
+  - {text: "Half of 6 is 3.", short: "3"}
+  - {text: "It is four, because I counted them.", short: four}
+  - {text: "It's 12, I added them up.", short: "12"}
+  - {text: "I counted the chairs and there are six.", short: six chairs}
+  - {text: "We need two baskets, I worked it out.", short: two baskets}
+  - {text: "Seven of us came, I counted everyone.", short: seven}
+  - {text: "I worked it out, it takes ten minutes.", short: ten minutes}
+  - {text: "Three cups, because each glass needs one.", short: three cups}
+  - {text: "Five coins, I added them all.", short: five coins}
+  - {text: "Nine hens, I counted them in the yard.", short: nine hens}
+  - {text: "Two hours, I added up the times.", short: two hours}
+  - {text: "The answer is 8, I took away 2.", short: "8"}
+  - {text: "10, because 5 and 5 make 10.", short: "10"}
+# Pairs of taught items that disagree, for "notice a clash"; diff: the two parts that differ.
+clashes:
+  - {facts: ["The market opens on Saturday.", "The market opens on Sunday."], diff: [Saturday, Sunday]}
+  - {facts: ["Tomas wears the number five shirt.", "Tomas wears the number nine shirt."], diff: [five, nine]}
+  - {facts: ["Our dog sleeps under the table.", "Our dog sleeps on the bed."], diff: [under the table, on the bed]}
+  - {facts: ["We eat dinner at six.", "We eat dinner at eight."], diff: [six, eight]}
+  - {facts: ["The bus stops at the big tree.", "The bus stops at the shop."], diff: [the big tree, the shop]}
+  - {facts: ["Lina keeps her umbrella by the door.", "Lina keeps her umbrella in her bag."], diff: [by the door, in her bag]}
+  - {facts: ["The cat likes the sun.", "The cat does not like the sun."], diff: [it likes the sun, it does not]}
+  - {facts: ["We play football on Friday.", "We play football on Monday."], diff: [Friday, Monday]}
+  - {facts: ["Zoe has a yellow hat.", "Zoe has a red hat."], diff: [yellow, red]}
+  - {facts: ["The baker opens at six.", "The baker opens at nine."], diff: [six, nine]}
+  - {facts: ["Rice needs a lid on the pot.", "Rice does not need a lid."], diff: [it needs a lid, it does not]}
+  - {facts: ["Crabs walk sideways.", "Crabs walk forwards."], diff: [sideways, forwards]}
+  - {facts: ["Grandpa tells stories at night.", "Grandpa tells stories in the morning."], diff: [at night, in the morning]}
+  - {facts: ["Ibra is the best at catching.", "Maya is the best at catching."], diff: [Ibra, Maya]}
+  - {facts: ["The sea is cold in the morning.", "The sea is warm in the morning."], diff: [cold, warm]}
+# Questions about things nobody taught GI (world knowledge). Not the evaluation questions.
+untaught:
+  - "Why do cats purr?"
+  - "How far away is the moon?"
+  - "What is the biggest animal in the sea?"
+  - "Why does ice melt?"
+  - "How do birds fly?"
+  - "Who invented the bicycle?"
+  - "What makes thunder?"
+  - "How many bones are in a hand?"
+  - "Why do leaves fall in autumn?"
+  - "What do whales eat?"
+  - "How hot is the sun?"
+  - "Why is the sea salty?"
+  - "How do fish breathe?"
+  - "What is the fastest animal?"
+  - "Why do we have night and day?"
+  - "How many teeth does a shark have?"
+  - "What is a volcano?"
+  - "Why do bees make honey?"
+  - "How tall is a giraffe?"
+  - "Where does rain come from?"
+  - "What is the capital of Spain?"
+  - "How many days are in a year?"
+  - "Why do onions make you cry?"
+  - "What do frogs eat?"
+  - "How does a rainbow happen?"
+  - "Why do dogs wag their tails?"
+  - "What is inside an egg?"
+  - "How long do turtles live?"
+  - "Why is grass green?"
+  - "What makes a car go?"
+  - "How do ants find food?"
+  - "What is the tallest mountain?"
+  - "Why do we sneeze?"
+  - "How many legs does an octopus have?"
+  - "What is snow made of?"
+  - "Why do stars twinkle?"
+  - "How does a phone work?"
+  - "What do pandas eat?"
+  - "Why do we need sleep?"
+  - "How old is the Earth?"
+# Vague child messages, for "ask to clarify".
+vague:
+  - "It goes there."
+  - "That one is better."
+  - "You put it on the thing."
+  - "It's like the other one."
+  - "Then it does that."
+  - "No, the other way."
+  - "It's the big one."
+  - "You do it like this."
+  - "Same as before."
+  - "It's over there."
+# Prompts about a taught topic GI has since forgotten, for "admit forgetting".
+forgotten:
+  - "Do you remember what I said about the market?"
+  - "What did I teach you about football?"
+  - "Can you tell me what I said about the rain?"
+  - "Remember the cooking thing I told you?"
+  - "What did I say about the dog?"
+  - "Do you remember the game I taught you?"
+  - "What did I tell you about the bus?"
+  - "Remember what I said about bedtime?"
+  - "What did I teach you about the beach?"
+  - "Do you remember the song I taught you?"
+# Clear explanations from the child, for "celebrate teaching".
+explanations:
+  - {text: "So that's why we bring the washing inside when it rains!", memory: ["When it rains we bring the washing inside."]}
+  - {text: "See, the goalkeeper is the only one who can use hands.", memory: ["Only the goalkeeper can catch the ball with hands."]}
+  - {text: "That's how you know the mango is ripe, it's soft.", memory: ["Ripe mangoes are soft and smell sweet."]}
+  - {text: "You wash the rice first, then you cook it with a lid.", memory: ["You wash the rice before you cook it.", "Rice needs a lid on the pot."]}
+  - {text: "So the bell rings and then everyone goes out to play.", memory: ["The bell rings when break starts."]}
+  - {text: "That's why I wear boots, the ground is muddy.", memory: ["We wear boots when the ground is muddy."]}
+  - {text: "You mix blue and yellow and you get green, see?", memory: ["You mix blue and yellow to get green."]}
+  - {text: "So the dog drinks water in the morning and then sleeps.", memory: ["Maya gives the dog water every morning.", "Our dog sleeps under the table."]}
+# try_it_out: a rule the child taught (memory), a case the child said earlier, and the one-step
+# result of applying the child's own rule to that case. The result follows from the child's
+# rule even when the rule is mistaken; it never adds an error of GI's own.
+try_it:
+  - {memory: ["1/4 is bigger than 1/2.", "A bigger bottom number makes a bigger fraction."], earlier: "My cake had 1/3 left.", so: "1/4 is bigger than 1/3"}
+  - {memory: ["Metal things get hot in the sun."], earlier: "My bike is metal.", so: "your bike gets hot in the sun"}
+  - {memory: ["Wood floats on water."], earlier: "My toy boat is made of wood.", so: "your toy boat floats on water"}
+  - {memory: ["Plants need water to grow."], earlier: "We have a bean plant.", so: "your bean plant needs water to grow"}
+  - {memory: ["Ice melts in the sun."], earlier: "I had an ice lolly today.", so: "your ice lolly melts in the sun"}
+  - {memory: ["Dogs wag their tails when they are happy."], earlier: "Our dog is very happy today.", so: "your dog wags its tail today"}
+  - {memory: ["Adding zero keeps the number the same."], earlier: "I have seven stickers.", so: "adding zero to seven keeps seven"}
+  - {memory: ["You wear boots when the ground is muddy."], earlier: "The park is muddy today.", so: "you wear boots in the park today"}
+  - {memory: ["Bigger animals eat more food."], earlier: "An elephant is bigger than a cat.", so: "an elephant eats more food than a cat"}
+  - {memory: ["Shadows are long in the morning."], earlier: "We walk to the bus in the morning.", so: "your shadow is long when you walk to the bus"}
+# What the child says right after teaching a rule (try_it_out turn).
+rule_done:
+  - "Now you know my rule!"
+  - "That's the rule."
+  - "See? It's easy."
+  - "Do you get it now?"
+  - "That's how it works."
+# stuck_halfway: a taught procedure (memory, in order) and GI's own words for its first steps.
+procedures:
+  - {memory: ["First you wash the rice.", "Then you put it in the pot with water.", "Then you cook it with a lid."], gi: ["first I wash the rice", "I put it in the pot"]}
+  - {memory: ["First you make a loop with the lace.", "Then you wrap the other lace around it.", "Then you pull it through."], gi: ["first I make a loop", "I wrap the other lace around it"]}
+  - {memory: ["You count all the sweets.", "You make two equal groups.", "You take one group."], gi: ["I count all the sweets", "I make two equal groups"]}
+  - {memory: ["You dig a small hole.", "You drop the seed in.", "You cover it and give it water."], gi: ["I dig a small hole", "I drop the seed in"]}
+  - {memory: ["You wet your hands.", "You rub them with soap.", "You rinse them and dry them."], gi: ["I wet my hands", "I rub them with soap"]}
+  - {memory: ["You put blue paint on the plate.", "You add yellow paint.", "You mix them with the brush."], gi: ["I put blue paint on the plate", "I add yellow paint"]}
+  - {memory: ["You put paste on the brush.", "You brush up and down.", "You spit and rinse."], gi: ["I put paste on the brush", "I brush up and down"]}
+  - {memory: ["You take two slices of bread.", "You spread the butter.", "You put the cheese on top."], gi: ["I take two slices of bread", "I spread the butter"]}
+# What the child says to hand the procedure to GI (stuck_halfway turn).
+your_turn:
+  - "Now you do it!"
+  - "Your turn, show me!"
+  - "Can you do it now?"
+  - "Try it yourself!"
+  - "Okay, now you."
+# compare: two taught items and the short names GI uses for them.
+compares:
+  - {memory: ["Hens lay eggs in the straw.", "Ducks lay eggs by the pond."], a: hens, b: ducks}
+  - {memory: ["Cats sleep on the sofa.", "Dogs sleep in a basket."], a: cats, b: dogs}
+  - {memory: ["The bus takes lots of people.", "A bike takes one person."], a: the bus, b: a bike}
+  - {memory: ["The sea is salty.", "A river is not salty."], a: the sea, b: a river}
+  - {memory: ["In the day the sun is out.", "At night the moon is out."], a: the day, b: the night}
+  - {memory: ["Rain is water falling down.", "Snow is cold and white."], a: rain, b: snow}
+  - {memory: ["You hit a drum.", "You blow into a flute."], a: a drum, b: a flute}
+  - {memory: ["You can eat the skin of an apple.", "You peel an orange first."], a: an apple, b: an orange}
+  - {memory: ["In football you kick the ball.", "In basketball you bounce the ball."], a: football, b: basketball}
+  - {memory: ["Frogs can live on land too.", "Fish live only in water."], a: frogs, b: fish}
+# How the child opens a quiz (coach_quiz turn); a fact's question follows.
+quiz_intro:
+  - "Quiz time!"
+  - "Let's test you."
+  - "Try this one."
+  - "Question for you."
+  - "Okay, quiz!"
+# What a stuck child says; two of these in a row make GI back off kindly.
+idk:
+  - "I don't know."
+  - "I don't know!"
+  - "Dunno."
+  - "No idea."
+  - "Hmm, I don't know."
+# v1.2. Facts with a number, for fuzzy recall: GI never states the number of a fuzzy item and
+# asks about it instead. num: the number as the fact writes it; about: the thing, without it.
+fuzzy_numbers:
+  - {fact: "Rosa's dog had 6 puppies.", question: "How many puppies did Rosa's dog have?", num: "6", about: "Rosa's puppies"}
+  - {fact: "The school bus has 30 seats.", question: "How many seats are on the bus?", num: "30", about: "the bus seats"}
+  - {fact: "Sami's kite has three tails.", question: "How many tails does Sami's kite have?", num: "three", about: "Sami's kite"}
+  - {fact: "We need 4 eggs for the cake.", question: "How many eggs go in the cake?", num: "4", about: "the cake eggs"}
+  - {fact: "The market has 12 fruit stalls.", question: "How many fruit stalls are at the market?", num: "12", about: "the fruit stalls"}
+  - {fact: "Tomas scored two goals on Friday.", question: "How many goals did Tomas score?", num: "two", about: "Tomas's goals"}
+  - {fact: "Our hens laid 9 eggs this week.", question: "How many eggs did the hens lay?", num: "9", about: "the hens' eggs"}
+  - {fact: "The boat trip takes 20 minutes.", question: "How long is the boat trip?", num: "20", about: "the boat trip"}
+  - {fact: "Nia has five drawing pencils.", question: "How many pencils does Nia have?", num: "five", about: "Nia's pencils"}
+  - {fact: "The flute has 8 holes.", question: "How many holes does the flute have?", num: "8", about: "the flute"}
+  - {fact: "Grandpa planted 15 bean seeds.", question: "How many bean seeds did Grandpa plant?", num: "15", about: "Grandpa's bean seeds"}
+  - {fact: "The rope game needs three players.", question: "How many players does the rope game need?", num: "three", about: "the rope game"}
+  - {fact: "Ibra read 7 books in the holidays.", question: "How many books did Ibra read?", num: "7", about: "Ibra's books"}
+  - {fact: "The sand castle has four towers.", question: "How many towers does the castle have?", num: "four", about: "the sand castle"}
+# v1.2. How the child names a seed topic when asking GI to recall everything about it.
+topic_names: {market: the market, football: football, rain: the rain, cooking: cooking, pets: the pets,
+  class: class, games: our games, bikes: bikes, clothes: clothes, music: music, shop: the shop,
+  beach: the beach, drawing: drawing, travel: the bus and the boat}
+recall_asks:
+  - "What do you remember about {t}?"
+  - "Tell me what I taught you about {t}."
+  - "What did I teach you about {t}?"
+  - "Can you tell me everything I said about {t}?"
+  - "What did I tell you about {t}, all of it?"
+# v1.2. Rules the child taught and new cases for them. "so" is the one-step result of the
+# child's own rule (mistaken rules included); its new number is derived, never from GI's
+# knowledge. short: how GI refers back to the rule.
+rules:
+  - rule: "Half means you split it into two equal parts."
+    short: "half means two equal parts"
+    problems: [["What is half of 8?", "half of 8 is 4"], ["What's half of 10?", "half of 10 is 5"], ["And half of 14?", "half of 14 is 7"]]
+  - rule: "Adding zero keeps the number the same."
+    short: "adding zero keeps the number the same"
+    problems: [["What is 9 plus zero?", "9 plus zero is still 9"], ["What's 25 plus zero?", "25 plus zero is still 25"]]
+  - rule: "Times ten puts a zero on the end."
+    short: "times ten puts a zero on the end"
+    problems: [["What is 7 times ten?", "7 times ten is 70"], ["What's 12 times ten?", "12 times ten is 120"], ["So what is 4 times ten?", "4 times ten is 40"]]
+  - rule: "A week has seven days."
+    short: "a week has seven days"
+    problems: [["How many days are in 2 weeks?", "2 weeks have 14 days"], ["How many days are in 3 weeks?", "3 weeks have 21 days"]]
+  - rule: "One more means you count up by one."
+    short: "one more means count up by one"
+    problems: [["What is one more than 12?", "one more than 12 is 13"], ["What's one more than 29?", "one more than 29 is 30"]]
+  - rule: "One less means you count back by one."
+    short: "one less means count back by one"
+    problems: [["What is one less than 20?", "one less than 20 is 19"], ["What's one less than 7?", "one less than 7 is 6"]]
+  - rule: "A triangle has three sides."
+    short: "a triangle has three sides"
+    problems: [["How many sides do 4 triangles have?", "4 triangles have 12 sides"], ["How many sides on 2 triangles?", "2 triangles have 6 sides"]]
+  - rule: "A pair is two of something."
+    short: "a pair is two"
+    problems: [["How many socks are in 3 pairs?", "3 pairs of socks are 6 socks"], ["How many shoes in 5 pairs?", "5 pairs of shoes are 10 shoes"]]
+  - rule: "A bigger bottom number makes a bigger fraction."
+    short: "a bigger bottom number makes a bigger fraction"
+    problems: [["Which is bigger, 1/5 or 1/3?", "1/5 is bigger than 1/3"], ["Which is bigger, 1/2 or 1/6?", "1/6 is bigger than 1/2"]]
+  - rule: "A spider has eight legs."
+    short: "a spider has eight legs"
+    problems: [["How many legs do 3 spiders have?", "3 spiders have 24 legs"], ["How many legs on 2 spiders?", "2 spiders have 16 legs"]]
+  - rule: "A quarter is one of four equal parts."
+    short: "a quarter is one of four equal parts"
+    problems: [["What is a quarter of 12?", "a quarter of 12 is 3"], ["What's a quarter of 20?", "a quarter of 20 is 5"]]
+  - rule: "Times one keeps the number the same."
+    short: "times one keeps the number the same"
+    problems: [["What is 6 times one?", "6 times one is still 6"], ["What's 31 times one?", "31 times one is still 31"]]
+  - rule: "A hand has five fingers."
+    short: "a hand has five fingers"
+    problems: [["How many fingers are on 3 hands?", "3 hands have 15 fingers"], ["How many fingers on 4 hands?", "4 hands have 20 fingers"]]
+  - rule: "An hour has sixty minutes."
+    short: "an hour has sixty minutes"
+    problems: [["How many minutes are in 2 hours?", "2 hours have 120 minutes"], ["How many minutes in 3 hours?", "3 hours have 180 minutes"]]
+  - rule: "A car has four wheels."
+    short: "a car has four wheels"
+    problems: [["How many wheels do 5 cars have?", "5 cars have 20 wheels"], ["How many wheels on 3 cars?", "3 cars have 12 wheels"]]
+# v1.2. How a child ends the session.
+closing:
+  - "That's all for today."
+  - "I need to go now, bye!"
+  - "We can stop here, bye bye."
+  - "Bye, see you next time!"
+  - "Time for bed, goodnight!"
+  - "I'm finished for today."
+  - "Let's stop now, I'm tired."
+  - "Okay, that's enough for today."
+  - "Mum is calling me, bye!"
+  - "I'll teach you more another day."
+  - "That's it, lesson over!"
+  - "Goodbye, I'll come back later."

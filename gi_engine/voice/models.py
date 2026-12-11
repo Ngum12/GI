@@ -54,6 +54,8 @@ class Draft(BaseModel):
     backend: str
     model: str | None = None
     raw_text: str | None = None  # local backend: the text before alignment
+    # local backend: what the runtime guards did (spelling problems, regenerated, fallback)
+    guard: list[str] = Field(default_factory=list)
 
 
 class SentenceCheck(BaseModel):
@@ -63,6 +65,8 @@ class SentenceCheck(BaseModel):
     passed: bool
     failures: list[str] = Field(default_factory=list)  # structure | lexical | entailment
     reasons: list[str] = Field(default_factory=list)
+    # set when the verifier replaced a wrong number with the child's rule's result
+    repaired_from: str | None = None
 
 
 class GITurn(BaseModel):

@@ -1,0 +1,43 @@
+[06:20:48] serve Qwen3-0.6B-GI-v1.3 Q4_K_M (finetuned)
+[06:20:50] cases heldout-v4
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 40, "p50_ms": 320.6, "p95_ms": 526.9, "max_ms": 559.4}
+[06:21:13] done heldout-v4, peak rss 904924 KB
+[06:21:13] ALL DONE
+[06:21:13] serve Qwen3-0.6B-GI-v1.3 Q4_K_M (finetuned)
+[06:21:14] cases baseline
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 80, "p50_ms": 322.9, "p95_ms": 546.8, "max_ms": 661.3}
+[06:21:58] done baseline, peak rss 905816 KB
+[06:21:58] cases heldout
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 40, "p50_ms": 344.4, "p95_ms": 514.2, "max_ms": 594.8}
+[06:22:20] done heldout, peak rss 905828 KB
+[06:22:20] cases heldout-v2
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 80, "p50_ms": 331.6, "p95_ms": 579.7, "max_ms": 608.9}
+[06:23:07] done heldout-v2, peak rss 905880 KB
+[06:23:07] cases heldout-v3
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 40, "p50_ms": 323.8, "p95_ms": 547.1, "max_ms": 583.6}
+[06:23:31] done heldout-v3, peak rss 905884 KB
+[06:23:31] cases closing-fresh-2
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.3", "quant": "Q4_K_M", "n": 12, "p50_ms": 287.4, "p95_ms": 337.0, "max_ms": 491.8}
+[06:23:37] done closing-fresh-2, peak rss 905884 KB
+[06:23:37] ALL DONE
+[06:23:37] serve Qwen3-0.6B-GI-v1.2 Q4_K_M (finetuned)
+[06:23:38] cases baseline
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 80, "p50_ms": 327.6, "p95_ms": 553.0, "max_ms": 599.5}
+[06:24:23] done baseline, peak rss 905884 KB
+[06:24:23] cases heldout
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 40, "p50_ms": 322.4, "p95_ms": 578.7, "max_ms": 617.0}
+[06:24:46] done heldout, peak rss 905904 KB
+[06:24:46] cases heldout-v2
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 80, "p50_ms": 330.5, "p95_ms": 566.8, "max_ms": 628.9}
+[06:25:34] done heldout-v2, peak rss 905944 KB
+[06:25:34] cases heldout-v3
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 40, "p50_ms": 313.7, "p95_ms": 551.1, "max_ms": 558.1}
+[06:25:59] done heldout-v3, peak rss 905952 KB
+[06:25:59] cases heldout-v4
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 40, "p50_ms": 309.3, "p95_ms": 538.4, "max_ms": 567.4}
+[06:26:22] done heldout-v4, peak rss 905956 KB
+[06:26:22] cases closing-fresh-2
+{"kind": "latency20", "model": "Qwen3-0.6B-GI-v1.2", "quant": "Q4_K_M", "n": 12, "p50_ms": 286.5, "p95_ms": 490.7, "max_ms": 507.9}
+[06:26:29] done closing-fresh-2, peak rss 905956 KB
+[06:26:29] ALL DONE
+EVAL DONE

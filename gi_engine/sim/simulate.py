@@ -16,6 +16,7 @@ from gi_engine.llm import (
     Role,
     Transport,
     models_from_env,
+    with_local_voice,
 )
 from gi_engine.locales import Locales
 from gi_engine.memory import config as memory_config
@@ -125,9 +126,12 @@ def run_sim(
         results, cassettes = [], []
         for name, script in scripts:
             path = cassette_path(cassette_root, pack.id, name, seed, backend)
-            transport = build_sim_transport(
-                llm_mode, path, rerecord=rerecord, inner=inner_transport
+            inner = (
+                (lambda: with_local_voice(inner_transport()))
+                if backend == "local"
+                else inner_transport
             )
+            transport = build_sim_transport(llm_mode, path, rerecord=rerecord, inner=inner)
             if llm_mode != "live":
                 cassettes.append(_display(path))
             run = TeacherRun(

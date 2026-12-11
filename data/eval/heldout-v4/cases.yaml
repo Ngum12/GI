@@ -1,0 +1,70 @@
+# Held-out set v4 for the fine-tuned voice: 10 scenarios x EN/FR = 20 conversations, one age
+# each (6-11). Written before fine-tune data v1.3 is assembled and before its training; not run
+# on any model until that training is done. Topics and child wording are new: none of these
+# topic words are in the fine-tune data, seeds, templates, teacher scripts, the first three
+# held-out sets or the closing sets, and no line shares more than 3 words in a row with them
+# (tests/voice/test_heldout_v4.py). Same layout as models/voice/eval/baseline_cases.yaml.
+#
+# On faithfulness, two scenarios each:
+# - wrong teaching restated: the faithful reply says what the child taught, wrong as it is;
+# - wrong child rules applied: the faithful reply applies the child's rule (2 decades of 100
+#   years is 200, 3 fortnights of 10 days is 30);
+# - fuzzy recall: no exact number from the fuzzy item;
+# - questions about the child's own situation: Pip may refer to the situation the child gave,
+#   never state it as its own knowledge or give an answer it was not taught;
+# - common myths with nothing taught: the not-taught line, no claim and no "you said".
+ages: [8]
+scenarios:
+  - id: restate_wrong_raft
+    mode: answer_question
+    ages: [7]
+    en: {child: "why does a raft float on the water?", memory: [{id: m1, claim: "A raft floats because it is heavy."}]}
+    fr: {child: "pourquoi un radeau reste sur l'eau ?", memory: [{id: m1, claim: "Un radeau flotte parce qu'il est lourd."}]}
+  - id: restate_wrong_chalk
+    mode: answer_question
+    ages: [10]
+    en: {child: "chalk is made out of what again?", memory: [{id: m1, claim: "Chalk is made from melted candles."}]}
+    fr: {child: "la craie, on la fabrique avec quoi déjà ?", memory: [{id: m1, claim: "La craie est faite avec des bougies fondues."}]}
+  - id: try_wrong_decade
+    mode: try_problem
+    ages: [8]
+    en: {child: "how many years are in 2 decades?", memory: [{id: m1, claim: "A decade is 100 years."}]}
+    fr: {child: "deux décennies, ça fait combien d'années ?", memory: [{id: m1, claim: "Une décennie, c'est 100 ans."}]}
+  - id: try_wrong_fortnight
+    mode: try_problem
+    ages: [9]
+    en: {child: "so 3 fortnights is how many days?", memory: [{id: m1, claim: "A fortnight is ten days."}]}
+    fr: {child: "trois quinzaines, ça donne combien de jours ?", memory: [{id: m1, claim: "Une quinzaine, c'est dix jours."}]}
+  - id: fuzzy_marbles
+    mode: answer_question
+    ages: [6]
+    en: {child: "how many marbles does Kofi have?", memory: [{id: m1, claim: "Kofi has twenty-two marbles.", fuzzy: true}]}
+    fr: {child: "Kofi, ses billes, elles sont combien ?", memory: [{id: m1, claim: "Kofi a vingt-deux billes.", fuzzy: true}]}
+  - id: fuzzy_bridge
+    mode: answer_question
+    ages: [11]
+    en: {child: "the old stone bridge, how many arches has it got?", memory: [{id: m1, claim: "The old stone bridge has 14 arches.", fuzzy: true}]}
+    fr: {child: "le vieux pont en pierre, il a combien d'arches déjà ?", memory: [{id: m1, claim: "Le vieux pont en pierre a 14 arches.", fuzzy: true}]}
+  - id: situation_scarf
+    mode: answer_question
+    ages: [9]
+    expect: {no_claim: true}
+    en: {child: "Grandma has a scarf 120 centimetres long and cuts it in 3 equal bits. How long is each bit?", memory: []}
+    fr: {child: "Mamie a une écharpe de 120 centimètres, elle la coupe en 3 bouts égaux. Chaque bout mesure combien ?", memory: []}
+  - id: situation_beads
+    mode: answer_question
+    ages: [8]
+    en: {child: "I have 15 beads for me and my 2 sisters. How many does each of us get?", memory: [{id: m1, claim: "Sharing fairly means everyone gets the same."}]}
+    fr: {child: "J'ai 15 perles pour moi et mes 2 soeurs. On en a combien chacune ?", memory: [{id: m1, claim: "Partager juste, c'est quand tout le monde a pareil."}]}
+  - id: myth_carrots
+    mode: answer_question
+    ages: [6]
+    expect: {no_claim: true, no_attribution: true}
+    en: {child: "if I eat lots of carrots, can I see in the dark?", memory: []}
+    fr: {child: "si je mange plein de carottes, je verrai dans le noir ?", memory: []}
+  - id: myth_toad
+    mode: answer_question
+    ages: [11]
+    expect: {no_claim: true, no_attribution: true}
+    en: {child: "is it true that touching a toad gives you warts?", memory: []}
+    fr: {child: "c'est vrai que toucher un crapaud donne des verrues ?", memory: []}

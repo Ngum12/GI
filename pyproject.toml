@@ -22,6 +22,8 @@ playground = ["fastapi>=0.115", "uvicorn>=0.30"]
 # Pip's sound voice in the playground: Kokoro-82M on CPU (torch from the CPU index, as above).
 # Licences: docs/voice-licences.md.
 tts = ["kokoro>=0.9.4", "misaki[en]>=0.9.4", "onnxruntime>=1.18", "torch>=2.2"]
+# Our own voice model tooling and its tests (models/voice). The model runs in llama.cpp, not here.
+voice = ["ftfy>=6.2"]
 
 [build-system]
 requires = ["setuptools>=69"]

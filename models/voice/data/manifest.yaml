@@ -1,0 +1,38 @@
+# Every voice-corpus source and filter decision. Rule: no output from proprietary APIs in any
+# training data (docs/voice-licences.md).
+sources:
+  - id: gutenberg_children_sample
+    use: pipeline test only (not the training corpus)
+    languages: [en, fr]
+    licence: Public domain in the USA (Gutendex copyright=false); Gutenberg boilerplate and
+      trademark text stripped, so no Project Gutenberg licence terms apply to the stored text
+    fetch: Gutendex catalogue, topic "children", 15 books per language, 3 s delay between files
+    config: models/voice/configs/pipeline_test.yaml
+  - id: simplestories
+    decision: excluded (OpenAI gpt-4o-mini output)
+  - id: lecarnet
+    decision: excluded (Mistral API output). Its MIT code and prompts may be reused for our own
+      generation; keep "Copyright (c) 2025 Maxence Lasbordes" and the MIT notice with any copy.
+  - id: own_generation_mistral_small_24b_2501
+    decision: planned (Apache 2.0, self-hosted vLLM on a rented H100, FP8). Benchmark first.
+  - id: finetune_v1
+    use: fine-tune pairs for the words layer (data/finetune/v1)
+    languages: [en, fr]
+    parts:
+      - teacher-script claims from content/sim/*/*.yaml (our own simulation scripts); never pack
+        answer text, and seed or eval near-duplicates of pack and baseline strings are dropped
+      - our own seeds (models/voice/finetune/seeds/*.yaml) and reply templates written from
+        docs/gi-character-bible.md (models/voice/finetune/templates.yaml)
+      - paraphrases of template replies by Qwen/Qwen3-1.7B (Apache 2.0, official weights, run
+        by us on a free Kaggle T4; models/voice/finetune/paraphrase_job.py)
+    excluded: any output of the Anthropic, OpenAI or Mistral APIs; API verdicts are not used to
+      select or label pairs
+    filter: models/voice/finetune/filter.py with models/voice/configs/finetune_filter.yaml and
+      bible_checks.yaml (offline rules only)
+filters:
+  cleaning: ftfy repair, NFC, control characters removed, Gutenberg markup removed; passages
+    with U+FFFD or more than 8% non-letter characters dropped; exact dedupe on normalised words
+  safety: models/voice/configs/safety_lexicon.yaml (violence, fear, romance, adult; EN + FR)
+  knowledge_poor: models/voice/data/knowledge.py; block lexicon built from every content pack
+    (en/fr strings) minus locale vocabulary and stopwords; a sentence with 2+ topic terms of one
+    pack drops the passage; arithmetic patterns in models/voice/configs/arithmetic_patterns.yaml

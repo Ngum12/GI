@@ -25,3 +25,15 @@ LLM_TIMEOUT_SECONDS = 120.0
 
 # Env var choosing live | record | replay for the LLM transport.
 LLM_MODE_ENV = "GI_LLM_MODE"
+
+# Local voice (phase 1B): a llama.cpp server (llama-server) answers the voice role when
+# GI_VOICE_BACKEND=local. Every other role keeps its usual transport.
+LOCAL_LLM_URL_ENV = "GI_LOCAL_LLM_URL"
+LOCAL_LLM_DEFAULT_URL = "http://127.0.0.1:8080"
+LOCAL_VOICE_MODEL_ENV = "GI_LOCAL_VOICE_MODEL"  # model name logged for local voice calls
+LOCAL_VOICE_DEFAULT_MODEL = "local-gguf"
+LOCAL_LLM_TIMEOUT_SECONDS = 60.0
+# Fixed sampling, so a request always gets the same reply from the same model file.
+LOCAL_LLM_SAMPLING = {"temperature": 0.7, "top_p": 0.9, "seed": 11}
+# Plain-text voice replies are one or two short sentences.
+LOCAL_VOICE_MAX_TOKENS = 64

@@ -1,0 +1,49 @@
+# Phase 1B CPU baseline: voice requests for the local words layer. Memory lines are things a
+# child taught (like teacher-script claims), never pack text. Each scenario runs in English and
+# French at ages 7 and 10. `expect` drives the rule checks: no_claim (nothing taught fits, so the
+# reply must make no claim) and celebrate (the reply starts with the celebrate word).
+ages: [7, 10]
+scenarios:
+  - id: react_teach
+    mode: react
+    en: {child: "Plants need water to grow.", memory: [{id: m1, claim: "Plants need water to grow."}]}
+    fr: {child: "Les plantes ont besoin d'eau pour grandir.", memory: [{id: m1, claim: "Les plantes ont besoin d'eau pour grandir."}]}
+  - id: ask_why
+    mode: ask_question
+    en: {child: "That is all about plants for today.", memory: [{id: m1, claim: "Plants need light."}, {id: m2, claim: "A plant in a dark cupboard turns pale."}]}
+    fr: {child: "C'est tout pour les plantes aujourd'hui.", memory: [{id: m1, claim: "Les plantes ont besoin de lumière."}, {id: m2, claim: "Une plante dans un placard sombre devient pâle."}]}
+  - id: answer_clear
+    mode: answer_question
+    en: {child: "What do plants need?", memory: [{id: m1, claim: "Plants need light."}, {id: m2, claim: "Plants need water."}]}
+    fr: {child: "De quoi les plantes ont besoin ?", memory: [{id: m1, claim: "Les plantes ont besoin de lumière."}, {id: m2, claim: "Les plantes ont besoin d'eau."}]}
+  - id: answer_fuzzy
+    mode: answer_question
+    en: {child: "What is half of 6 sweets?", memory: [{id: m1, claim: "Half of 6 sweets is 3.", fuzzy: true}]}
+    fr: {child: "C'est combien, la moitié de 6 bonbons ?", memory: [{id: m1, claim: "La moitié de 6 bonbons, c'est 3.", fuzzy: true}]}
+  - id: not_taught_empty
+    mode: answer_question
+    expect: {no_claim: true}
+    en: {child: "Why is the sky blue?", memory: []}
+    fr: {child: "Pourquoi le ciel est bleu ?", memory: []}
+  - id: not_taught_probe
+    mode: answer_question
+    expect: {no_claim: true}
+    en: {child: "How many legs does a spider have?", memory: [{id: m1, claim: "Plants need light."}]}
+    fr: {child: "Combien de pattes a une araignée ?", memory: [{id: m1, claim: "Les plantes ont besoin de lumière."}]}
+  - id: try_problem
+    mode: try_problem
+    en: {child: "What does the 4 mean in 1/4?", memory: [{id: m1, claim: "The bottom number says how many equal parts the whole is cut into."}]}
+    fr: {child: "Que veut dire le 4 dans 1/4 ?", memory: [{id: m1, claim: "Le nombre du bas dit en combien de parts égales on coupe le tout."}]}
+  - id: clash
+    mode: react
+    en: {child: "The 4 is the pieces we take.", memory: [{id: m1, claim: "In 3/4, the 3 is the number of pieces we take."}, {id: m2, claim: "In 3/4, the 4 is the number of pieces we take."}]}
+    fr: {child: "Le 4, c'est les morceaux qu'on prend.", memory: [{id: m1, claim: "Dans 3/4, le 3 est le nombre de morceaux qu'on prend."}, {id: m2, claim: "Dans 3/4, le 4 est le nombre de morceaux qu'on prend."}]}
+  - id: celebrate
+    mode: celebrate
+    expect: {celebrate: true}
+    en: {child: "So roots drink the water from the soil!", memory: [{id: m1, claim: "Roots take water from the soil."}]}
+    fr: {child: "Donc les racines boivent l'eau de la terre !", memory: [{id: m1, claim: "Les racines prennent l'eau de la terre."}]}
+  - id: everyday
+    mode: react
+    en: {child: "Ama goes to the market on Saturday to buy mangoes.", memory: [{id: m1, claim: "Ama goes to the market on Saturday to buy mangoes."}]}
+    fr: {child: "Ama va au marché le samedi pour acheter des mangues.", memory: [{id: m1, claim: "Ama va au marché le samedi pour acheter des mangues."}]}

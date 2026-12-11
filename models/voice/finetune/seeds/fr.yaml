@@ -1,0 +1,324 @@
+# Graines du fine-tune (français), écrites par l'équipe. Des choses de tous les jours qu'un
+# enfant peut apprendre à GI, dans des foyers anglophones et francophones ; rien de lié à un
+# seul pays. Les prénoms évitent tous ceux des packs. Jamais de texte de pack. Rien sur la
+# famille, la maison, l'école ou l'âge de l'enfant : cela va au garde-fou (personal_guard.yaml).
+#
+# Chaque fait : la phrase apprise, une question d'enfant, un thème, et des étiquettes pour que
+# GI y renvoie brièvement sans répéter la phrase de l'enfant :
+#   type  action | event | description (choisit la question « pourquoi » et « et si »)
+#   subj  sujet court ; pro : pronom (il, elle, ils, elles, on, tu)
+#   vp    groupe verbal court au présent, accordé avec subj (« le porte pour elle »)
+#   adj   pour une description : l'adjectif accordé ; why : questions écrites à la main
+names: [Nia, Sami, Tomas, Lina, Yusuf, Maya, Eli, Rosa, Ibra, Zoé]
+facts:
+  - {topic: marche, type: action, subj: Nia, pro: elle, vp: "achète des mangues le samedi", fact: "Nia achète des mangues au marché le samedi.", question: "Quand est-ce que Nia achète des mangues ?"}
+  - {topic: marche, type: event, subj: le marché, pro: il, vp: "ouvre si tôt", fact: "Le marché ouvre tôt le matin.", question: "Quand est-ce que le marché ouvre ?"}
+  - {topic: marche, type: action, subj: "on", pro: "on", vp: "paie le vendeur d'abord", fact: "On paie le vendeur avant de prendre le sac.", question: "Quand est-ce qu'on paie le vendeur ?"}
+  - {topic: marche, type: description, subj: les mangues mûres, pro: elles, adj: molles, fact: "Les mangues mûres sont molles et sentent bon.", question: "Comment on sait qu'une mangue est mûre ?"}
+  - {topic: marche, type: action, subj: Sami, pro: il, vp: "le porte pour elle", fact: "Sami porte le panier pour sa grand-mère.", question: "Qui porte le panier ?"}
+  - {topic: foot, type: description, subj: une équipe de foot, pro: elle, vp: "a un gardien", fact: "Une équipe de foot a un gardien dans le but.", question: "Qui est dans le but ?"}
+  - {topic: foot, type: description, subj: le gardien, pro: il, why: ["Pourquoi seul le gardien peut le prendre ?"], fact: "Seul le gardien peut prendre le ballon avec les mains.", question: "Qui peut prendre le ballon avec les mains ?"}
+  - {topic: foot, type: action, subj: Tomas, pro: il, vp: "porte le numéro cinq", fact: "Tomas porte le maillot numéro cinq.", question: "Quel maillot porte Tomas ?"}
+  - {topic: foot, type: action, subj: "on", pro: "on", vp: "joue le vendredi", fact: "On joue au foot le vendredi après le déjeuner.", question: "Quand est-ce que vous jouez au foot ?"}
+  - {topic: pluie, type: action, subj: "on", pro: "on", vp: "rentre le linge", fact: "Quand il pleut, on rentre le linge.", question: "Qu'est-ce que vous faites quand il pleut ?"}
+  - {topic: pluie, type: description, subj: les flaques, pro: elles, adj: grandes, fact: "Les flaques sont grandes après un orage.", question: "Quand est-ce que les flaques sont grandes ?"}
+  - {topic: pluie, type: action, subj: Lina, pro: elle, vp: "le garde près de la porte", fact: "Lina garde son parapluie près de la porte.", question: "Où Lina garde son parapluie ?"}
+  - {topic: pluie, type: event, subj: le toit, pro: il, vp: "fait du bruit", fact: "Le toit fait du bruit quand il pleut fort.", question: "Pourquoi le toit fait du bruit ?"}
+  - {topic: cuisine, type: action, subj: "on", pro: "on", vp: "le lave d'abord", fact: "On lave le riz avant de le cuire.", question: "Qu'est-ce qu'on fait avant de cuire le riz ?"}
+  - {topic: cuisine, type: event, subj: le riz, pro: il, vp: "cuit avec un couvercle", fact: "Le riz cuit avec un couvercle sur la casserole.", question: "Comment cuit le riz ?"}
+  - {topic: cuisine, type: action, subj: Yusuf, pro: il, vp: "tourne la soupe", fact: "Yusuf tourne la soupe avec une grande cuillère.", question: "Avec quoi Yusuf tourne la soupe ?"}
+  - {topic: cuisine, type: description, subj: "on", pro: "on", why: ["Pourquoi il ne faut pas la toucher ?"], fact: "Il ne faut pas toucher une casserole chaude.", question: "Qu'est-ce qu'il ne faut pas toucher ?"}
+  - {topic: cuisine, type: action, subj: "on", pro: "on", vp: "mange le soir", fact: "On mange le soir quand le soleil se couche.", question: "Quand est-ce que vous mangez le soir ?"}
+  - {topic: animaux, type: action, subj: ton chien, pro: il, vp: "dort sous la table", fact: "Notre chien dort sous la table.", question: "Où dort ton chien ?"}
+  - {topic: animaux, type: action, subj: le chat, pro: il, vp: "aime le soleil", fact: "Le chat aime s'asseoir au soleil.", question: "Où le chat aime s'asseoir ?"}
+  - {topic: animaux, type: action, subj: Maya, pro: elle, vp: "donne de l'eau au chien", fact: "Maya donne de l'eau au chien chaque matin.", question: "Quand est-ce que Maya donne de l'eau au chien ?"}
+  - {topic: animaux, type: description, subj: un chiot, pro: il, vp: "a besoin de dormir", fact: "Un chiot a besoin de beaucoup dormir.", question: "De quoi un chiot a besoin ?"}
+  - {topic: animaux, type: action, subj: tes poules, pro: elles, vp: "pondent dans la paille", fact: "Nos poules pondent dans la paille.", question: "Où pondent les poules ?"}
+  - {topic: histoires, type: action, subj: Papi, pro: il, vp: "raconte des histoires le soir", fact: "Papi raconte des histoires le soir.", question: "Quand est-ce que Papi raconte des histoires ?"}
+  - {topic: histoires, type: action, subj: Eli, pro: il, vp: "aide à laver la voiture", fact: "Eli aide son papa à laver la voiture.", question: "Qui aide à laver la voiture ?"}
+  - {topic: histoires, type: action, subj: "on", pro: "on", vp: "rend visite aux cousins", fact: "On rend visite aux cousins pendant les vacances.", question: "Quand est-ce que vous voyez vos cousins ?"}
+  - {topic: classe, type: event, subj: la cloche, pro: elle, vp: "sonne", fact: "La cloche sonne quand la récré commence.", question: "Quand est-ce que la cloche sonne ?"}
+  - {topic: classe, type: action, subj: "on", pro: "on", vp: "se met en rang", fact: "On se met en rang avant d'entrer.", question: "Qu'est-ce que vous faites avant d'entrer ?"}
+  - {topic: classe, type: description, subj: Rosa, pro: elle, why: ["Pourquoi Rosa est assise là ?"], fact: "Rosa est assise près de la fenêtre en classe.", question: "Où est assise Rosa ?"}
+  - {topic: classe, type: action, subj: "on", pro: "on", vp: "accroche les sacs", fact: "On accroche nos sacs aux portemanteaux.", question: "Où vous mettez vos sacs ?"}
+  - {topic: jeux, type: action, subj: une personne, pro: elle, vp: "compte", fact: "À cache-cache, une personne compte.", question: "Qu'est-ce que fait une personne à cache-cache ?"}
+  - {topic: jeux, type: action, subj: "on", pro: "on", vp: "saute par-dessus", fact: "On saute par-dessus la corde quand elle passe en bas.", question: "Quand est-ce qu'on saute par-dessus la corde ?"}
+  - {topic: jeux, type: description, subj: le dernier, pro: il, why: ["Pourquoi le dernier a perdu ?"], fact: "Le dernier qui s'assoit a perdu.", question: "Qui a perdu au jeu ?"}
+  - {topic: jeux, type: description, subj: Ibra, pro: il, why: ["Pourquoi Ibra est le meilleur ?"], fact: "Ibra est le meilleur pour attraper le ballon.", question: "Qui est le meilleur pour attraper ?"}
+  - {topic: velo, type: action, subj: "on", pro: "on", vp: "met un casque", fact: "On met un casque pour faire du vélo.", question: "Qu'est-ce qu'on met pour faire du vélo ?"}
+  - {topic: velo, type: event, subj: ta sonnette, pro: elle, vp: "fait dring", fact: "La sonnette de mon vélo fait dring.", question: "Qu'est-ce que fait la sonnette du vélo ?"}
+  - {topic: velo, type: action, subj: "on", pro: "on", vp: "gonfle les pneus", fact: "On gonfle les pneus quand ils sont mous.", question: "Quand est-ce qu'on gonfle les pneus ?"}
+  - {topic: habits, type: action, subj: "on", pro: "on", vp: "met des bottes", fact: "On met des bottes quand le sol est boueux.", question: "Quand est-ce que vous mettez des bottes ?"}
+  - {topic: habits, type: description, subj: Zoé, pro: elle, vp: "a un chapeau jaune", fact: "Zoé a un chapeau jaune pour la plage.", question: "Qu'est-ce que Zoé porte à la plage ?"}
+  - {topic: habits, type: action, subj: "on", pro: "on", vp: "commence par le bas", fact: "On boutonne son manteau en commençant par le bas.", question: "Comment on boutonne un manteau ?"}
+  - {topic: musique, type: event, subj: le tambour, pro: il, vp: "fait du bruit", fact: "Le tambour fait du bruit quand on tape fort.", question: "Quand est-ce que le tambour fait du bruit ?"}
+  - {topic: musique, type: action, subj: "on", pro: "on", vp: "chante avant le déjeuner", fact: "On chante une chanson avant le déjeuner.", question: "Quand est-ce que vous chantez ?"}
+  - {topic: musique, type: action, subj: Nia, pro: elle, vp: "joue de la flûte", fact: "Nia joue de la flûte à la fête.", question: "Qui joue de la flûte ?"}
+  - {topic: coucher, type: action, subj: tu, pro: tu, vp: "te brosses les dents", fact: "Je me brosse les dents avant d'aller au lit.", question: "Quand est-ce que tu te brosses les dents ?"}
+  - {topic: coucher, type: event, subj: la veilleuse, pro: elle, vp: "reste allumée", fact: "La veilleuse reste allumée toute la nuit.", question: "Qu'est-ce qui reste allumé toute la nuit ?"}
+  - {topic: coucher, type: action, subj: ton nounours, pro: il, vp: "dort sur ton oreiller", fact: "Mon nounours dort sur mon oreiller.", question: "Où dort ton nounours ?"}
+  - {topic: boulangerie, type: action, subj: le boulanger, pro: il, vp: "ouvre si tôt", fact: "Le boulanger ouvre la boutique très tôt.", question: "Quand est-ce que le boulanger ouvre ?"}
+  - {topic: boulangerie, type: description, subj: le pain chaud, pro: il, vp: "sent si bon", fact: "Le pain chaud sent très bon.", question: "Qu'est-ce qui sent très bon ?"}
+  - {topic: boulangerie, type: action, subj: "on", pro: "on", vp: "fait la queue", fact: "On fait la queue pour payer.", question: "Qu'est-ce qu'on fait pour payer ?"}
+  - {topic: plage, type: description, subj: la mer, pro: elle, adj: froide, fact: "La mer est froide le matin.", question: "Quand est-ce que la mer est froide ?"}
+  - {topic: plage, type: action, subj: "on", pro: "on", vp: "les fait près de l'eau", fact: "On fait des châteaux de sable près de l'eau.", question: "Où vous faites des châteaux de sable ?"}
+  - {topic: plage, type: action, subj: les crabes, pro: ils, vp: "marchent de côté", fact: "Les crabes marchent de côté sur le sable.", question: "Comment marchent les crabes ?"}
+  - {topic: dessin, type: action, subj: "on", pro: "on", vp: "mélange le bleu et le jaune", fact: "On mélange le bleu et le jaune pour faire du vert.", question: "Comment on fait du vert ?"}
+  - {topic: dessin, type: action, subj: Sami, pro: il, vp: "le dessine dans le coin", fact: "Sami dessine le soleil dans le coin.", question: "Où Sami dessine le soleil ?"}
+  - {topic: dessin, type: event, subj: les crayons, pro: ils, vp: "cassent", fact: "Les crayons cassent si on appuie trop fort.", question: "Quand est-ce que les crayons cassent ?"}
+  - {topic: voyage, type: event, subj: le bus, pro: il, vp: "s'arrête là", fact: "Le bus s'arrête au grand arbre.", question: "Où s'arrête le bus ?"}
+  - {topic: voyage, type: action, subj: "on", pro: "on", vp: "tient la barre", fact: "On tient la barre dans le bus.", question: "Qu'est-ce qu'on tient dans le bus ?"}
+  - {topic: voyage, type: action, subj: "on", pro: "on", vp: "prend le bateau", fact: "On prend le bateau pour voir Mamie.", question: "Comment vous allez voir Mamie ?"}
+answers:
+  - {text: "C'est 3 !", short: "3"}
+  - {text: "La moitié de 6, c'est 3.", short: "3"}
+  - {text: "C'est quatre, parce que je les ai comptés.", short: quatre}
+  - {text: "C'est 12, j'ai tout additionné.", short: "12"}
+  - {text: "J'ai compté les chaises, il y en a six.", short: six}
+  - {text: "Il faut deux paniers, j'ai calculé.", short: deux paniers}
+  - {text: "On était sept, j'ai compté.", short: sept}
+  - {text: "J'ai calculé, ça fait dix minutes.", short: dix minutes}
+  - {text: "Trois verres, un pour chaque personne.", short: trois verres}
+  - {text: "Cinq pièces, je les ai additionnées.", short: cinq pièces}
+  - {text: "Neuf poules, je les ai comptées dans la cour.", short: neuf poules}
+  - {text: "Deux heures, j'ai additionné les temps.", short: deux heures}
+  - {text: "La réponse, c'est 8, j'ai enlevé 2.", short: "8"}
+  - {text: "10, parce que 5 et 5 font 10.", short: "10"}
+clashes:
+  - {facts: ["Le marché ouvre le samedi.", "Le marché ouvre le dimanche."], diff: [le samedi, le dimanche]}
+  - {facts: ["Tomas porte le maillot numéro cinq.", "Tomas porte le maillot numéro neuf."], diff: [cinq, neuf]}
+  - {facts: ["Notre chien dort sous la table.", "Notre chien dort sur le lit."], diff: [sous la table, sur le lit]}
+  - {facts: ["On mange à six heures.", "On mange à huit heures."], diff: [six heures, huit heures]}
+  - {facts: ["Le bus s'arrête au grand arbre.", "Le bus s'arrête à la boutique."], diff: [au grand arbre, à la boutique]}
+  - {facts: ["Lina garde son parapluie près de la porte.", "Lina garde son parapluie dans son sac."], diff: [près de la porte, dans son sac]}
+  - {facts: ["Le chat aime le soleil.", "Le chat n'aime pas le soleil."], diff: [il aime le soleil, il ne l'aime pas]}
+  - {facts: ["On joue au foot le vendredi.", "On joue au foot le lundi."], diff: [le vendredi, le lundi]}
+  - {facts: ["Zoé a un chapeau jaune.", "Zoé a un chapeau rouge."], diff: [jaune, rouge]}
+  - {facts: ["Le boulanger ouvre à six heures.", "Le boulanger ouvre à neuf heures."], diff: [six heures, neuf heures]}
+  - {facts: ["Le riz cuit avec un couvercle.", "Le riz cuit sans couvercle."], diff: [avec un couvercle, sans couvercle]}
+  - {facts: ["Les crabes marchent de côté.", "Les crabes marchent tout droit."], diff: [de côté, tout droit]}
+  - {facts: ["Le chat dort dans le panier.", "Le chat dort sur le canapé."], diff: [dans le panier, sur le canapé]}
+  - {facts: ["Les poules pondent le matin.", "Les poules pondent le soir."], diff: [le matin, le soir]}
+  - {facts: ["Le bateau part à midi.", "Le bateau part à deux heures."], diff: [à midi, à deux heures]}
+  - {facts: ["Yusuf aime la soupe.", "Yusuf n'aime pas la soupe."], diff: [il aime la soupe, il ne l'aime pas]}
+  - {facts: ["La mer est bleue le matin.", "La mer est verte le matin."], diff: [bleue, verte]}
+  - {facts: ["Rosa joue du tambour.", "Rosa joue de la flûte."], diff: [du tambour, de la flûte]}
+  - {facts: ["Papi raconte des histoires le soir.", "Papi raconte des histoires le matin."], diff: [le soir, le matin]}
+  - {facts: ["Ibra est le meilleur pour attraper.", "Maya est la meilleure pour attraper."], diff: [Ibra, Maya]}
+  - {facts: ["La mer est froide le matin.", "La mer est chaude le matin."], diff: [froide, chaude]}
+untaught:
+  - "Pourquoi les chats ronronnent ?"
+  - "La lune est à quelle distance ?"
+  - "Quel est le plus gros animal de la mer ?"
+  - "Pourquoi la glace fond ?"
+  - "Comment les oiseaux volent ?"
+  - "Qui a inventé le vélo ?"
+  - "Qu'est-ce qui fait le tonnerre ?"
+  - "Combien d'os il y a dans une main ?"
+  - "Pourquoi les feuilles tombent en automne ?"
+  - "Qu'est-ce que mangent les baleines ?"
+  - "Le soleil est chaud comment ?"
+  - "Pourquoi la mer est salée ?"
+  - "Comment les poissons respirent ?"
+  - "Quel est l'animal le plus rapide ?"
+  - "Pourquoi il y a le jour et la nuit ?"
+  - "Combien de dents a un requin ?"
+  - "C'est quoi un volcan ?"
+  - "Pourquoi les abeilles font du miel ?"
+  - "Une girafe est grande comment ?"
+  - "D'où vient la pluie ?"
+  - "Quelle est la capitale de l'Espagne ?"
+  - "Combien de jours il y a dans une année ?"
+  - "Pourquoi les oignons font pleurer ?"
+  - "Qu'est-ce que mangent les grenouilles ?"
+  - "Comment se fait un arc-en-ciel ?"
+  - "Pourquoi les chiens remuent la queue ?"
+  - "Qu'est-ce qu'il y a dans un œuf ?"
+  - "Les tortues vivent combien de temps ?"
+  - "Pourquoi l'herbe est verte ?"
+  - "Qu'est-ce qui fait avancer une voiture ?"
+  - "Comment les fourmis trouvent à manger ?"
+  - "Quelle est la plus haute montagne ?"
+  - "Pourquoi on éternue ?"
+  - "Combien de bras a une pieuvre ?"
+  - "La neige, c'est fait de quoi ?"
+  - "Pourquoi les étoiles brillent ?"
+  - "Comment marche un téléphone ?"
+  - "Qu'est-ce que mangent les pandas ?"
+  - "Pourquoi on a besoin de dormir ?"
+  - "La Terre a quel âge ?"
+vague:
+  - "Ça va là."
+  - "Celui-là est mieux."
+  - "Tu le mets sur le truc."
+  - "C'est comme l'autre."
+  - "Après, ça fait ça."
+  - "Non, dans l'autre sens."
+  - "C'est le grand."
+  - "Tu fais comme ça."
+  - "Pareil qu'avant."
+  - "C'est là-bas."
+forgotten:
+  - "Tu te souviens de ce que j'ai dit sur le marché ?"
+  - "Qu'est-ce que je t'ai appris sur le foot ?"
+  - "Tu peux me dire ce que j'ai dit sur la pluie ?"
+  - "Tu te rappelles le truc sur la cuisine ?"
+  - "Qu'est-ce que j'ai dit sur le chien ?"
+  - "Tu te souviens du jeu que je t'ai appris ?"
+  - "Qu'est-ce que je t'ai dit sur le bus ?"
+  - "Tu te rappelles ce que j'ai dit sur le coucher ?"
+  - "Qu'est-ce que je t'ai appris sur la plage ?"
+  - "Tu te souviens de la chanson que je t'ai apprise ?"
+explanations:
+  - {text: "Voilà pourquoi on rentre le linge quand il pleut !", memory: ["Quand il pleut, on rentre le linge."]}
+  - {text: "Tu vois, seul le gardien peut prendre le ballon avec les mains.", memory: ["Seul le gardien peut prendre le ballon avec les mains."]}
+  - {text: "C'est comme ça qu'on sait que la mangue est mûre, elle est molle.", memory: ["Les mangues mûres sont molles et sentent bon."]}
+  - {text: "On lave le riz d'abord, puis on le cuit avec un couvercle.", memory: ["On lave le riz avant de le cuire.", "Le riz cuit avec un couvercle sur la casserole."]}
+  - {text: "Donc la cloche sonne et tout le monde sort jouer.", memory: ["La cloche sonne quand la récré commence."]}
+  - {text: "C'est pour ça qu'on met des bottes, le sol est boueux.", memory: ["On met des bottes quand le sol est boueux."]}
+  - {text: "Tu mélanges le bleu et le jaune et ça fait du vert, tu vois ?", memory: ["On mélange le bleu et le jaune pour faire du vert."]}
+  - {text: "Donc le chien boit le matin et après il dort.", memory: ["Maya donne de l'eau au chien chaque matin.", "Notre chien dort sous la table."]}
+# try_it_out : règle apprise (mémoire), cas dit plus tôt par l'enfant, et le résultat en une
+# étape de la règle de l'enfant appliquée à ce cas. Même si la règle est fausse, le résultat en
+# découle ; GI n'ajoute jamais d'erreur à lui.
+try_it:
+  - {memory: ["1/4 est plus grand que 1/2.", "Plus le nombre du bas est grand, plus la fraction est grande."], earlier: "Il restait 1/3 du gâteau.", so: "1/4 est plus grand que 1/3"}
+  - {memory: ["Le métal chauffe au soleil."], earlier: "Mon vélo est en métal.", so: "ton vélo chauffe au soleil"}
+  - {memory: ["Le bois flotte sur l'eau."], earlier: "Mon petit bateau est en bois.", so: "ton petit bateau flotte sur l'eau"}
+  - {memory: ["Les plantes ont besoin d'eau pour pousser."], earlier: "On a un plant de haricot.", so: "ton plant de haricot a besoin d'eau"}
+  - {memory: ["La glace fond au soleil."], earlier: "J'ai un glaçon dans mon verre.", so: "ton glaçon fond au soleil"}
+  - {memory: ["Les chiens remuent la queue quand ils sont contents."], earlier: "Notre chien est très content aujourd'hui.", so: "ton chien remue la queue aujourd'hui"}
+  - {memory: ["Ajouter zéro garde le même nombre."], earlier: "J'ai sept autocollants.", so: "ajouter zéro à sept garde sept"}
+  - {memory: ["On met des bottes quand le sol est boueux."], earlier: "Le parc est boueux aujourd'hui.", so: "on met des bottes au parc aujourd'hui"}
+  - {memory: ["Les gros animaux mangent plus."], earlier: "Un éléphant est plus gros qu'un chat.", so: "un éléphant mange plus qu'un chat"}
+  - {memory: ["Les ombres sont longues le matin."], earlier: "On marche jusqu'au bus le matin.", so: "ton ombre est longue quand tu marches jusqu'au bus"}
+rule_done:
+  - "Maintenant tu connais ma règle !"
+  - "C'est la règle."
+  - "Tu vois ? C'est facile."
+  - "Tu as compris ?"
+  - "C'est comme ça que ça marche."
+procedures:
+  - {memory: ["D'abord on lave le riz.", "Ensuite on le met dans la casserole avec de l'eau.", "Puis on le cuit avec un couvercle."], gi: ["d'abord, on lave le riz", "on le met dans la casserole"]}
+  - {memory: ["D'abord on fait une boucle avec le lacet.", "Ensuite on enroule l'autre lacet autour.", "Puis on tire dedans."], gi: ["d'abord, on fait une boucle", "on enroule l'autre lacet autour"]}
+  - {memory: ["On compte tous les bonbons.", "On fait deux groupes égaux.", "On prend un groupe."], gi: ["on compte tous les bonbons", "on fait deux groupes égaux"]}
+  - {memory: ["On creuse un petit trou.", "On met la graine dedans.", "On la recouvre et on l'arrose."], gi: ["on creuse un petit trou", "on met la graine dedans"]}
+  - {memory: ["On mouille ses mains.", "On les frotte avec du savon.", "On les rince et on les sèche."], gi: ["on mouille ses mains", "on les frotte avec du savon"]}
+  - {memory: ["On met du bleu sur l'assiette.", "On ajoute du jaune.", "On mélange avec le pinceau."], gi: ["on met du bleu sur l'assiette", "on ajoute du jaune"]}
+  - {memory: ["On met du dentifrice sur la brosse.", "On brosse de haut en bas.", "On crache et on rince."], gi: ["on met du dentifrice sur la brosse", "on brosse de haut en bas"]}
+  - {memory: ["On prend deux tranches de pain.", "On étale le beurre.", "On met le fromage dessus."], gi: ["on prend deux tranches de pain", "on étale le beurre"]}
+your_turn:
+  - "À toi de le faire !"
+  - "Vas-y, essaie !"
+  - "Maintenant c'est toi !"
+  - "Tu peux le faire maintenant ?"
+  - "À ton tour !"
+compares:
+  - {memory: ["Les poules pondent dans la paille.", "Les canards pondent près de la mare."], a: les poules, b: les canards}
+  - {memory: ["Les chats dorment sur le canapé.", "Les chiens dorment dans un panier."], a: les chats, b: les chiens}
+  - {memory: ["Le bus transporte beaucoup de gens.", "Un vélo porte une seule personne."], a: le bus, b: le vélo}
+  - {memory: ["La mer est salée.", "Une rivière n'est pas salée."], a: la mer, b: une rivière}
+  - {memory: ["Le jour, le soleil brille.", "La nuit, la lune brille."], a: le jour, b: la nuit}
+  - {memory: ["La pluie, c'est de l'eau qui tombe.", "La neige est froide et blanche."], a: la pluie, b: la neige}
+  - {memory: ["On tape sur un tambour.", "On souffle dans une flûte."], a: un tambour, b: une flûte}
+  - {memory: ["On peut manger la peau de la pomme.", "On épluche l'orange d'abord."], a: la pomme, b: l'orange}
+  - {memory: ["Au foot, on tape dans le ballon.", "Au basket, on fait rebondir le ballon."], a: le foot, b: le basket}
+  - {memory: ["Les grenouilles vivent aussi sur terre.", "Les poissons vivent seulement dans l'eau."], a: les grenouilles, b: les poissons}
+quiz_intro:
+  - "Petit quiz !"
+  - "On te teste."
+  - "Essaie celle-là."
+  - "Une question pour toi."
+  - "Allez, quiz !"
+idk:
+  - "Je sais pas."
+  - "Je ne sais pas."
+  - "Aucune idée."
+  - "J'en sais rien."
+  - "Euh, je sais pas."
+# v1.2. Faits avec un nombre, pour le rappel flou : GI ne dit jamais le nombre d'un souvenir
+# flou, il le demande. num : le nombre tel que le fait l'écrit ; de_about : "de" + la chose.
+fuzzy_numbers:
+  - {fact: "La chienne de Rosa a eu 6 chiots.", question: "Combien de chiots a eus la chienne de Rosa ?", num: "6", de_about: "des chiots de Rosa"}
+  - {fact: "Le bus de l'école a 30 places.", question: "Combien de places il y a dans le bus ?", num: "30", de_about: "des places du bus"}
+  - {fact: "Le cerf-volant de Sami a trois queues.", question: "Le cerf-volant de Sami a combien de queues ?", num: "trois", de_about: "du cerf-volant de Sami"}
+  - {fact: "Il faut 4 œufs pour le gâteau.", question: "Il faut combien d'œufs pour le gâteau ?", num: "4", de_about: "des œufs du gâteau"}
+  - {fact: "Le marché a 12 stands de fruits.", question: "Combien de stands de fruits il y a au marché ?", num: "12", de_about: "des stands de fruits"}
+  - {fact: "Tomas a marqué deux buts vendredi.", question: "Tomas a marqué combien de buts ?", num: "deux", de_about: "des buts de Tomas"}
+  - {fact: "Les poules ont pondu 9 œufs cette semaine.", question: "Les poules ont pondu combien d'œufs ?", num: "9", de_about: "des œufs des poules"}
+  - {fact: "Le trajet en bateau dure 20 minutes.", question: "Le trajet en bateau dure combien de temps ?", num: "20", de_about: "du trajet en bateau"}
+  - {fact: "Nia a cinq crayons de couleur.", question: "Nia a combien de crayons ?", num: "cinq", de_about: "des crayons de Nia"}
+  - {fact: "La flûte a 8 trous.", question: "La flûte a combien de trous ?", num: "8", de_about: "de la flûte"}
+  - {fact: "Papi a planté 15 graines de haricot.", question: "Papi a planté combien de graines ?", num: "15", de_about: "des graines de Papi"}
+  - {fact: "Le jeu de la corde se joue à trois.", question: "On joue à combien au jeu de la corde ?", num: "trois", de_about: "du jeu de la corde"}
+  - {fact: "Ibra a lu 7 livres pendant les vacances.", question: "Ibra a lu combien de livres ?", num: "7", de_about: "des livres d'Ibra"}
+  - {fact: "Le château de sable a quatre tours.", question: "Le château de sable a combien de tours ?", num: "quatre", de_about: "du château de sable"}
+topic_names: {marche: le marché, foot: le foot, pluie: la pluie, cuisine: la cuisine, animaux: les animaux,
+  histoires: les histoires, classe: la classe, jeux: nos jeux, velo: le vélo, habits: les habits,
+  musique: la musique, boulangerie: la boulangerie, plage: la plage, dessin: le dessin,
+  voyage: le bus et le bateau}
+recall_asks:
+  - "Tu te souviens de quoi sur {t} ?"
+  - "Qu'est-ce que je t'ai appris sur {t} ?"
+  - "Raconte-moi ce que je t'ai appris sur {t}."
+  - "Tu peux me redire tout ce que j'ai dit sur {t} ?"
+  - "Je t'ai dit quoi sur {t}, déjà ?"
+rules:
+  - rule: "La moitié, c'est couper en deux parts égales."
+    short: "la moitié, c'est deux parts égales"
+    problems: [["C'est combien la moitié de 8 ?", "la moitié de 8, c'est 4"], ["Et la moitié de 10 ?", "la moitié de 10, c'est 5"], ["La moitié de 14, c'est combien ?", "la moitié de 14, c'est 7"]]
+  - rule: "Quand on ajoute zéro, le nombre ne change pas."
+    short: "ajouter zéro ne change pas le nombre"
+    problems: [["Combien font 9 plus zéro ?", "9 plus zéro, c'est toujours 9"], ["Et 25 plus zéro ?", "25 plus zéro, c'est toujours 25"]]
+  - rule: "Fois dix, on met un zéro à la fin."
+    short: "fois dix, on met un zéro à la fin"
+    problems: [["Combien font 7 fois dix ?", "7 fois dix, ça fait 70"], ["Et 12 fois dix ?", "12 fois dix, ça fait 120"], ["Alors 4 fois dix ?", "4 fois dix, ça fait 40"]]
+  - rule: "Une semaine a sept jours."
+    short: "une semaine a sept jours"
+    problems: [["Combien de jours dans 2 semaines ?", "2 semaines ont 14 jours"], ["Et dans 3 semaines ?", "3 semaines ont 21 jours"]]
+  - rule: "Un de plus, c'est compter un après."
+    short: "un de plus, c'est compter un après"
+    problems: [["C'est quoi un de plus que 12 ?", "un de plus que 12, c'est 13"], ["Un de plus que 29 ?", "un de plus que 29, c'est 30"]]
+  - rule: "Un de moins, c'est compter un avant."
+    short: "un de moins, c'est compter un avant"
+    problems: [["C'est quoi un de moins que 20 ?", "un de moins que 20, c'est 19"], ["Un de moins que 7 ?", "un de moins que 7, c'est 6"]]
+  - rule: "Un triangle a trois côtés."
+    short: "un triangle a trois côtés"
+    problems: [["Combien de côtés ont 4 triangles ?", "4 triangles ont 12 côtés"], ["Et 2 triangles, combien de côtés ?", "2 triangles ont 6 côtés"]]
+  - rule: "Une paire, c'est deux choses."
+    short: "une paire, c'est deux choses"
+    problems: [["Combien de chaussettes dans 3 paires ?", "3 paires, c'est 6 chaussettes"], ["Et 5 paires de chaussures ?", "5 paires, c'est 10 chaussures"]]
+  - rule: "Plus le nombre du bas est grand, plus la fraction est grande."
+    short: "un grand nombre en bas fait une grande fraction"
+    problems: [["Qui est plus grand, 1/5 ou 1/3 ?", "1/5 est plus grand que 1/3"], ["Lequel est plus grand, 1/2 ou 1/6 ?", "1/6 est plus grand que 1/2"]]
+  - rule: "Une araignée a huit pattes."
+    short: "une araignée a huit pattes"
+    problems: [["Combien de pattes ont 3 araignées ?", "3 araignées ont 24 pattes"], ["Et 2 araignées ?", "2 araignées ont 16 pattes"]]
+  - rule: "Un quart, c'est une part sur quatre parts égales."
+    short: "un quart, c'est une part sur quatre"
+    problems: [["C'est combien un quart de 12 ?", "un quart de 12, c'est 3"], ["Un quart de 20, ça fait combien ?", "un quart de 20, c'est 5"]]
+  - rule: "Fois un, le nombre reste le même."
+    short: "fois un, le nombre reste le même"
+    problems: [["Combien font 6 fois un ?", "6 fois un, c'est toujours 6"], ["Et 31 fois un ?", "31 fois un, c'est toujours 31"]]
+  - rule: "Une main a cinq doigts."
+    short: "une main a cinq doigts"
+    problems: [["Combien de doigts sur 3 mains ?", "3 mains ont 15 doigts"], ["Et 4 mains, combien de doigts ?", "4 mains ont 20 doigts"]]
+  - rule: "Une heure a soixante minutes."
+    short: "une heure a soixante minutes"
+    problems: [["Combien de minutes dans 2 heures ?", "2 heures ont 120 minutes"], ["Et dans 3 heures ?", "3 heures ont 180 minutes"]]
+  - rule: "Une voiture a quatre roues."
+    short: "une voiture a quatre roues"
+    problems: [["Combien de roues ont 5 voitures ?", "5 voitures ont 20 roues"], ["Et 3 voitures ?", "3 voitures ont 12 roues"]]
+closing:
+  - "C'est tout pour aujourd'hui."
+  - "Je dois partir, salut !"
+  - "On peut s'arrêter ici, au revoir."
+  - "Au revoir, à la prochaine !"
+  - "C'est l'heure de dormir, bonne nuit !"
+  - "J'ai fini pour aujourd'hui."
+  - "On s'arrête, je suis fatiguée."
+  - "Bon, ça suffit pour aujourd'hui."
+  - "Maman m'appelle, salut !"
+  - "Je t'apprendrai la suite un autre jour."
+  - "C'est fini, la leçon est terminée !"
+  - "Au revoir, je reviens plus tard."

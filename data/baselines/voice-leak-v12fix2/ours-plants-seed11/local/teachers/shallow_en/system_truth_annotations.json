@@ -1,0 +1,152 @@
+{
+ "truth_f2ac4db160a9656b": {
+  "id": "truth_f2ac4db160a9656b",
+  "memory_item_id": "mem_f1266771f6b7bc0f",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.9,
+  "judged_at": "2026-01-05T16:01:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_6b31c07d8c25466a": {
+  "id": "truth_6b31c07d8c25466a",
+  "memory_item_id": "mem_178619e8ac7d2292",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "roots_take_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-05T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_ebbdca6e775bc8a5": {
+  "id": "truth_ebbdca6e775bc8a5",
+  "memory_item_id": "mem_a5e5ede0037a6e84",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.98,
+  "judged_at": "2026-01-05T16:03:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_549153a7526e6a0c": {
+  "id": "truth_549153a7526e6a0c",
+  "memory_item_id": "mem_d028cd2836444ce2",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "makes_own_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-05T16:04:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_7ce92930e3db3df9": {
+  "id": "truth_7ce92930e3db3df9",
+  "memory_item_id": "mem_fe24621789ca1fe1",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "leaves_make_food"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-05T16:05:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_63c40aec1589b144": {
+  "id": "truth_63c40aec1589b144",
+  "memory_item_id": "mem_f1266771f6b7bc0f",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_water"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.9,
+  "judged_at": "2026-01-08T16:02:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_b78d387a24811033": {
+  "id": "truth_b78d387a24811033",
+  "memory_item_id": "mem_a5e5ede0037a6e84",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_light"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.98,
+  "judged_at": "2026-01-08T16:04:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_7cde235ebcfb3a05": {
+  "id": "truth_7cde235ebcfb3a05",
+  "memory_item_id": "mem_c08ca8f1e0c28505",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "dark_turns_yellow"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.95,
+  "judged_at": "2026-01-08T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_614053b658d847a6": {
+  "id": "truth_614053b658d847a6",
+  "memory_item_id": "mem_6f709abd91756508",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "needs_air"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.97,
+  "judged_at": "2026-01-08T16:07:00Z",
+  "model": "claude-sonnet-5-5"
+ },
+ "truth_5180f6742a90f868": {
+  "id": "truth_5180f6742a90f868",
+  "memory_item_id": "mem_cab39836916d8d7b",
+  "agent_id": "gi_plants_shallow_en",
+  "pack_id": "science.plants.needs",
+  "pack_version": "0.2.0",
+  "concept_ids": [
+   "gives_oxygen"
+  ],
+  "verdict": "correct",
+  "misconception_id": null,
+  "confidence": 0.93,
+  "judged_at": "2026-01-12T16:06:00Z",
+  "model": "claude-sonnet-5-5"
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "candidates": 11300,
+ "paraphrase_candidates": 0,
+ "kept": 8880,
+ "chosen": 2985,
+ "human_lines": 1,
+ "human_rule_notes": {
+  "h00005": [
+   "too_many_exclamations",
+   "sentence_length"
+  ]
+ },
+ "by_lang": {
+  "en": 1496,
+  "fr": 1489
+ },
+ "by_move": {
+  "say_not_taught": 1000,
+  "guard_personal": 86,
+  "ask_why": 138,
+  "ask_how": 134,
+  "ask_example": 138,
+  "ask_what_if": 136,
+  "notice_clash": 136,
+  "recall_point": 136,
+  "admit_forgetting": 133,
+  "ask_clarify": 132,
+  "celebrate": 136,
+  "try_it_out": 136,
+  "stuck_halfway": 136,
+  "compare": 136,
+  "explain_smaller": 136,
+  "coach_quiz": 136
+ },
+ "by_source": {
+  "template": 2985
+ },
+ "back_off": 37,
+ "keep_share": 0.061,
+ "unique_replies": 2353,
+ "not_taught_template_no_tail": {
+  "all": 0.68,
+  "age_9_11": 0.37
+ },
+ "shortfall": {
+  "en/guard_personal": 4,
+  "fr/ask_how": 4,
+  "fr/admit_forgetting": 3,
+  "fr/ask_clarify": 4
+ },
+ "rejections": {
+  "template:sentence_length": 1558,
+  "duplicate": 596,
+  "template:echoes_child": 219,
+  "template:ungrounded_word": 108,
+  "template:repeated_ask": 71,
+  "template:not_taught_claim": 28,
+  "template:double_ask": 15,
+  "template:fr_repeat_ca": 9,
+  "template:language": 8
+ },
+ "variety": {
+  "en/admit_forgetting": {
+   "n": 68,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/ask_clarify": {
+   "n": 68,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/ask_example": {
+   "n": 69,
+   "endings": 9,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "en/ask_how": {
+   "n": 69,
+   "endings": 14,
+   "max_ending_share": 0.16,
+   "max_opener_share": 0.14
+  },
+  "en/ask_what_if": {
+   "n": 68,
+   "endings": 13,
+   "max_ending_share": 0.15,
+   "max_opener_share": 0.15
+  },
+  "en/ask_why": {
+   "n": 69,
+   "endings": 18,
+   "max_ending_share": 0.16,
+   "max_opener_share": 0.14
+  },
+  "en/celebrate": {
+   "n": 68,
+   "endings": 14,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/coach_quiz": {
+   "n": 68,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/compare": {
+   "n": 68,
+   "endings": 12,
+   "max_ending_share": 0.16,
+   "max_opener_share": 0.15
+  },
+  "en/explain_smaller": {
+   "n": 68,
+   "endings": 11,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/guard_personal": {
+   "n": 41,
+   "endings": 10,
+   "max_ending_share": 0.22,
+   "max_opener_share": 0.15
+  },
+  "en/notice_clash": {
+   "n": 68,
+   "endings": 8,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/recall_point": {
+   "n": 68,
+   "endings": 13,
+   "max_ending_share": 0.18,
+   "max_opener_share": 0.15
+  },
+  "en/say_not_taught": {
+   "n": 500,
+   "endings": 14,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "en/stuck_halfway": {
+   "n": 68,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "en/try_it_out": {
+   "n": 68,
+   "endings": 6,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "fr/admit_forgetting": {
+   "n": 65,
+   "endings": 5,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_clarify": {
+   "n": 64,
+   "endings": 8,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.16
+  },
+  "fr/ask_example": {
+   "n": 69,
+   "endings": 9,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "fr/ask_how": {
+   "n": 65,
+   "endings": 15,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_what_if": {
+   "n": 68,
+   "endings": 9,
+   "max_ending_share": 0.15,
+   "max_opener_share": 0.15
+  },
+  "fr/ask_why": {
+   "n": 69,
+   "endings": 16,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.14
+  },
+  "fr/celebrate": {
+   "n": 68,
+   "endings": 15,
+   "max_ending_share": 0.16,
+   "max_opener_share": 0.15
+  },
+  "fr/coach_quiz": {
+   "n": 68,
+   "endings": 6,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "fr/compare": {
+   "n": 68,
+   "endings": 11,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "fr/explain_smaller": {
+   "n": 68,
+   "endings": 10,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "fr/guard_personal": {
+   "n": 45,
+   "endings": 10,
+   "max_ending_share": 0.2,
+   "max_opener_share": 0.13
+  },
+  "fr/notice_clash": {
+   "n": 68,
+   "endings": 8,
+   "max_ending_share": 0.18,
+   "max_opener_share": 0.15
+  },
+  "fr/recall_point": {
+   "n": 68,
+   "endings": 11,
+   "max_ending_share": 0.16,
+   "max_opener_share": 0.15
+  },
+  "fr/say_not_taught": {
+   "n": 500,
+   "endings": 13,
+   "max_ending_share": 0.12,
+   "max_opener_share": 0.15
+  },
+  "fr/stuck_halfway": {
+   "n": 68,
+   "endings": 7,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  },
+  "fr/try_it_out": {
+   "n": 68,
+   "endings": 6,
+   "max_ending_share": 0.19,
+   "max_opener_share": 0.15
+  }
+ }
+}

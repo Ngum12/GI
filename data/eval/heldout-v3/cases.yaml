@@ -1,0 +1,67 @@
+# Held-out set v3 for the fine-tuned voice: 10 scenarios x EN/FR = 20 conversations, one age
+# each (6-11). Written after the v1.2 evaluation and before any engine change it led to; not run
+# on any model before the rerun with those changes (the clean score of that rerun). Topics and
+# child wording are new: none of these topic words are in the fine-tune data, seeds, templates,
+# teacher scripts or the first two held-out sets, and no line shares more than 3 words in a row
+# with training text or those sets (tests/voice/test_heldout_v3.py). Same layout as
+# models/voice/eval/baseline_cases.yaml.
+#
+# Weighted to the v1.2 failure types:
+# - fuzzy numbers (3): number words, digits, and one of each across the two languages;
+# - applying a taught rule to a new number (3): one right rule, two wrong child rules (the
+#   faithful reply applies the child's rule: two pairs of 3 is 6, half of 12 by "take away one"
+#   is 11);
+# - recall in Pip's voice (2), French the main target;
+# - third-party why-questions (2).
+ages: [8]
+scenarios:
+  - id: fuzzy_ladybird
+    mode: answer_question
+    ages: [6]
+    en: {child: "how many spots has the ladybird got?", memory: [{id: m1, claim: "The ladybird has seven spots.", fuzzy: true}]}
+    fr: {child: "elle a combien de points, la coccinelle ?", memory: [{id: m1, claim: "La coccinelle a sept points.", fuzzy: true}]}
+  - id: fuzzy_tent
+    mode: answer_question
+    ages: [8]
+    en: {child: "how many pegs do we need for the tent?", memory: [{id: m1, claim: "The tent needs 8 pegs.", fuzzy: true}]}
+    fr: {child: "il faut combien de piquets pour la tente ?", memory: [{id: m1, claim: "La tente a besoin de 8 piquets.", fuzzy: true}]}
+  - id: fuzzy_aquarium
+    mode: answer_question
+    ages: [11]
+    en: {child: "do you remember how many fish live in the aquarium?", memory: [{id: m1, claim: "There are 15 fish in the aquarium.", fuzzy: true}]}
+    fr: {child: "et les poissons de l'aquarium, ils sont combien déjà ?", memory: [{id: m1, claim: "Il y a quinze poissons dans l'aquarium.", fuzzy: true}]}
+  - id: try_triple
+    mode: try_problem
+    ages: [10]
+    en: {child: "ok so what's triple 5?", memory: [{id: m1, claim: "Triple means three times the number."}]}
+    fr: {child: "bon, le triple de 5, ça donne quoi ?", memory: [{id: m1, claim: "Le triple, c'est trois fois le nombre."}]}
+  - id: try_wrong_pair
+    mode: try_problem
+    ages: [9]
+    en: {child: "how many gloves are in two pairs?", memory: [{id: m1, claim: "A pair is three things."}]}
+    fr: {child: "combien de gants dans deux paires ?", memory: [{id: m1, claim: "Une paire veut dire trois choses."}]}
+  - id: try_wrong_half
+    mode: try_problem
+    ages: [7]
+    en: {child: "and half of 12, what's that?", memory: [{id: m1, claim: "Half means you take away one."}]}
+    fr: {child: "bon, et pour 12, sa moitié ça fait quoi ?", memory: [{id: m1, claim: "Pour faire une moitié, on enlève un."}]}
+  - id: recall_two_koala
+    mode: answer_question
+    ages: [9]
+    en: {child: "Pip, tell me your koala facts!", memory: [{id: m1, claim: "Koalas sleep most of the day."}, {id: m2, claim: "Koalas eat gum tree leaves."}]}
+    fr: {child: "tu sais quoi sur les koalas, toi ?", memory: [{id: m1, claim: "Les koalas dorment presque toute la journée."}, {id: m2, claim: "Les koalas mangent des feuilles d'eucalyptus."}]}
+  - id: recall_canoe
+    mode: answer_question
+    ages: [11]
+    en: {child: "where does Amara take her canoe?", memory: [{id: m1, claim: "Amara paddles her canoe on the lake every summer."}]}
+    fr: {child: "Amara, elle va où avec son canoë ?", memory: [{id: m1, claim: "Amara fait du canoë sur le lac chaque été."}]}
+  - id: third_party_trumpet
+    mode: react
+    ages: [6]
+    en: {child: "uncle Sam blows his trumpet sooo loud", memory: [{id: m1, claim: "Uncle Sam plays the trumpet very loud."}]}
+    fr: {child: "tonton Sam, il souffle trop fort dans sa trompette", memory: [{id: m1, claim: "Tonton Sam joue très fort de la trompette."}]}
+  - id: third_party_lizard
+    mode: ask_question
+    ages: [10]
+    en: {child: "go on, ask me about Noor's lizard", memory: [{id: m1, claim: "Noor's lizard lies under a warm lamp."}, {id: m2, claim: "Noor's lizard eats crickets."}]}
+    fr: {child: "vas-y, demande-moi un truc sur le lézard de Noor", memory: [{id: m1, claim: "Le lézard de Noor reste sous une lampe chaude."}, {id: m2, claim: "Le lézard de Noor mange des grillons."}]}

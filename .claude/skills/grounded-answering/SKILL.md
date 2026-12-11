@@ -5,6 +5,8 @@ description: Use when building or changing how the GI speaks - the voice prompt,
 
 # Grounded answering (gi_engine/voice/)
 
+GI's character is defined by docs/gi-character-bible.md: personality, the ten conversation moves, humour by age band, language rules, voice and safety limits. Every GI utterance, prompt, fine-tune example and voice decision follows it. If code and the bible disagree, raise it with the team.
+
 ## Generate
 generate(agent, mode, turns, recalled_items, language, age_band) -> GITurn
 Modes: answer_question | ask_question | try_problem | react | celebrate.

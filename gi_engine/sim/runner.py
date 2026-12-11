@@ -44,13 +44,13 @@ from gi_engine.truth.models import ClaimVerdict
 from gi_engine.voice import (
     AnthropicVoiceBackend,
     GITurn,
-    LocalModelNotReady,
     Mode,
     SentenceType,
     Verifier,
     Voice,
     VoiceBackend,
     VoiceRequest,
+    local_voice_backend,
 )
 
 
@@ -202,7 +202,8 @@ def anthropic_voice(llm: LLM, events: EventLog, locales: Locales) -> VoiceBacken
 
 
 def local_voice(llm: LLM, events: EventLog, locales: Locales) -> VoiceBackend:
-    raise LocalModelNotReady("our own voice model arrives in phase 1B (own-voice-model skill)")
+    """A local model served by llama.cpp (GI_LOCAL_LLM_URL), named by GI_LOCAL_VOICE_MODEL."""
+    return local_voice_backend(llm, locales)
 
 
 VOICE_FACTORIES: dict[str, VoiceFactory] = {"anthropic": anthropic_voice, "local": local_voice}
