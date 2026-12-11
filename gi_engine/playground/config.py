@@ -172,7 +172,7 @@ LINE_AUDIO_LOCALE_KEYS = (
     "woke_up",
     "celebrate",
 )
-LINE_AUDIO_CUE_KEYS = ("wake", "tap")
+LINE_AUDIO_CUE_KEYS = ("wake", "tap", "goodbye")
 LINE_AUDIO_FORMAT = 1  # raise when the stored audio's format changes: every line is made again
 # English bases were picked by measured median pitch in the gender-neutral band (about 145-180 Hz):
 # af_sky 155, am_eric 159, af_aoede 168, af_alloy 145. Kokoro has one French voice, ff_siwis

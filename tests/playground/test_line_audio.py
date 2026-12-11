@@ -34,8 +34,9 @@ def test_fixed_parts_are_the_lines_pip_speaks_as_is() -> None:
         assert set(parts(locales.text(lang, "not_taught"))) <= set(got[lang])
         assert all("{" not in p for p in got[lang])
         assert len(got[lang]) == len(set(got[lang]))
-        for line in cues()["wake"][lang] + cues()["tap"][lang]:
-            assert line in " ".join(got[lang])
+        assert cues()["goodbye"][lang]
+        for line in cues()["wake"][lang] + cues()["tap"][lang] + cues()["goodbye"][lang]:
+            assert set(parts(line)) <= set(got[lang])  # every part of it is kept
     # The fuzzy-number line with a topic: only its fixed part is kept.
     assert "Can you tell me again?" in got["en"]
     assert "Tu peux me le redire ?" in got["fr"]

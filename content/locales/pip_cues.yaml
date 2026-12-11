@@ -34,6 +34,11 @@ touch_hint:
 wake:
   en: ["Oh! Hello! I'm Pip. Will you teach me something?", "Hello! I was dreaming. Shall we learn something?"]
   fr: ["Oh ! Bonjour ! Je suis Pip. Tu veux m'apprendre quelque chose ?", "Bonjour ! Je rêvais. On apprend quelque chose ?"]
+# End of a session: Pip says goodbye. One line, picked at random. Warm, no facts, and no
+# gendered words for Pip (French: no adjective about Pip).
+goodbye:
+  en: ["Thank you for teaching me today. See you tomorrow!", "I loved learning with you. See you tomorrow!", "Bye for now! Come back and teach me more soon."]
+  fr: ["Merci de m'avoir appris tout ça aujourd'hui. À demain !", "J'ai adoré apprendre avec toi. À demain !", "À bientôt ! Reviens vite m'apprendre d'autres choses."]
 # A tap while Pip is idle: a short line, never a fact.
 tap:
   en: ["Hi! I'm listening.", "Hee hee, that tickles!", "I'm ready when you are.", "What will you teach me?", "I'm here!"]
