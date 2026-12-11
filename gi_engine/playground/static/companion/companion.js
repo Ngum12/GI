@@ -29,8 +29,9 @@ const PANEL_RADIUS = 0.2;               // the glass corners, of the panel's sho
 const BLOOM = 0.045;
 const BLOOM_DOWN = 4;                   // the bloom is blurred at this fraction of the screen's resolution
 const HAZE_ALPHA = 140;                 // pot pixels fainter than this are the art's own shadow
-const FILL = 0.44;                      // the tallest stage fills at least this much of the stage's height
-const MAX_WIDE = 0.6;                   // ... but the object is never wider than this, of the stage's width
+const FILL = 1 / 3;                     // the object (as it is now) is about this much of the stage's height
+const MAX_WIDE = 0.6;                   // ... but never wider than this, of the stage's width
+const TOP_ROOM = 0.06;                  // ... and its top (the plant, the cloud's arc) stays this far inside
 const GROUND = 0.84;                    // where the standing spot sits, from the stage's top (if the scene allows)
 const CLOUD_WIDTH = 1.25;               // the cloud's width, of the sprout pot's width on the desk
 const CLOUD_GAP = 0.16;                 // the cloud floats this far above the desk, of its height
@@ -51,7 +52,8 @@ const BREATH_PERIOD = 4.5;              // s: the asleep screen's slow glow
 const SPARKS = 7, SPARK_LIFE = 1.3;
 const HOLD = { happy: 3, celebrating: 3.5, confused: 3.2, forgetting: 4.5, waking: 1.1, laughing: 1.6, amazed: 1.6 };
 const CHILD_FACE_HOLD = 1.5;            // s: Pip's brief face answering a child's reaction
-const SPEAKING_LEVEL = 0.1;             // the child's voice level that counts as speaking
+const VOICE_ON = 0.18, VOICE_OFF = 0.11; // mic level: a voice starts above ON, ends below OFF (room noise stays under)
+const VOICE_HOLD = 0.3;                 // s: a voice stays detected through short gaps
 const ARC_COLOURS = ["255,226,160", "255,208,178", "255,196,214", "226,206,255", "198,222,255", "196,240,222"];
 
 // Mouth shapes: w (of the panel's width), open and smile (of its height), round, press, wavy,
@@ -248,7 +250,7 @@ export class Companion {
     this.lastActive = 0; this.nod = 0;
     this.hopT = -1; this.hopH = 0; this.shiverT = -1; this.wobbleT = -1;
     this.droop = 0; this.droopGoal = 0; this.droopUntil = 0;
-    this.sparks = []; this.level = 0; this.levelShown = 0;
+    this.sparks = []; this.level = null; this.levelShown = 0; this.voiced = false; this.voicedAt = -99;
     this.fuzzT = 0; this.wakeSteps = [];
     this.fps = { fps: 0, worstMs: 0 }; this._frames = []; this._plan = null; this._phones = null;
     this._mouthOut = { a: "rest", b: "rest", k: 1 };
@@ -372,14 +374,17 @@ export class Companion {
   // MAX_WIDE of it, the standing spot near the middle at GROUND when the scene's edges allow.
   _fitGoal() {
     const sc = this.scene;
-    const list = this.art[this.kind], a = list[list.length - 1], q = this._q(a);
+    const a = this._image(), q = this._q(a), cloud = this.kind === "cloud";
     const [x0, y0, x1, y1] = a.box;
-    const tall = (y1 - y0) * q * (this.kind === "cloud" ? 1.42 + CLOUD_GAP : 1.05);
-    const wide = (x1 - x0) * q * (this.kind === "cloud" ? 1.45 : 1);  // the cloud's arc is wider
+    const body = (y1 - y0) * q * (cloud ? 1 + CLOUD_GAP : 1);       // the object as it is now
+    const tall = (y1 - y0) * q * (cloud ? 1.42 + CLOUD_GAP : 1.05);  // with room for the arc / sway
+    const wide = (x1 - x0) * q * (cloud ? 1.45 : 1);  // the cloud's arc is wider
     // With the child's buttons on, Pip stands above their row.
     const row = this.childOn && this.buttons ? (this.buttons.offsetHeight + this.h * 0.06) / this.h : 0;
     const ground = Math.min(GROUND, 1 - row - 0.03);
-    const zoom = Math.min((FILL * this.h) / tall, (MAX_WIDE * this.w) / wide);
+    // About a third of the stage's height; never so big that its top leaves the stage or it
+    // grows too wide; never smaller than its real size on the desk (the scene covering the stage).
+    const zoom = Math.min((FILL * this.h) / body, ((ground - TOP_ROOM) * this.h) / tall, (MAX_WIDE * this.w) / wide);
     const S = Math.max(this.w / sc.W, this.h / sc.H, zoom);
     const ox = clamp(this.w / 2 - sc.stand[0] * S, this.w - sc.W * S, 0);
     const oy = clamp(this.h * ground - sc.stand[1] * S, this.h - sc.H * S, 0);
@@ -591,9 +596,14 @@ export class Companion {
 
   // The child's voice level, 0..1, while a microphone is on (null: off): the ring around the
   // screen pulses with it.
+  // Only a detected voice counts: above VOICE_ON it starts, below VOICE_OFF (for VOICE_HOLD) it ends.
   voiceLevel(level) {
     this.level = level === null ? null : clamp(level, 0, 1);
-    this.reactions.gate.childSpeaking(this.level !== null && this.level > SPEAKING_LEVEL);
+    if (this.level === null) this.voiced = false;
+    else if (this.level > VOICE_ON) { this.voiced = true; this.voicedAt = this.t; }
+    else if (this.level > VOICE_OFF) this.voicedAt = this.t;
+    else if (this.t - this.voicedAt > VOICE_HOLD) this.voiced = false;
+    this.reactions.gate.childSpeaking(this.voiced);
   }
 
   // ---- frame --------------------------------------------------------------------------------
@@ -643,7 +653,9 @@ export class Companion {
     this._eyes(dt, t, goal);
     this._mouth(dt, goal, speaking);
     this._motion(dt);
-    this.levelShown += ((this.level ?? 0) - this.levelShown) * ease(dt, 0.07);
+    // The ring's strength: the voice's level above the noise gate, and nothing without a voice.
+    const voice = this.voiced ? clamp((this.level - VOICE_OFF) / (1 - VOICE_OFF), 0.15, 1) : 0;
+    this.levelShown += (voice - this.levelShown) * ease(dt, voice > this.levelShown ? 0.06 : 0.25);
     // Asleep: a slow, dim "z z" now and then (a few times, then quiet).
     const zz = this.settings.reactions.zz;
     if (this.mood === "asleep" && t >= this.zz.next && this.zz.count < zz.max_per_sleep) {
@@ -875,19 +887,22 @@ export class Companion {
   _drawScreen(g, a, t) {
     const [x, y, W, H] = a.panel, F = this.F;
     const rad = Math.min(W, H) * PANEL_RADIUS;
-    // The microphone ring: a soft glow around the screen, pulsing with the child's voice.
-    if (this.level !== null && this.level !== undefined && this.levelShown > 0.01) {
-      const o = H * 0.06 + H * 0.05 * this.levelShown;
-      g.save();
-      g.strokeStyle = `rgba(${GLOW_RGB},${0.25 + 0.6 * this.levelShown})`;
-      g.lineWidth = H * (0.025 + 0.03 * this.levelShown);
-      g.beginPath(); g.roundRect(x - o, y - o, W + 2 * o, H + 2 * o, rad + o); g.stroke();
-      g.restore();
-    }
     g.save();
     g.beginPath(); g.roundRect(x, y, W, H, rad); g.clip();
     g.translate(x, y);
     const p = clamp(F.power, 0, 1.2);
+    // Listening to the child's voice: a soft glow at the glass's inner edge, pulsing with it
+    // (inside the screen only; nothing while no voice is detected).
+    if (this.levelShown > 0.01) {
+      const v = this.levelShown;
+      g.globalCompositeOperation = "lighter";
+      for (const [wide, alpha] of [[0.05, 0.5], [0.11, 0.22], [0.2, 0.1]]) {
+        g.strokeStyle = `rgba(${GLOW_RGB},${alpha * (0.35 + 0.65 * v)})`;
+        g.lineWidth = H * wide * (0.7 + 0.6 * v) * 2;  // half of it falls outside the clip
+        g.beginPath(); g.roundRect(0, 0, W, H, rad); g.stroke();
+      }
+      g.globalCompositeOperation = "source-over";
+    }
     // A faint glow over the glass, as from a lit screen.
     const bg = g.createRadialGradient(W / 2, H * 0.5, 0, W / 2, H * 0.5, W * 0.6);
     bg.addColorStop(0, `rgba(${GLOW_RGB},${0.09 * p})`);
