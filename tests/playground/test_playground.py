@@ -283,3 +283,18 @@ def test_pack_judge_runs_after_pips_reply(client: TestClient, factory: FakeFacto
         i for i, r in enumerate(roles) if r in (Role.EXTRACT, Role.VOICE, Role.VERIFY)
     )
     assert roles.count(Role.JUDGE) == 1
+
+
+def test_one_api_transport_for_the_whole_app(tmp_path: Path) -> None:
+    made: list[FakeFactory] = []
+
+    def factory():  # noqa: ANN202
+        made.append(FakeFactory())
+        return made[-1]()
+
+    client = TestClient(
+        create_app(data_dir=tmp_path, transport_factory=factory, retriever_kind="bm25")
+    )
+    _new(client)
+    _new(client)
+    assert len(made) == 1

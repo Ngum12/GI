@@ -27,6 +27,9 @@ LLM_TIMEOUT_SECONDS = 120.0
 # system prompt for every call of a role, so after the first call of a role its prefix is read
 # from the cache: faster and cheaper. Prompts and replies are unchanged.
 LLM_PROMPT_CACHE = True
+# Keep the API connection open between turns (the SDK default closes it after 5 s idle, so
+# almost every child turn paid for a new TLS connection).
+LLM_KEEPALIVE_SECONDS = 300.0
 
 # Env var choosing live | record | replay for the LLM transport.
 LLM_MODE_ENV = "GI_LLM_MODE"

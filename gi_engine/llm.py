@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -110,6 +111,8 @@ class LLMResponse:
     # Prompt-cache tokens (Anthropic): not counted in input_tokens, priced on their own.
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
+    # Diagnostics, not recorded: each HTTP attempt inside this call (the SDK retries on its own).
+    http_attempts: tuple[JsonDict, ...] = field(default=(), compare=False)
 
     @property
     def refused(self) -> bool:
@@ -188,17 +191,49 @@ def strict_schema(model: type[BaseModel]) -> JsonDict:
 
 
 class AnthropicTransport:
+    """One client (one kept-alive connection pool) per transport; share the transport. Each
+    response carries its HTTP attempts: status, time to the response, request id."""
+
     def __init__(self, client: Any | None = None) -> None:
         self._client = client
+        self._local = threading.local()
 
     def _get_client(self) -> Any:
         if self._client is None:
             import anthropic
+            import httpx
 
+            limits = httpx.Limits(
+                max_connections=100,
+                max_keepalive_connections=20,
+                keepalive_expiry=config.LLM_KEEPALIVE_SECONDS,
+            )
+            http = anthropic.DefaultHttpxClient(
+                limits=limits,
+                event_hooks={"request": [self._on_request], "response": [self._on_response]},
+            )
             self._client = anthropic.Anthropic(
-                max_retries=config.LLM_SDK_MAX_RETRIES, timeout=config.LLM_TIMEOUT_SECONDS
+                max_retries=config.LLM_SDK_MAX_RETRIES,
+                timeout=config.LLM_TIMEOUT_SECONDS,
+                http_client=http,
             )
         return self._client
+
+    def _on_request(self, request: Any) -> None:
+        self._local.sent = time.perf_counter()
+
+    def _on_response(self, response: Any) -> None:
+        attempts = getattr(self._local, "attempts", None)
+        if attempts is None:
+            return
+        sent = getattr(self._local, "sent", None)
+        attempts.append(
+            {
+                "status": response.status_code,
+                "ms": round((time.perf_counter() - sent) * 1000.0, 1) if sent else None,
+                "request_id": response.headers.get("request-id"),
+            }
+        )
 
     def send(self, request: LLMRequest) -> LLMResponse:
         import anthropic
@@ -214,6 +249,7 @@ class AnthropicTransport:
                 "format": {"type": "json_schema", "schema": request.schema},
             },
         }
+        self._local.attempts = []
         try:
             # No server-side refusal fallback: a refusal comes back as a refusal, so every
             # result is from the model we asked for and runs stay reproducible.
@@ -240,6 +276,7 @@ class AnthropicTransport:
             refusal_category=category,
             cache_read_tokens=getattr(usage, "cache_read_input_tokens", None) or 0,
             cache_write_tokens=getattr(usage, "cache_creation_input_tokens", None) or 0,
+            http_attempts=tuple(self._local.attempts),
         )
 
 
@@ -609,6 +646,7 @@ class LLM:
                 "output_tokens": response.output_tokens if response else 0,
                 "cache_read_tokens": response.cache_read_tokens if response else 0,
                 "cache_write_tokens": response.cache_write_tokens if response else 0,
+                "http_attempts": list(response.http_attempts) if response else [],
                 "latency_ms": round(latency_ms, 3),
                 "attempt": attempt,
                 "outcome": outcome,

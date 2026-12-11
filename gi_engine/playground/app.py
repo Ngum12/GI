@@ -129,11 +129,20 @@ def create_app(
     if warm_up:
         threading.Thread(target=warm_voice, daemon=True).start()
 
+    shared: dict[str, Transport] = {}
+
+    def api_transport() -> Transport:
+        # One transport for the whole app: one API client, its connection kept alive between
+        # turns and GIs (a new client per GI opened a new connection each time).
+        if "api" not in shared:
+            shared["api"] = transport_factory()
+        return shared["api"]
+
     def build(meta: Meta, store) -> PlaygroundGI:  # noqa: ANN001
         return PlaygroundGI(
             meta,
             store,
-            transport=transport_factory(),
+            transport=api_transport(),
             retriever=retriever,
             data_dir=data_dir,
             prices=prices,

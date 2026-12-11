@@ -327,3 +327,31 @@ def test_cached_tokens_are_priced_on_their_own(tmp_path: Path) -> None:
     assert call_cost(event("a"), prices) == pytest.approx((2000 + 1000 + 1000) / 1e6)
     assert call_cost(event("a", cache_write_tokens=1000), prices) == pytest.approx(6500 / 1e6)
     assert call_cost(event("b"), prices) == pytest.approx((1000 + 100 + 10_000) / 1e6)
+
+
+def test_anthropic_transport_reports_each_http_attempt() -> None:
+    transport = AnthropicTransport(fake_client(sdk_response()))
+
+    class Fake:
+        def create(self, **kwargs: Any) -> Any:
+            for status in (529, 200):  # what the SDK's own retry looks like from the hooks
+                transport._on_request(None)
+                transport._on_response(
+                    SimpleNamespace(status_code=status, headers={"request-id": f"req_{status}"})
+                )
+            return sdk_response()
+
+    transport._client = SimpleNamespace(messages=Fake())
+    response = transport.send(request("claude-sonnet-5-5"))
+    assert [a["status"] for a in response.http_attempts] == [529, 200]
+    assert response.http_attempts[1]["request_id"] == "req_200"
+    assert LLMResponse.from_json(response.to_json()) == response  # not recorded
+
+
+def test_real_client_keeps_connections_alive(monkeypatch: pytest.MonkeyPatch) -> None:
+    from gi_engine import config
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-not-a-real-key")
+    client = AnthropicTransport()._get_client()
+    pool = client._client._transport._pool
+    assert pool._keepalive_expiry == config.LLM_KEEPALIVE_SECONDS
