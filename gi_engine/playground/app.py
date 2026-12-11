@@ -25,15 +25,13 @@ from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import characters, config
-from gi_engine.playground import rig as pip_rig
+from gi_engine.playground import companion, config
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
 
 _GI_ID = re.compile(r"^gi-[0-9a-z-]+$")
-_KIT_FILE = re.compile(r"^pip_[A-Za-z0-9_]{1,60}\.png$")
 # Windows may map .js / .mjs to text/plain, which browsers refuse for module scripts.
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
@@ -73,10 +71,8 @@ class Pick(BaseModel):
 def create_app(
     *,
     data_dir: Path = config.DATA_DIR,
-    kit_dir: Path = config.PIP_KIT_DIR,
-    rig_file: Path = config.PIP_RIG_FILE,
+    art_dir: Path = config.COMPANION_DIR,
     packs_dir: Path = config.PACKS_DIR,
-    characters_dir: Path = config.CHARACTER_PACKS_DIR,
     transport_factory: Callable[[], Transport] = AnthropicTransport,
     retriever_kind: str | None = None,
     embedder: Embedder | None = None,
@@ -186,15 +182,35 @@ def create_app(
             "saved": saved(),
             "api_key_present": api_key_present(),
             "active": current["gi"].agent_id if "gi" in current else None,
-            "pip": {"poses": list(config.PIP_POSES), "cues": pip_cues},
+            "pip": {"cues": pip_cues},
             "voices": {lang: list(v) for lang, v in config.TTS_VOICES.items()},
         }
 
-    @app.get("/rig", response_class=HTMLResponse)
-    def rig_page(character: str = characters.PIP_ID) -> HTMLResponse:
-        # Pip's rig editor, or the human characters' one (?character=<pack id>).
-        name = "rig.html" if character == characters.PIP_ID else "human-rig.html"
-        return HTMLResponse((static / name).read_bytes())
+    # The companion page: Pip on its own, as a child meets it (and the team tests it).
+    @app.get("/companion", response_class=HTMLResponse)
+    def companion_page() -> HTMLResponse:
+        return HTMLResponse((static / "companion.html").read_bytes())
+
+    @app.get("/api/companion")
+    def companion_manifest() -> dict[str, Any]:
+        try:
+            manifest = companion.load(art_dir)
+        except ValueError as e:
+            raise HTTPException(422, f"companion manifest is not valid: {e}") from e
+        return {
+            **companion.client_settings(),
+            "art": {k: manifest.model_dump(mode="json")[k] for k in config.COMPANION_KINDS},
+        }
+
+    @app.get("/companion-art/{kind}/{name}")
+    def companion_art(kind: str, name: str) -> FileResponse:
+        try:
+            path = companion.art_file(kind, name, art_dir)
+        except ValueError as e:
+            raise HTTPException(422, f"companion manifest is not valid: {e}") from e
+        if path is None:
+            raise HTTPException(404, "no such companion image")
+        return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
 
     # Pip's sound voice: text in, WAV and a viseme track out. Nothing is recorded; no audio
     # comes in. Loopback callers only (the server also listens on loopback only).
@@ -217,107 +233,6 @@ def create_app(
             return pip_tts.speak(synth["s"], body.text, lang, body.voice).as_json()
         except ImportError as e:
             raise HTTPException(503, "Kokoro is not installed") from e
-
-    @app.get("/pip-lab", response_class=HTMLResponse)
-    def lab_page() -> HTMLResponse:
-        return HTMLResponse((static / "pip-lab.html").read_bytes())
-
-    @app.get("/api/pip-kit")
-    def kit_files() -> dict[str, list[str]]:
-        return {
-            group: sorted(p.name for p in (kit_dir / group).glob("pip_*.png"))
-            for group in config.PIP_KIT_GROUPS
-            if (kit_dir / group).is_dir()
-        }
-
-    @app.get("/pip-kit/{group}/{name}")
-    def kit_file(group: str, name: str) -> FileResponse:
-        path = kit_dir / group / name
-        if group not in config.PIP_KIT_GROUPS or not _KIT_FILE.match(name) or not path.is_file():
-            raise HTTPException(404, "no such kit part")
-        return FileResponse(path, media_type="image/png")
-
-    @app.get("/api/rig")
-    def get_rig() -> dict[str, Any]:
-        try:
-            saved = pip_rig.read(rig_file)
-        except ValueError as e:
-            raise HTTPException(422, f"rig file is not valid: {e}") from e
-        if saved is None:
-            raise HTTPException(404, "no rig saved yet")
-        return saved.model_dump(mode="json")
-
-    @app.post("/api/rig")
-    def save_rig(body: pip_rig.Rig) -> dict[str, Any]:
-        with lock:
-            try:
-                pip_rig.write(body, rig_file)
-            except ValueError as e:
-                raise HTTPException(400, str(e)) from e
-        return {"saved": len(body.parts)}
-
-    # Character packs: the human characters (Pip first, it is not a pack).
-    def pack_or_404(cid: str) -> characters.Pack:
-        try:
-            pack = characters.load(cid, characters_dir)
-        except ValueError as e:
-            raise HTTPException(422, f"character pack is not valid: {e}") from e
-        if pack is None:
-            raise HTTPException(404, "no such character")
-        return pack
-
-    @app.get("/api/characters")
-    def character_list() -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = [{"id": characters.PIP_ID, "name": "Pip", "kind": "pip"}]
-        for cid in characters.ids(characters_dir):
-            pack = pack_or_404(cid)
-            out.append({"id": cid, "name": pack.name, "kind": pack.kind})
-        return out
-
-    @app.get("/api/character/{cid}")
-    def character(cid: str) -> dict[str, Any]:
-        pack = pack_or_404(cid)
-        return {
-            "id": cid,
-            **pack.model_dump(mode="json"),
-            "files": characters.kit_files(pack, kit_dir),
-        }
-
-    @app.get("/character-kit/{cid}/{group}/{name}")
-    def character_kit_file(cid: str, group: str, name: str) -> FileResponse:
-        path = characters.kit_file(pack_or_404(cid), group, name, kit_dir)
-        if path is None:
-            raise HTTPException(404, "no such kit part")
-        return FileResponse(path, media_type="image/png")
-
-    @app.get("/api/character/{cid}/rig")
-    def get_character_rig(cid: str) -> dict[str, Any]:
-        pack_or_404(cid)
-        try:
-            saved = characters.read_rig(cid, characters_dir)
-        except ValueError as e:
-            raise HTTPException(422, f"rig file is not valid: {e}") from e
-        if saved is None:
-            raise HTTPException(404, "no rig saved yet")
-        return saved.model_dump(mode="json")
-
-    @app.post("/api/character/{cid}/rig")
-    def save_character_rig(cid: str, body: pip_rig.Rig) -> dict[str, Any]:
-        pack_or_404(cid)
-        with lock:
-            try:
-                characters.write_rig(cid, body, characters_dir)
-            except ValueError as e:
-                raise HTTPException(400, str(e)) from e
-        return {"saved": len(body.parts)}
-
-    @app.get("/pip/{pose}.png")
-    def pip(pose: str) -> FileResponse:
-        if pose not in config.PIP_POSES:
-            raise HTTPException(404, "no such pose")
-        return FileResponse(
-            static / config.PIP_DIR_NAME / f"pip-{pose}.png", media_type="image/png"
-        )
 
     @app.post("/api/gi")
     def new_gi(body: NewGI) -> dict[str, Any]:

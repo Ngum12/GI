@@ -1,0 +1,140 @@
+{
+ "note": "Panel = the dark glass screen, [x, y, width, height] in the image's own pixels. Draw the face inside it.",
+ "sprout": {
+  "stage_1.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    100,
+    872,
+    342,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "stage_2.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    100,
+    872,
+    342,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "stage_3.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    100,
+    872,
+    345,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "stage_4.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    100,
+    872,
+    345,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "stage_5.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    102,
+    872,
+    342,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "stage_6.png": {
+   "size": [
+    545,
+    1450
+   ],
+   "panel": [
+    102,
+    872,
+    342,
+    258
+   ],
+   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
+   "rim_y": 745,
+   "plant_pivot": [
+    272,
+    775
+   ]
+  },
+  "hero.png": {
+   "size": [
+    864,
+    1152
+   ],
+   "panel": [
+    235,
+    571,
+    394,
+    296
+   ]
+  }
+ },
+ "cloud": {
+  "cloud.png": {
+   "size": [
+    1152,
+    864
+   ],
+   "panel": [
+    400,
+    364,
+    352,
+    210
+   ]
+  }
+ },
+ "note_layers": "rim_y: top edge of the pot rim. Rows above rim_y are only the plant (safe to sway). plant_pivot: where the stem enters the soil."
+}

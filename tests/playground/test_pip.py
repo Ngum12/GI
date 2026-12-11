@@ -4,7 +4,8 @@ from typing import Any
 
 import pytest
 
-from gi_engine.playground.pip import pose
+from gi_engine.playground import config
+from gi_engine.playground.pip import mood_for, pose
 
 NOT_TAUGHT_REPLIES = [
     ("en", "Hmm, I don't remember anything about plants yet. Could you teach me what plants need?"),
@@ -88,7 +89,13 @@ def test_other_poses() -> None:
     clear = pose(
         entry("Plants need water!", sentences=claim, recall=[attempt("m1", "clear", 0.9)]), [], "en"
     )
-    assert clear == {"pose": "pointing", "why": "clear recall of m1", "memory_ids": ["m1"]}
+    assert clear == {
+        "pose": "pointing",
+        "why": "clear recall of m1",
+        "memory_ids": ["m1"],
+        "mood": "happy",
+        "energy": "calm",
+    }
     clash = entry("Hmm!", extracted=[{"claim": "c", "item_id": "m2"}])
     assert pose(clash, [{"id": "m2", "conflicts_with": ["m1"]}], "en")["pose"] == "confused"
     assert pose(entry("What?", needs_clarification="which plant"), [], "en")["pose"] == "confused"
@@ -97,20 +104,45 @@ def test_other_poses() -> None:
     assert pose(entry("Hi! What will you teach me today?"), [], "en")["pose"] == "listening"
 
 
-def _counting(reply: str, taught: str, language: str = "en", cite: bool = True) -> dict[str, Any]:
-    ids = ["m1"] if cite else []
-    e = entry(reply, sentences=[sentence(reply, "claim", ids)])
-    return pose(e, [{"id": "m1", "child_words": taught, "claim": ""}], language)
+@pytest.mark.parametrize(
+    ("name", "why", "greeting", "mood", "energy"),
+    [
+        ("listening", "no recall cue in the reply", False, "listening", "calm"),
+        ("listening", "no recall cue in the reply", True, "happy", "high"),  # a greeting
+        ("listening", "reply repeats what was just taught", False, "happy", "calm"),
+        ("thinking", "the reply is being generated", False, "thinking", "calm"),
+        ("pointing", "clear recall of m1", False, "happy", "calm"),
+        ("celebrating", 'reply says "keyoŋe"', False, "celebrating", "high"),
+        ("forgetting", "forgot m1 (R_eff 0.10)", False, "forgetting", "calm"),
+        ("confused", "clash: m2 conflicts with m1", False, "confused", "high"),  # a mistake
+        ("confused", "not taught: graded not_taught", False, "confused", "calm"),
+    ],
+)
+def test_moods_follow_the_acting_rules(
+    name: str, why: str, greeting: bool, mood: str, energy: str
+) -> None:
+    assert mood_for(name, why, greeting) == (mood, energy)
 
 
-def test_count_when_the_reply_says_a_number_the_child_taught() -> None:
-    assert _counting("Plants need three hours of sun.", "plants need 3 hours of sun")["count"] == 3
-    assert _counting("Une plante a cinq feuilles.", "cinq feuilles", "fr")["count"] == 5
-    assert _counting("A spider has 8 legs.", "8 legs").get("count") is None  # only 1 to 5
+def test_every_pose_has_a_mood_and_no_mood_is_angry() -> None:
+    assert set(config.MOOD_FOR_POSE.values()) <= set(config.MOODS)
+    assert not {"angry", "mad", "cross"} & set(config.MOODS)
 
 
-def test_no_count_without_a_cited_memory_or_for_one() -> None:
-    assert "count" not in _counting("Plants need three hours.", "3 hours", cite=False)
-    assert "count" not in _counting("Plants need three hours.", "4 hours")
-    # "one" / "un" / "une" are words more often than numbers: never counted.
-    assert "count" not in _counting("Une plante a un pot.", "une plante, un pot", "fr")
+@pytest.mark.parametrize(
+    ("language", "child", "greets_pip"),
+    [
+        ("en", "Hello Pip!", True),
+        ("en", "hi, plants need water", True),
+        ("en", "history is fun", False),  # starts with the letters "hi" but is no greeting
+        ("fr", "Bonjour ! Les plantes boivent.", True),
+        ("fr", "les plantes", False),
+    ],
+)
+def test_a_greeting_from_the_child_makes_pip_happy(
+    language: str, child: str, greets_pip: bool
+) -> None:
+    turn = pose(entry("Hello!", child=child), [], language)
+    assert (turn["mood"], turn["energy"]) == (
+        ("happy", "high") if greets_pip else ("listening", "calm")
+    )

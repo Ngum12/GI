@@ -30,7 +30,7 @@ from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallSt
 from gi_engine.memory.models import Language
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
-from gi_engine.playground import config, pip
+from gi_engine.playground import companion, config, pip
 from gi_engine.playground.config import STAGE_ROLES
 from gi_engine.playground.timing import TimedRetriever
 from gi_engine.rng import IdFactory, make_rng
@@ -562,12 +562,14 @@ class PlaygroundGI:
 
     def state(self) -> dict[str, Any]:
         lang = self.lang.value
+        brain = self.brain()
         return {
             "gi_id": self.agent_id,
             "settings": self.meta.settings.model_dump(mode="json"),
             "clock": self.clock.now().isoformat(),
             "session_id": self.session.session_id,
-            "brain": self.brain(),
+            "brain": brain,
+            "companion": companion.growth(brain),  # the sprout grows with what was taught
             "system": self.system_view(),
             "history": self.meta.history,
             "totals": self.meta.totals.model_dump(),

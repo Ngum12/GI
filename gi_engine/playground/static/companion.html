@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #faf6ef; --ink: #3b2f24; --muted: #8a7a68; --line: #e9dfd0; --accent: #c8743a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+               font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; touch-action: manipulation; }
+  /* Team controls: folded away in a corner, never over Pip on a tablet. */
+  #team { position: fixed; top: 10px; right: 10px; max-width: min(340px, calc(100vw - 20px));
+          background: rgba(255, 255, 255, .92); border: 1px solid var(--line); border-radius: 12px;
+          box-shadow: 0 4px 18px rgba(80, 60, 40, .08); }
+  #team summary { cursor: pointer; padding: 8px 12px; font-size: 12px; color: var(--muted); list-style: none; }
+  #team summary::-webkit-details-marker { display: none; }
+  #team .body { padding: 0 12px 12px; max-height: calc(100vh - 70px); overflow: auto; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+  .row label { font-size: 12px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  button, select, input, textarea { font: inherit; font-size: 13px; }
+  button, select { padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--ink); color: #fff; }
+  textarea { width: 100%; min-height: 54px; padding: 6px; border: 1px solid var(--line); border-radius: 7px; resize: vertical; }
+  input[type=range] { flex: 1; }
+  .note { font-size: 11px; color: var(--muted); }
+  #fps { font: 12px ui-monospace, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<details id="team">
+  <summary>Team · <span id="fps">-- fps</span></summary>
+  <div class="body">
+    <div class="row">
+      <label>Companion <select id="kind"></select></label>
+      <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option></select></label>
+    </div>
+    <div class="row"><label>Voice <select id="voicePick" aria-label="Pip's voice"></select></label></div>
+    <div class="row">
+      <label><input type="checkbox" id="reduced"> reduced motion</label>
+      <label><input type="checkbox" id="mic"> mic level ring</label>
+    </div>
+    <p class="note">The mic ring measures loudness in this browser only: nothing is recorded or sent.</p>
+    <h2>Growth</h2>
+    <div class="row"><label>Taught items</label><input type="range" id="taught" min="0" max="20" value="0"><output id="taughtV">0 · stage 1</output></div>
+    <h2>Moods</h2>
+    <div class="row" id="moods"></div>
+    <div class="row"><button id="forgot">forget</button><button id="retaught">re-taught</button><button id="sleep">sleep</button></div>
+    <h2>Speak</h2>
+    <textarea id="text">Hello! Teach me something and I'll remember it.</textarea>
+    <div class="row"><button id="say">Say it</button><button id="stop">Stop</button><label><input type="checkbox" id="sound" checked> sound</label></div>
+    <p class="note"><a href="/">playground</a></p>
+  </div>
+</details>
+<script type="module" src="/static/companion/companion-page.js"></script>
+</body>
+</html>

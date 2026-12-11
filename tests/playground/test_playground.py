@@ -66,6 +66,7 @@ def test_teaching_fills_the_brain_and_reports_each_turn(client: TestClient) -> N
     r = client.post("/api/teach", json={"text": "plants need water"}).json()
     entry, state = r["entry"], r["state"]
     [item] = state["brain"]
+    assert state["companion"] == {"taught": 1, "stage": 1}  # the sprout grows with teaching
     assert item["claim"] == "Plants need water." and item["child_words"] == "plants need water"
     assert item["store"] == "fast" and 0 <= item["r_eff"] <= 1 and item["status"] == "active"
     assert entry["extracted"] == [{"claim": "Plants need water.", "item_id": item["id"]}]
@@ -171,28 +172,21 @@ def test_server_listens_on_loopback_only() -> None:
         cli.main(["--host", "0.0.0.0"])
 
 
-def test_pip_poses_are_served_and_nothing_else(client: TestClient) -> None:
-    for pose in config.PIP_POSES:
-        r = client.get(f"/pip/{pose}.png")
-        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
-        assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
-    assert client.get("/pip/sleeping.png").status_code == 404
-    assert client.get("/pip/..%2Fapp.py.png").status_code == 404
-    assert {"listening", "thinking", "confused", "celebrating", "forgetting", "pointing"} == set(
-        config.PIP_POSES
-    )
-
-
 def test_pip_cues_are_locale_data_with_the_celebrate_word(client: TestClient) -> None:
     from gi_engine.locales import Locales
 
     pip = client.get("/api/options").json()["pip"]
-    assert pip["poses"] == list(config.PIP_POSES)
     words = pip["cues"]["celebrate_words"]
     for lang in ("en", "fr"):
         celebrate = Locales().text(lang, "celebrate").lower()
         assert any(w in celebrate for w in words)
         assert pip["cues"]["praise"][lang]
+        # The companion's own lines: the hint and what it says when woken or tapped.
+        assert (
+            pip["cues"]["touch_hint"][lang]
+            and pip["cues"]["wake"][lang]
+            and pip["cues"]["tap"][lang]
+        )
 
 
 def test_each_turn_carries_the_engines_recall_attempts(client: TestClient) -> None:
@@ -226,7 +220,8 @@ def test_page_has_pips_speaker_and_no_microphone(client: TestClient) -> None:
 def test_each_turn_has_pips_pose_and_stage_timings(client: TestClient) -> None:
     _new(client)
     entry = client.post("/api/teach", json={"text": "plants need water"}).json()["entry"]
-    assert entry["pip"]["pose"] in config.PIP_POSES and entry["pip"]["why"]
+    assert entry["pip"]["pose"] in config.MOOD_FOR_POSE and entry["pip"]["why"]
+    assert entry["pip"]["mood"] in config.MOODS and entry["pip"]["energy"] in ("calm", "high")
     stages = entry["usage"]["stages_ms"]
     assert set(stages) == {
         "extraction",

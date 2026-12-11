@@ -137,7 +137,6 @@ def make_client(tmp_path: Path):  # noqa: ANN201
     def make(host: str = "127.0.0.1", synth: object | None = None) -> TestClient:
         app = create_app(
             data_dir=tmp_path / "data",
-            rig_file=tmp_path / "rig.json",
             transport_factory=FakeFactory(),
             retriever_kind="bm25",
             synth_factory=lambda: synth or FakeSynth(),
@@ -158,7 +157,7 @@ def test_tts_route_returns_wav_and_track(make_client) -> None:  # noqa: ANN001
     assert body["track"][0] == {"time": 0, "viseme": "MBP"}  # the first phoneme, at once
     assert body["track"][-1]["viseme"] == "closed"
     assert body["timing"] == "model"
-    # Every phoneme with its time, stress marks included (the human characters' mouths).
+    # Every phoneme with its time, stress marks included (the companion's speech mouths).
     assert body["phones"][0] == {"time": 0, "ph": "p"}
     assert "ˈ" in [p["ph"] for p in body["phones"]]
 

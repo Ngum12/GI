@@ -32,61 +32,22 @@
          padding: 12px; height: calc(100vh - 60px); }
   @media (max-width: 1100px) { main { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr); } }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } }
-  /* Pip: the GI's character. Two stacked images crossfade; the stage carries the motion. */
-  #pipBox { align-items: center; justify-content: flex-start; padding: 16px 10px 12px; }
-  .pip-stage { position: relative; width: 100%; aspect-ratio: 46 / 47; transform-origin: 50% 95%; }
-  .pip-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-                   opacity: 0; transition: opacity .35s ease; mix-blend-mode: multiply; }
-  .pip-stage img.on { opacity: 1; }
-  @media (max-width: 900px) { .pip-stage { width: 170px; } }
-  /* The body engine (static/pip-engine): replaces the pose images once it has loaded. */
-  .pip-body { width: 100%; aspect-ratio: 46 / 56; position: relative; }
-  .pip-body[hidden], #pipBox.engine .pip-stage { display: none; }
-  @media (max-width: 900px) { .pip-body { width: 200px; } }
+  /* Pip, the companion (static/companion): the object with its glass screen face, on a calm
+     off-white stage. The stage keeps its size before the art loads: no layout shift. */
+  #pipBox { align-items: center; justify-content: flex-start; padding: 10px 8px 12px; background: #faf6ef; }
+  .pip-body { width: 100%; aspect-ratio: 5 / 7; position: relative; }
+  @media (max-width: 900px) { .pip-body { width: 240px; } }
   .pip-label { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
   .pip-label b { color: var(--ink); font-weight: 600; }
   .pip-why { margin-top: 2px; font-size: 10px; color: var(--muted); text-align: center;
              overflow-wrap: anywhere; }
-  .pip-stage.listening { animation: pip-bob 2.6s ease-in-out infinite; }
-  .pip-stage.thinking { animation: pip-tilt 3.2s ease-in-out infinite; }
-  .pip-stage.celebrating { animation: pip-bounce .7s cubic-bezier(.3, 0, .4, 1) 3; }
-  .pip-stage.forgetting { animation: pip-droop 1.2s ease-out forwards; }
-  .pip-stage.confused { animation: pip-shake .45s ease-in-out 2; }
-  .pip-stage.pointing { animation: pip-lean .6s ease-out forwards; }  /* toward the Brain panel */
-  /* Talking: a layer inside the stage, so the squash stacks on the pose's own motion. */
-  .pip-talk { position: absolute; inset: 0; transform-origin: 50% 95%; }
-  .pip-talk.word { animation: pip-word .28s ease-out; }
-  .pip-talk.steady { animation: pip-word .36s ease-in-out infinite; }
-  /* Each word: a squash, then a hop of about 8 px with a 7% stretch, then back. */
-  @keyframes pip-word { 0%, 100% { transform: none; }
-                        20% { transform: translateY(0) scale(1.07, .93); }
-                        55% { transform: translateY(-8px) scale(.95, 1.07); } }
-  /* While speaking: a soft pulsing glow behind Pip (under the images, which multiply over it). */
-  .pip-aura { position: absolute; left: 6%; right: 6%; top: 10%; bottom: 4%; border-radius: 50%;
-              background: radial-gradient(closest-side, rgba(255, 190, 80, .75), rgba(255, 190, 80, 0));
-              opacity: 0; transition: opacity .3s ease; }
-  #pipBox.speaking .pip-aura { opacity: 1; animation: pip-aura 1.1s ease-in-out infinite; }
-  @keyframes pip-aura { 0%, 100% { transform: scale(.9); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
-  @keyframes pip-lean { to { transform: translateX(10px) rotate(5deg); } }
   .item.glow { animation: mem-glow 2s ease-out; }
   @keyframes mem-glow { 0%, 60% { box-shadow: 0 0 0 3px rgba(47, 111, 79, .55), 0 0 14px rgba(47, 111, 79, .45);
                                   background: #eef7f0; }
                         100% { box-shadow: none; background: transparent; } }
   .pip-controls { margin-top: 10px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .pip-controls select { max-width: 100%; font-size: 12px; }
-  @keyframes pip-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  @keyframes pip-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } }
-  @keyframes pip-bounce { 0%, 100% { transform: translateY(0) scaleY(1); }
-                          15% { transform: translateY(0) scaleY(.94); }
-                          45% { transform: translateY(-22px) scaleY(1.03); } }
-  @keyframes pip-droop { to { transform: translateY(8px) rotate(-3deg) scale(.97); opacity: .7; } }
-  @keyframes pip-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-1deg); }
-                         40% { transform: translateX(5px) rotate(1deg); } 60% { transform: translateX(-3px); }
-                         80% { transform: translateX(3px); } }
-  @media (prefers-reduced-motion: reduce) { .pip-stage, .pip-talk, .item.glow, #pipBox.speaking .pip-aura {
-                                              animation: none !important; }
-                                            .item.glow { outline: 3px solid var(--accent); }
-                                            .pip-stage img { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .item.glow { animation: none !important; outline: 3px solid var(--accent); } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
             display: flex; flex-direction: column; min-height: 0; }
   section > h2 { font-size: 13px; margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--line);
@@ -149,17 +110,10 @@
 </header>
 <main>
   <section id="pipBox" aria-live="polite">
-    <div class="pip-stage listening" id="pipStage">
-      <div class="pip-talk" id="pipTalk">
-        <div class="pip-aura"></div>
-        <img id="pipA" class="on" alt="">
-        <img id="pipB" alt="">
-      </div>
-    </div>
-    <div class="pip-body" id="pipBody" hidden></div>
+    <div class="pip-body" id="pipBody"></div>
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
-    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select><select id="charPick" hidden aria-label="Character"></select></div>
+    <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select><select id="kindPick" hidden aria-label="Companion"></select><a href="/companion" class="note">full screen</a></div>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -221,30 +175,15 @@ async function api(path, body) {
 const ACTIONS = ["send", "say", "sleep1", "sleep7", "question", "quiz", "probeSel", "probe"];
 
 // ---------------------------------------------------------------- Pip
-// The server chooses the pose for each turn (gi_engine/playground/pip.py) from what the
-// turn already returns; the page shows it, and thinking / listening between turns.
-let pipFront = "pipA";
-let pipPose = "";
-
-function showPip(pose, why, memoryIds = [], childText = "", count = null) {
-  $("pipState").textContent = pose;
-  $("pipWhy").textContent = why;
-  const stage = $("pipStage");
-  if (pose !== pipPose) {
-    const back = pipFront === "pipA" ? "pipB" : "pipA";
-    $(back).src = `/pip/${pose}.png`;
-    $(back).alt = `Pip, ${pose}`;
-    $(back).classList.add("on");
-    $(pipFront).classList.remove("on");
-    pipFront = back;
-  }
-  stage.className = "pip-stage";  // restart the motion even for the same pose
-  void stage.offsetWidth;
-  stage.classList.add(pose);
-  pipPose = pose;
-  if (pose === "pointing") glowMemories(memoryIds);
-  if (window.pipEngine) window.pipEngine.show(pose, why, memoryIds, childText, language, count);
+// The server chooses Pip's pose and screen mood for each turn (gi_engine/playground/pip.py)
+// from what the turn already returns; the page shows it, and thinking / listening between turns.
+function showPip(p) {
+  $("pipState").textContent = p.mood || p.pose;
+  $("pipWhy").textContent = p.why;
+  if (p.pose === "pointing") glowMemories(p.memory_ids || []);
+  if (window.pipEngine) window.pipEngine.show(p);
 }
+const pipWaiting = () => showPip({ pose: "listening", mood: "listening", why: "waiting for the child" });
 
 // Pointing: the recalled memory items glow in the Brain panel for 2 seconds.
 function glowMemories(ids) {
@@ -260,14 +199,12 @@ function glowMemories(ids) {
 }
 
 // ---------------------------------------------------------------- Pip's voice
-// With the body engine, Pip reads each new GI reply with its own voice (Kokoro on this
-// computer, setting chosen under Pip) and the browser's speech as the fallback. Without it,
-// the browser's own speech synthesis reads it. Local browser voices are preferred: some
-// browsers' online voices send the text to their vendor.
+// The companion reads each new GI reply with Pip's own voice (Kokoro on this computer, setting
+// chosen under Pip), the browser's speech as its fallback, with lip sync on the screen face.
+// If the companion fails to load, the browser's own speech reads it. Local browser voices are
+// preferred: some browsers' online voices send the text to their vendor.
 const synth = window.speechSynthesis || null;
 let speakerOn = localStorage.getItem("pip-speaker") !== "off";
-let speaking = null;  // the utterance being spoken
-let steadyTimer = 0;
 
 function pickVoice(lang) {
   const voices = synth ? synth.getVoices() : [];
@@ -275,29 +212,14 @@ function pickVoice(lang) {
   return match.find((v) => v.localService) || match[0] || null;
 }
 
-function talkWord() {
-  const talk = $("pipTalk");
-  talk.classList.remove("word", "steady");
-  void talk.offsetWidth;
-  talk.classList.add("word");
-}
-
-function endTalk() {
-  clearTimeout(steadyTimer);
-  $("pipBox").classList.remove("speaking");
-  $("pipTalk").classList.remove("word", "steady");
-}
-
 function stopSpeaking() {
-  speaking = null;
   if (window.pipEngine) window.pipEngine.stop();
   if (synth) synth.cancel();
-  endTalk();
 }
 
 function speak(text, lang) {
   stopSpeaking();
-  // The body engine speaks with lip sync; with the speaker off, Pip still mouths the reply.
+  // With the speaker off, Pip still mouths the reply.
   if (window.pipEngine && text) { window.pipEngine.say(text, lang, !speakerOn); return; }
   if (!synth || !speakerOn || !text) return;
   const u = new SpeechSynthesisUtterance(text);
@@ -306,19 +228,6 @@ function speak(text, lang) {
   if (voice) u.voice = voice;
   u.pitch = 1.3;
   u.rate = 0.9;
-  let boundaries = false;
-  u.onstart = () => {
-    if (speaking === u) $("pipBox").classList.add("speaking");
-    // Some voices send no word boundaries: then Pip talks with a steady rhythm instead.
-    steadyTimer = setTimeout(() => { if (!boundaries && speaking === u) $("pipTalk").classList.add("steady"); }, 700);
-  };
-  u.onboundary = (ev) => {
-    if (speaking !== u || (ev.name && ev.name !== "word")) return;
-    boundaries = true;
-    talkWord();
-  };
-  u.onend = u.onerror = () => { if (speaking === u) { speaking = null; endTalk(); } };
-  speaking = u;
   synth.speak(u);
 }
 
@@ -343,10 +252,10 @@ async function run(fn, thinking = false) {
   if (busy) return;
   stopSpeaking();  // a new turn starts
   setBusy(true);
-  if (thinking) showPip("thinking", "the GI's reply is being generated");
+  if (thinking) showPip({ pose: "thinking", mood: "thinking", why: "the GI's reply is being generated" });
   try { await fn(); } catch (e) {
     setBusy(false); $("error").textContent = e.message;
-    if (thinking) showPip("listening", "waiting for the child");
+    if (thinking) pipWaiting();
     return;
   }
   setBusy(false);
@@ -434,7 +343,7 @@ function renderEntry(e) {
   gi.append(detailsBox(e.details));
   gi.append(el("div", { class: "meta" }, usageLine(e.usage)));
   gi.append(stagesLine(e.usage));
-  if (e.pip) gi.append(el("div", { class: "meta" }, `Pip: ${e.pip.pose} (${e.pip.why})`));
+  if (e.pip) gi.append(el("div", { class: "meta" }, `Pip: ${e.pip.mood || e.pip.pose} (${e.pip.why})`));
   chat.append(gi);
 }
 
@@ -497,11 +406,14 @@ function render(state, fresh = false) {
   $("chat").scrollTop = $("chat").scrollHeight;
   renderBrain(state.brain);
   renderSystem(state.system);
+  if (window.pipEngine) window.pipEngine.grow(state.companion, fresh);
   if (fresh) {
     const last = state.history[state.history.length - 1];
-    const p = last && last.pip ? last.pip :
-      { pose: "listening", why: "waiting for the child", memory_ids: [] };
-    showPip(p.pose, p.why, p.memory_ids, last && last.child, p.count);
+    // Taught again: a plant that drooped from forgetting perks up.
+    if (last && last.kind === "teach" && (last.extracted || []).some((x) => x.item_id) && window.pipEngine) {
+      window.pipEngine.retaught();
+    }
+    if (last && last.pip) showPip(last.pip); else pipWaiting();
     if (last && last.kind !== "sleep") speak(last.gi, language);
   }
   fillSelect($("question"), [["", "next question"], ...state.questions.map((q) => [q.id, q.prompt])]);
@@ -552,9 +464,9 @@ $("sleep1").onclick = () => run(async () => render((await api("/api/sleep", { da
 $("sleep7").onclick = () => run(async () => render((await api("/api/sleep", { days: 7 })).state, true));
 $("quiz").onclick = () => run(async () => render((await api("/api/quiz", { id: $("question").value || null })).state, true), true);
 $("probe").onclick = () => run(async () => render((await api("/api/probe", { id: $("probeSel").value || null })).state, true), true);
-// The child typing: Pip listens.
+// The child typing: Pip listens (the companion watches the box: static/companion/playground.js).
 $("say").addEventListener("input", () => {
-  if (!busy && pipPose !== "listening") showPip("listening", "the child is typing");
+  if (!busy) { $("pipState").textContent = "listening"; $("pipWhy").textContent = "the child is typing"; }
 });
 
 $("speaker").onclick = () => setSpeaker(!speakerOn);
@@ -562,9 +474,9 @@ if (synth) synth.onvoiceschanged = () => synth.getVoices();  // voices load late
 
 setBusy(false);
 setSpeaker(speakerOn);
-showPip("listening", "waiting for the child");
+pipWaiting();
 refreshOptions().catch((e) => { $("error").textContent = e.message; });
 </script>
-<script type="module" src="/static/pip-engine/playground.js"></script>
+<script type="module" src="/static/companion/playground.js"></script>
 </body>
 </html>

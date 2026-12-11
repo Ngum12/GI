@@ -10,35 +10,62 @@ DEFAULT_PORT = 8765
 DATA_DIR = PROJECT_ROOT / "data" / "playground"
 PACKS_DIR = PROJECT_ROOT / "content" / "packs"
 STATIC_DIR_NAME = "static"
-# Pip, the GI's character beside the chat: one image per pose, cropped from
-# design/characters/concepts/gi-char-pip-expressions-v1.png.
-PIP_DIR_NAME = "pip"
-PIP_POSES = ("listening", "thinking", "confused", "celebrating", "forgetting", "pointing")
 # Per-stage timings of a turn: stage -> LLM role (retrieval and embedding is timed apart).
 STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "judge": "judge"}
-# Pip's body engine (/rig, /pip-lab): the art kit parts, and the rig the engine reads (pivots,
-# placement, scale), written by the rig editor.
-PIP_KIT_DIR = PROJECT_ROOT / "design" / "characters" / "kits"
-PIP_KIT_GROUPS = ("body", "face", "hands", "mouth")
-PIP_RIG_FILE = PROJECT_ROOT / "design" / "characters" / "pip-rig.json"
-PIP_RIG_MAX_PARTS = 200
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
-# Character packs: the human characters of the body engine. One folder each under
-# design/characters/packs: character.json (name, art kit, settings) and rig.json (written by the
-# rig editor). Pip keeps its own kit and rig file above.
-CHARACTER_PACKS_DIR = PROJECT_ROOT / "design" / "characters" / "packs"
-CHARACTER_KIT_GROUPS = (
-    "body-front",
-    "body-3q",
-    "face-front",
-    "face-3q",
-    "mouth-front",
-    "mouth-3q",
-    "hands-palm",
-    "hands-back",
-    "hands-teach",
+
+# Pip, the companion: a real-looking object (a sprout in a pot, or a cloud) with a glass screen
+# face drawn in code. design/pip-real/manifest.json gives each image's size and screen panel;
+# sprout stages also give the pot rim and the stem's pivot.
+COMPANION_DIR = PROJECT_ROOT / "design" / "pip-real"
+COMPANION_MANIFEST = "manifest.json"
+COMPANION_KINDS = ("sprout", "cloud")
+DEFAULT_COMPANION = "sprout"
+SPROUT_STAGES = 6  # sprout/stage_1.png .. stage_6.png
+# The sprout grows with what the child has taught (active memory items): stage n starts at
+# STAGE_MIN_ITEMS[n - 1] items (0-1 -> 1, 2-3 -> 2, 4-6 -> 3, 7-10 -> 4, 11-15 -> 5, 16+ -> 6).
+STAGE_MIN_ITEMS = (0, 2, 4, 7, 11, 16)
+
+# Screen moods. Never an angry face.
+MOODS = (
+    "asleep",
+    "waking",
+    "listening",
+    "thinking",
+    "talking",
+    "happy",
+    "confused",
+    "forgetting",
+    "celebrating",
 )
-CHARACTER_RIG_MAX_PARTS = 600
+# The server's pose for a turn (playground/pip.py) -> the screen's mood.
+MOOD_FOR_POSE = {
+    "listening": "listening",
+    "thinking": "thinking",
+    "pointing": "happy",  # clear recall of what the child taught
+    "celebrating": "celebrating",
+    "forgetting": "forgetting",
+    "confused": "confused",
+}
+# Lip sync: the speech planner's 14 mouths (from Kokoro's phonemes) -> the screen's 6 glowing
+# mouth shapes.
+FACE_MOUTHS = ("closed", "pressed", "small", "open", "round", "smile")
+MOUTH_FOR_VISEME = {
+    "rest": "closed",
+    "MBP": "pressed",
+    "FV": "small",
+    "TH": "small",
+    "L": "small",
+    "KT": "small",
+    "A": "open",
+    "O": "round",
+    "UW": "round",
+    "CH": "round",
+    "R": "round",
+    "E": "smile",
+    "I": "smile",
+    "S": "smile",
+}
 
 # Age band -> child age given to the voice (it sets sentence limits).
 AGE_BANDS: dict[str, int] = {"6-8": 7, "9-11": 10}
