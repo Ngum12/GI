@@ -152,6 +152,7 @@ class PlaygroundGI:
         )
         self.set_voice(meta.settings.voice)
         self.pack: Pack | None = None
+        self._pending_judge: tuple[list[str], dict[int, str], str] | None = None
         self.set_pack(meta.settings.pack_id)
         self.conversation: list[Turn] = []
         self.last_question: str | None = None
@@ -272,7 +273,8 @@ class PlaygroundGI:
             ]
             entry["needs_clarification"] = taught.extraction.needs_clarification
             if self.pack is not None and claims:
-                self._judge_claims(claims, item_of_claim, sid)
+                # System side, after Pip has answered: the child never waits for the judge.
+                self._pending_judge = (claims, item_of_claim, sid)
         known = {r.item.id for r in recalled}
         fresh = [
             RecalledItem(item=self.memory.item(i), strength=RecallStrength.CLEAR, r_eff=1.0)
@@ -285,6 +287,37 @@ class PlaygroundGI:
         child_turn = WITHHELD if entry["child"] == WITHHELD else text
         gi = self._say(child_turn, recalled + fresh, mode)
         return self._finish(entry, gi, mark, started)
+
+    def after_reply(self) -> None:
+        """The system side of the last teaching turn (the pack judge's truth annotations), run
+        once the reply has been sent. Its calls are added to that turn's record and the totals."""
+        pending, self._pending_judge = self._pending_judge, None
+        if pending is None:
+            return
+        mark, started = len(self.store.events()), time.perf_counter()
+        self._judge_claims(*pending)
+        cost, unpriced, calls = 0.0, 0, 0
+        for e in self._events_since(mark):
+            if e.kind != EventKind.LLM_CALL:
+                continue
+            calls += 1
+            c = call_cost(e, self.prices)
+            if c is None:
+                unpriced += 1
+            else:
+                cost += c
+        t = self.meta.totals
+        t.calls += calls
+        t.cost_usd += cost
+        t.unpriced_calls += unpriced
+        if self.meta.history:
+            self.meta.history[-1]["usage"]["after_reply"] = {
+                "judge_ms": (time.perf_counter() - started) * 1000.0,
+                "calls": calls,
+                "cost_usd": cost,
+                "unpriced_calls": unpriced,
+            }
+        self.save()
 
     def _judge_claims(self, claims: list[str], item_of_claim: dict[int, str], sid: str) -> None:
         """System side: truth annotations for the System view. Never shown to the GI."""

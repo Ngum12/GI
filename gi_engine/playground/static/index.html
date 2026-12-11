@@ -481,7 +481,17 @@ const send = () => run(async () => {
   const r = await api("/api/teach", { text });
   $("say").value = "";
   render(r.state, true);
+  if (r.state.settings.pack_id) refreshSystem();
 }, true);
+// The pack judge runs after Pip's reply; /api/state answers once it is done.
+async function refreshSystem() {
+  try {
+    const s = await api("/api/state");
+    renderSystem(s.system);
+    const t = s.totals;
+    $("totals").textContent = `Total ${money(t.cost_usd)} · ${t.calls} calls · ${ms(t.latency_ms)}`;
+  } catch (e) { /* the next render shows it */ }
+}
 $("send").onclick = send;
 $("say").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
 $("sleep1").onclick = () => run(async () => render((await api("/api/sleep", { days: 1 })).state, true));

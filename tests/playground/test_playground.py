@@ -75,8 +75,14 @@ def test_teaching_fills_the_brain_and_reports_each_turn(client: TestClient) -> N
     assert details["blocked"] == []
     usage = entry["usage"]
     assert usage["calls"] >= 3 and usage["cost_usd"] > 0 and usage["latency_ms"] >= 0
-    assert set(usage["roles"]) >= {"extract", "judge", "voice", "verify"}
-    assert state["totals"]["calls"] == usage["calls"]
+    # The pack judge runs after the reply: not in the turn's own calls or stages.
+    assert set(usage["roles"]) >= {"extract", "voice", "verify"} and "judge" not in usage["roles"]
+    assert usage["stages_ms"]["judge"] == 0
+    assert state["system"] == []  # the reply was sent before the judge ran
+    state = client.get("/api/state").json()
+    after = state["history"][-1]["usage"]["after_reply"]
+    assert after["calls"] == 1 and after["cost_usd"] > 0
+    assert state["totals"]["calls"] == usage["calls"] + after["calls"]
     # System view: the judge's annotation of the item, from the pack.
     [annotation] = state["system"]
     assert annotation["memory_item_id"] == item["id"] and annotation["verdict"] == "correct"
@@ -267,3 +273,13 @@ def test_embedding_model_loads_once_at_startup(
     client.post("/api/teach", json={"text": "plants need water"})
     client.post("/api/teach", json={"text": "plants need light"})
     assert len(made) == 1  # one model for every turn
+
+
+def test_pack_judge_runs_after_pips_reply(client: TestClient, factory: FakeFactory) -> None:
+    _new(client)
+    client.post("/api/teach", json={"text": "plants need water"})
+    roles = [r.role for r in factory.requests]
+    assert roles.index(Role.JUDGE) > max(
+        i for i, r in enumerate(roles) if r in (Role.EXTRACT, Role.VOICE, Role.VERIFY)
+    )
+    assert roles.count(Role.JUDGE) == 1

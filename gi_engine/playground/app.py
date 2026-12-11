@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -326,9 +326,18 @@ def create_app(
 
         return act(run)
 
+    def after_reply(g: PlaygroundGI) -> None:
+        with lock:
+            try:
+                g.after_reply()
+            except Exception as e:  # noqa: BLE001  system side only: never breaks the next turn
+                print(f"after-reply work failed: {type(e).__name__}: {e}")
+
     @app.post("/api/teach")
-    def teach(body: Say) -> dict[str, Any]:
-        return act(lambda: {"entry": gi().teach(body.text), "state": gi().state()})
+    def teach(body: Say, background: BackgroundTasks) -> dict[str, Any]:
+        out = act(lambda: {"entry": gi().teach(body.text), "state": gi().state()})
+        background.add_task(after_reply, current["gi"])  # the pack judge, after the reply
+        return out
 
     @app.post("/api/sleep")
     def sleep(body: Sleep) -> dict[str, Any]:
