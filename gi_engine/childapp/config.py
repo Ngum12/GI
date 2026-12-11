@@ -1,0 +1,43 @@
+"""Child app constants. Words live in content/locales/app_<lang>.yaml, topics in
+content/app/topics.yaml: no curriculum or country logic here."""
+
+from __future__ import annotations
+
+from gi_engine.sim.config import PROJECT_ROOT
+
+LOCALES_DIR = PROJECT_ROOT / "content" / "locales"
+APP_LOCALE_PREFIX = "app_"  # app_en.yaml, app_fr.yaml
+TOPICS_FILE = PROJECT_ROOT / "content" / "app" / "topics.yaml"
+STATIC_DIR_NAME = "app"  # gi_engine/playground/static/app
+SPOKEN_PREFIX = "say_"  # locale keys Pip says aloud (their audio is made once and kept)
+
+# Children's GIs and profiles: a folder of their own under the playground's data folder.
+CHILDREN_DIR_NAME = "children"
+PROFILES_FILE = "profiles.json"
+GI_PREFIX = "gi-child-"
+
+# Profile tiles: a colour (deep: icon and ring; tint: tile) and an animal icon. Labels are
+# locale strings colour_<id> and animal_<id>. Deep colours keep at least 3:1 on their tint.
+COLOURS: dict[str, dict[str, str]] = {
+    "terracotta": {"deep": "#9a4524", "tint": "#f5e1d6"},
+    "leaf": {"deep": "#3f6b2e", "tint": "#e3eedb"},
+    "sky": {"deep": "#2f5f86", "tint": "#dce8f2"},
+    "sun": {"deep": "#7f5a0d", "tint": "#f6ead0"},
+    "plum": {"deep": "#6e3f6a", "tint": "#efe1ee"},
+    "clay": {"deep": "#6f4a33", "tint": "#eee3da"},
+}
+ANIMALS = ("bird", "cat", "dog", "fish", "horse", "rabbit", "butterfly", "cow")
+NICKNAME_MAX = 20
+
+# Study conditions a grown-up switches per child.
+NOTEBOOK_DEFAULT = True
+
+# Pip checks an idea (the engine's quiz moment) after this many teaching turns in a topic
+# with a pack, when Pip holds at least one memory.
+CHECK_AFTER_TEACH_TURNS = 4
+# Coming back: Pip tries to recall this many of the last things it was taught.
+RETURN_RECALL_ITEMS = 2
+
+# The grown-up gate (a door for small hands, not security): hold, then a sum.
+GATE_HOLD_S = 3.0
+GATE_SUM_MAX = 9

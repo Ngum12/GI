@@ -1,0 +1,501 @@
+"""The child app's routes (/app), on the playground's server and engine. One child at a time
+uses a device: the current sitting holds that child's GI. Everything a child says goes through
+the same engine as the playground (extraction, memory, the voice, the verifier). Nicknames stay
+in the profiles file and are spoken from a local template; no prompt ever holds one.
+
+Pip checks an idea with the engine's quiz moment: Pip answers a question of the topic's pack
+from its own memory (verified), and the child says whether that is right. The system's grade
+stays in the log; the child never sees a mark."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from gi_engine.childapp import config
+from gi_engine.childapp.profiles import Profile, ProfileError, ProfileIn, Profiles
+from gi_engine.events import EventKind
+from gi_engine.memory.models import Language, Status
+from gi_engine.playground import companion
+from gi_engine.playground import config as pg_config
+from gi_engine.playground.early_speech import EarlySpeech
+from gi_engine.playground.reactions import ReactionIn, ReactionLog
+from gi_engine.playground.session import Meta, PlaygroundGI, Settings
+from gi_engine.store.memory import InMemoryStore
+
+
+def app_strings(language: str) -> dict[str, str]:
+    path = config.LOCALES_DIR / f"{config.APP_LOCALE_PREFIX}{language}.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {str(k): str(v) for k, v in data.items()}
+
+
+def spoken_lines() -> dict[str, list[str]]:
+    """Per language: the app's fixed lines Pip says (say_ keys), for the kept audio."""
+    return {
+        lang.value: [
+            v for k, v in app_strings(lang.value).items() if k.startswith(config.SPOKEN_PREFIX)
+        ]
+        for lang in Language
+    }
+
+
+def topics() -> list[dict[str, Any]]:
+    data = yaml.safe_load(config.TOPICS_FILE.read_text(encoding="utf-8")) or {}
+    return list(data.get("topics") or [])
+
+
+@dataclass
+class Engine:
+    """What the child app uses from the playground's server."""
+
+    build: Callable[[Meta, InMemoryStore, Path], PlaygroundGI]
+    act: Callable[[Callable[[], Any]], Any]
+    lock: threading.Lock
+    clock: Callable[[], datetime]
+    data_dir: Path
+    static: Path
+    speak_setting: Callable[[str, str | None], str | None]
+    early: EarlySpeech
+    after_reply: Callable[[PlaygroundGI], None]
+    reaction_log: ReactionLog
+    pip_cues: dict[str, Any]
+
+
+@dataclass
+class Sitting:
+    """One child's time with Pip, from choosing a tile to goodbye."""
+
+    profile: Profile
+    gi: PlaygroundGI
+    started_at: datetime  # the GI's clock at the start: what was taught "today" is after it
+    stage_at_start: int
+    topic: str | None = None
+    teach_turns: int = 0  # teaching turns since the last check
+    last_check: str | None = None
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+class Start(BaseModel):
+    profile_id: str = Field(max_length=12)
+
+
+class Speak(BaseModel):
+    speak_voice: str | None = Field(default=None, max_length=40)
+
+
+class TeachIn(Speak):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class TopicIn(BaseModel):
+    topic: str = Field(max_length=40)
+
+
+class CheckAnswer(BaseModel):
+    answer: Literal["yes", "no"]
+
+
+class LanguageIn(BaseModel):
+    language: Language
+
+
+def mount(app: FastAPI, eng: Engine) -> None:
+    root = eng.data_dir / config.CHILDREN_DIR_NAME
+    profiles = Profiles(root)
+    static = eng.static / config.STATIC_DIR_NAME
+    page = static / "index.html"
+    now: dict[str, Sitting] = {}
+    strings = {lang.value: app_strings(lang.value) for lang in Language}
+    topic_list = topics()
+
+    def sitting() -> Sitting:
+        if "s" not in now:
+            raise HTTPException(409, "choose who is teaching first")
+        return now["s"]
+
+    def profile(pid: str) -> Profile:
+        if not Profiles.valid_id(pid):
+            raise HTTPException(404, "no such child")
+        try:
+            return profiles.get(pid)
+        except ProfileError as e:
+            raise HTTPException(404, "no such child") from e
+
+    def settings_for(p: Profile, base: Settings | None = None) -> Settings:
+        fields = (base.model_dump() if base else {}) | {
+            "language": p.language,
+            "age_band": p.age_band,
+            "child_reactions": p.conditions.child_reactions,
+            "voice": p.conditions.voice,
+        }
+        return Settings(**fields)
+
+    def open_gi(p: Profile) -> tuple[PlaygroundGI, bool]:
+        gi_dir = root / p.gi_id
+        if (gi_dir / pg_config.META_FILE).is_file():
+            meta = PlaygroundGI.read_meta(gi_dir)
+            meta.loads += 1
+            meta.settings = settings_for(p, meta.settings)
+            g = eng.build(meta, PlaygroundGI.read_store(gi_dir), root)
+            return g, True
+        t = eng.clock()
+        meta = Meta(gi_id=p.gi_id, created_at=t, settings=settings_for(p), clock=t)
+        g = eng.build(meta, InMemoryStore(), root)
+        g.save()
+        return g, False
+
+    def live_items(g: PlaygroundGI) -> list:  # noqa: ANN202
+        items = [i for i in g.memory.items(g.agent_id) if i.status != Status.SUPERSEDED]
+        return sorted(items, key=lambda i: (i.created_at, i.id))
+
+    def reply(g: PlaygroundGI, entry: dict[str, Any] | None) -> dict[str, Any]:
+        out: dict[str, Any] = {"growth": companion.growth(g.brain())}
+        if entry is not None:
+            # Pip's face only: the team's reasons (memory ids, recall strength, grades) stay
+            # in the log.
+            face = {k: entry["pip"].get(k) for k in ("mood", "energy", "turn")}
+            light = entry["pip"].get("reaction")
+            face["reaction"] = {k: light[k] for k in ("name", "symbols")} if light else None
+            out.update(text=entry["gi"], pip=face, voice_offline=entry["voice"]["offline"])
+        else:
+            out.update(text=None, pip=None, voice_offline=False)
+        return out
+
+    def spoken(
+        g: PlaygroundGI, voice: str | None, run: Callable[[], dict[str, Any]]
+    ) -> dict[str, Any]:
+        """A turn whose reply's first part gets early audio, verified text only."""
+        lang = g.lang.value
+        voice = eng.speak_setting(lang, voice)
+        if voice is not None:
+            g.on_draft = lambda draft: eng.early.start(draft, lang, voice)
+        try:
+            entry = run()
+        finally:
+            g.on_draft = None
+        if voice is not None:
+            eng.early.keep_only(entry["gi"], lang, voice)
+        return entry
+
+    # ---- pages ---------------------------------------------------------------------------
+    @app.get("/app", response_class=HTMLResponse)
+    def child_page() -> HTMLResponse:
+        return HTMLResponse(page.read_bytes(), headers={"Cache-Control": "no-cache"})
+
+    @app.get("/app/sw.js")
+    def service_worker() -> FileResponse:
+        return FileResponse(
+            static / "sw.js",
+            media_type="text/javascript",
+            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+        )
+
+    @app.get("/app/manifest.webmanifest")
+    def app_manifest() -> JSONResponse:
+        icon = "/companion-art/icon/gi-app-icon-v2.png"
+        body = {
+            "name": strings["en"]["app_title"],
+            "short_name": strings["en"]["app_title"],
+            "start_url": "/app",
+            "scope": "/",
+            "display": "standalone",
+            "orientation": "any",
+            "background_color": "#f6efe4",
+            "theme_color": "#6f4a33",
+            "icons": [
+                {"src": icon, "sizes": "1024x1024", "type": "image/png", "purpose": "any"},
+                {
+                    "src": "/companion-art/icon/gi-app-icon-v2-android.png",
+                    "sizes": "1024x1024",
+                    "type": "image/png",
+                    "purpose": "maskable",
+                },
+            ],
+        }
+        return JSONResponse(body, media_type="application/manifest+json")
+
+    app.mount("/app/static", StaticFiles(directory=static), name="app-static")
+
+    @app.get("/app/api/boot")
+    def boot() -> dict[str, Any]:
+        cues = {k: eng.pip_cues.get(k) for k in ("wake", "tap", "goodbye", "reactions")}
+        return {
+            "languages": [lang.value for lang in Language],
+            "strings": strings,
+            "topics": [{"id": t["id"], "image": t["image"]} for t in topic_list],
+            "colours": config.COLOURS,
+            "animals": list(config.ANIMALS),
+            "age_bands": list(pg_config.AGE_BANDS),
+            "voices": list(pg_config.VOICES),
+            "tts": {lang: s[0]["id"] for lang, s in pg_config.TTS_VOICES.items()},
+            "cues": cues | {"touch_hint": {k: v["touch_me"] for k, v in strings.items()}},
+            "profiles": [p.public() for p in profiles.all()],
+            "gate": {"hold_s": config.GATE_HOLD_S, "sum_max": config.GATE_SUM_MAX},
+        }
+
+    # ---- a child's sitting ---------------------------------------------------------------
+    @app.post("/app/api/start")
+    def start(body: Start) -> dict[str, Any]:
+        p = profile(body.profile_id)
+
+        def run() -> dict[str, Any]:
+            g, existed = open_gi(p)
+            if existed:
+                g.catch_up(eng.clock())
+            items = live_items(g)
+            now["s"] = Sitting(
+                profile=p,
+                gi=g,
+                started_at=g.clock.now(),
+                stage_at_start=companion.growth(g.brain())["stage"],
+            )
+            return {
+                "profile": p.public(),
+                "conditions": p.conditions.model_dump(exclude={"voice"}),
+                "first_time": not p.met,
+                "returning": bool(items),
+                "growth": companion.growth(g.brain()),
+            }
+
+        return eng.act(run)
+
+    @app.post("/app/api/met")
+    def met() -> dict[str, Any]:
+        s = sitting()
+        s.profile = profiles.update(s.profile.id, met=True)
+        return {"met": True}
+
+    @app.post("/app/api/welcome")
+    def welcome(body: Speak) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            g = s.gi
+            before = [i for i in live_items(g) if i.created_at < s.started_at]
+            last = before[-config.RETURN_RECALL_ITEMS :]
+            if not last:
+                return reply(g, None)
+            prompt = strings[g.lang.value]["prompt_return"]
+            cue = " ".join(i.claim for i in last)
+            return reply(g, spoken(g, body.speak_voice, lambda: g.moment("welcome", prompt, cue)))
+
+        return eng.act(run)
+
+    @app.post("/app/api/topic")
+    def topic(body: TopicIn) -> dict[str, Any]:
+        found = [t for t in topic_list if t["id"] == body.topic]
+        if not found:
+            raise HTTPException(404, "no such topic")
+
+        def run() -> dict[str, Any]:
+            s = sitting()
+            s.gi.set_pack(found[0].get("pack"))
+            s.gi.save()
+            s.topic, s.teach_turns = body.topic, 0
+            return {"topic": body.topic}
+
+        return eng.act(run)
+
+    @app.post("/app/api/teach")
+    def teach(body: TeachIn, background: BackgroundTasks) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            g = s.gi
+            entry = spoken(g, body.speak_voice, lambda: g.teach(body.text))
+            if any(c.get("item_id") for c in entry["extracted"]):
+                s.teach_turns += 1
+            due = (
+                g.pack is not None
+                and s.teach_turns >= config.CHECK_AFTER_TEACH_TURNS
+                and bool(live_items(g))
+            )
+            return reply(g, entry) | {"check_due": due}
+
+        out = eng.act(run)
+        background.add_task(eng.after_reply, now["s"].gi)  # the pack judge, after the reply
+        return out
+
+    @app.post("/app/api/check")
+    def check(body: Speak) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            g = s.gi
+            if g.pack is None:
+                raise HTTPException(409, "this topic has no checks")
+            entry = spoken(g, body.speak_voice, lambda: g.quiz())
+            s.teach_turns, s.last_check = 0, entry["question_id"]
+            claims = [x for x in entry["details"]["sentences"] if x["type"] == "claim"]
+            # The question and Pip's own answer only: the grade and the answer key stay in
+            # the log (system side) and never reach the child's screen.
+            return reply(g, entry) | {"question": entry["child"], "has_claims": bool(claims)}
+
+        return eng.act(run)
+
+    @app.post("/app/api/check/answer")
+    def check_answer(body: CheckAnswer) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            g = s.gi
+            g.events.append(
+                EventKind.QUIZ_ANSWER,
+                {"answer_kind": "child_check", "question_id": s.last_check, "answer": body.answer},
+                agent_id=g.agent_id,
+                session_id=g.session.session_id,
+            )
+            g.save()
+            return {"line": "say_check_thanks" if body.answer == "yes" else "say_check_teach"}
+
+        return eng.act(run)
+
+    @app.post("/app/api/finish")
+    def finish(body: Speak) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            g = s.gi
+            today = [i for i in live_items(g) if i.created_at >= s.started_at]
+            entry = None
+            if today:
+                prompt = strings[g.lang.value]["prompt_recap"]
+                cue = " ".join(i.claim for i in today)
+                entry = spoken(g, body.speak_voice, lambda: g.moment("recap", prompt, cue))
+            g.save()
+            out = reply(g, entry)
+            out["grew"] = out["growth"]["stage"] > s.stage_at_start
+            now.pop("s", None)
+            return out
+
+        return eng.act(run)
+
+    @app.post("/app/api/language")
+    def language(body: LanguageIn) -> dict[str, Any]:
+        def run() -> dict[str, Any]:
+            s = sitting()
+            s.profile = profiles.update(s.profile.id, language=body.language)
+            s.gi.save()
+            gi_dir = root / s.profile.gi_id
+            meta = PlaygroundGI.read_meta(gi_dir)
+            meta.settings = settings_for(s.profile, meta.settings)
+            s.gi = eng.build(meta, PlaygroundGI.read_store(gi_dir), root)
+            if s.topic:
+                found = [t for t in topic_list if t["id"] == s.topic]
+                s.gi.set_pack(found[0].get("pack") if found else None)
+            s.gi.save()
+            return {"language": body.language.value}
+
+        return eng.act(run)
+
+    @app.post("/app/api/reactions")
+    def reaction(body: ReactionIn) -> dict[str, Any]:
+        s = now.get("s")
+        with eng.lock:
+            return eng.reaction_log.record(body, s.gi if s else None)
+
+    # ---- grown-ups -----------------------------------------------------------------------
+    @app.get("/app/api/grownup/profiles")
+    def all_profiles() -> list[dict[str, Any]]:
+        return [p.model_dump(mode="json") for p in profiles.all()]
+
+    @app.post("/app/api/grownup/profiles")
+    def add_profile(body: ProfileIn) -> dict[str, Any]:
+        try:
+            return profiles.create(body, eng.clock()).model_dump(mode="json")
+        except ProfileError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.patch("/app/api/grownup/profiles/{pid}")
+    def edit_profile(pid: str, body: ProfileIn) -> dict[str, Any]:
+        profile(pid)
+
+        def run() -> dict[str, Any]:
+            p = profiles.update(pid, body)
+            s = now.get("s")
+            if s is not None and s.profile.id == pid:
+                s.profile = p
+                s.gi.meta.settings.child_reactions = p.conditions.child_reactions
+                s.gi.set_voice(p.conditions.voice)
+                s.gi.save()
+            return p.model_dump(mode="json")
+
+        return eng.act(run)
+
+    @app.delete("/app/api/grownup/profiles/{pid}")
+    def delete_profile(pid: str) -> dict[str, Any]:
+        p = profile(pid)
+
+        def run() -> dict[str, Any]:
+            s = now.get("s")
+            if s is not None and s.profile.id == pid:
+                now.pop("s", None)
+            profiles.delete(pid)
+            gi_dir = (root / p.gi_id).resolve()
+            if gi_dir.parent == root.resolve() and gi_dir.is_dir():
+                shutil.rmtree(gi_dir)
+            return {"deleted": pid}
+
+        return eng.act(run)
+
+    def child_log(p: Profile) -> tuple[Meta, list[dict[str, Any]]]:
+        gi_dir = root / p.gi_id
+        if not (gi_dir / pg_config.META_FILE).is_file():
+            raise HTTPException(404, "nothing recorded for this child yet")
+        meta = PlaygroundGI.read_meta(gi_dir)
+        events = [dict(e) for e in PlaygroundGI.read_store(gi_dir).events()]
+        return meta, events
+
+    @app.get("/app/api/grownup/profiles/{pid}/sessions")
+    def sessions(pid: str) -> list[dict[str, Any]]:
+        p = profile(pid)
+        if not (root / p.gi_id / pg_config.META_FILE).is_file():
+            return []
+        with eng.lock:
+            _, events = child_log(p)
+        out: dict[str, dict[str, Any]] = {}
+        for e in events:
+            sid = e.get("session_id")
+            if sid:
+                s = out.setdefault(sid, {"session_id": sid, "started": e["ts"], "events": 0})
+                s["events"] += 1
+        return list(out.values())
+
+    @app.get("/app/api/grownup/profiles/{pid}/export")
+    def export(
+        pid: str, session: str | None = Query(None, pattern=r"^[A-Za-z0-9_-]{1,40}$")
+    ) -> Response:
+        """A child's log for research: the GI's turns and its append-only event log, keyed by
+        the profile id and the GI id. The nickname is left out."""
+        p = profile(pid)
+        with eng.lock:
+            meta, events = child_log(p)
+        if session is not None:
+            events = [e for e in events if e.get("session_id") == session]
+        body = {
+            "profile_id": p.id,
+            "gi_id": p.gi_id,
+            "exported_at": eng.clock().isoformat(),
+            "session": session,
+            "language": p.language.value,
+            "age_band": p.age_band,
+            "consent": p.consent.model_dump(mode="json") if p.consent else None,
+            "conditions": p.conditions.model_dump(),
+            "settings": meta.settings.model_dump(mode="json"),
+            "history": meta.history if session is None else [],
+            "events": events,
+        }
+        name = f"{p.gi_id}{'-' + session if session else ''}-log.json"
+        return Response(
+            json.dumps(body, ensure_ascii=False, indent=1),
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )

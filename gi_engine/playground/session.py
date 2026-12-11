@@ -314,6 +314,39 @@ class PlaygroundGI:
         gi = self._say(child_turn, recalled + fresh, mode)
         return self._finish(entry, gi, mark, started)
 
+    def new_session(self) -> None:
+        """A new sitting on the same day (the child app's session start): the memory engine's
+        session start runs (consolidation if due, the conflict check)."""
+        self.session = self._new_session()
+        self.save()
+
+    def catch_up(self, now: datetime) -> dict[str, Any] | None:
+        """Moves the GI's clock to a real time (the child app). A later calendar day is slept
+        through first (consolidation and forgetting, as the engine decides); a later time on
+        the same day starts a new sitting. Returns the sleep entry, if any."""
+        slept = None
+        days = (now.date() - self.clock.now().date()).days
+        if days >= 1:
+            slept = self.sleep(days)
+        else:
+            self.new_session()
+        if now > self.clock.now():
+            self.clock.set(now)
+            self.save()
+        return slept
+
+    def moment(self, kind: str, prompt: str, cue: str) -> dict[str, Any]:
+        """A spoken moment that is not a teaching turn (the child app's welcome back and its
+        "what I learned today"): the memory engine recalls with the cue (clear, fuzzy or
+        forgotten, as it decides), and the voice answers the prompt from what was recalled.
+        Every sentence goes through the verifier. Nothing is extracted or stored."""
+        mark, started = self._start()
+        self._tick()
+        recalled = self.memory.recall(self.agent_id, cue, rng=self._rng(), session=self.session)
+        gi = self._say(prompt, recalled, Mode.ANSWER_QUESTION)
+        entry: dict[str, Any] = {"kind": kind, "child": prompt, "extracted": []}
+        return self._finish(entry, gi, mark, started)
+
     def after_reply(self) -> None:
         """The system side of the last teaching turn (the pack judge's truth annotations), run
         once the reply has been sent. Its calls are added to that turn's record and the totals."""

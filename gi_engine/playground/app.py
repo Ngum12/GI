@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from gi_engine.childapp import routes as child_routes
 from gi_engine.env import api_key_present
 from gi_engine.llm import AnthropicTransport, LlamaCppTransport, LLMError, Transport
 from gi_engine.locales import Locales
@@ -135,7 +136,10 @@ def create_app(
             return pip_tts.speak(s, text, lang, voice).as_json()
 
     early = EarlySpeech(synthesize)
-    line_audio = LineAudio(data_dir / config.LINE_AUDIO_DIR_NAME, fixed_parts(locales, pip_cues))
+    line_audio = LineAudio(
+        data_dir / config.LINE_AUDIO_DIR_NAME,
+        fixed_parts(locales, pip_cues, child_routes.spoken_lines()),
+    )
     app.state.line_audio = line_audio
 
     def prepare_line_audio() -> None:
@@ -171,13 +175,13 @@ def create_app(
             shared["api"] = transport_factory()
         return shared["api"]
 
-    def build(meta: Meta, store) -> PlaygroundGI:  # noqa: ANN001
+    def build(meta: Meta, store, root: Path | None = None) -> PlaygroundGI:  # noqa: ANN001
         return PlaygroundGI(
             meta,
             store,
             transport=api_transport(),
             retriever=retriever,
-            data_dir=data_dir,
+            data_dir=root or data_dir,
             prices=prices,
             generic_probes=generic,
             locales=locales,
@@ -415,5 +419,23 @@ def create_app(
     @app.post("/api/probe")
     def probe(body: Pick) -> dict[str, Any]:
         return act(lambda: {"entry": gi().probe(body.id), "state": gi().state()})
+
+    # The child app (/app): the product, on the same engine. The playground stays the team's.
+    child_routes.mount(
+        app,
+        child_routes.Engine(
+            build=build,
+            act=act,
+            lock=lock,
+            clock=clock,
+            data_dir=data_dir,
+            static=static,
+            speak_setting=speak_setting,
+            early=early,
+            after_reply=after_reply,
+            reaction_log=reaction_log,
+            pip_cues=pip_cues,
+        ),
+    )
 
     return app

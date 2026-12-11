@@ -30,9 +30,12 @@ def _texts(value: Any) -> list[str]:
     return []
 
 
-def fixed_parts(locales: Locales, cues: Mapping[str, Any]) -> dict[str, list[str]]:
+def fixed_parts(
+    locales: Locales, cues: Mapping[str, Any], extra: Mapping[str, list[str]] | None = None
+) -> dict[str, list[str]]:
     """Per language: every part of a fixed line, split as the page splits it for /tts. A part
-    with a placeholder ({topic}) changes from turn to turn and is left out."""
+    with a placeholder ({topic}, {nickname}) changes and is left out. extra: more fixed lines
+    per language (the child app's)."""
     out: dict[str, list[str]] = {}
     for lang in config.TTS_VOICES:
         lines: list[str] = []
@@ -41,6 +44,7 @@ def fixed_parts(locales: Locales, cues: Mapping[str, Any]) -> dict[str, list[str
             lines += _texts(strings.get(key))
         for key in config.LINE_AUDIO_CUE_KEYS:
             lines += _texts((cues.get(key) or {}).get(lang))
+        lines += list((extra or {}).get(lang, []))
         found: list[str] = []
         for line in lines:
             found += [p for p in parts(line) if "{" not in p and p not in found]
