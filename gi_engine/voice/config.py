@@ -35,6 +35,11 @@ VOWEL_LETTERS = "aeiouyh"
 FUZZY_GAP_KEY = "fuzzy_gap"
 HEDGES_FILE = "hedges.yaml"
 
+# Experiment, off: the verify model answers in the compact format (kind, support and premises
+# per sentence, no explanation), to cut its output tokens and time. The checks and the
+# decisions in code are the same. Turned on only by a decision after the gold-set comparison.
+VERIFY_COMPACT = False
+
 
 def sentence_limit(child_age: int) -> int:
     for max_age, limit in SENTENCE_LIMITS:

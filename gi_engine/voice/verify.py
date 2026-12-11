@@ -58,6 +58,7 @@ from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
 from gi_engine.memory.models import RecalledItem
 from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
+from gi_engine.voice import config as voice_config
 from gi_engine.voice.align import cite, normalize, split_sentences
 from gi_engine.voice.fuzzy_ask import FuzzyAsk
 from gi_engine.voice.models import Draft, Sentence, SentenceCheck, SentenceType, VoiceRequest
@@ -71,6 +72,11 @@ _PREFIX = 4
 _DIGIT = re.compile(r"\d")
 _NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b([A-ZÀ-Þ][\w'-]+)")
 
+_ANSWER_LINE = "Give one verdict per sentence, using its index. Return JSON only."
+_COMPACT_ANSWER_LINE = (
+    "Give one verdict per sentence, using its index: kind, support and premises only, with no "
+    "explanation. Return JSON only."
+)
 ENTAILMENT_SYSTEM = f"""\
 You check a young learner's sentences against its memory. For each sentence:
 1. kind, decided from meaning only:
@@ -97,8 +103,11 @@ grounding, not truth.
 
 {REASONING_RULE}
 
-Give one verdict per sentence, using its index. Return JSON only."""
+{_ANSWER_LINE}"""
 
+
+# The compact format (voice config VERIFY_COMPACT, off): the same instructions, no explanation.
+COMPACT_SYSTEM = ENTAILMENT_SYSTEM.replace(_ANSWER_LINE, _COMPACT_ANSWER_LINE)
 
 # A sentence whose number was replaced by the result of the child's rule (logged by name).
 RULE_REPAIR = "rule repair"
@@ -121,6 +130,17 @@ class EntailmentVerdict(BaseModel):
 
 class EntailmentOutput(BaseModel):
     verdicts: list[EntailmentVerdict]
+
+
+class CompactVerdict(BaseModel):
+    index: int
+    kind: SentenceKind
+    support: Support
+    premises: list[str]
+
+
+class CompactOutput(BaseModel):
+    verdicts: list[CompactVerdict]
 
 
 @dataclass(frozen=True)
@@ -188,11 +208,14 @@ class Verifier:
         vocabulary: Vocabulary | None = None,
         questions: QuestionMarkers | None = None,
         locales: Locales | None = None,
+        compact: bool = voice_config.VERIFY_COMPACT,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
-        treated as a statement and nothing needing derivation can pass."""
+        treated as a statement and nothing needing derivation can pass. compact: the verify
+        model answers without explanations (an experiment, off by default)."""
         locales = locales or Locales()
         self._llm = llm
+        self._compact = compact
         self._stopwords = (*stopwords, *hedge_words)
         self._names = locales.character_names()
         self._number_words = locales.number_words()
@@ -512,12 +535,17 @@ class Verifier:
                 for c in candidates
             ],
         }
+        system, output = (
+            (COMPACT_SYSTEM, CompactOutput)
+            if self._compact
+            else (ENTAILMENT_SYSTEM, EntailmentOutput)
+        )
         try:
             result = self._llm.call(
                 Role.VERIFY,
-                system=ENTAILMENT_SYSTEM,
+                system=system,
                 messages=[("user", json.dumps(payload, ensure_ascii=False, indent=1))],
-                output=EntailmentOutput,
+                output=output,
                 agent_id=req.agent_id,
                 session_id=req.session_id,
             )
@@ -527,7 +555,8 @@ class Verifier:
         cited = {c.index: [m for m in c.sentence.memory_ids if m in by_id] for c in candidates}
         got = {}
         for v in result.value.verdicts:
-            follows, reason = v.support.supported, v.reason
+            reason = getattr(v, "reason", None) or f"verify model: {v.kind}, {v.support}"
+            follows = v.support.supported
             if follows and not premises_ok(v.support, v.premises, cited.get(v.index, [])):
                 follows = False
                 reason += " (derived, but its premises are not among the cited memory ids)"
