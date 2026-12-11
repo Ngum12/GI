@@ -110,7 +110,7 @@ def main() -> None:
         "VPS: 4-core AMD EPYC (AVX2), llama.cpp, 4 threads, one request at a time. Persona and "
         "rules: docs/gi-character-bible.md (gi_engine/voice/prompt.py LOCAL_PERSONA); a "
         "fine-tuned model (-GI-) gets its short runtime prompt instead "
-        "(models/voice/finetune/runtime_prompt.py). Cases: "
+        "(gi_engine/voice/runtime_prompt.py). Cases: "
         f"{_rel(args.cases)} ({len(cases)} per model and quant: "
         f"{len({c.scenario for c in cases.values()})} scenarios x EN/FR x ages "
         f"{', '.join(str(a) for a in sorted({c.age for c in cases.values()}))}). "

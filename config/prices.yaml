@@ -4,3 +4,5 @@
 usd_per_million_tokens:
   claude-sonnet-5-5: {input: 2.00, output: 10.00}
   claude-haiku-5-5: {input: 0.10, output: 0.50}
+  # Our own voice model, run on the team's own computer: no per-token price.
+  Qwen3-0.6B-GI-v1.3-Q4_K_M: {input: 0.0, output: 0.0}

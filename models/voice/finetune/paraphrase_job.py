@@ -18,10 +18,10 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from gi_engine.voice.prompt_format import DEFAULT_NAME
 from models.voice.finetune.build import OTHER_NAMES
 from models.voice.finetune.filter import PairFilter
 from models.voice.finetune.human import load_human_lines
-from models.voice.finetune.prompt_format import DEFAULT_NAME
 
 SEED = 11
 MODEL = "Qwen/Qwen3-1.7B"

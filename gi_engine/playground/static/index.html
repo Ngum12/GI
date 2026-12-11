@@ -91,6 +91,7 @@
   .system summary { font-weight: 600; color: #8a5a00; }
   .empty { color: var(--muted); font-style: italic; }
   .error { color: var(--warn); font-size: 12px; padding: 0 12px 8px; }
+  .offline { color: var(--warn); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -117,6 +118,10 @@
     <div class="pip-why" id="pipWhy">waiting for the child</div>
     <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select><select id="kindPick" hidden aria-label="Companion"></select><a href="/companion" class="note">full screen</a></div>
     <label class="note"><input type="checkbox" id="childReact" disabled> child reaction buttons</label>
+    <label class="note">Pip's words <select id="wordVoice" disabled aria-label="Who writes Pip's words">
+      <option value="local">our model (GI-voice-v1.3)</option><option value="anthropic">Anthropic (compare)</option>
+    </select></label>
+    <span class="note offline" id="voiceOffline" hidden role="status">voice offline: start our voice server (docs/voice-serving.md)</span>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -346,6 +351,8 @@ function renderEntry(e) {
   gi.append(detailsBox(e.details));
   gi.append(el("div", { class: "meta" }, usageLine(e.usage)));
   gi.append(stagesLine(e.usage));
+  if (e.voice) gi.append(el("div", { class: "meta" + (e.voice.offline ? " offline" : "") },
+    "Words: " + (e.voice.name === "local" ? "our model" : "Anthropic") + (e.voice.offline ? " · voice offline" : "")));
   if (e.pip) gi.append(el("div", { class: "meta" }, `Pip: ${e.pip.mood || e.pip.pose} (${e.pip.why})`));
   chat.append(gi);
 }
@@ -413,6 +420,9 @@ function render(state, fresh = false) {
   $("childReact").disabled = false;
   $("childReact").checked = state.settings.child_reactions;
   if (window.pipEngine) window.pipEngine.childReactions(state.settings.child_reactions);
+  $("wordVoice").disabled = false;
+  $("wordVoice").value = state.settings.voice;
+  $("voiceOffline").hidden = !(state.voice && state.voice.offline);
   if (fresh) {
     const last = state.history[state.history.length - 1];
     // Taught again: a plant that drooped from forgetting perks up.
@@ -455,6 +465,10 @@ $("age").onchange = () => run(async () => {
 $("childReact").onchange = () => run(async () => {
   if (!active) return;
   render(await api("/api/settings", { child_reactions: $("childReact").checked }));
+});
+$("wordVoice").onchange = () => run(async () => {
+  if (!active) return;
+  render(await api("/api/settings", { voice: $("wordVoice").value }));
 });
 $("pack").onchange = () => run(async () => {
   if (!active) return;

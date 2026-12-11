@@ -19,13 +19,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from gi_engine.env import api_key_present
-from gi_engine.llm import AnthropicTransport, LLMError, Transport
+from gi_engine.llm import AnthropicTransport, LlamaCppTransport, LLMError, Transport
 from gi_engine.locales import Locales
 from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import companion, config, reactions
+from gi_engine.playground import companion, config, reactions, voices
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
@@ -48,6 +48,7 @@ class NewGI(BaseModel):
     age_band: str = config.DEFAULT_AGE_BAND
     pack_id: str | None = None
     seed: int = config.DEFAULT_SEED
+    voice: str | None = None  # default: voices.default_voice()
 
 
 class SettingsChange(BaseModel):
@@ -55,6 +56,7 @@ class SettingsChange(BaseModel):
     pack_id: str | None = None
     clear_pack: bool = False
     child_reactions: bool | None = None
+    voice: str | None = None
 
 
 class Say(BaseModel):
@@ -80,9 +82,14 @@ def create_app(
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     warm_up: bool = False,
     synth_factory: Callable[[], pip_tts.Synth] = pip_tts.default_synth,
+    voice_transport_factory: Callable[[], Transport] | None = None,
+    voice_up: Callable[[], bool] | None = None,
+    default_voice: str | None = None,
 ) -> FastAPI:
     """warm_up: load the local embedding model now (hybrid recall), not on the first turn
-    that searches a memory: that load took over 30 s inside a turn."""
+    that searches a memory: that load took over 30 s inside a turn.
+    voice_transport_factory, voice_up: our voice model's llama.cpp server (GI_LOCAL_LLM_URL)
+    and whether it answers; default_voice: the voice of new GIs (GI_PLAYGROUND_VOICE)."""
     app = FastAPI(title="GI playground", docs_url=None, redoc_url=None, openapi_url=None)
     locales = Locales()
     kind = (retriever_kind or os.environ.get(RETRIEVER_ENV) or DEFAULT_RETRIEVER).lower()
@@ -101,6 +108,12 @@ def create_app(
     pip_cues = yaml.safe_load(config.PIP_CUES_FILE.read_text(encoding="utf-8")) or {}
     synth: dict[str, pip_tts.Synth] = {}
     reaction_log = reactions.ReactionLog(data_dir, clock)
+    voice_url = voices.server_url()
+    if voice_transport_factory is None:
+        voice_transport_factory = lambda: LlamaCppTransport(voice_url)  # noqa: E731
+    if voice_up is None:
+        voice_up = lambda: voices.health_check(voice_url)  # noqa: E731
+    new_voice = default_voice or voices.default_voice()
     synth_lock = threading.Lock()
 
     def warm_voice() -> None:
@@ -127,6 +140,8 @@ def create_app(
             generic_probes=generic,
             locales=locales,
             packs_dir=packs_dir,
+            voice_transport=voice_transport_factory(),
+            voice_up=voice_up,
         )
 
     def gi() -> PlaygroundGI:
@@ -186,6 +201,7 @@ def create_app(
             "active": current["gi"].agent_id if "gi" in current else None,
             "pip": {"cues": pip_cues},
             "voices": {lang: list(v) for lang, v in config.TTS_VOICES.items()},
+            "word_voices": {"choices": list(config.VOICES), "default": new_voice},
         }
 
     # The companion page: Pip on its own, as a child meets it (and the team tests it).
@@ -260,7 +276,7 @@ def create_app(
             while (data_dir / gi_id).exists():
                 n += 1
                 gi_id = f"{base}-{n}"
-            settings = Settings(**body.model_dump())
+            settings = Settings(**{**body.model_dump(), "voice": body.voice or new_voice})
             meta = Meta(gi_id=gi_id, created_at=now, settings=settings, clock=now)
             from gi_engine.store.memory import InMemoryStore
 
@@ -303,6 +319,8 @@ def create_app(
                 g.set_pack(body.pack_id)
             if body.child_reactions is not None:
                 g.meta.settings.child_reactions = body.child_reactions
+            if body.voice is not None:
+                g.set_voice(body.voice)
             g.save()
             return g.state()
 

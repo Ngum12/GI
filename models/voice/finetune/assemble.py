@@ -19,10 +19,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from gi_engine.text import fold
+from gi_engine.voice.prompt_format import to_messages
 from models.voice.finetune.build import GUARD_SHARE, HARD_MOVES, MOVES, NOT_TAUGHT_SHARE
 from models.voice.finetune.filter import PairFilter
 from models.voice.finetune.human import load_human_lines
-from models.voice.finetune.prompt_format import to_messages
 
 SEED = 11
 TOTAL = 3000

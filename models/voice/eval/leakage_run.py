@@ -59,9 +59,9 @@ from gi_engine.sim import simulate
 from gi_engine.sim.metrics import Metrics, load_prices
 from gi_engine.voice import LocalVoiceBackend, local_voice_backend
 from gi_engine.voice.models import Draft, GITurn, VoiceRequest
+from gi_engine.voice.runtime_prompt import RuntimePrompt
 from gi_engine.voice.speak import Voice
 from models.voice.eval.baseline import backend_meta
-from models.voice.finetune.runtime_prompt import RuntimePrompt
 
 PACKS = {"plants": "science.plants.needs", "fractions": "math.fractions.intro"}
 VOICE_MODEL = "Qwen3-0.6B-GI-v1.2-Q4_K_M"

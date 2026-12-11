@@ -1,7 +1,7 @@
 // /companion: Pip on its own, as a child meets it. The first visit finds Pip asleep with a
 // "Touch me!" hint; a tap (or typing) wakes it. The team panel switches the companion, the
-// growth stage, moods, Pip's light reactions, the child's reaction buttons, speech, reduced
-// motion and the microphone level ring. Every reaction shown is logged (research data).
+// growth stage, moods, Pip's light reactions, the child's reaction buttons, who writes Pip's
+// words, speech, reduced motion and the microphone level ring. Every reaction shown is logged (research data).
 
 import { Companion, micLevel } from "./companion.js";
 import { logReactions } from "./reactions.js";
@@ -35,6 +35,15 @@ $("kind").value = pip.kind;
 $("kind").onchange = async (e) => { localStorage.setItem(KIND_KEY, e.target.value); await pip.setKind(e.target.value); };
 $("lang").onchange = (e) => pip.setLang(e.target.value);
 voicePicker($("voicePick"), options.voices || {}, pip, (lang) => { if (lang) { $("lang").value = lang; pip.setLang(lang); } });
+
+// Who writes Pip's words (the active GI's setting): our model, or Anthropic for comparison.
+$("wordVoice").value = state ? state.settings.voice : options.word_voices.default;
+$("wordVoice").disabled = !options.active;
+$("voiceOffline").hidden = !(state && state.voice && state.voice.offline);
+$("wordVoice").onchange = async (e) => {
+  const r = await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ voice: e.target.value }) });
+  if (r.ok) $("voiceOffline").hidden = !(await r.json()).voice.offline;
+};
 
 // The child's reaction buttons: per session (the GI's setting when one is loaded).
 $("childReact").checked = state ? state.settings.child_reactions : settings.reactions.child_default;

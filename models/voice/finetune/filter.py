@@ -19,8 +19,8 @@ from gi_engine.locales import Locales
 from gi_engine.text import fold
 from gi_engine.voice.align import split_sentences
 from gi_engine.voice.config import sentence_limit
+from gi_engine.voice.prompt_format import DEFAULT_NAME
 from models.voice.eval.rules import WORD_RE, RuleChecker
-from models.voice.finetune.prompt_format import DEFAULT_NAME
 
 ROOT = Path(__file__).resolve().parents[3]
 FILTER_CONFIG = ROOT / "models" / "voice" / "configs" / "finetune_filter.yaml"

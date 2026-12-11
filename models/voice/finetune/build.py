@@ -20,7 +20,7 @@ import yaml
 
 from gi_engine.text import fold
 from gi_engine.voice.config import sentence_limit
-from models.voice.finetune.prompt_format import DEFAULT_NAME
+from gi_engine.voice.prompt_format import DEFAULT_NAME
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).parent

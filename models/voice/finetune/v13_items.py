@@ -44,6 +44,7 @@ import yaml
 from gi_engine.locales import Locales
 from gi_engine.text import fold
 from gi_engine.voice.align import split_sentences
+from gi_engine.voice.prompt_format import DEFAULT_NAME
 from models.voice.finetune.build import (
     AGES,
     FR_FIXUPS,
@@ -58,7 +59,6 @@ from models.voice.finetune.build import (
     que,
 )
 from models.voice.finetune.filter import PairFilter
-from models.voice.finetune.prompt_format import DEFAULT_NAME
 
 SEED = 13
 PER_ITEM = 60  # pairs per item and language (fr_recall_varied: French only)

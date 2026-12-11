@@ -13,7 +13,7 @@ from gi_engine.llm import LLMRequest
 from gi_engine.locales import Locales
 from gi_engine.memory.models import Language
 from gi_engine.voice import Mode, Sentence, SentenceType, Verifier, align
-from models.voice.finetune.runtime_prompt import RuntimePrompt
+from gi_engine.voice.runtime_prompt import RuntimePrompt
 
 from .conftest import build_voice, entail_all, recalled, request, say
 

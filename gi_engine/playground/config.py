@@ -15,6 +15,14 @@ STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "j
 # Extraction fix 3 (keeps a continued comparison's referent) is on for children in the
 # playground and companion; sims keep it off (gi_engine/sim/config.py).
 EXTRACTION_REFERENTS = True
+
+# Who writes Pip's words: our own model (GI-voice-v1.3 in a local llama.cpp server, see
+# docs/voice-serving.md) or the Anthropic baseline, for comparison from the team panel.
+VOICES = ("local", "anthropic")
+DEFAULT_VOICE = "local"
+VOICE_ENV = "GI_PLAYGROUND_VOICE"  # overrides DEFAULT_VOICE for new GIs
+LOCAL_VOICE_MODEL = "Qwen3-0.6B-GI-v1.3-Q4_K_M"  # logged model name, unless GI_LOCAL_VOICE_MODEL
+VOICE_HEALTH_TIMEOUT_S = 0.5  # asking llama-server's /health before each of our voice's turns
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Pip, the companion: a real-looking object (a sprout in a pot, or a cloud) with a glass screen

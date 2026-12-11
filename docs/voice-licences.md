@@ -24,6 +24,13 @@ Pip's sound voice (text to speech) in the playground. This is not the GI's own v
 - CC BY 4.0 requires attribution: show the SIWIS credit in the app's credits or about page when the French voice is used.
 - Pitch raises (+2 and +3 semitones) and speed changes are made by our own resampling. They do not change the licences above.
 
+## Serving our voice model (playground)
+
+| Component | Use | Licence | Credit / source |
+|---|---|---|---|
+| llama.cpp (`llama-server`, CPU build) | Runs GI-voice-v1.3 on the team member's computer (docs/voice-serving.md) | MIT | ggml-org, https://github.com/ggml-org/llama.cpp |
+| Qwen3-0.6B (base of GI-voice-v1.3) | Our fine-tuned voice model | Apache-2.0 | Qwen team, Alibaba Cloud (see the base model record below) |
+
 ## Voice model corpus (phase 1B)
 
 Checked 2026-12-08 from the Hugging Face dataset cards, the generator repos and the providers' current terms. This is an engineering record, not legal advice.

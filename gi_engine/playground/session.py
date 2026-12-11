@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -24,13 +25,13 @@ from gi_engine.extraction.config import CONTEXT_TURNS
 from gi_engine.extraction.models import Turn
 from gi_engine.extraction.pipeline import teach_turn
 from gi_engine.fileio import atomic_write
-from gi_engine.llm import LLM, LLMError, Transport, models_from_env
+from gi_engine.llm import LLM, LLMError, Role, RoutedTransport, Transport, models_from_env
 from gi_engine.locales import Locales
 from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallStrength, Retriever
 from gi_engine.memory.models import Language
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
-from gi_engine.playground import companion, config, pip, reactions
+from gi_engine.playground import companion, config, pip, reactions, voices
 from gi_engine.playground.config import STAGE_ROLES
 from gi_engine.playground.timing import TimedRetriever
 from gi_engine.rng import IdFactory, make_rng
@@ -41,7 +42,16 @@ from gi_engine.store.memory import InMemoryStore
 from gi_engine.truth.grade import Grader, QuizAnswer
 from gi_engine.truth.judge import Judge, TruthStore
 from gi_engine.truth.leakage import LeakJudge, SpokenClaim, TaughtMemory
-from gi_engine.voice import GITurn, Mode, SentenceType, Verifier, Voice, VoiceRequest
+from gi_engine.voice import (
+    GITurn,
+    Mode,
+    SentenceType,
+    Verifier,
+    Voice,
+    VoiceBackend,
+    VoiceRequest,
+)
+from gi_engine.voice.finetuned import finetuned_voice_backend
 
 WITHHELD = "[withheld: unsafe input]"
 
@@ -52,6 +62,7 @@ class Settings(BaseModel):
     pack_id: str | None = None
     seed: int = config.DEFAULT_SEED
     child_reactions: bool = config.CHILD_REACTIONS_DEFAULT  # the reaction buttons under Pip
+    voice: str = config.DEFAULT_VOICE  # who writes Pip's words (config.VOICES)
 
 
 class Totals(BaseModel):
@@ -94,7 +105,10 @@ class PlaygroundGI:
         generic_probes: list[Probe],
         locales: Locales,
         packs_dir: Path = config.PACKS_DIR,
+        voice_transport: Transport | None = None,
+        voice_up: Callable[[], bool] = lambda: False,
     ) -> None:
+        """voice_transport: our voice model's server (llama.cpp); voice_up: is it answering."""
         if meta.settings.age_band not in config.AGE_BANDS:
             raise PlaygroundError(f"unknown age band {meta.settings.age_band!r}")
         self.meta = meta
@@ -124,8 +138,11 @@ class PlaygroundGI:
         self.grader = Grader(self.llm)
         self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())
         self.truth = TruthStore(store, self.events, self.ids)
-        backend = VOICE_FACTORIES["anthropic"](self.llm, self.events, locales)
-        verifier = Verifier(
+        # Only our voice's calls go to its server; extraction and verify stay where they were.
+        routed = {Role.VOICE: voice_transport} if voice_transport is not None else {}
+        self.voice_llm = LLM(RoutedTransport(transport, routed), self.events, models_from_env())
+        self.voice_up = voice_up
+        self.verifier = Verifier(
             self.llm,
             stop,
             locales.hedge_words(),
@@ -133,7 +150,7 @@ class PlaygroundGI:
             locales.vocabulary(),
             locales.question_markers(),
         )
-        self.voice = Voice(backend, verifier, self.events, locales)
+        self.set_voice(meta.settings.voice)
         self.pack: Pack | None = None
         self.set_pack(meta.settings.pack_id)
         self.conversation: list[Turn] = []
@@ -149,6 +166,27 @@ class PlaygroundGI:
     def set_pack(self, pack_id: str | None) -> None:
         self.pack = load_pack_by_id(pack_id, self.packs_dir) if pack_id else None
         self.meta.settings.pack_id = pack_id
+
+    def set_voice(self, name: str) -> None:
+        """Our own model, or the Anthropic baseline. Ours never falls back to Anthropic: when
+        its server is down the turn says the not-taught line and the panel shows it offline."""
+        if name not in config.VOICES:
+            raise PlaygroundError(f"unknown voice {name!r}")
+        backend: VoiceBackend
+        if name == "local":
+            ours = finetuned_voice_backend(self.voice_llm, self.locales, voices.model_env())
+            backend = voices.OfflineAware(ours, self.voice_up)
+        else:
+            backend = VOICE_FACTORIES["anthropic"](self.llm, self.events, self.locales)
+        self.voice = Voice(backend, self.verifier, self.events, self.locales)
+        self.meta.settings.voice = name
+
+    def voice_status(self) -> dict[str, Any]:
+        backend = self.voice.backend
+        return {
+            "name": self.meta.settings.voice,
+            "offline": bool(getattr(backend, "offline", False)),
+        }
 
     def set_age_band(self, band: str) -> None:
         if band not in config.AGE_BANDS:
@@ -517,6 +555,7 @@ class PlaygroundGI:
         entry.update(
             recall=recall,
             gi=gi.text,
+            voice=self.voice_status(),
             details=self.details(gi),
             usage=self._usage(mark, started),
             at=self.clock.now().isoformat(),
@@ -573,6 +612,7 @@ class PlaygroundGI:
         return {
             "gi_id": self.agent_id,
             "settings": self.meta.settings.model_dump(mode="json"),
+            "voice": self.voice_status(),
             "clock": self.clock.now().isoformat(),
             "session_id": self.session.session_id,
             "brain": brain,

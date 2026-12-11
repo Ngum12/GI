@@ -2,6 +2,7 @@ import json
 import random
 from pathlib import Path
 
+from gi_engine.voice.prompt_format import SYSTEM, to_messages
 from models.voice.finetune.assemble import (
     PARAPHRASE_SOURCE,
     balance,
@@ -11,7 +12,6 @@ from models.voice.finetune.assemble import (
 )
 from models.voice.finetune.filter import PairFilter
 from models.voice.finetune.paraphrase_job import select_jobs
-from models.voice.finetune.prompt_format import SYSTEM, to_messages
 
 PF = PairFilter()
 

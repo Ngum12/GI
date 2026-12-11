@@ -35,8 +35,8 @@ from gi_engine.store.memory import InMemoryStore
 from gi_engine.voice import LocalVoiceBackend, local_voice_backend
 from gi_engine.voice import config as voice_config
 from gi_engine.voice.prompt import local_prompt
+from gi_engine.voice.runtime_prompt import RuntimePrompt
 from models.voice.eval.cases import CASES_FILE, T0, load_cases
-from models.voice.finetune.runtime_prompt import RuntimePrompt
 
 FORCED_TOKENS = 20
 LATENCY_REPEATS = 2  # forced-length passes over the cases

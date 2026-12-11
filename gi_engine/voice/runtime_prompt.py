@@ -14,7 +14,7 @@ from gi_engine.locales import Locales
 from gi_engine.text import content_tokens
 from gi_engine.voice import config
 from gi_engine.voice.models import Mode, VoiceRequest
-from models.voice.finetune.prompt_format import DEFAULT_NAME, SYSTEM, render_user
+from gi_engine.voice.prompt_format import DEFAULT_NAME, SYSTEM, render_user
 
 MATCH_PREFIX = 4  # "plants" and "plant" share their first letters
 CLASH_MAX_DIFF = 2  # two items that differ in at most this many content words disagree

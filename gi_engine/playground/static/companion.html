@@ -44,6 +44,9 @@
       <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option></select></label>
     </div>
     <div class="row"><label>Voice <select id="voicePick" aria-label="Pip's voice"></select></label></div>
+    <div class="row"><label>Pip's words <select id="wordVoice" disabled aria-label="Who writes Pip's words">
+      <option value="local">our model (GI-voice-v1.3)</option><option value="anthropic">Anthropic (compare)</option>
+    </select></label><span class="note" id="voiceOffline" hidden role="status">voice offline</span></div>
     <div class="row">
       <label><input type="checkbox" id="reduced"> reduced motion</label>
       <label><input type="checkbox" id="mic"> mic level ring</label>

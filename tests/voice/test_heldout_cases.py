@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 
 from gi_engine.text import fold
+from gi_engine.voice.runtime_prompt import RuntimePrompt
 from models.voice.eval.cases import load_cases
 from models.voice.eval.rules import WORD_RE
 from models.voice.finetune.filter import longest_shared_run
-from models.voice.finetune.runtime_prompt import RuntimePrompt
 
 ROOT = Path(__file__).resolve().parents[2]
 HELDOUT = ROOT / "models" / "voice" / "eval" / "heldout_cases.yaml"
