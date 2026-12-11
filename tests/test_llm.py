@@ -16,6 +16,7 @@ from gi_engine.llm import (
     LLMOutputError,
     LLMRefusal,
     LLMRequest,
+    LLMResponse,
     MissingRecording,
     RecordingTransport,
     ReplayTransport,
@@ -268,3 +269,61 @@ def test_anthropic_transport_returns_refusals_with_category() -> None:
     response = AnthropicTransport(fake_client(response_obj)).send(request("claude-haiku-5-5"))
     assert response.refused and response.refusal_category == "bio"
     assert response.model == "claude-haiku-5-5"
+
+
+def test_anthropic_transport_caches_the_system_prompt() -> None:
+    obj = sdk_response()
+    obj.usage = SimpleNamespace(
+        input_tokens=40, output_tokens=7, cache_read_input_tokens=900, cache_creation_input_tokens=0
+    )
+    client = fake_client(obj)
+    response = AnthropicTransport(client).send(request("claude-sonnet-5-5"))
+    assert client.messages.kwargs["system"] == [
+        {"type": "text", "text": "sys", "cache_control": {"type": "ephemeral"}}
+    ]
+    assert (response.cache_read_tokens, response.cache_write_tokens) == (900, 0)
+    assert LLMResponse.from_json(response.to_json()) == response
+
+
+def test_cache_off_sends_plain_system(monkeypatch: pytest.MonkeyPatch) -> None:
+    from gi_engine import config
+
+    monkeypatch.setattr(config, "LLM_PROMPT_CACHE", False)
+    client = fake_client(sdk_response())
+    AnthropicTransport(client).send(request("claude-haiku-5-5"))
+    assert client.messages.kwargs["system"] == "sys"
+
+
+def test_recordings_without_cache_fields_still_load() -> None:
+    old = {"text": "x", "model": "m", "input_tokens": 1, "output_tokens": 2}
+    r = LLMResponse.from_json(old)
+    assert (r.cache_read_tokens, r.cache_write_tokens) == (0, 0)
+
+
+def test_cached_tokens_are_priced_on_their_own(tmp_path: Path) -> None:
+    from gi_engine.events import Event
+    from gi_engine.sim.metrics import call_cost, load_prices
+
+    path = tmp_path / "prices.yaml"
+    path.write_text(
+        "usd_per_million_tokens:\n"
+        "  a: {input: 2.0, output: 10.0, cache_read: 0.1, cache_write: 2.5}\n"
+        "  b: {input: 1.0, output: 1.0}\n",
+        encoding="utf-8",
+    )
+    prices = load_prices(path)
+    payload = {"input_tokens": 1000, "output_tokens": 100, "cache_read_tokens": 10_000}
+
+    def event(model: str, **extra: int) -> Event:
+        return Event.model_validate(
+            {
+                "id": "e",
+                "kind": "llm_call",
+                "ts": "2026-01-01T00:00:00+00:00",
+                "payload": {**payload, "model": model, **extra},
+            }
+        )
+
+    assert call_cost(event("a"), prices) == pytest.approx((2000 + 1000 + 1000) / 1e6)
+    assert call_cost(event("a", cache_write_tokens=1000), prices) == pytest.approx(6500 / 1e6)
+    assert call_cost(event("b"), prices) == pytest.approx((1000 + 100 + 10_000) / 1e6)

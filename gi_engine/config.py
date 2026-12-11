@@ -23,6 +23,11 @@ LLM_SDK_MAX_RETRIES = 2
 LLM_BACKOFF_SECONDS = 1.0
 LLM_TIMEOUT_SECONDS = 120.0
 
+# Prompt caching of each request's system prompt (Anthropic API, 5-minute cache). The same
+# system prompt for every call of a role, so after the first call of a role its prefix is read
+# from the cache: faster and cheaper. Prompts and replies are unchanged.
+LLM_PROMPT_CACHE = True
+
 # Env var choosing live | record | replay for the LLM transport.
 LLM_MODE_ENV = "GI_LLM_MODE"
 

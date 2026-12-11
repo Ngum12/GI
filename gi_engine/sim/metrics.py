@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 import yaml
 
@@ -183,22 +184,44 @@ def ratio_f(num: float, den: int) -> float | None:
     return num / den if den else None
 
 
-def load_prices(path: Path = config.PRICES_FILE) -> dict[str, tuple[float, float]]:
+class Price(NamedTuple):
+    """USD per million tokens. Cache prices default to the input price (never under-counts)."""
+
+    input: float
+    output: float
+    cache_read: float
+    cache_write: float
+
+
+def load_prices(path: Path = config.PRICES_FILE) -> dict[str, Price]:
     if not path.is_file():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return {
-        str(model): (float(p["input"]), float(p["output"]))
-        for model, p in (data.get("usd_per_million_tokens") or {}).items()
-    }
+    prices = {}
+    for model, p in (data.get("usd_per_million_tokens") or {}).items():
+        base = float(p["input"])
+        prices[str(model)] = Price(
+            base,
+            float(p["output"]),
+            float(p.get("cache_read", base)),
+            float(p.get("cache_write", base)),
+        )
+    return prices
 
 
-def call_cost(event: Event, prices: dict[str, tuple[float, float]]) -> float | None:
+def call_cost(event: Event, prices: Mapping[str, tuple[float, ...]]) -> float | None:
     price = prices.get(event.payload["model"])
     if price is None:
         return None
     p = event.payload
-    return (p["input_tokens"] * price[0] + p["output_tokens"] * price[1]) / 1_000_000
+    read = price[2] if len(price) > 2 else price[0]
+    write = price[3] if len(price) > 3 else price[0]
+    return (
+        p["input_tokens"] * price[0]
+        + p["output_tokens"] * price[1]
+        + p.get("cache_read_tokens", 0) * read
+        + p.get("cache_write_tokens", 0) * write
+    ) / 1_000_000
 
 
 def _add_cost(total: float | None, cost: float | None) -> float | None:
@@ -207,7 +230,7 @@ def _add_cost(total: float | None, cost: float | None) -> float | None:
 
 def compute(
     results: list[TeacherResult],
-    prices: dict[str, tuple[float, float]],
+    prices: dict[str, Price],
     questions: frozenset[str] | None = None,
     transfer_items: frozenset[str] = frozenset(),
     leak_v1: bool = True,

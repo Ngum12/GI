@@ -107,6 +107,9 @@ class LLMResponse:
     output_tokens: int
     stop_reason: str | None = None
     refusal_category: str | None = None
+    # Prompt-cache tokens (Anthropic): not counted in input_tokens, priced on their own.
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
     @property
     def refused(self) -> bool:
@@ -120,6 +123,8 @@ class LLMResponse:
             "output_tokens": self.output_tokens,
             "stop_reason": self.stop_reason,
             "refusal_category": self.refusal_category,
+            "cache_read_tokens": self.cache_read_tokens,
+            "cache_write_tokens": self.cache_write_tokens,
         }
 
     @classmethod
@@ -131,6 +136,8 @@ class LLMResponse:
             output_tokens=int(data["output_tokens"]),
             stop_reason=data.get("stop_reason"),
             refusal_category=data.get("refusal_category"),
+            cache_read_tokens=int(data.get("cache_read_tokens", 0)),
+            cache_write_tokens=int(data.get("cache_write_tokens", 0)),
         )
 
 
@@ -200,7 +207,7 @@ class AnthropicTransport:
         kwargs: JsonDict = {
             "model": request.model,
             "max_tokens": request.max_tokens,
-            "system": request.system,
+            "system": _system_blocks(request.system),
             "messages": [{"role": r, "content": t} for r, t in request.messages],
             "output_config": {
                 "effort": request.effort,
@@ -223,14 +230,24 @@ class AnthropicTransport:
             details = getattr(response, "stop_details", None)
             category = getattr(details, "category", None) if details else None
         text = next((b.text for b in response.content if b.type == "text"), "")
+        usage = response.usage
         return LLMResponse(
             text=text,
             model=response.model,
-            input_tokens=response.usage.input_tokens,
-            output_tokens=response.usage.output_tokens,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
             stop_reason=response.stop_reason,
             refusal_category=category,
+            cache_read_tokens=getattr(usage, "cache_read_input_tokens", None) or 0,
+            cache_write_tokens=getattr(usage, "cache_creation_input_tokens", None) or 0,
         )
+
+
+def _system_blocks(system: str) -> str | list[JsonDict]:
+    """The system prompt, marked for the prompt cache (config.LLM_PROMPT_CACHE)."""
+    if not config.LLM_PROMPT_CACHE:
+        return system
+    return [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
 
 
 class Cassette:
@@ -590,6 +607,8 @@ class LLM:
                 "model": response.model if response else request.model,
                 "input_tokens": response.input_tokens if response else 0,
                 "output_tokens": response.output_tokens if response else 0,
+                "cache_read_tokens": response.cache_read_tokens if response else 0,
+                "cache_write_tokens": response.cache_write_tokens if response else 0,
                 "latency_ms": round(latency_ms, 3),
                 "attempt": attempt,
                 "outcome": outcome,

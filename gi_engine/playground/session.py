@@ -35,7 +35,7 @@ from gi_engine.playground import companion, config, pip, reactions, voices
 from gi_engine.playground.config import STAGE_ROLES
 from gi_engine.playground.timing import TimedRetriever
 from gi_engine.rng import IdFactory, make_rng
-from gi_engine.sim.metrics import call_cost
+from gi_engine.sim.metrics import Price, call_cost
 from gi_engine.sim.runner import VOICE_FACTORIES
 from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
@@ -101,7 +101,7 @@ class PlaygroundGI:
         transport: Transport,
         retriever: Retriever,
         data_dir: Path,
-        prices: dict[str, tuple[float, float]],
+        prices: dict[str, Price],
         generic_probes: list[Probe],
         locales: Locales,
         packs_dir: Path = config.PACKS_DIR,

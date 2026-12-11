@@ -196,7 +196,7 @@ def reference_costs(
         for entry in json.loads(f.read_text(encoding="utf-8"))["entries"].values():
             name = component_of(entry["request"], prompts)
             for r in entry["responses"]:
-                price_in, price_out = prices[r["model"]]
+                price_in, price_out = prices[r["model"]][:2]
                 totals[name] += (
                     r["input_tokens"] * price_in + r["output_tokens"] * price_out
                 ) / 1e6
