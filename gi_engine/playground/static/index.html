@@ -116,6 +116,7 @@
     <div class="pip-label">Pip: <b id="pipState">listening</b></div>
     <div class="pip-why" id="pipWhy">waiting for the child</div>
     <div class="pip-controls"><button id="speaker" aria-pressed="true">Speaker: on</button><select id="voicePick" hidden aria-label="Pip's voice"></select><select id="kindPick" hidden aria-label="Companion"></select><a href="/companion" class="note">full screen</a></div>
+    <label class="note"><input type="checkbox" id="childReact" disabled> child reaction buttons</label>
   </section>
   <section>
     <h2><span>Chat: teach the GI as a child</span><span class="note" id="clock"></span></h2>
@@ -409,6 +410,9 @@ function render(state, fresh = false) {
   renderBrain(state.brain);
   renderSystem(state.system);
   if (window.pipEngine) window.pipEngine.grow(state.companion, fresh);
+  $("childReact").disabled = false;
+  $("childReact").checked = state.settings.child_reactions;
+  if (window.pipEngine) window.pipEngine.childReactions(state.settings.child_reactions);
   if (fresh) {
     const last = state.history[state.history.length - 1];
     // Taught again: a plant that drooped from forgetting perks up.
@@ -447,6 +451,10 @@ $("load").onclick = () => run(async () => {
 $("age").onchange = () => run(async () => {
   if (!active) return;
   render(await api("/api/settings", { age_band: $("age").value }));
+});
+$("childReact").onchange = () => run(async () => {
+  if (!active) return;
+  render(await api("/api/settings", { child_reactions: $("childReact").checked }));
 });
 $("pack").onchange = () => run(async () => {
   if (!active) return;

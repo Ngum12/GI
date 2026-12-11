@@ -10,12 +10,15 @@
 //
 // Life: blinks (sometimes double), saccades, eased pupils that follow the pointer and the
 // child's typing, a swaying plant (or a floating cloud), hops and sparkles when energetic.
+// Light reactions (reactions.js): small glowing symbols rising out of the screen, and the child's
+// reaction buttons under Pip.
 // Lip sync: Kokoro's timed phonemes -> the speech planner's 14 mouths (speech.js, with
 // coarticulation) -> 6 glowing mouth shapes, interpolated. Reduced motion keeps blinks, lip sync
 // and moods, and drops hops, sway, floating and wobbles.
 
 import { Speaker } from "./lipsync.js";
 import { planMouths, mouthAt, VISEME_MOUTH, EMOTION } from "./speech.js";
+import { Reactions, childButtons, flightSymbol } from "./reactions.js";
 
 // ---- constants ------------------------------------------------------------------------------
 const GLOW = "#FFF3DC";                 // the screen's warm soft-white light
@@ -27,6 +30,7 @@ const BLOOM = 0.045;
 const BLOOM_DOWN = 4;                   // the bloom is blurred at this fraction of the screen's resolution
 const HAZE_ALPHA = 140;                 // pot pixels fainter than this are the art's own shadow
 const FILL = 0.44;                      // the tallest stage fills at least this much of the stage's height
+const MAX_WIDE = 0.6;                   // ... but the object is never wider than this, of the stage's width
 const GROUND = 0.84;                    // where the standing spot sits, from the stage's top (if the scene allows)
 const CLOUD_WIDTH = 1.25;               // the cloud's width, of the sprout pot's width on the desk
 const CLOUD_GAP = 0.16;                 // the cloud floats this far above the desk, of its height
@@ -45,7 +49,9 @@ const MOOD_EASE = 0.16, MOUTH_EASE_TALK = 0.028, MOUTH_EASE = 0.12, LOOK_EASE = 
 const MIN_TARGET = 200;                 // px: the object is always at least this big to touch
 const BREATH_PERIOD = 4.5;              // s: the asleep screen's slow glow
 const SPARKS = 7, SPARK_LIFE = 1.3;
-const HOLD = { happy: 3, celebrating: 3.5, confused: 3.2, forgetting: 4.5, waking: 1.1 };
+const HOLD = { happy: 3, celebrating: 3.5, confused: 3.2, forgetting: 4.5, waking: 1.1, laughing: 1.6, amazed: 1.6 };
+const CHILD_FACE_HOLD = 1.5;            // s: Pip's brief face answering a child's reaction
+const SPEAKING_LEVEL = 0.1;             // the child's voice level that counts as speaking
 const ARC_COLOURS = ["255,226,160", "255,208,178", "255,196,214", "226,206,255", "198,222,255", "196,240,222"];
 
 // Mouth shapes: w (of the panel's width), open and smile (of its height), round, press, wavy,
@@ -62,6 +68,7 @@ const MOUTHS = {
   rest: { w: 0.2, open: 0, smile: 0.16 },
   grin: { w: 0.33, open: 0.1, smile: 0.42 },
   cheer: { w: 0.34, open: 0.18, smile: 0.34 },
+  laugh: { w: 0.32, open: 0.24, smile: 0.36 },
   oh: { w: 0.1, open: 0.12, round: 1 },
   wavy: { w: 0.26, open: 0, wavy: 1 },
   sheepish: { w: 0.16, open: 0, smile: 0.22, dx: 0.07 },
@@ -80,8 +87,10 @@ const MOOD = {
   confused: { eye: [1.06, 0.72], mouth: MOUTHS.wavy },
   forgetting: { fuzzy: 1, look: [-0.35, 0.4], mouth: MOUTHS.sheepish },
   celebrating: { arc: 1, sparkle: 1, mouth: MOUTHS.cheer },
+  laughing: { squint: 1, mouth: MOUTHS.laugh },
+  amazed: { eye: [1.42, 1.42], mouth: MOUTHS.oh },
 };
-const MOOD_DEFAULT = { eye: [1, 1], sleep: 0, arc: 0, power: 1, look: null, drift: 0, dots: 0, fuzzy: 0, sparkle: 0 };
+const MOOD_DEFAULT = { eye: [1, 1], sleep: 0, arc: 0, squint: 0, power: 1, look: null, drift: 0, dots: 0, fuzzy: 0, sparkle: 0 };
 
 // ---- helpers --------------------------------------------------------------------------------
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -198,8 +207,10 @@ export class Companion {
     settings = settings || (await (await fetch("/api/companion")).json());
     const c = new Companion(container, settings, cues, seed);
     c.lang = lang;
-    await Promise.all([c._loadScene(), c._preload(kind || settings.default)]);
+    await Promise.all([c._loadScenes(), c._preload(kind || settings.default)]);
     await c._load(kind || settings.default, stage);
+    c.buttons = childButtons(container, settings.reactions.child, cues.reactions?.[lang], (n, b) => c.childReaction(n, b));
+    c.setChildReactions(settings.reactions.child_default);
     c._start();
     // The other companion loads in the background, so a switch is instant.
     const other = settings.kinds.find((x) => x !== c.kind);
@@ -213,6 +224,10 @@ export class Companion {
     this.cues = cues;
     this.random = rng(seed);
     this.mouthFor = settings.mouth_for_viseme;
+    this.reactions = new Reactions(settings.reactions, this.random);
+    this.reactions.onLog = (r) => this._log(r);
+    this.onReaction = null;   // (record) => void: the page logs every reaction (research data)
+    this.childOn = false; this.pageTurn = 0; this.zz = { next: 0, count: 0 };
     this.speaker = new Speaker();
     this.speaker.onWord = () => { this.nod = Math.max(this.nod, 0.5); };
     this.art = {};        // kind -> prepared images
@@ -285,17 +300,27 @@ export class Companion {
     return this.loading[kind];
   }
 
-  // The desk scene: drawn under Pip; its standing spot and pot width come from the manifest
-  // (in its own pixels, scaled if a replacement drops in at another size).
-  async _loadScene() {
-    const spec = this.settings.art.scene;
-    const img = await loadImage(`/companion-art/scene/${encodeURIComponent(spec.name)}`);
-    const k = img.naturalWidth / spec.size[0];
-    this.scene = {
-      img, W: img.naturalWidth, H: img.naturalHeight,
-      stand: spec.stand.map((v) => v * k), potW: spec.pot_width * k,
-      away: spec.light_from === "left" ? 1 : -1,  // the side shadows fall to
-    };
+  // The desk scenes (landscape and portrait), all loaded up front so a rotation is instant:
+  // drawn under Pip; each one's standing spot and pot width come from the manifest (in its own
+  // pixels, scaled if a replacement drops in at another size).
+  async _loadScenes() {
+    this.scenes = await Promise.all(this.settings.art.scenes.map(async (spec) => {
+      const img = await loadImage(`/companion-art/scene/${encodeURIComponent(spec.name)}`);
+      const k = img.naturalWidth / spec.size[0];
+      return {
+        name: spec.name, img, W: img.naturalWidth, H: img.naturalHeight,
+        stand: spec.stand.map((v) => v * k), potW: spec.pot_width * k,
+        away: spec.light_from === "left" ? 1 : -1,  // the side shadows fall to
+      };
+    }));
+    this.scene = this.scenes[0];
+  }
+
+  // The scene whose shape best fits the stage (as gi_engine/playground/companion.scene_for).
+  _pickScene() {
+    const misfit = (sc) => Math.abs(Math.log((sc.W / sc.H) / (this.w / this.h)));
+    const best = this.scenes.reduce((a, b) => (misfit(b) < misfit(a) ? b : a));
+    if (best !== this.scene) { this.scene = best; this.backView = null; this._fitNow = true; }
   }
 
   async _load(kind, stage) {
@@ -326,6 +351,7 @@ export class Companion {
     this.canvas.width = this.back.width = Math.round(this.w * this.dpr);
     this.canvas.height = this.back.height = Math.round(this.h * this.dpr);
     this.backView = null;
+    if (this.scenes) this._pickScene();
     this._fitNow = true;
   }
 
@@ -342,16 +368,21 @@ export class Companion {
   }
 
   // The camera: the scene covers the stage, zoomed in just enough that the tallest stage (or the
-  // cloud with room for its arc) fills FILL of the stage's height, the standing spot near the
-  // middle at GROUND when the scene's edges allow.
+  // cloud with room for its arc) fills FILL of the stage's height without growing wider than
+  // MAX_WIDE of it, the standing spot near the middle at GROUND when the scene's edges allow.
   _fitGoal() {
     const sc = this.scene;
-    const list = this.art[this.kind];
-    const [, y0, , y1] = list[list.length - 1].box;
-    const tall = (y1 - y0) * this._q(list[list.length - 1]) * (this.kind === "cloud" ? 1.42 + CLOUD_GAP : 1.05);
-    const S = Math.max(this.w / sc.W, this.h / sc.H, (FILL * this.h) / tall);
+    const list = this.art[this.kind], a = list[list.length - 1], q = this._q(a);
+    const [x0, y0, x1, y1] = a.box;
+    const tall = (y1 - y0) * q * (this.kind === "cloud" ? 1.42 + CLOUD_GAP : 1.05);
+    const wide = (x1 - x0) * q * (this.kind === "cloud" ? 1.45 : 1);  // the cloud's arc is wider
+    // With the child's buttons on, Pip stands above their row.
+    const row = this.childOn && this.buttons ? (this.buttons.offsetHeight + this.h * 0.06) / this.h : 0;
+    const ground = Math.min(GROUND, 1 - row - 0.03);
+    const zoom = Math.min((FILL * this.h) / tall, (MAX_WIDE * this.w) / wide);
+    const S = Math.max(this.w / sc.W, this.h / sc.H, zoom);
     const ox = clamp(this.w / 2 - sc.stand[0] * S, this.w - sc.W * S, 0);
-    const oy = clamp(this.h * GROUND - sc.stand[1] * S, this.h - sc.H * S, 0);
+    const oy = clamp(this.h * ground - sc.stand[1] * S, this.h - sc.H * S, 0);
     return { S, ox, oy };
   }
 
@@ -375,7 +406,53 @@ export class Companion {
     if (this.mood === "asleep") this._wakeQuiet();
     const high = p.energy === "high";
     if (p.mood === "forgetting") this.forgot();
+    if (p.turn) this.reactions.gate.newTurn(`${p.turn.session_id}:${p.turn.turn}`);
     this.setMood(p.mood, { energy: high ? 1 : 0.4 });
+    if (p.reaction) this.reactions.want(p.reaction.name, "turn", this.t);
+  }
+
+  // A reaction from the page itself (a team button): a turn of its own.
+  react(name) {
+    this.reactions.gate.newTurn(`page:${++this.pageTurn}`);
+    this.reactions.want(name, "turn", this.t);
+  }
+
+  // The child's reaction buttons under Pip: on or off for this session.
+  setChildReactions(on) {
+    this.childOn = !!on;
+    this._buttonsShown();
+  }
+
+  _buttonsShown() { if (this.buttons) this.buttons.hidden = !this.childOn || this.mood === "asleep"; }
+
+  // A child's reaction button: its symbol flies to Pip's screen, Pip answers with a brief face
+  // and one small light reaction. One per CHILD_GAP: presses in between are ignored.
+  childReaction(name, button) {
+    const rules = this.settings.reactions;
+    if (!this.childOn || this.mood === "asleep" || !rules.child.includes(name)) return false;
+    if (!this.reactions.gate.child(this.t)) return false;
+    this.poke();
+    this._log({ who: "child", name, kind: "child", shown: true, reason: null });
+    const b = button.getBoundingClientRect(), r = this.canvas.getBoundingClientRect();
+    const to = () => (this._panelScreen ? [this._panelScreen.x, this._panelScreen.y] : [this.w / 2, this.h / 2]);
+    this.reactions.fly(flightSymbol(name), b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top, to, this.reduced, () => {
+      this._blinkNow();
+      this.setMood(rules.child_face[name], { hold: CHILD_FACE_HOLD, energy: 0.5 });
+      this.reactions.want(rules.child_answer[name], "answer", this.t);
+    });
+    return true;
+  }
+
+  // The language of Pip's lines and of the buttons' labels.
+  setLang(lang) {
+    this.lang = lang;
+    for (const b of this.buttons?.children || []) {
+      b.setAttribute("aria-label", this.cues.reactions?.[lang]?.[b.dataset.name] || b.dataset.name);
+    }
+  }
+
+  _log(record) {
+    this.onReaction?.({ ...record, turn: this.reactions.gate.turn });
   }
 
   setMood(name, { energy = 0.5, hold = null } = {}) {
@@ -390,6 +467,13 @@ export class Companion {
     if (name === "forgetting") this.fuzzT = 0;
     if (name === "listening") this.base = "listening";
     if (prev === "asleep" && name !== "asleep") this.hint.hidden = true;
+    if (name !== prev) {
+      this.reactions.gate.moodChanged(this.t);
+      const own = this.settings.reactions.for_mood[name];
+      if (own && name !== "asleep") this.reactions.want(own, "state", this.t);
+      if (name === "asleep") this.zz = { next: this.t, count: 0 };
+      this._buttonsShown();
+    }
   }
 
   // Something Pip knew was lost: the plant droops and fades until it is taught again.
@@ -434,6 +518,7 @@ export class Companion {
       this.typingTarget = { x: a.left + a.width / 2 - r.left, y: a.top + a.height / 2 - r.top };
     }
     this.typingUntil = this.t + TYPING_HOLD;
+    this.reactions.gate.childTyping(this.typingUntil);
     if (/[\s.,!?;:]/.test(key) && ++this.words % 2 === 0) this.nod = 1;  // small nods: eyes dip
     if (this.mood !== "listening" && this.moodUntil === Infinity && this.mood !== "thinking") this.setMood("listening");
     this.poke();
@@ -477,7 +562,7 @@ export class Companion {
     this.poke();
   }
 
-  _wakeQuiet() { this.mood = "listening"; this.hint.hidden = true; this.wakeSteps = []; }
+  _wakeQuiet() { this.mood = "listening"; this.hint.hidden = true; this.wakeSteps = []; this._buttonsShown(); }
 
   // Asleep, with the gentle "Touch me!" hint (a child's first visit, or after a long quiet).
   sleep() {
@@ -506,7 +591,10 @@ export class Companion {
 
   // The child's voice level, 0..1, while a microphone is on (null: off): the ring around the
   // screen pulses with it.
-  voiceLevel(level) { this.level = level === null ? null : clamp(level, 0, 1); }
+  voiceLevel(level) {
+    this.level = level === null ? null : clamp(level, 0, 1);
+    this.reactions.gate.childSpeaking(this.level !== null && this.level > SPEAKING_LEVEL);
+  }
 
   // ---- frame --------------------------------------------------------------------------------
   _start() {
@@ -546,7 +634,7 @@ export class Companion {
     const goal = this._target(name);
     if (speaking) goal.dots = 0;  // talking replaces the thinking dots
     const F = this.F, k = ease(dt, MOOD_EASE);
-    for (const key of ["sleep", "arc", "drift", "dots", "fuzzy", "sparkle"]) F[key] += (goal[key] - F[key]) * k;
+    for (const key of ["sleep", "arc", "squint", "drift", "dots", "fuzzy", "sparkle"]) F[key] += (goal[key] - F[key]) * k;
     F.eye[0] += (goal.eye[0] - F.eye[0]) * k; F.eye[1] += (goal.eye[1] - F.eye[1]) * k;
     const breath = this.mood === "asleep" ? 0.12 * Math.sin((t * 2 * Math.PI) / BREATH_PERIOD) : 0;
     F.power += (goal.power + breath - F.power) * ease(dt, 0.4);
@@ -556,6 +644,13 @@ export class Companion {
     this._mouth(dt, goal, speaking);
     this._motion(dt);
     this.levelShown += ((this.level ?? 0) - this.levelShown) * ease(dt, 0.07);
+    // Asleep: a slow, dim "z z" now and then (a few times, then quiet).
+    const zz = this.settings.reactions.zz;
+    if (this.mood === "asleep" && t >= this.zz.next && this.zz.count < zz.max_per_sleep) {
+      this.reactions.want("zz", "state", t);
+      this.zz.count += 1; this.zz.next = t + zz.every_s;
+    }
+    this.reactions.update(dt, t, this.reduced);
   }
 
   _target(name) {
@@ -711,11 +806,16 @@ export class Companion {
     }
     this._drawScreen(g, a, t);
     this._drawSparks(g, a);
+    this.reactions.draw(g, a.panel);
     // Where the screen is on the page (the pupils aim from here).
     const P = a.panel, m = g.getTransform();
     const cxp = P[0] + P[2] / 2, cyp = P[1] + P[3] / 2;
     this._panelScreen = { x: (m.a * cxp + m.c * cyp + m.e) / dpr, y: (m.b * cxp + m.d * cyp + m.f) / dpr };
     this._objScreen = this._screenBox(m, a.box, dpr);
+    if (this.reactions.flying.length) {  // a child's symbols on their way, in page pixels
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.reactions.drawFlying(g, Math.max(24, P[3] * s * 0.32));
+    }
   }
 
   _drawScene(v) {
@@ -835,7 +935,7 @@ export class Companion {
     const r = Math.min(H * 0.15, W * 0.11);
     const ey = H * (0.42 + 0.025 * this.nod), dx = W * 0.19;
     const open = this._open();
-    const roundA = clamp(1 - Math.max(F.sleep, F.arc), 0, 1);
+    const roundA = clamp(1 - Math.max(F.sleep, F.arc, F.squint), 0, 1);
     const fuzz = F.fuzzy * clamp(1.4 - this.fuzzT, 0, 1);  // fuzzy for a moment, then clear
     for (let i = 0; i < 2; i++) {
       const cx = W / 2 + (i ? dx : -dx), s = F.eye[i];
@@ -851,6 +951,12 @@ export class Companion {
       if (F.arc > 0.01) {  // happy: upward arcs
         this._stroke(g, r * 0.3, F.arc, () => {
           g.moveTo(cx - rx, ey + ry * 0.3); g.quadraticCurveTo(cx, ey - ry * 0.95, cx + rx, ey + ry * 0.3);
+        });
+      }
+      if (F.squint > 0.01) {  // laughing: squeezed shut, pointing in ("> <")
+        const sx = i ? -1 : 1;
+        this._stroke(g, r * 0.28, F.squint, () => {
+          g.moveTo(cx - sx * rx * 0.75, ey - ry * 0.55); g.lineTo(cx + sx * rx * 0.6, ey); g.lineTo(cx - sx * rx * 0.75, ey + ry * 0.55);
         });
       }
       if (F.sleep > 0.01) {  // asleep: thin closed curves
@@ -982,7 +1088,10 @@ export class Companion {
   // Test hooks (no drawing): the face's state.
   inspect() {
     return { mood: this.mood, kind: this.kind, stage: this.stage, mouth: { ...this.F.mouth }, mouthA: this.F.mouthA,
-      look: [...this.look], droop: this.droop, speaking: this.speaker.speaking, hint: !this.hint.hidden, box: this._objScreen };
+      look: [...this.look], droop: this.droop, speaking: this.speaker.speaking, hint: !this.hint.hidden, box: this._objScreen,
+      scene: this.scene.name, reactions: { live: this.reactions.live.length, flying: this.reactions.flying.length,
+        pending: this.reactions.pending.map((p) => p.name), turn: this.reactions.gate.turn }, childOn: this.childOn,
+      buttons: this.buttons ? !this.buttons.hidden : false };
   }
 }
 

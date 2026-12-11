@@ -26,12 +26,13 @@ STAGE = {
     "pot_x": [40, 505],
 }
 SCENE = {"size": [1344, 756], "stand": [672, 620], "pot_width": 130, "light_from": "left"}
+TALL = {"size": [1086, 1448], "stand": [543, 1250], "pot_width": 160, "light_from": "left"}
 MANIFEST = {
     "version": 2,
     "note": "Panel = the glass screen.",
     "sprout": {"note": "One frame.", "stages": {f"stage_{n}.png": STAGE for n in range(1, 7)}},
     "cloud": {"cloud.png": {"size": [1152, 864], "panel": [400, 364, 352, 210]}},
-    "scene": {"gi-scene-desk-v1.jpg": SCENE},
+    "scene": {"gi-scene-desk-v1.jpg": SCENE, "gi-scene-desk-portrait-v1.jpg": TALL},
     "notebook": {"gi-notebook-blank-v1.jpg": {"size": [1152, 864], "note": "Two pages."}},
     "topics": {"maths.png": {"size": [1024, 1024], "transparent": True}},
     "icon": {"gi-app-icon-v2.png": "iOS/web", "gi-app-icon-v2-android.png": "Android"},
@@ -83,8 +84,14 @@ def test_the_shipped_manifest_is_valid_and_complete() -> None:
         assert spec.size == first.size and spec.rim_y == first.rim_y
         assert all(abs(a - b) <= 3 for a, b in zip(spec.pot_x, first.pot_x, strict=True)), name
     assert m.cloud
-    scene = m.scene[config.COMPANION_SCENE]
-    assert scene.light_from == "left"
+    wide, tall = (m.scene[n] for n in config.COMPANION_SCENES)
+    assert wide.size[0] > wide.size[1] and tall.size[0] < tall.size[1]
+    for scene in (wide, tall):
+        assert scene.light_from == "left"
+        # Pip stands on the tabletop, in the middle third, at a pot's size.
+        assert scene.size[0] / 3 < scene.stand[0] < scene.size[0] * 2 / 3
+        assert scene.stand[1] > scene.size[1] * 0.6
+        assert scene.size[0] / 12 < scene.pot_width < scene.size[0] / 4
     for name in (config.APP_ICON, config.APP_ICON_ANDROID):
         assert companion.png_size(config.COMPANION_DIR / "icon" / name) == (1024, 1024)
 
@@ -121,6 +128,7 @@ def _broken(change) -> dict:  # noqa: ANN001
         (lambda m: m["cloud"].update({"../x.png": m["cloud"]["cloud.png"]}), "bad image name"),
         (lambda m: m["icon"].update({"Icon.PNG": "web"}), "bad image name"),
         (lambda m: m["scene"].clear(), "gi-scene-desk-v1.jpg is missing"),
+        (lambda m: m["scene"].pop("gi-scene-desk-portrait-v1.jpg"), "portrait-v1.jpg is missing"),
         (
             lambda m: m["scene"]["gi-scene-desk-v1.jpg"].update(stand=[2000, 10]),
             "outside the scene",
@@ -208,8 +216,33 @@ def test_the_page_gets_the_manifest_and_settings(client: TestClient) -> None:
     assert body["art"]["sprout"]["stage_1.png"]["panel"] == [100, 872, 342, 258]
     assert body["art"]["sprout"]["stage_1.png"]["rim_y"] == 745
     assert body["art"]["sprout"]["stage_1.png"]["pot_x"] == [40, 505]
-    assert body["art"]["scene"] == {"name": "gi-scene-desk-v1.jpg", **SCENE}
-    assert set(body["art"]) == {"sprout", "cloud", "scene"}
+    assert body["art"]["scenes"] == [
+        {"name": "gi-scene-desk-v1.jpg", **SCENE},
+        {"name": "gi-scene-desk-portrait-v1.jpg", **TALL},
+    ]
+    assert set(body["art"]) == {"sprout", "cloud", "scenes"}
+
+
+@pytest.mark.parametrize(
+    ("width", "height", "scene"),
+    [
+        (1440, 900, "gi-scene-desk-v1.jpg"),  # a laptop
+        (1280, 800, "gi-scene-desk-v1.jpg"),  # a tablet held sideways
+        (800, 1280, "gi-scene-desk-portrait-v1.jpg"),  # the same tablet upright
+        (390, 844, "gi-scene-desk-portrait-v1.jpg"),  # a phone
+        (1000, 1000, "gi-scene-desk-portrait-v1.jpg"),  # square: nearer 3:4 than 16:9
+        (240, 336, "gi-scene-desk-portrait-v1.jpg"),  # the playground's Pip panel
+    ],
+)
+def test_the_scene_that_fits_the_screen_is_chosen(width: int, height: int, scene: str) -> None:
+    scenes = companion.page_art(companion.load())["scenes"]
+    assert companion.scene_for(scenes, width, height) == scene
+
+
+def test_the_page_chooses_the_scene_the_same_way() -> None:
+    js = (STATIC / "companion" / "companion.js").read_text(encoding="utf-8")
+    assert "Math.abs(Math.log((sc.W / sc.H) / (this.w / this.h)))" in js
+    assert "if (this.scenes) this._pickScene();" in js  # on every resize, so on rotation too
 
 
 def test_a_broken_manifest_is_reported(client: TestClient, art: Path) -> None:
@@ -223,8 +256,9 @@ def test_only_manifest_images_are_served(client: TestClient) -> None:
     r = client.get("/companion-art/sprout/stage_1.png")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
     assert client.get("/companion-art/cloud/cloud.png").status_code == 200
-    scene = client.get("/companion-art/scene/gi-scene-desk-v1.jpg")
-    assert scene.status_code == 200 and scene.headers["content-type"] == "image/jpeg"
+    for name in config.COMPANION_SCENES:
+        scene = client.get(f"/companion-art/scene/{name}")
+        assert scene.status_code == 200 and scene.headers["content-type"] == "image/jpeg"
     assert client.get("/companion-art/icon/gi-app-icon-v2.png").status_code == 200
     for bad in (
         "/companion-art/reference/sheet.png",  # for looking only

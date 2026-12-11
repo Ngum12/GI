@@ -159,6 +159,19 @@
    ],
    "pot_width": 130,
    "light_from": "left"
+  },
+  "gi-scene-desk-portrait-v1.jpg": {
+   "size": [
+    1086,
+    1448
+   ],
+   "note": "The same room in portrait, for tall screens. Pip stands on the empty centre of the tabletop; light comes from the left. stand and pot_width as for the landscape scene.",
+   "stand": [
+    543,
+    1250
+   ],
+   "pot_width": 160,
+   "light_from": "left"
   }
  },
  "notebook": {

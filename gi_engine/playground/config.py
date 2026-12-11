@@ -24,7 +24,8 @@ COMPANION_MANIFEST_VERSION = 2
 COMPANION_KINDS = ("sprout", "cloud")
 # Manifest sections whose images the pages may load (the rest are for later or for looking).
 COMPANION_SERVED = ("sprout", "cloud", "scene", "icon")
-COMPANION_SCENE = "gi-scene-desk-v1.jpg"  # the stage background on /companion and the playground
+# The stage backgrounds: the page draws the one whose shape best fits the screen.
+COMPANION_SCENES = ("gi-scene-desk-v1.jpg", "gi-scene-desk-portrait-v1.jpg")
 APP_NAME = "Keyoŋe"
 APP_ICON = "gi-app-icon-v2.png"  # favicon and iOS / web app icon
 APP_ICON_ANDROID = "gi-app-icon-v2-android.png"  # Android adaptive (maskable)
@@ -46,6 +47,8 @@ MOODS = (
     "confused",
     "forgetting",
     "celebrating",
+    "laughing",  # a child's laugh reaction: a laugh squint
+    "amazed",  # a child's wow reaction: big round eyes
 )
 # The server's pose for a turn (playground/pip.py) -> the screen's mood.
 MOOD_FOR_POSE = {
@@ -56,6 +59,40 @@ MOOD_FOR_POSE = {
     "forgetting": "forgetting",
     "confused": "confused",
 }
+# Pip's light reactions: small glowing symbols that rise out of the screen. A reaction -> the
+# symbols of its burst (1 to REACTION_MAX_SYMBOLS). They show what Pip feels or did (stored a
+# claim, thanks, thinks, is confused, grew, forgot, is happy, sleeps), never whether the child
+# is right: there are no thumbs, stars, ticks or crosses.
+REACTION_SYMBOLS = {
+    "bulb": ("bulb",),  # a new claim stored
+    "hearts": ("heart", "heart", "heart"),  # Pip thanks the child
+    "dots": ("dots",),  # thinking
+    "question": ("question",),  # confused
+    "grow": ("sparkle", "sparkle", "sparkle", "leaf"),  # the sprout grew a stage
+    "fog": ("fog",),  # forgetting: a puff that clears
+    "note": ("note", "note"),  # happy
+    "zz": ("z", "z"),  # asleep, slow and dim
+    "sparkles": ("sparkle", "sparkle"),  # wow (Pip's answer to the child's wow)
+}
+REACTION_MAX_SYMBOLS = 4
+# Moods that bring their own reaction on the page (the turn's reaction comes from the server).
+REACTION_FOR_MOOD = {"thinking": "dots", "asleep": "zz"}
+# Calm limits: one burst per turn; none while the child types or speaks; none in the first
+# second after a mood change (a waiting burst gives up after REACTION_WAIT_S).
+REACTION_PER_TURN = 1
+REACTION_QUIET_AFTER_MOOD_S = 1.0
+REACTION_WAIT_S = 4.0
+REACTION_LIFE_S = 1.8
+REACTION_ZZ = {"life_s": 3.2, "every_s": 6.0, "max_per_sleep": 5}
+# The child's reaction buttons under Pip: a reaction -> Pip's brief face and its light answer.
+CHILD_REACTIONS = ("heart", "laugh", "wow")
+CHILD_REACTION_FACE = {"heart": "happy", "laugh": "laughing", "wow": "amazed"}
+CHILD_REACTION_ANSWER = {"heart": "hearts", "laugh": "note", "wow": "sparkles"}
+CHILD_REACTION_GAP_S = 2.0  # one child reaction per 2 s; taps in between are ignored
+CHILD_REACTION_SLACK_S = 0.3  # the server's allowance for network delay on that gap
+CHILD_REACTIONS_DEFAULT = True  # per session: Settings.child_reactions
+REACTION_LOG_DIR = "companion"  # data_dir/companion: reactions logged with no GI loaded
+
 # Lip sync: the speech planner's 14 mouths (from Kokoro's phonemes) -> the screen's 6 glowing
 # mouth shapes.
 FACE_MOUTHS = ("closed", "pressed", "small", "open", "round", "smile")

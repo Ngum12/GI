@@ -5,6 +5,7 @@
 
 import { Companion } from "./companion.js";
 import { voicePicker } from "./voices.js";
+import { logReactions } from "./reactions.js";
 
 const KIND_KEY = "pip-companion";
 const holder = document.getElementById("pipBody");
@@ -19,6 +20,7 @@ try {
   const pip = await Companion.create(holder, {
     settings, cues: options.pip?.cues || {}, kind: settings.kinds.includes(saved) ? saved : settings.default, lang: lang(), seed: 7,
   });
+  logReactions(pip);
   if (localStorage.getItem("pip-met")) pip.setMood("listening"); else pip.sleep();
   // The GI already open (the page may have rendered it before Pip loaded): its growth, quietly.
   if (options.active) {
@@ -42,7 +44,7 @@ try {
   // Awareness: the pupils follow the pointer (the companion listens itself) and watch the chat
   // box while the child types; starting to type wakes a sleeping Pip.
   const sayBox = document.getElementById("say");
-  if (sayBox) sayBox.addEventListener("input", (e) => { pip.lang = lang(); pip.typing(sayBox, e.data || ""); });
+  if (sayBox) sayBox.addEventListener("input", (e) => { pip.setLang(lang()); pip.typing(sayBox, e.data || ""); });
 
   window.pipEngine = {
     pip,
@@ -53,7 +55,9 @@ try {
     // A new or loaded GI changes the stage quietly; a turn that grows it celebrates.
     grow(growth, celebrate = false) { if (growth) pip.setStage(growth.stage, { celebrate }); },
     retaught() { pip.retaught(); },
-    say(text, l, silent) { pip.lang = l; return pip.say(text, l, { silent }); },
+    // The child's reaction buttons, on or off for this session.
+    childReactions(on) { pip.setChildReactions(on); },
+    say(text, l, silent) { pip.setLang(l); return pip.say(text, l, { silent }); },
     stop() { pip.stopSpeaking(); },
   };
   window.pipReady = true;

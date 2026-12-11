@@ -26,6 +26,7 @@ class EventKind(StrEnum):
     LLM_CALL = "llm_call"
     LLM_REFUSAL = "llm_refusal"
     SESSION_START = "session_start"
+    REACTION = "reaction"  # a child's reaction button, or Pip's light reaction (playground)
 
 
 class Event(BaseModel):

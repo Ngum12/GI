@@ -30,7 +30,7 @@ from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallSt
 from gi_engine.memory.models import Language
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
-from gi_engine.playground import companion, config, pip
+from gi_engine.playground import companion, config, pip, reactions
 from gi_engine.playground.config import STAGE_ROLES
 from gi_engine.playground.timing import TimedRetriever
 from gi_engine.rng import IdFactory, make_rng
@@ -51,6 +51,7 @@ class Settings(BaseModel):
     age_band: str = config.DEFAULT_AGE_BAND
     pack_id: str | None = None
     seed: int = config.DEFAULT_SEED
+    child_reactions: bool = config.CHILD_REACTIONS_DEFAULT  # the reaction buttons under Pip
 
 
 class Totals(BaseModel):
@@ -426,6 +427,7 @@ class PlaygroundGI:
     def _start(self) -> tuple[int, float]:
         """A turn starts: event mark, wall clock, and the retrieval timer."""
         self._retrieval_ms_at_start = self.search.elapsed_ms
+        self._stage_at_start = companion.growth(self.brain())["stage"]
         return len(self.store.events()), time.perf_counter()
 
     def _events_since(self, mark: int) -> list[Event]:
@@ -519,7 +521,12 @@ class PlaygroundGI:
             usage=self._usage(mark, started),
             at=self.clock.now().isoformat(),
         )
-        entry["pip"] = pip.pose(entry, self.brain(), self.lang.value)
+        brain = self.brain()
+        face = pip.pose(entry, brain, self.lang.value)
+        grew = companion.growth(brain)["stage"] > self._stage_at_start
+        face["reaction"] = reactions.for_turn(entry, face, grew)
+        face["turn"] = {"session_id": self.session.session_id, "turn": self.session.turn}
+        entry["pip"] = face
         self.meta.history.append(entry)
         self.save()
         return entry

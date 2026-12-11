@@ -8,6 +8,7 @@ the desk scene the spot Pip stands on, how wide the pot looks there and where th
 from __future__ import annotations
 
 import json
+import math
 import re
 from functools import cache
 from pathlib import Path
@@ -120,8 +121,9 @@ class Manifest(BaseModel):
                 raise ValueError(f"sprout/{name}: plant_pivot is above the pot rim")
         if not self.cloud:
             raise ValueError("cloud has no image")
-        if config.COMPANION_SCENE not in self.scene:
-            raise ValueError(f"scene/{config.COMPANION_SCENE} is missing")
+        for name in config.COMPANION_SCENES:
+            if name not in self.scene:
+                raise ValueError(f"scene/{name} is missing")
         for name in (config.APP_ICON, config.APP_ICON_ANDROID):
             if name not in self.icon:
                 raise ValueError(f"icon/{name} is missing")
@@ -175,13 +177,24 @@ def art_file(section: str, name: str, art_dir: Path = config.COMPANION_DIR) -> P
 
 
 def page_art(manifest: Manifest) -> dict[str, Any]:
-    """What the pages draw from: the sprout's stages, the cloud and the desk scene."""
+    """What the pages draw from: the sprout's stages, the cloud and the desk scenes."""
     dump = manifest.model_dump(mode="json", exclude_none=True)
     return {
         "sprout": dump["sprout"]["stages"],
         "cloud": dump["cloud"],
-        "scene": {"name": config.COMPANION_SCENE, **dump["scene"][config.COMPANION_SCENE]},
+        "scenes": [{"name": n, **dump["scene"][n]} for n in config.COMPANION_SCENES],
     }
+
+
+def scene_for(scenes: list[dict[str, Any]], width: float, height: float) -> str:
+    """The scene whose shape best fits a screen of width x height (compared as log aspect
+    ratios, so twice too wide counts the same as twice too tall). The page does the same."""
+
+    def misfit(scene: dict[str, Any]) -> float:
+        w, h = scene["size"]
+        return abs(math.log((w / h) / (width / height)))
+
+    return min(scenes, key=misfit)["name"]
 
 
 def stage_for(taught: int) -> int:

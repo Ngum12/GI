@@ -38,3 +38,7 @@ wake:
 tap:
   en: ["Hi! I'm listening.", "Hee hee, that tickles!", "I'm ready when you are.", "What will you teach me?", "I'm here!"]
   fr: ["Coucou ! Je t'écoute.", "Hi hi, ça chatouille !", "On commence quand tu veux.", "Qu'est-ce que tu vas m'apprendre ?", "Je suis là !"]
+# The child's reaction buttons under Pip (screen readers read these).
+reactions:
+  en: {heart: "Send Pip a heart", laugh: "Laugh with Pip", wow: "Say wow to Pip"}
+  fr: {heart: "Envoyer un cœur à Pip", laugh: "Rire avec Pip", wow: "Dire waouh à Pip"}

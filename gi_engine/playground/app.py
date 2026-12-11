@@ -25,7 +25,7 @@ from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import companion, config
+from gi_engine.playground import companion, config, reactions
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
@@ -54,6 +54,7 @@ class SettingsChange(BaseModel):
     age_band: str | None = None
     pack_id: str | None = None
     clear_pack: bool = False
+    child_reactions: bool | None = None
 
 
 class Say(BaseModel):
@@ -99,6 +100,7 @@ def create_app(
     page = (static / "index.html").read_bytes()
     pip_cues = yaml.safe_load(config.PIP_CUES_FILE.read_text(encoding="utf-8")) or {}
     synth: dict[str, pip_tts.Synth] = {}
+    reaction_log = reactions.ReactionLog(data_dir, clock)
     synth_lock = threading.Lock()
 
     def warm_voice() -> None:
@@ -197,7 +199,16 @@ def create_app(
             manifest = companion.load(art_dir)
         except ValueError as e:
             raise HTTPException(422, f"companion manifest is not valid: {e}") from e
-        return {**companion.client_settings(), "art": companion.page_art(manifest)}
+        return {
+            **companion.client_settings(),
+            "art": companion.page_art(manifest),
+            "reactions": reactions.client_settings(),
+        }
+
+    # Reactions shown on a page (the child's buttons, Pip's light symbols): logged for research.
+    @app.post("/api/reactions")
+    def reaction(body: reactions.ReactionIn) -> dict[str, Any]:
+        return act(lambda: reaction_log.record(body, current.get("gi")))
 
     @app.get("/companion-art/{section}/{name}")
     def companion_art(section: str, name: str) -> FileResponse:
@@ -290,6 +301,8 @@ def create_app(
                 g.set_pack(None)
             elif body.pack_id is not None:
                 g.set_pack(body.pack_id)
+            if body.child_reactions is not None:
+                g.meta.settings.child_reactions = body.child_reactions
             g.save()
             return g.state()
 

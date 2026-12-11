@@ -21,6 +21,7 @@ from gi_engine.playground import config
 
 ANSWER_MODE = "answer_question"
 REPEATS = "reply repeats what was just taught"
+THANKS = "reply praises being taught"
 HIGH_ENERGY = ("celebrating", "confused")  # celebrations and mistakes (not-taught is calm)
 
 
@@ -116,7 +117,7 @@ def pose(entry: dict[str, Any], brain: list[dict[str, Any]], language: str) -> d
         return out("celebrating", f'reply says "{word}"')
     praise = _find(text, c["praise"].get(language, []))
     if praise:
-        return out("celebrating", f'reply praises being taught ("{praise}")')
+        return out("celebrating", f'{THANKS} ("{praise}")')
 
     fresh = {x["item_id"] for x in entry.get("extracted") or [] if x.get("item_id")}
     clash = next((i for i in brain if i["id"] in fresh and i["conflicts_with"]), None)
