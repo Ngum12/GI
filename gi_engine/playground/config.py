@@ -34,7 +34,7 @@ COMPANION_MANIFEST = "manifest.json"
 COMPANION_MANIFEST_VERSION = 2
 COMPANION_KINDS = ("sprout", "cloud")
 # Manifest sections whose images the pages may load (the rest are for later or for looking).
-COMPANION_SERVED = ("sprout", "cloud", "scene", "icon")
+COMPANION_SERVED = ("sprout", "cloud", "scene", "icon", "topics")
 # The stage backgrounds: the page draws the one whose shape best fits the screen.
 COMPANION_SCENES = ("gi-scene-desk-v1.jpg", "gi-scene-desk-portrait-v1.jpg")
 APP_NAME = "Keyoŋe"

@@ -210,7 +210,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             "name": strings["en"]["app_title"],
             "short_name": strings["en"]["app_title"],
             "start_url": "/app",
-            "scope": "/",
+            "scope": "/app",
             "display": "standalone",
             "orientation": "any",
             "background_color": "#f6efe4",

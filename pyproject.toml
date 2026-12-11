@@ -33,7 +33,7 @@ build-backend = "setuptools.build_meta"
 include = ["gi_engine*"]
 
 [tool.setuptools.package-data]
-"gi_engine.playground" = ["static/*.html"]
+"gi_engine.playground" = ["static/*.html", "static/companion/*.js", "static/app/*", "static/app/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

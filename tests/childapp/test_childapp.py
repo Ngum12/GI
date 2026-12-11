@@ -73,6 +73,12 @@ def test_topics_point_at_real_art_and_packs() -> None:
         assert t["pack"] is None or t["pack"] in packs
 
 
+def test_topic_cards_art_is_served(client: TestClient) -> None:
+    for t in topics():
+        r = client.get(f"/companion-art/topics/{t['image']}")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+
+
 def test_pips_app_lines_get_kept_audio_but_not_the_nickname_line() -> None:
     lines = spoken_lines()
     assert "What will you teach me today?" in lines["en"]

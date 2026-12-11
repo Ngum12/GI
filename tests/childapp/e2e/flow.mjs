@@ -1,0 +1,359 @@
+// End-to-end run of the child app in headless Chrome (DevTools protocol; Node 22+ for WebSocket).
+// usage: node flow.mjs BASE_URL OUT_DIR
+// Walks the whole flow against the fake-model server (serve.py), screenshots every screen in
+// portrait (800x1280) and landscape (1280x800), and checks labels, touch-target sizes, text
+// contrast, focus order, the absence of marks, the French strings and an offline reload.
+// Prints one JSON report on the last line.
+
+import { spawn } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const [base, out] = process.argv.slice(2);
+const chrome = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const PORTRAIT = [800, 1280];
+const LANDSCAPE = [1280, 800];
+const TARGET_MIN = 56;
+mkdirSync(out, { recursive: true });
+
+const profile = mkdtempSync(join(tmpdir(), "pip-e2e-"));
+const port = 9300 + Math.floor(Math.random() * 500);
+const proc = spawn(chrome, [
+  "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+  ...(process.env.PIP_E2E_ANGLE ? [`--use-angle=${process.env.PIP_E2E_ANGLE}`] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
+  "--no-first-run",
+  "--autoplay-policy=no-user-gesture-required", "about:blank",
+], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const report = { steps: [], shots: [], errors: [], labels: [], targets: [], covered: [], contrast: [], marks: [], keys: [], focus: {}, offline: null, fps: null };
+let ws;
+for (let i = 0; i < 80 && !ws; i++) {
+  try {
+    const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    const page = list.find((x) => x.type === "page");
+    const s = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((r, j) => { s.onopen = r; s.onerror = j; });
+    ws = s;
+  } catch { await sleep(250); }
+}
+let id = 0;
+const pending = new Map();
+ws.onmessage = (m) => {
+  const msg = JSON.parse(m.data);
+  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  if (msg.method === "Runtime.exceptionThrown") {
+    report.errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+  }
+  if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+    report.errors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+  }
+};
+const send = (method, params = {}) => new Promise((r) => {
+  const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params }));
+});
+const js = async (expr) => {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.result?.exceptionDetails) throw new Error(`${expr}: ${r.result.exceptionDetails.exception?.description}`);
+  return r.result?.result?.value;
+};
+async function until(expr, what, ms = 45000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await js(expr)) return; await sleep(150); }
+  throw new Error(`timed out waiting for ${what}`);
+}
+const visible = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && !e.closest("[hidden]") && e.getClientRects().length > 0; })()`;
+const click = (sel) => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
+const quiet = () => until("!window.pipApp.busy && document.getElementById('caption').hidden", "Pip to finish speaking");
+const step = (s) => { report.steps.push(s); console.error(`step: ${s}`); };
+
+async function viewport([w, h]) {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await sleep(350);
+}
+
+// Screenshot a screen in both orientations, and audit it in each.
+async function shots(name) {
+  for (const [tag, size] of [["portrait", PORTRAIT], ["landscape", LANDSCAPE]]) {
+    await viewport(size);
+    await audit(`${name}/${tag}`);
+    const r = await send("Page.captureScreenshot", { format: "png" });
+    const file = join(out, `${name}-${tag}.png`);
+    writeFileSync(file, Buffer.from(r.result.data, "base64"));
+    report.shots.push(file);
+  }
+  await viewport(PORTRAIT);
+}
+
+// Labels, touch-target sizes, contrast, raw string keys and marks on what is shown now.
+async function audit(where) {
+  const found = await js(`(${auditPage.toString()})(${TARGET_MIN})`);
+  for (const k of ["labels", "targets", "covered", "contrast", "marks", "keys"]) {
+    for (const f of found[k]) report[k].push(`${where}: ${f}`);
+  }
+}
+
+function auditPage(min) {
+  const out = { labels: [], targets: [], covered: [], contrast: [], marks: [], keys: [] };
+  const shown = (e) => !e.closest("[hidden]") && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+  const name = (e) => {
+    if (e.getAttribute("aria-label")) return e.getAttribute("aria-label").trim();
+    const by = e.getAttribute("aria-labelledby");
+    if (by) return by.split(" ").map((i) => document.getElementById(i)?.textContent || "").join(" ").trim();
+    if (e.id && document.querySelector(`label[for="${e.id}"]`)) return document.querySelector(`label[for="${e.id}"]`).textContent.trim();
+    if (e.closest("label")) return e.closest("label").textContent.trim();
+    return (e.textContent || e.placeholder || "").trim();
+  };
+  const desc = (e) => e.id ? `#${e.id}` : `${e.tagName.toLowerCase()}.${[...e.classList].join(".")}${e.dataset.k ? `[${e.dataset.k}]` : ""}`;
+  for (const e of document.querySelectorAll("button, a[href], input, select, textarea, [role=button]")) {
+    if (!shown(e) || e.closest("[inert]")) continue;  // behind an open dialog: out of reach
+    if (!name(e)) out.labels.push(desc(e));
+    const r = e.getBoundingClientRect();
+    const tiny = e.matches("input[type=text], input[type=date], select, textarea") ? r.height < min : (r.width < min - 0.5 || r.height < min - 0.5);
+    if (tiny) out.targets.push(`${desc(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    // A touch at the control's centre must reach it (nothing painted over it).
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const top = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : e;
+    if (top && top !== e && !e.contains(top) && !top.closest("#caption")) out.covered.push(`${desc(e)} under ${desc(top)}`);
+  }
+  // Contrast of text against the first solid background behind it.
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => {
+    const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const behind = (e) => {
+    for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const c = rgb(cs.backgroundColor);
+      if (c.length >= 3 && (c.length < 4 || c[3] >= 0.9)) return c;
+      if (cs.backgroundImage !== "none") return null;  // art or a gradient: checked by eye
+    }
+    return null;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    const e = t.parentElement;
+    if (!t.textContent.trim() || seen.has(e) || !shown(e) || e.closest(".sr-only")) continue;
+    seen.add(e);
+    const cs = getComputedStyle(e);
+    const bg = behind(e);
+    const text = t.textContent.trim();
+    if (/^[a-z]+(_[a-z]+)+$/.test(text)) out.keys.push(`${desc(e)} "${text}"`);
+    if (/\b(correct|incorrect|wrong|right answer)\b|[✓✔✗✘❌]/i.test(text)) out.marks.push(`${desc(e)} "${text}"`);
+    if (!bg) continue;
+    const size = parseFloat(cs.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+    const r = ratio(rgb(cs.color), bg);
+    if (r < (large ? 3 : 4.5)) out.contrast.push(`${desc(e)} "${text.slice(0, 30)}" ${r.toFixed(2)}`);
+  }
+  return out;
+}
+
+// Tab through the screen and record what takes focus.
+async function focusOrder(name, steps = 14) {
+  // Start from the top of the page, as a keyboard user arriving on this screen would.
+  await js("document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex')");
+  const seq = [];
+  for (let i = 0; i < steps; i++) {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    seq.push(await js(`(() => { const e = document.activeElement; if (!e || e === document.body) return "body";
+      const shown = !e.closest("[hidden]") && e.getClientRects().length > 0;
+      const n = e.getAttribute("aria-label") || e.textContent.trim().slice(0, 24) || e.id;
+      return (shown ? "" : "HIDDEN ") + (e.id ? "#" + e.id : e.tagName.toLowerCase()) + " " + n; })()`));
+  }
+  report.focus[name] = seq;
+}
+
+async function solveGate() {
+  await click("#grownBtn");
+  await until(visible("#gateHold"), "the gate");
+  await js("document.getElementById('gateHold').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");
+  await sleep(1200);
+  await shots("02-gate-hold");
+  await until(visible("#sumQ"), "the sum", 8000);
+  await shots("03-gate-sum");
+  const [a, b] = (await js("document.getElementById('sumQ').textContent")).match(/\d+/g).map(Number);
+  for (const d of String(a + b)) await click(`[data-k="${d}"]`);
+  await until(visible("#grownTitle"), "the grown-up area");
+}
+
+async function teach(text) {
+  await click("#typeBtn");
+  await until(visible("#typeBox"), "the text box");
+  await js(`(() => { const b = document.getElementById('typeBox'); b.value = ${JSON.stringify(text)};
+    b.dispatchEvent(new InputEvent('input', { data: 'x' })); })()`);
+  await click("#typeSend");
+  await until("window.pipApp.busy", "Pip to think", 5000).catch(() => {});
+  await quiet();
+}
+
+try {
+  await viewport(PORTRAIT);
+  await send("Runtime.enable"); await send("Page.enable"); await send("Network.enable");
+  await send("Page.navigate", { url: `${base}/app` });
+  await until("window.pipReady === true", "the app to start");
+  // Everything Pip shows as a caption, in order (what Pip said, as a reader sees it).
+  await js(`(() => { window.__said = []; const c = document.getElementById('caption');
+    new MutationObserver(() => { const t = c.textContent; if (t && window.__said.at(-1) !== t) window.__said.push(t); })
+      .observe(c, { childList: true, characterData: true, subtree: true }); })()`);
+  await sleep(800);
+
+  step("no children yet");
+  await shots("01-profiles-empty");
+
+  step("grown-up gate and area");
+  await solveGate();
+  await shots("04-grownups");
+  await click("#addKid");
+  await until(visible("#fNick"), "the child form");
+  await js(`(() => { document.getElementById('fNick').value = 'Zuri';
+    document.querySelector('[data-colour="leaf"]').click(); document.querySelector('[data-animal="rabbit"]').click(); })()`);
+  await shots("05-grownups-add");
+  await click("#fSave");
+  await until(`[...document.querySelectorAll('#kidList .nick')].some((e) => e.textContent === 'Zuri')`, "the new child");
+  await click("[data-edit]");
+  await until(visible("#fBy"), "the edit form");
+  await js("document.getElementById('fBy').value = 'Parent (team tester)'");
+  await sleep(600);  // sessions list
+  await shots("06-grownups-edit");
+  await focusOrder("grownups-edit", 10);
+  await click("#fSave");
+  await until(visible("#addKid") + " && !document.getElementById('fBy')", "the list again");
+  report.consent = await js("document.querySelector('#kidList small').textContent");
+  await click("#leaveGrown");
+  await until(visible("#tiles .tile"), "the child's tile");
+  await quiet().catch(() => {});
+
+  step("who is teaching");
+  await shots("07-profiles");
+  await focusOrder("profiles", 6);
+
+  step("first meeting");
+  await click("#tiles .tile");
+  await until(visible("#wakeBtn"), "Pip asleep");
+  await sleep(600);
+  await shots("08-meet-asleep");
+  await click("#wakeBtn");
+  await until(visible("#startBtn"), "Pip's introduction");
+  await shots("09-meet-awake");
+  await click("#startBtn");
+
+  step("home");
+  await until(visible("#cards .card-topic"), "the topic cards");
+  await quiet();
+  await shots("10-home");
+  await focusOrder("home", 9);
+  await click('[data-card="maths"]');
+  await sleep(500);
+  await shots("11-home-chosen");
+  await quiet();
+  await click('[data-card="maths"]');
+
+  step("teaching");
+  await until(visible("#typeBtn"), "the teaching screen");
+  await sleep(500);
+  await shots("12-teach");
+  await focusOrder("teach", 8);
+  await click("#typeBtn");
+  await until(visible("#typeBox"), "the text box");
+  await js("(() => { const b = document.getElementById('typeBox'); b.value = 'a half is one of two equal parts'; b.dispatchEvent(new InputEvent('input', { data: 's' })); })()");
+  await shots("13-teach-keyboard");
+  await click("#typeClose");
+  await click("#micBtn");
+  await until(visible("#typeBox"), "the mic routing to the keyboard");
+  await click("#typeClose");
+  await quiet();
+  // The pack's first check asks about a whole cake: teach Pip something about one.
+  const lines = ["a half is one of two equal parts", "a quarter is smaller than a half",
+    "two quarters make a half", "we can cut a whole cake into equal parts to share it"];
+  for (const l of lines.slice(0, -1)) await teach(l);
+
+  step("Pip checks an idea");
+  await teach(lines.at(-1));
+  await until(visible("#yesBtn"), "Pip's check");
+  await shots("14-check");
+  await click("#yesBtn");
+  await quiet();
+
+  step("finish");
+  await click("#finishBtn");
+  await until(visible("#finishYes"), "the finish question");
+  await quiet();
+  await shots("15-finish-ask");
+  await click("#finishYes");
+  await until(visible("#doneBtn"), "the goodbye", 90000);
+  await shots("16-end");
+  await click("#doneBtn");
+  await until(visible("#tiles .tile"), "who is teaching again");
+  await quiet();
+
+  step("coming back two days later");
+  await fetch(`${base}/__e2e/days?n=2`, { method: "POST" });
+  const before = await js("window.__said.length");
+  await click("#tiles .tile");
+  await until("window.pipApp.screen === 'home'", "home");
+  await until("window.pipApp.busy", "the welcome back", 15000).catch(() => {});
+  await until("!window.pipApp.busy", "the welcome back");
+  await until(visible("#caption"), "Pip greeting", 5000).catch(() => {});
+  await sleep(500);
+  await shots("17-home-return");
+  report.returnSaid = await js(`window.__said.slice(${before})`);
+  await quiet();
+
+  step("Pip's garden");
+  await click('[data-card="garden"]');
+  await sleep(300);
+  await click('[data-card="garden"]');
+  await until(visible("#stages li"), "the garden");
+  await sleep(500);
+  await shots("18-garden");
+  await click("#backBtn");
+  await until(visible("#cards"), "home");
+  await quiet();
+
+  step("French");
+  await click("#langBtn");
+  await until("window.pipApp.lang === 'fr'", "French");
+  await quiet();
+  await shots("19-home-fr");
+  report.frTitle = await js("document.getElementById('homeTitle').textContent");
+  await click('[data-card="science"]');
+  await quiet();
+  await click('[data-card="science"]');
+  await until(visible("#typeBtn"), "the teaching screen in French");
+  await shots("20-teach-fr");
+
+  step("frames per second on the teaching screen");
+  await sleep(2500);
+  report.fps = await js("window.pipFps ?? null");
+
+  step("offline reload");
+  await until("!!navigator.serviceWorker.controller", "the service worker", 15000).catch(() => {});
+  report.controlled = await js("!!navigator.serviceWorker.controller");
+  await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await send("Page.reload", { ignoreCache: false });
+  await until("window.pipReady === true", "the app to open offline", 30000)
+    .then(() => { report.offline = true; }).catch(() => { report.offline = false; });
+  if (report.offline) await shots("21-offline");
+  await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+} catch (e) {
+  report.failed = String(e.stack || e);
+  try {
+    const r = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(out, "failure.png"), Buffer.from(r.result.data, "base64"));
+  } catch { /* no picture */ }
+}
+// Offline: the failed engine calls are expected, nothing else.
+report.errors = report.errors.filter((e) => !/Failed to fetch|NetworkError|ERR_INTERNET_DISCONNECTED/.test(e));
+ws.close();
+proc.kill();
+await sleep(300);
+try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome still closing */ }
+console.log(JSON.stringify(report));
+process.exit(0);

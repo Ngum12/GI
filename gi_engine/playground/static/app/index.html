@@ -1,3 +1,115 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Pip</title></head>
-<body><p>Pip's child app: the screens arrive in the next commit.</p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6f4a33">
+<title>Pip</title>
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/companion-art/icon/gi-app-icon-v2.png">
+<link rel="apple-touch-icon" href="/companion-art/icon/gi-app-icon-v2.png">
+<link rel="preload" href="/app/static/fonts/Nunito.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/app/static/app.css">
+</head>
+<body data-screen="loading">
+<p id="caption" class="caption" role="status" aria-live="polite" hidden></p>
+
+<header class="topbar">
+  <div class="left">
+    <button id="homeBtn" class="round" data-label="home" hidden><svg><use href="/app/static/icons/icons.svg#home"/></svg></button>
+    <button id="backBtn" class="round" data-label="back" hidden><svg><use href="/app/static/icons/icons.svg#back"/></svg></button>
+    <button id="childBtn" class="round chip" data-label="switch_child" hidden><svg><use id="childIcon" href="/app/static/icons/icons.svg#rabbit"/></svg></button>
+  </div>
+  <div class="right">
+    <button id="langBtn" class="round lang" data-label="language"><svg><use href="/app/static/icons/icons.svg#language"/></svg><span id="langCode">EN</span></button>
+    <button id="finishBtn" class="round wide" hidden><svg><use href="/app/static/icons/icons.svg#finish"/></svg><span data-text="finish"></span></button>
+    <button id="grownBtn" class="round" data-label="grownups" hidden><svg><use href="/app/static/icons/icons.svg#lock"/></svg></button>
+  </div>
+</header>
+
+<main id="panel">
+  <p id="loading" class="loading" data-text="loading"></p>
+
+  <!-- 1. Who is teaching today? -->
+  <section id="profiles" class="screen" hidden aria-labelledby="profilesTitle">
+    <div class="title"><button class="speak round" data-say="say_who_teaching" data-label="speak_again"><svg><use href="/app/static/icons/icons.svg#speak"/></svg></button><h1 id="profilesTitle" data-text="who_teaching"></h1></div>
+    <div id="tiles" class="tiles"></div>
+    <p id="noChildren" class="empty" hidden><svg aria-hidden="true"><use href="/app/static/icons/icons.svg#lock"/></svg><span data-text="no_children"></span></p>
+  </section>
+
+  <!-- 2. First meeting: Pip asleep; the whole stage is the button. -->
+  <section id="meet" class="screen" hidden>
+    <button id="wakeBtn" class="wake" data-label="touch_me"></button>
+    <button id="startBtn" class="big primary" hidden><svg><use href="/app/static/icons/icons.svg#tap"/></svg><span data-text="lets_start"></span></button>
+  </section>
+
+  <!-- 3. Home: topics and Pip's garden. -->
+  <section id="home" class="screen" hidden aria-labelledby="homeTitle">
+    <div class="title"><button class="speak round" data-say="say_what_teach" data-label="speak_again"><svg><use href="/app/static/icons/icons.svg#speak"/></svg></button><h1 id="homeTitle" data-text="say_what_teach"></h1></div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- Pip's garden -->
+  <section id="garden" class="screen" hidden aria-labelledby="gardenTitle">
+    <div class="title"><button class="speak round" data-say="say_garden" data-label="speak_again"><svg><use href="/app/static/icons/icons.svg#speak"/></svg></button><h1 id="gardenTitle" data-text="garden"></h1></div>
+    <ol id="stages" class="stages"></ol>
+    <p id="gardenCount" class="count"></p>
+  </section>
+
+  <!-- 4. Teaching -->
+  <section id="teach" class="screen" hidden>
+    <aside id="notebookSlot" class="notebook-slot" data-slot="notebook" aria-labelledby="notebookTitle">
+      <svg aria-hidden="true"><use href="/app/static/icons/icons.svg#notebook"/></svg>
+      <div><h2 id="notebookTitle" data-text="notebook_slot"></h2><p data-text="notebook_soon"></p></div>
+    </aside>
+    <div id="checkRow" class="check-row" hidden>
+      <p id="checkSaid" class="check-said"></p>
+      <button id="yesBtn" class="big answer yes"><svg><use href="/app/static/icons/icons.svg#yes"/></svg><span data-text="check_yes"></span></button>
+      <button id="noBtn" class="big answer no"><svg><use href="/app/static/icons/icons.svg#no"/></svg><span data-text="check_no"></span></button>
+      <p class="or" data-text="check_or"></p>
+    </div>
+    <div id="inputRow" class="input-row">
+      <button id="typeBtn" class="big secondary"><svg><use href="/app/static/icons/icons.svg#keyboard"/></svg><span data-text="type"></span></button>
+      <button id="micBtn" class="mic" aria-describedby="micSoon"><svg><use href="/app/static/icons/icons.svg#mic"/></svg><span data-text="talk"></span><small id="micSoon" data-text="talk_soon"></small></button>
+    </div>
+  </section>
+
+  <!-- 6. End of the session -->
+  <section id="end" class="screen" hidden>
+    <button id="doneBtn" class="big primary" hidden><svg><use href="/app/static/icons/icons.svg#home"/></svg><span data-text="done"></span></button>
+  </section>
+</main>
+
+<!-- Pip on the desk: one companion for every screen; each screen gives it its own room. After the
+     panel in the page, so the keyboard reaches the top bar and the screen before Pip's buttons. -->
+<div id="stage"></div>
+
+<!-- The keyboard: a big friendly text box. -->
+<div id="typeSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="typeLabel" hidden>
+  <label id="typeLabel" for="typeBox" class="sr-only" data-text="type_here"></label>
+  <textarea id="typeBox" rows="3" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" data-placeholder="type_here"></textarea>
+  <div class="sheet-row">
+    <button id="typeClose" class="big secondary"><svg><use href="/app/static/icons/icons.svg#back"/></svg><span data-text="close"></span></button>
+    <button id="typeSend" class="big primary" disabled><svg><use href="/app/static/icons/icons.svg#send"/></svg><span data-text="send"></span></button>
+  </div>
+</div>
+
+<!-- Finish, with a gentle confirm. -->
+<div id="finishAsk" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="finishTitle" hidden>
+  <div class="card">
+    <h2 id="finishTitle" data-text="say_finish_ask"></h2>
+    <div class="sheet-row">
+      <button id="finishNo" class="big secondary"><svg><use href="/app/static/icons/icons.svg#keep"/></svg><span data-text="finish_no"></span></button>
+      <button id="finishYes" class="big primary"><svg><use href="/app/static/icons/icons.svg#finish"/></svg><span data-text="finish_yes"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Grown-ups: the gate, then the area (grownup.js). -->
+<div id="gate" class="dialog" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden></div>
+<div id="grown" class="grown" role="dialog" aria-modal="true" aria-labelledby="grownTitle" hidden></div>
+
+<p id="offline" class="offline" role="alert" hidden data-text="offline"></p>
+<script type="module" src="/app/static/app.js"></script>
+</body>
+</html>

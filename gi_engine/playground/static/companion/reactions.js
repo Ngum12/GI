@@ -323,12 +323,12 @@ export const flightSymbol = (name) => BUTTON_SYMBOL[name] || "sparkle";
 // Every reaction a page shows (or holds back) goes to the server's log (research data), with
 // this page's own session id; with a GI loaded the server logs it under the GI's session and
 // turn instead.
-export function logReactions(pip) {
+export function logReactions(pip, url = "/api/reactions") {
   const raw = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.floor(performance.now())}`;
   const page = `page-${raw}`.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
   pip.onReaction = (r) => {
     const turn = typeof r.turn === "string" && r.turn.startsWith("page:") ? Number(r.turn.slice(5)) : null;
-    fetch("/api/reactions", {
+    fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ who: r.who, name: r.name, kind: r.kind, shown: r.shown, reason: r.reason, page_session: page, turn }),

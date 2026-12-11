@@ -260,10 +260,10 @@ def test_only_manifest_images_are_served(client: TestClient) -> None:
         scene = client.get(f"/companion-art/scene/{name}")
         assert scene.status_code == 200 and scene.headers["content-type"] == "image/jpeg"
     assert client.get("/companion-art/icon/gi-app-icon-v2.png").status_code == 200
+    assert client.get("/companion-art/topics/maths.png").status_code == 200  # the child app's cards
     for bad in (
         "/companion-art/reference/sheet.png",  # for looking only
         "/companion-art/notebook/gi-notebook-blank-v1.jpg",  # not used by a page yet
-        "/companion-art/topics/maths.png",
         "/companion-art/sprout/stage_9.png",
         "/companion-art/sprout/manifest.json",
         "/companion-art/sprout/..%2Fmanifest.json",

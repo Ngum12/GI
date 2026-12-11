@@ -153,6 +153,9 @@ export class Speaker {
     this.track = []; this.start = 0; this.speaking = false; this.utterance = null;
     this.onWord = null; this.voices = {}; this.source = null; this.serial = 0; this.lastOpen = false;
     this.lastSource = "";  // "kokoro", "browser" or "mime": what spoke last
+    // With localOnly, never use an online browser voice (it sends the words to its vendor):
+    // without a local one, Pip mimes the line with the caption instead.
+    this.localOnly = false;
     // The sentence playing now with Pip's own voice: its timed phonemes ({ time ms, ph }, stress
     // marks and word gaps included) and length, for the planned speech mouths (speech.js).
     this.phones = null; this.partMs = 0;
@@ -249,7 +252,8 @@ export class Speaker {
     u.lang = lang === "fr" ? "fr-FR" : "en-US";
     // Local voices first: some browsers' online voices send the text to their vendor.
     const match = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
-    const voice = match.find((v) => v.localService) || match[0];
+    const voice = match.find((v) => v.localService) || (this.localOnly ? null : match[0]);
+    if (!voice && this.localOnly) return this.mime(text, lang);
     if (voice) u.voice = voice;
     u.rate = this.rate; u.pitch = this.pitch;
     const list = words(text);

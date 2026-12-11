@@ -76,3 +76,12 @@ Excluded by licence: Gemma (Gemma terms), Llama (community licence), Qwen resear
 ### Recording
 
 Every source and decision goes into models/voice/data/manifest.yaml when the corpus pipeline is built.
+
+## Child app assets (/app, 2026-12-11)
+
+| Asset | Source | Licence | Kept at |
+|---|---|---|---|
+| Nunito (variable TTF), the app's type | Google Fonts, github.com/googlefonts/nunito | SIL Open Font License 1.1 | gi_engine/playground/static/app/fonts/ (Nunito.ttf, OFL.txt) |
+| Icons (duotone: mic, keyboard, garden, animals and others), combined into one sprite | Phosphor Icons, github.com/phosphor-icons/core | MIT | gi_engine/playground/static/app/icons/ (icons.svg, LICENSE-phosphor.txt) |
+
+Pip, the desk scene, topic cards and plant stages are our own art (design/pip-real), served as for /companion.
