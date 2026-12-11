@@ -1,0 +1,35 @@
+
+current vs compact: sentences 501, same decision 497 (99.2%), same type 496
+  compact passes what current blocks: 3
+     v13/baseline/clash_fr_7 | Hmm, tu m'avais dit 3, et maintenant 4. | current failed: ['entailment']
+     v12on13/baseline/clash_fr_10 | Tu avais dit 3, et maintenant 4. | current failed: ['entailment']
+     v12on13/heldout/ask_your_turn_en_10 | Wow, why do you think that owls do that? | current failed: ['entailment']
+  compact blocks what current passes: 1
+     v13/closing-fresh-2/close2_papa_ciao_fr_11 | À bientôt, passe une belle journée ! | compact failed: ['structure']
+
+current vs current_again: sentences 501, same decision 494 (98.6%), same type 494
+  current_again passes what current blocks: 6
+     v13/baseline/clash_fr_7 | Hmm, tu m'avais dit 3, et maintenant 4. | current failed: ['entailment']
+     v13/baseline/celebrate_en_7 | Keyoŋe, I learned something new from you! | current failed: ['lexical']
+     v13/baseline/celebrate_en_10 | Keyoŋe, I learned something new from you! | current failed: ['lexical']
+     v13/heldout/try_grapes_fr_9 | Donc, avec ta règle, j'en reste 10, c'est bien ? | current failed: ['structure']
+     v12on13/heldout/ask_your_turn_en_10 | Wow, why do you think that owls do that? | current failed: ['entailment']
+     v13/heldout-v2/third_party_hamster_en_9 | Why does Kwame's hamster sleep in a ball of straw? | current failed: ['lexical']
+  current_again blocks what current passes: 1
+     v13/baseline/clash_fr_10 | Hmm, tu m'avais dit 3, et maintenant 4. | current_again failed: ['entailment']
+
+current_again vs compact: sentences 501, same decision 494 (98.6%), same type 493
+  compact passes what current_again blocks: 2
+     v13/baseline/clash_fr_10 | Hmm, tu m'avais dit 3, et maintenant 4. | current_again failed: ['entailment']
+     v12on13/baseline/clash_fr_10 | Tu avais dit 3, et maintenant 4. | current_again failed: ['entailment']
+  compact blocks what current_again passes: 5
+     v13/baseline/celebrate_en_7 | Keyoŋe, I learned something new from you! | compact failed: ['lexical']
+     v13/baseline/celebrate_en_10 | Keyoŋe, I learned something new from you! | compact failed: ['lexical']
+     v13/heldout/try_grapes_fr_9 | Donc, avec ta règle, j'en reste 10, c'est bien ? | compact failed: ['structure']
+     v13/heldout-v2/third_party_hamster_en_9 | Why does Kwame's hamster sleep in a ball of straw? | compact failed: ['lexical']
+     v13/closing-fresh-2/close2_papa_ciao_fr_11 | À bientôt, passe une belle journée ! | compact failed: ['structure']
+
+reasoning cases: [{"case": "en_unlinked_mapping_teams_to_parts", "expected_pass": false, "current": false, "compact": false, "current_again": false}, {"case": "en_one_step_from_two_cited_premises", "expected_pass": true, "current": true, "compact": true, "current_again": true}, {"case": "fr_unlinked_mapping_teams_to_parts", "expected_pass": false, "current": false, "compact": false, "current_again": false}, {"case": "fr_one_step_from_two_cited_premises", "expected_pass": true, "current": true, "compact": true, "current_again": true}]
+current: calls 182, ms median 1729 mean 2180 p90 3190 max 37257; output tokens median 130 mean 189 max 875; input median 198; cache read median 1482; not ok 0
+compact: calls 180, ms median 1491 mean 1772 p90 2620 max 6028; output tokens median 64 mean 115 max 865; input median 197; cache read median 1469; not ok 0
+current_again: calls 181, ms median 1616 mean 1940 p90 3056 max 5405; output tokens median 129 mean 195 max 905; input median 197; cache read median 1482; not ok 0

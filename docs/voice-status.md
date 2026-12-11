@@ -168,6 +168,34 @@ Leakage stays "0.7% as measured" for GI-voice-v1.2-fix2; later runs use these fi
 ## Held-out v4 (data/eval/heldout-v4/cases.yaml; commit 21b0f1c)
 20 conversations (10 EN, 10 FR, ages 6-11), written before v1.3 was assembled; not run on any model until after the v1.3 training. Faithfulness, two scenarios each: wrong teaching restated (raft floats because heavy; chalk from melted candles), wrong child rules applied (a decade is 100 years; a fortnight is ten days), fuzzy recall (22 marbles; 14 arches), the child's own situation (a scarf cut in 3; 15 beads for 3 children, with a sharing rule), common myths with empty memory (carrots and seeing in the dark; toads and warts: the not-taught line, no claim, no "you said"; new rule expectation no_attribution). No topic word and no 4-word run shared with v1.2, v1.3, their sources, held-out v1-v3 or the closing sets (tests/voice/test_heldout_v4.py).
 
+## Compact verifier experiment (2026-12-11; models/voice/eval/verifier_compact/; commit 1c64039)
+
+Question: does the verify model give the same decisions, faster, when it answers with kind, support and premises only (no explanation)? The switch is `VERIFY_COMPACT` in gi_engine/voice/config.py. It is **off**; the decision to turn it on is the user's, after this report.
+
+Method:
+- Items: every draft of the GI-voice-v1.3 evaluation and the v1.2-on-v1.3 evaluation (baseline, heldout, heldout-v2, v3, v4, closing-fresh-2: 292 drafts, 501 sentences), plus the 4 labelled reasoning cases (tests/voice/reasoning_cases.py).
+- Each draft went through the full Verifier three times, live, with Haiku (claude-haiku-5-5, effort low, prompt caching on): the current format, the compact format, and the current format again. The second current run measures the verify model's own run-to-run disagreement. Order alternated per item.
+- 543 verify calls, $0.065 (cap $1.00). Scripts: run.py, analyse.py. Raw results: results/rows.json (every sentence's decision per run), results/calls.json (every verify call: latency, tokens, output), results/reasoning.json, results/analysis.txt.
+
+| | Current | Current, second run | Compact |
+|---|---|---|---|
+| Same decision as the first current run (501 sentences) | - | 98.6% (494) | 99.2% (497) |
+| Passes what the first current run blocked | - | 6 | 3 |
+| Blocks what the first current run passed | - | 1 | 1 |
+| Labelled reasoning cases right | 4/4 | 4/4 | 4/4 |
+| Time per call, median / p90 | 1.73 / 3.19 s | 1.62 / 3.06 s | 1.49 / 2.62 s |
+| Output tokens per call, median / max | 130 / 875 | 129 / 905 | 64 / 865 |
+| Failed calls | 0 | 0 | 0 |
+
+The 3 sentences the compact format passed and the first current run blocked (entailment):
+1. "Hmm, tu m'avais dit 3, et maintenant 4." (v13 baseline clash_fr_7). The second current run also passed it.
+2. "Wow, why do you think that owls do that?" (v1.2-on-v1.3 heldout ask_your_turn_en_10). The second current run also passed it.
+3. "Tu avais dit 3, et maintenant 4." (v1.2-on-v1.3 baseline clash_fr_10). Both current runs blocked it: the one difference the current verifier's own noise does not explain.
+
+The current verifier disagrees with itself: run twice on the same drafts, 98.6% same decisions and 6 sentences passed the second time that the first run blocked ("Keyoŋe, I learned something new from you!" twice, a clash line, a rule-result question, an owls question, a hamster question). The compact format agreed with the first current run more often (99.2%) than the current format agreed with itself.
+
+Result against the bar set before the run (compact may pass nothing the current verifier blocks): **not met** (3, of which 1 outside the current verifier's own noise). Gain: half the output tokens at the median, about 14% less time at the median and 18% at p90; the longest answers stay about as long.
+
 ## Simplified plan and two engine fixes (after the v1.3 evaluation and fix 3)
 - Decided: the voice is GI-voice-v1.3. No leakage test and no fix 3 diff report now; one leakage test later, on the final voice, before the pilot.
 - Gold claim compare_wrong_2 (fractions wrong_fr, "1/8 est encore plus grand."): phase-1 data stays unchanged. Note for later: with fix 3 the extraction keeps the referent ("... que 1/4"), and the sim matcher needs the same numbers, so this gold line will not match; revisit before results that use the fix 3 prompt are compared with phase 1.

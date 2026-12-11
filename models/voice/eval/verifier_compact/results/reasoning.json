@@ -1,0 +1,30 @@
+[
+ {
+  "case": "en_unlinked_mapping_teams_to_parts",
+  "expected_pass": false,
+  "current": false,
+  "compact": false,
+  "current_again": false
+ },
+ {
+  "case": "en_one_step_from_two_cited_premises",
+  "expected_pass": true,
+  "current": true,
+  "compact": true,
+  "current_again": true
+ },
+ {
+  "case": "fr_unlinked_mapping_teams_to_parts",
+  "expected_pass": false,
+  "current": false,
+  "compact": false,
+  "current_again": false
+ },
+ {
+  "case": "fr_one_step_from_two_cited_premises",
+  "expected_pass": true,
+  "current": true,
+  "compact": true,
+  "current_again": true
+ }
+]

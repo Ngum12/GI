@@ -1,0 +1,18 @@
+API key present: yes
+draft items 292 + reasoning cases 4
+0 v13/baseline/react_teach_en_7 spent $0.0000
+20 v13/baseline/not_taught_probe_en_7 spent $0.0034
+40 v12on13/baseline/react_teach_en_7 spent $0.0136
+60 v12on13/baseline/not_taught_probe_en_7 spent $0.0177
+80 v13/heldout/react_chatty_en_8 spent $0.0236
+100 v12on13/heldout/react_chatty_en_8 spent $0.0278
+120 v13/heldout-v2/fuzzy_kittens_en_7 spent $0.0332
+140 v13/heldout-v2/clash_parrot_en_10 spent $0.0376
+160 v12on13/heldout-v2/fuzzy_kittens_en_7 spent $0.0408
+180 v12on13/heldout-v2/clash_parrot_en_10 spent $0.0451
+200 v13/heldout-v3/fuzzy_ladybird_en_6 spent $0.0480
+220 v12on13/heldout-v3/fuzzy_ladybird_en_6 spent $0.0521
+240 v13/heldout-v4/restate_wrong_raft_en_7 spent $0.0550
+260 v12on13/heldout-v4/restate_wrong_raft_en_7 spent $0.0570
+280 v13/closing-fresh-2/close2_homework_en_9 spent $0.0593
+items 292 stopped at None spent 0.0648
