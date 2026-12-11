@@ -29,6 +29,8 @@ llama-server -m models/voice/checkpoints/Qwen3-0.6B-GI-v1.3/Qwen3-0.6B-GI-v1.3-Q
     --host 127.0.0.1 --port 8080 -t 4 -c 2048 -np 1 --jinja --cache-ram 0
 ```
 
+Do not pin it to cores (`--cpu-mask`). Kokoro, Pip's sound voice, runs in the playground on 6 threads (`TTS_CPU_THREADS`), and on the team laptop (i7-1260P, 12 cores) letting Windows place both was fastest. Pinned to the performance cores, Kokoro slowed from 2.8 s to 9.4 s per reply; pinned to the efficiency cores, our voice slowed from 1.5 s to 4.7 s.
+
 `curl http://127.0.0.1:8080/health` answers `{"status":"ok"}` once the model is loaded (about a second). Then start the playground as usual. Its first lines say whether our voice server is answering.
 
 ## Settings

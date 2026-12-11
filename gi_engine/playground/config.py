@@ -147,6 +147,10 @@ TTS_FRAME_SECONDS = 600 / 24_000  # one Kokoro duration frame: 600 samples at 24
 TTS_MAX_SEMITONES = 3.0
 TTS_CHUNK_GAP = 0.12  # seconds of silence between Kokoro's text chunks
 TTS_MAX_CHARS = 1200
+# CPU threads for Kokoro (both backends). Measured on the team laptop (12 cores) with our voice
+# server running unpinned: 6 threads made a reply in 2.4 s (12 threads 6.7 s). Pinning the voice
+# server to some cores made Kokoro or the voice about 3 times slower, so neither is pinned.
+TTS_CPU_THREADS = 6
 # The page speaks a reply in parts: sentences, a part shorter than this joins the next
 # (static/companion/lipsync.js sentences(); early_speech.parts() splits the same way).
 TTS_JOIN_MIN_CHARS = 12

@@ -217,6 +217,9 @@ class KokoroSynth:
         from kokoro import KModel, KPipeline
 
         if self._model is None:
+            import torch
+
+            torch.set_num_threads(config.TTS_CPU_THREADS)
             self._model = KModel(repo_id=config.TTS_REPO).eval()
         if lang not in self._pipes:
             self._pipes[lang] = KPipeline(
@@ -260,7 +263,11 @@ class OnnxSynth:
 
         if self._session is None:
             path = hf_hub_download(config.TTS_ONNX_REPO, config.TTS_ONNX_FILE)
-            self._session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = config.TTS_CPU_THREADS
+            self._session = ort.InferenceSession(
+                path, sess_options=options, providers=["CPUExecutionProvider"]
+            )
             cfg = hf_hub_download(config.TTS_REPO, "config.json")
             self._vocab = json.loads(Path(cfg).read_text(encoding="utf-8"))["vocab"]
         if lang not in self._pipes:

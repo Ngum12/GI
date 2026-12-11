@@ -218,3 +218,53 @@ def test_fallback_raises_when_every_backend_fails() -> None:
 def test_pytorch_is_the_main_backend_and_onnx_the_fallback() -> None:
     synth = tts.default_synth()  # constructing loads nothing
     assert [type(b) for b in synth.backends] == [tts.KokoroSynth, tts.OnnxSynth]
+
+
+def _stand_ins(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict:
+    """Stand-in kokoro, torch, onnxruntime and huggingface_hub modules: no model, no network."""
+    import sys
+    import types
+
+    seen: dict = {}
+
+    class Model:
+        vocab: dict = {}
+
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def eval(self) -> Model:
+            return self
+
+    class Options:
+        intra_op_num_threads = 0
+
+    def session(path: str, sess_options: Options, providers: list[str]) -> object:
+        seen["onnx_threads"] = sess_options.intra_op_num_threads
+        return object()
+
+    cfg = tmp_path / "config.json"
+    cfg.write_text('{"vocab": {}}', encoding="utf-8")
+    voice = tmp_path / "voice.bin"
+    np.zeros(256, dtype=np.float32).tofile(voice)
+    fakes = {
+        "kokoro": types.SimpleNamespace(KModel=Model, KPipeline=lambda **_: object()),
+        "torch": types.SimpleNamespace(set_num_threads=lambda n: seen.update(torch_threads=n)),
+        "onnxruntime": types.SimpleNamespace(SessionOptions=Options, InferenceSession=session),
+        "huggingface_hub": types.SimpleNamespace(
+            hf_hub_download=lambda repo, name: str(cfg if name == "config.json" else voice)
+        ),
+    }
+    for name, module in fakes.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    return seen
+
+
+def test_kokoro_runs_on_the_configured_cpu_threads(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen = _stand_ins(monkeypatch, tmp_path)
+    tts.KokoroSynth()._pipe("en")
+    tts.OnnxSynth()._load("en", "af_sky")
+    assert config.TTS_CPU_THREADS == 6
+    assert seen == {"torch_threads": 6, "onnx_threads": 6}
