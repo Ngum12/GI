@@ -28,6 +28,7 @@ from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import companion, config, reactions, voices
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.early_speech import EarlySpeech
+from gi_engine.playground.line_audio import LineAudio, fixed_parts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
@@ -88,11 +89,13 @@ def create_app(
     voice_transport_factory: Callable[[], Transport] | None = None,
     voice_up: Callable[[], bool] | None = None,
     default_voice: str | None = None,
+    prepare_lines: bool = False,
 ) -> FastAPI:
     """warm_up: load the local embedding model now (hybrid recall), not on the first turn
     that searches a memory: that load took over 30 s inside a turn.
     voice_transport_factory, voice_up: our voice model's llama.cpp server (GI_LOCAL_LLM_URL)
-    and whether it answers; default_voice: the voice of new GIs (GI_PLAYGROUND_VOICE)."""
+    and whether it answers; default_voice: the voice of new GIs (GI_PLAYGROUND_VOICE).
+    prepare_lines: make the fixed lines' audio at start, after the warm-up (the server does)."""
     app = FastAPI(title="GI playground", docs_url=None, redoc_url=None, openapi_url=None)
     locales = Locales()
     kind = (retriever_kind or os.environ.get(RETRIEVER_ENV) or DEFAULT_RETRIEVER).lower()
@@ -132,6 +135,15 @@ def create_app(
             return pip_tts.speak(s, text, lang, voice).as_json()
 
     early = EarlySpeech(synthesize)
+    line_audio = LineAudio(data_dir / config.LINE_AUDIO_DIR_NAME, fixed_parts(locales, pip_cues))
+    app.state.line_audio = line_audio
+
+    def prepare_line_audio() -> None:
+        try:
+            done = line_audio.prepare(synthesize)
+            print(f"Pip's fixed lines: {done['lines']} kept, {done['made']} made now.")
+        except Exception as e:  # noqa: BLE001  /tts makes these lines itself instead
+            print(f"Pip's fixed lines not prepared ({type(e).__name__}).")
 
     def warm_voice() -> None:
         # Kokoro takes seconds to load: do it now, off the request path, one line per language.
@@ -141,8 +153,14 @@ def create_app(
         except Exception as e:  # noqa: BLE001  the page falls back to the browser's voice
             print(f"Pip's voice not ready ({type(e).__name__}); pages use the browser's voice.")
 
-    if warm_up:
-        threading.Thread(target=warm_voice, daemon=True).start()
+    def start_voice() -> None:
+        if warm_up:
+            warm_voice()
+        if prepare_lines:
+            prepare_line_audio()
+
+    if warm_up or prepare_lines:
+        threading.Thread(target=start_voice, daemon=True).start()
 
     shared: dict[str, Transport] = {}
 
@@ -283,6 +301,9 @@ def create_app(
         made = early.take(body.text, lang, body.voice)  # verified text only (keep_only)
         if made is not None:
             return made
+        kept = line_audio.get(body.text, lang, body.voice)  # a fixed line, made at start
+        if kept is not None:
+            return kept
         try:
             return synthesize(body.text, lang, body.voice)
         except ImportError as e:

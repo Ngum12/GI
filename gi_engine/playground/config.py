@@ -158,6 +158,22 @@ TTS_JOIN_MIN_CHARS = 12
 # at most this long for it before making the audio itself.
 EARLY_SPEECH_WAIT_S = 30.0
 TTS_WARM_UP_TEXT = "Pip."  # spoken (not played) once per language at server start
+# Fixed lines: their audio is made once per voice setting and kept in this folder (under the data
+# folder). Locale keys in en.yaml / fr.yaml and in pip_cues.yaml whose text Pip speaks as is;
+# a part with a {placeholder} changes and is left out. A line or voice change gives new keys,
+# so new audio is made at the next server start and the old files are removed.
+LINE_AUDIO_DIR_NAME = "line-audio"
+LINE_AUDIO_LOCALE_KEYS = (
+    "not_taught",
+    "fuzzy_number",
+    "fuzzy_number_topic",
+    "fuzzy_number_topic_vowel",
+    "ask_clarify_default",
+    "woke_up",
+    "celebrate",
+)
+LINE_AUDIO_CUE_KEYS = ("wake", "tap")
+LINE_AUDIO_FORMAT = 1  # raise when the stored audio's format changes: every line is made again
 # English bases were picked by measured median pitch in the gender-neutral band (about 145-180 Hz):
 # af_sky 155, am_eric 159, af_aoede 168, af_alloy 145. Kokoro has one French voice, ff_siwis
 # (211 Hz, CC BY 4.0, SIWIS), so the French settings vary only its pitch and speed.

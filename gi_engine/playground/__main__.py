@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     answering = "answering" if voices.health_check(url) else "NOT answering (docs/voice-serving.md)"
     print(f"Pip's words for new GIs: {voices.default_voice()}. Our voice server {url}: {answering}")
     print("Loading the recall models once (hybrid recall: the embedding model)...")
-    app = create_app(retriever_kind=args.retriever, warm_up=True)
+    app = create_app(retriever_kind=args.retriever, warm_up=True, prepare_lines=True)
     print(f"GI playground: http://{config.HOST}:{args.port}/")
     uvicorn.run(app, host=config.HOST, port=args.port)
     return 0
