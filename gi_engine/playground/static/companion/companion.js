@@ -2,9 +2,10 @@
 // screen face drawn in code. One renderer for every page (the playground and /companion).
 //
 // Everything about the art comes from design/pip-real/manifest.json (served checked by
-// /api/companion): each image's glass panel, and for the sprout stages the pot rim (rows above
-// it are only the plant) and the stem's pivot. The image edges (feet, leaves) are measured from
-// the pixels at load. Moods, the stage thresholds and the speech-mouth map come from the server
+// /api/companion): each image's glass panel; for the sprout stages the pot rim (rows above it
+// are only the plant), the stem's pivot and the pot's edges; for the desk scene the spot Pip
+// stands on, how wide the pot looks there (so Pip has a real object's size) and the side the
+// light comes from. The image edges (feet, leaves) are measured from the pixels at load. Moods, the stage thresholds and the speech-mouth map come from the server
 // too (gi_engine/playground/config.py).
 //
 // Life: blinks (sometimes double), saccades, eased pupils that follow the pointer and the
@@ -23,9 +24,13 @@ const PUPIL = "#24190f";                // darker pupils and the open mouth's in
 const SHADOW_RGB = "62,48,34";
 const PANEL_RADIUS = 0.2;               // the glass corners, of the panel's short side
 const BLOOM = 0.045;
-const HAZE_ALPHA = 90;                  // pot pixels fainter than this are the art's shadow haze                    // the face's glow blur, of the panel's height
-const MARGIN = 0.07;                    // of the stage, around the object
-const GROUND = 0.92;                    // the contact line, from the stage's top
+const BLOOM_DOWN = 4;                   // the bloom is blurred at this fraction of the screen's resolution
+const HAZE_ALPHA = 140;                 // pot pixels fainter than this are the art's own shadow
+const FILL = 0.44;                      // the tallest stage fills at least this much of the stage's height
+const GROUND = 0.84;                    // where the standing spot sits, from the stage's top (if the scene allows)
+const CLOUD_WIDTH = 1.25;               // the cloud's width, of the sprout pot's width on the desk
+const CLOUD_GAP = 0.16;                 // the cloud floats this far above the desk, of its height
+const CAMERA_EASE = 0.45;               // s
 const FADE = 1.2;                       // s: stage cross-fade
 const HOP = { dur: 0.5, height: 0.06 }; // of the object's height
 const SWAY_DEG = 1.5, SWAY_PERIOD = 5.5;
@@ -95,10 +100,17 @@ function rng(seed) {  // mulberry32: a seeded random source
   };
 }
 
+// Loaded and decoded before the first frame. decode() can reject when the browser is busy
+// even though the image loaded, so its failure alone is not an error.
 async function loadImage(url) {
   const img = new Image();
+  const loaded = new Promise((ok, fail) => {
+    img.onload = ok;
+    img.onerror = () => fail(new Error(`could not load ${url}`));
+  });
   img.src = url;
-  await img.decode();
+  await loaded;
+  try { await img.decode(); } catch { /* loaded: it draws anyway */ }
   return img;
 }
 
@@ -108,28 +120,25 @@ function canvasOf(w, h) {
   return c;
 }
 
-// Opaque bounds (alpha > half) of an image, and of its rows from y0 on: [x0, y0, x1, y1].
-function measure(img, fromY = 0) {
+// Opaque bounds (alpha > half) of an image: [x0, y0, x1, y1].
+function measure(img) {
   const c = canvasOf(img.naturalWidth, img.naturalHeight);
   const g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(img, 0, 0);
   const { data, width, height } = g.getImageData(0, 0, c.width, c.height);
-  const box = (y0) => {
-    let x0 = width, x1 = -1, top = height, bottom = -1;
-    for (let y = y0; y < height; y++) {
-      const row = y * width * 4;
-      for (let x = 0; x < width; x++) {
-        if (data[row + x * 4 + 3] > 128) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < top) top = y;
-          bottom = y;
-        }
+  let x0 = width, x1 = -1, top = height, bottom = -1;
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      if (data[row + x * 4 + 3] > 128) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < top) top = y;
+        bottom = y;
       }
     }
-    return [x0, top, x1 + 1, bottom + 1];
-  };
-  return { all: box(0), from: box(Math.round(fromY)) };
+  }
+  return [x0, top, x1 + 1, bottom + 1];
 }
 
 // One image ready to draw: for a sprout stage the plant and pot layers (split at rim_y) and a
@@ -149,8 +158,8 @@ async function prepare(url, spec, isSprout) {
     const rim = spec.rim_y * k;
     out.rim = rim;
     out.pivot = spec.plant_pivot.map((v) => v * k);
-    const m = measure(img, rim);
-    out.box = m.all; out.potBox = m.from;
+    out.potX = spec.pot_x.map((v) => v * k);
+    out.box = measure(img);
     const plant = canvasOf(W, rim);
     plant.getContext("2d").drawImage(img, 0, 0, W, rim, 0, 0, W, rim);
     const faded = canvasOf(W, rim);
@@ -163,9 +172,22 @@ async function prepare(url, spec, isSprout) {
     clearHaze(pg, pot.width, pot.height);
     Object.assign(out, { plant, faded, pot });
   } else {
-    out.box = measure(img).all;
+    out.box = measure(img);
   }
   return out;
+}
+
+// A soft elliptical shadow on the desk: centre, half-width, flatness (height / width), alpha.
+function shadow(g, x, y, rx, flat, alpha) {
+  g.save();
+  g.translate(x, y); g.scale(1, flat);
+  const grad = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  grad.addColorStop(0, `rgba(${SHADOW_RGB},${alpha})`);
+  grad.addColorStop(0.55, `rgba(${SHADOW_RGB},${alpha * 0.45})`);
+  grad.addColorStop(1, `rgba(${SHADOW_RGB},0)`);
+  g.fillStyle = grad;
+  g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+  g.restore();
 }
 
 // ---- the companion --------------------------------------------------------------------------
@@ -176,6 +198,7 @@ export class Companion {
     settings = settings || (await (await fetch("/api/companion")).json());
     const c = new Companion(container, settings, cues, seed);
     c.lang = lang;
+    await Promise.all([c._loadScene(), c._preload(kind || settings.default)]);
     await c._load(kind || settings.default, stage);
     c._start();
     // The other companion loads in the background, so a switch is instant.
@@ -215,6 +238,11 @@ export class Companion {
     this.fps = { fps: 0, worstMs: 0 }; this._frames = []; this._plan = null; this._phones = null;
     this._mouthOut = { a: "rest", b: "rest", k: 1 };
 
+    // The desk scene has its own layer, repainted only when the camera moves.
+    this.back = document.createElement("canvas");
+    this.back.setAttribute("aria-hidden", "true");
+    this.back.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;";
+    this.backView = null;
     this.canvas = document.createElement("canvas");
     this.canvas.setAttribute("role", "img");
     this.canvas.setAttribute("aria-label", "Pip");
@@ -236,23 +264,38 @@ export class Companion {
     }
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
     container.style.containerType = "inline-size";  // the hint sizes its text to the stage
-    container.append(this.canvas, this.hint);
+    container.append(this.back, this.canvas, this.hint);
     this.ctx = this.canvas.getContext("2d");
   }
 
   // ---- loading and layout -------------------------------------------------------------------
-  async _preload(kind) {
-    if (this.art[kind]) return this.art[kind];
-    const specs = this.settings.art[kind];
-    const names = kind === "sprout"
-      ? Array.from({ length: this.settings.stages }, (_, i) => `stage_${i + 1}.png`)
-      : Object.keys(specs).slice(0, 1);
-    const list = [];
-    for (const name of names) {
-      list.push(await prepare(`/companion-art/${kind}/${encodeURIComponent(name)}`, specs[name], kind === "sprout"));
+  // One load per kind, shared by everyone who asks while it runs.
+  _preload(kind) {
+    this.loading = this.loading || {};
+    if (!this.loading[kind]) {
+      const specs = this.settings.art[kind];
+      const names = kind === "sprout"
+        ? Array.from({ length: this.settings.stages }, (_, i) => `stage_${i + 1}.png`)
+        : Object.keys(specs).slice(0, 1);
+      this.loading[kind] = Promise.all(names.map((name) =>
+        prepare(`/companion-art/${kind}/${encodeURIComponent(name)}`, specs[name], kind === "sprout")))
+        .then((list) => (this.art[kind] = list))
+        .catch((e) => { delete this.loading[kind]; throw e; });
     }
-    this.art[kind] = list;
-    return list;
+    return this.loading[kind];
+  }
+
+  // The desk scene: drawn under Pip; its standing spot and pot width come from the manifest
+  // (in its own pixels, scaled if a replacement drops in at another size).
+  async _loadScene() {
+    const spec = this.settings.art.scene;
+    const img = await loadImage(`/companion-art/scene/${encodeURIComponent(spec.name)}`);
+    const k = img.naturalWidth / spec.size[0];
+    this.scene = {
+      img, W: img.naturalWidth, H: img.naturalHeight,
+      stand: spec.stand.map((v) => v * k), potW: spec.pot_width * k,
+      away: spec.light_from === "left" ? 1 : -1,  // the side shadows fall to
+    };
   }
 
   async _load(kind, stage) {
@@ -280,21 +323,36 @@ export class Companion {
     const r = this.container.getBoundingClientRect();
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
-    this.canvas.width = Math.round(this.w * this.dpr);
-    this.canvas.height = Math.round(this.h * this.dpr);
+    this.canvas.width = this.back.width = Math.round(this.w * this.dpr);
+    this.canvas.height = this.back.height = Math.round(this.h * this.dpr);
+    this.backView = null;
     this._fitNow = true;
   }
 
-  // The view: the object's opaque box (the current stage for the sprout; the cloud with room
-  // for its arc and float), its feet on the ground line.
+  // Image pixels -> scene pixels: the sprout's pot is as wide as the scene says a pot looks on
+  // the desk (all stages share stage 1's frame); the cloud is a little wider than that pot.
+  _q(a = this._image()) {
+    if (this.kind === "sprout") return this.scene.potW / this._potSpan();
+    return (this.scene.potW * CLOUD_WIDTH) / (a.box[2] - a.box[0]);
+  }
+
+  _potSpan() {
+    const [x0, x1] = this.art.sprout[0].potX;
+    return x1 - x0;
+  }
+
+  // The camera: the scene covers the stage, zoomed in just enough that the tallest stage (or the
+  // cloud with room for its arc) fills FILL of the stage's height, the standing spot near the
+  // middle at GROUND when the scene's edges allow.
   _fitGoal() {
-    const a = this._image();
-    const [x0, y0, x1, y1] = a.box;
-    const cloud = this.kind === "cloud";
-    const top = cloud ? y0 - (y1 - y0) * 0.42 : y0 - (y1 - y0) * 0.04;
-    const ground = cloud ? y1 + (y1 - y0) * 0.16 : y1;
-    const s = Math.min((this.w * (1 - 2 * MARGIN)) / (x1 - x0), (this.h * (GROUND - MARGIN)) / (ground - top));
-    return { s, cx: (x0 + x1) / 2, ground, bottom: y1 };
+    const sc = this.scene;
+    const list = this.art[this.kind];
+    const [, y0, , y1] = list[list.length - 1].box;
+    const tall = (y1 - y0) * this._q(list[list.length - 1]) * (this.kind === "cloud" ? 1.42 + CLOUD_GAP : 1.05);
+    const S = Math.max(this.w / sc.W, this.h / sc.H, (FILL * this.h) / tall);
+    const ox = clamp(this.w / 2 - sc.stand[0] * S, this.w - sc.W * S, 0);
+    const oy = clamp(this.h * GROUND - sc.stand[1] * S, this.h - sc.H * S, 0);
+    return { S, ox, oy };
   }
 
   // ---- public: what the page tells Pip ------------------------------------------------------
@@ -586,8 +644,10 @@ export class Companion {
     const goal = this._fitGoal();
     if (!this.view || this._fitNow) { this.view = { ...goal }; this._fitNow = false; }
     else {
-      const k = ease(dt, 0.45);
-      for (const key of ["s", "cx", "ground", "bottom"]) this.view[key] += (goal[key] - this.view[key]) * k;
+      // Eased, then settled within half a pixel, so the scene layer stops repainting.
+      const k = ease(dt, CAMERA_EASE), v = this.view;
+      for (const key of ["S", "ox", "oy"]) v[key] += (goal[key] - v[key]) * k;
+      if (Math.abs(goal.ox - v.ox) < 0.5 && Math.abs(goal.oy - v.oy) < 0.5 && Math.abs(goal.S - v.S) * this.scene.W < 0.5) Object.assign(v, goal);
     }
   }
 
@@ -606,40 +666,35 @@ export class Companion {
       lift = 4 * u * (1 - u) * this.hopH;
       squash = u > 0.85 ? Math.sin(((u - 0.85) / 0.15) * Math.PI) * 0.03 : -0.02 * Math.sin(u * Math.PI);
     }
-    const cloud = this.kind === "cloud";
-    const objH = (v.bottom - this._image().box[1]) * v.s;
+    // The desk scene, then Pip on its standing spot.
+    const sc = this.scene, a = this._image(), cloud = this.kind === "cloud";
+    this._drawScene(v);
+    const s = this._q(a) * v.S;
+    const footX = v.ox + sc.stand[0] * v.S, groundY = v.oy + sc.stand[1] * v.S;
+    const objH = (a.box[3] - a.box[1]) * s;
     let float = 0;
     if (cloud && motion) float = FLOAT_PX * Math.sin((t * 2 * Math.PI) / FLOAT_PERIOD);
-    const groundY = this.h * GROUND;
     const up = lift * objH + float;
 
-    // Contact shadow (code): smaller and lighter as the object rises.
-    const a = this._image();
-    const footW = (cloud ? (a.box[2] - a.box[0]) * 0.62 : a.potBox[2] - a.potBox[0]) * v.s;
+    // Contact shadow (code): a dark core under the feet and a softer cast shadow on the side away
+    // from the light; both shrink and fade as the object rises.
+    const footW = cloud ? (a.box[2] - a.box[0]) * s * 0.62 : this.scene.potW * v.S;
     const away = clamp(up / (objH * 0.25), -0.5, 1);
-    const rx = footW * 0.55 * (1 - 0.25 * away), ry = rx * 0.14;
-    const sx = this.w / 2, sy = groundY;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.save();
-    g.translate(sx, sy); g.scale(1, ry / rx);
-    const grad = g.createRadialGradient(0, 0, 0, 0, 0, rx);
-    const sa = (cloud ? 0.22 : 0.3) * (1 - 0.4 * away);
-    grad.addColorStop(0, `rgba(${SHADOW_RGB},${sa})`);
-    grad.addColorStop(0.55, `rgba(${SHADOW_RGB},${sa * 0.45})`);
-    grad.addColorStop(1, `rgba(${SHADOW_RGB},0)`);
-    g.fillStyle = grad;
-    g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
-    g.restore();
+    const sa = (cloud ? 0.32 : 0.7) * (1 - 0.45 * away);
+    const dir = sc.away;
+    shadow(g, footX + dir * footW * (0.24 + 0.1 * away), groundY - footW * 0.015, footW * 0.8, 0.2, sa * 0.5);
+    shadow(g, footX + dir * footW * 0.04, groundY - footW * 0.01, footW * 0.48 * (1 - 0.25 * away), 0.15, sa);
 
     // The object, in its image's pixels: feet at the ground line.
     let rot = 0;
     if (this.wobbleT >= 0 && motion) rot = WOBBLE_DEG * D * Math.sin(this.wobbleT * 26) * (1 - this.wobbleT / WOBBLE_DUR);
-    const baseY = cloud ? groundY - (v.ground - v.bottom) * v.s : groundY;
+    const baseY = cloud ? groundY - (a.box[3] - a.box[1]) * s * CLOUD_GAP : groundY;
+    const cx = cloud ? (a.box[0] + a.box[2]) / 2 : (this.art.sprout[0].potX[0] + this.art.sprout[0].potX[1]) / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.translate(this.w / 2, baseY - up);
+    g.translate(footX, baseY - up);
     g.rotate(rot);
-    g.scale(v.s * (1 + squash), v.s * (1 - squash));
-    g.translate(-v.cx, -v.bottom);
+    g.scale(s * (1 + squash), s * (1 - squash));
+    g.translate(-cx, -a.box[3]);
     const fading = this.fadeT < FADE;
     const k = fading ? smooth(this.fadeT / FADE) : 1;
     if (cloud) {
@@ -661,6 +716,16 @@ export class Companion {
     const cxp = P[0] + P[2] / 2, cyp = P[1] + P[3] / 2;
     this._panelScreen = { x: (m.a * cxp + m.c * cyp + m.e) / dpr, y: (m.b * cxp + m.d * cyp + m.f) / dpr };
     this._objScreen = this._screenBox(m, a.box, dpr);
+  }
+
+  _drawScene(v) {
+    const b = this.backView;
+    if (b && b.S === v.S && b.ox === v.ox && b.oy === v.oy) return;
+    const g = this.back.getContext("2d"), sc = this.scene;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(sc.img, v.ox, v.oy, sc.W * v.S, sc.H * v.S);
+    this.backView = { ...v };
   }
 
   _drawSprout(g, a, t, motion) {
@@ -729,7 +794,8 @@ export class Companion {
     bg.addColorStop(1, `rgba(${GLOW_RGB},0)`);
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     // The face, drawn sharp on its own small canvas at screen resolution, then laid on the glass
-    // twice: blurred and added (the bloom), then sharp.
+    // twice: blurred (at low resolution, which looks the same and costs far less) and added (the
+    // bloom), then sharp.
     const m = g.getTransform(), sc = Math.hypot(m.a, m.b);
     const cw = Math.ceil(W * sc), ch = Math.ceil(H * sc);
     let fc = this.faceCanvas;
@@ -743,11 +809,17 @@ export class Companion {
     this._drawMouth(f, W, H, t);
     if (F.sparkle > 0.02) this._screenSparkles(f, W, H, t, F.sparkle);
     const light = clamp(p, 0, 1);
+    const bw = Math.ceil(cw / BLOOM_DOWN), bh = Math.ceil(ch / BLOOM_DOWN);
+    let bc = this.bloomCanvas;
+    if (!bc || bc.width !== bw || bc.height !== bh) bc = this.bloomCanvas = canvasOf(bw, bh);
+    const b = bc.getContext("2d");
+    b.clearRect(0, 0, bw, bh);
+    b.filter = `blur(${Math.max(0.5, (H * sc * BLOOM) / BLOOM_DOWN)}px)`;
+    b.drawImage(fc, 0, 0, bw, bh);
+    b.filter = "none";
     g.globalCompositeOperation = "lighter";
-    g.filter = `blur(${Math.max(2, H * sc * BLOOM)}px)`;
     g.globalAlpha = light * 0.75;
-    g.drawImage(fc, 0, 0, W, H);
-    g.filter = "none";
+    g.drawImage(bc, 0, 0, W, H);
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = light;
     g.drawImage(fc, 0, 0, W, H);

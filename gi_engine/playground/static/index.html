@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GI playground</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="/companion-art/icon/gi-app-icon-v2.png">
+<link rel="apple-touch-icon" href="/companion-art/icon/gi-app-icon-v2.png">
+<link rel="manifest" href="/app.webmanifest">
 <style>
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e3e1dc;
@@ -35,7 +37,7 @@
   /* Pip, the companion (static/companion): the object with its glass screen face, on a calm
      off-white stage. The stage keeps its size before the art loads: no layout shift. */
   #pipBox { align-items: center; justify-content: flex-start; padding: 10px 8px 12px; background: #faf6ef; }
-  .pip-body { width: 100%; aspect-ratio: 5 / 7; position: relative; }
+  .pip-body { width: 100%; aspect-ratio: 5 / 7; position: relative; border-radius: 12px; overflow: hidden; }
   @media (max-width: 900px) { .pip-body { width: 240px; } }
   .pip-label { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
   .pip-label b { color: var(--ink); font-weight: 600; }

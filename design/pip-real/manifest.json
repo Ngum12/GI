@@ -1,125 +1,135 @@
 {
- "note": "Panel = the dark glass screen, [x, y, width, height] in the image's own pixels. Draw the face inside it.",
+ "version": 2,
+ "note": "Every [x,y,w,h] is in the image's own pixels. panel = the dark glass screen where code draws the face.",
  "sprout": {
-  "stage_1.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    100,
-    872,
-    342,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "stage_2.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    100,
-    872,
-    342,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "stage_3.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    100,
-    872,
-    345,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "stage_4.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    100,
-    872,
-    345,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "stage_5.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    102,
-    872,
-    342,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "stage_6.png": {
-   "size": [
-    545,
-    1450
-   ],
-   "panel": [
-    102,
-    872,
-    342,
-    258
-   ],
-   "scale_note": "upscaled 2.5x from the stage sheet; replace with full-res stages when ready",
-   "rim_y": 745,
-   "plant_pivot": [
-    272,
-    775
-   ]
-  },
-  "hero.png": {
-   "size": [
-    864,
-    1152
-   ],
-   "panel": [
-    235,
-    571,
-    394,
-    296
-   ]
+  "note": "All stages share one frame (864x1152); the pot is aligned to stage 1 within ~2 px. panel = dark glass [x,y,w,h]. rim_y = top of the pot rim: rows above it are plant only. plant_pivot = where the stem meets the soil.",
+  "stages": {
+   "stage_1.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     235,
+     571,
+     394,
+     296
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     143,
+     722
+    ]
+   },
+   "stage_2.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     235,
+     571,
+     394,
+     296
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     143,
+     721
+    ]
+   },
+   "stage_3.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     238,
+     571,
+     391,
+     294
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     143,
+     722
+    ]
+   },
+   "stage_4.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     233,
+     571,
+     396,
+     298
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     142,
+     721
+    ]
+   },
+   "stage_5.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     235,
+     571,
+     394,
+     296
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     143,
+     721
+    ]
+   },
+   "stage_6.png": {
+    "size": [
+     864,
+     1152
+    ],
+    "panel": [
+     235,
+     567,
+     393,
+     296
+    ],
+    "rim_y": 426,
+    "plant_pivot": [
+     433,
+     466
+    ],
+    "pot_x": [
+     142,
+     721
+    ]
+   }
   }
  },
  "cloud": {
@@ -136,5 +146,62 @@
    ]
   }
  },
- "note_layers": "rim_y: top edge of the pot rim. Rows above rim_y are only the plant (safe to sway). plant_pivot: where the stem enters the soil."
+ "scene": {
+  "gi-scene-desk-v1.jpg": {
+   "size": [
+    1344,
+    756
+   ],
+   "note": "Pip stands on the empty centre of the tabletop; light comes from the left. stand = where the bottom centre of Pip's feet touches the table; pot_width = how wide the sprout's pot looks there.",
+   "stand": [
+    672,
+    620
+   ],
+   "pot_width": 130,
+   "light_from": "left"
+  }
+ },
+ "notebook": {
+  "gi-notebook-blank-v1.jpg": {
+   "size": [
+    1152,
+    864
+   ],
+   "note": "Drawing areas: left page and the right page left of the pencil."
+  }
+ },
+ "topics": {
+  "maths.png": {
+   "size": [
+    1024,
+    1024
+   ],
+   "transparent": true
+  },
+  "science.png": {
+   "size": [
+    1024,
+    1024
+   ],
+   "transparent": true
+  },
+  "english.png": {
+   "size": [
+    1024,
+    1024
+   ],
+   "transparent": true
+  },
+  "french.png": {
+   "size": [
+    1024,
+    1024
+   ],
+   "transparent": true
+  }
+ },
+ "icon": {
+  "gi-app-icon-v2.png": "iOS/web",
+  "gi-app-icon-v2-android.png": "Android adaptive (extra safe margin)"
+ }
 }

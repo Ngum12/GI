@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -197,20 +197,26 @@ def create_app(
             manifest = companion.load(art_dir)
         except ValueError as e:
             raise HTTPException(422, f"companion manifest is not valid: {e}") from e
-        return {
-            **companion.client_settings(),
-            "art": {k: manifest.model_dump(mode="json")[k] for k in config.COMPANION_KINDS},
-        }
+        return {**companion.client_settings(), "art": companion.page_art(manifest)}
 
-    @app.get("/companion-art/{kind}/{name}")
-    def companion_art(kind: str, name: str) -> FileResponse:
+    @app.get("/companion-art/{section}/{name}")
+    def companion_art(section: str, name: str) -> FileResponse:
         try:
-            path = companion.art_file(kind, name, art_dir)
+            path = companion.art_file(section, name, art_dir)
         except ValueError as e:
             raise HTTPException(422, f"companion manifest is not valid: {e}") from e
         if path is None:
             raise HTTPException(404, "no such companion image")
-        return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+        media = companion.MEDIA_TYPES[path.suffix]
+        return FileResponse(path, media_type=media, headers={"Cache-Control": "max-age=3600"})
+
+    @app.get("/app.webmanifest")
+    def web_manifest() -> JSONResponse:
+        try:
+            body = companion.web_manifest(art_dir)
+        except ValueError as e:
+            raise HTTPException(422, f"companion manifest is not valid: {e}") from e
+        return JSONResponse(body, media_type="application/manifest+json")
 
     # Pip's sound voice: text in, WAV and a viseme track out. Nothing is recorded; no audio
     # comes in. Loopback callers only (the server also listens on loopback only).

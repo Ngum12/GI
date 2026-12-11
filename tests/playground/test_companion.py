@@ -16,28 +16,36 @@ from gi_engine.playground.app import create_app
 
 from ..sim.conftest import FakeFactory
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + (512).to_bytes(4, "big") * 2
 STATIC = Path(config.__file__).parent / config.STATIC_DIR_NAME
 STAGE = {
     "size": [545, 1450],
     "panel": [100, 872, 342, 258],
     "rim_y": 745,
     "plant_pivot": [272, 775],
+    "pot_x": [40, 505],
 }
+SCENE = {"size": [1344, 756], "stand": [672, 620], "pot_width": 130, "light_from": "left"}
 MANIFEST = {
+    "version": 2,
     "note": "Panel = the glass screen.",
-    "sprout": {f"stage_{n}.png": STAGE for n in range(1, 7)},
+    "sprout": {"note": "One frame.", "stages": {f"stage_{n}.png": STAGE for n in range(1, 7)}},
     "cloud": {"cloud.png": {"size": [1152, 864], "panel": [400, 364, 352, 210]}},
+    "scene": {"gi-scene-desk-v1.jpg": SCENE},
+    "notebook": {"gi-notebook-blank-v1.jpg": {"size": [1152, 864], "note": "Two pages."}},
+    "topics": {"maths.png": {"size": [1024, 1024], "transparent": True}},
+    "icon": {"gi-app-icon-v2.png": "iOS/web", "gi-app-icon-v2-android.png": "Android"},
 }
 
 
 def _art(root: Path, manifest: dict) -> Path:
-    for kind, images in manifest.items():
+    for section, images in manifest.items():
         if not isinstance(images, dict):
             continue
-        (root / kind).mkdir(parents=True, exist_ok=True)
+        images = images.get("stages", images)
+        (root / section).mkdir(parents=True, exist_ok=True)
         for name in images:
-            (root / kind / name).write_bytes(PNG)
+            (root / section / name).write_bytes(PNG)
     (root / "reference").mkdir(exist_ok=True)
     (root / "reference" / "sheet.png").write_bytes(PNG)
     (root / "manifest.json").write_text(json.dumps(manifest))
@@ -63,13 +71,22 @@ def client(tmp_path: Path, art: Path) -> TestClient:
 # ---- manifest ---------------------------------------------------------------------------------
 def test_the_shipped_manifest_is_valid_and_complete() -> None:
     m = companion.load()
-    assert set(companion.stage_names()) <= set(m.sprout)
+    assert m.version == 2
+    assert set(companion.stage_names()) <= set(m.sprout.stages)
+    first = m.sprout.stages["stage_1.png"]
     for name in companion.stage_names():
-        spec = m.sprout[name]
+        spec = m.sprout.stages[name]
         x, y, w, h = spec.panel
         assert spec.rim_y < y  # the screen is on the pot, below the rim
         assert x + w <= spec.size[0] and y + h <= spec.size[1]
+        # One frame: the pots line up, so the plant grows out of the same pot.
+        assert spec.size == first.size and spec.rim_y == first.rim_y
+        assert all(abs(a - b) <= 3 for a, b in zip(spec.pot_x, first.pot_x, strict=True)), name
     assert m.cloud
+    scene = m.scene[config.COMPANION_SCENE]
+    assert scene.light_from == "left"
+    for name in (config.APP_ICON, config.APP_ICON_ANDROID):
+        assert companion.png_size(config.COMPANION_DIR / "icon" / name) == (1024, 1024)
 
 
 def _broken(change) -> dict:  # noqa: ANN001
@@ -82,18 +99,35 @@ def _broken(change) -> dict:  # noqa: ANN001
     ("change", "says"),
     [
         (
-            lambda m: m["sprout"]["stage_3.png"].update(panel=[400, 872, 342, 258]),
+            lambda m: m["sprout"]["stages"]["stage_3.png"].update(panel=[400, 872, 342, 258]),
             "outside the image",
         ),
-        (lambda m: m["sprout"]["stage_2.png"].update(rim_y=1450), "rim_y"),
-        (lambda m: m["sprout"]["stage_2.png"].pop("plant_pivot"), "needs rim_y and plant_pivot"),
-        (lambda m: m["sprout"]["stage_4.png"].update(plant_pivot=[272, 700]), "above the pot rim"),
-        (lambda m: m["sprout"].pop("stage_6.png"), "stage_6.png is missing"),
-        (lambda m: m["sprout"]["stage_1.png"].update(panel=[0, 0, 0, 10]), "empty"),
-        (lambda m: m["sprout"]["stage_1.png"].update(colour="red"), "colour"),
+        (lambda m: m["sprout"]["stages"]["stage_2.png"].update(rim_y=1450), "rim_y"),
+        (lambda m: m["sprout"]["stages"]["stage_2.png"].pop("plant_pivot"), "needs rim_y"),
+        (lambda m: m["sprout"]["stages"]["stage_2.png"].pop("pot_x"), "plant_pivot and pot_x"),
+        (lambda m: m["sprout"]["stages"]["stage_2.png"].update(pot_x=[500, 40]), "pot_x"),
+        (
+            lambda m: m["sprout"]["stages"]["stage_4.png"].update(plant_pivot=[272, 700]),
+            "above the pot rim",
+        ),
+        (lambda m: m["sprout"]["stages"].pop("stage_6.png"), "stage_6.png is missing"),
+        (lambda m: m["sprout"]["stages"]["stage_1.png"].update(panel=[0, 0, 0, 10]), "empty"),
+        (lambda m: m["sprout"]["stages"]["stage_1.png"].update(colour="red"), "colour"),
+        (lambda m: m.update(sprout=m["sprout"]["stages"]), "stages"),  # the v1 layout
         (lambda m: m["cloud"].clear(), "cloud has no image"),
-        (lambda m: m.update(extra=1), "unknown manifest key"),
+        (lambda m: m.update(extra=1), "extra"),
+        (lambda m: m.update(version=1), "version"),
+        (lambda m: m.pop("version"), "version"),
         (lambda m: m["cloud"].update({"../x.png": m["cloud"]["cloud.png"]}), "bad image name"),
+        (lambda m: m["icon"].update({"Icon.PNG": "web"}), "bad image name"),
+        (lambda m: m["scene"].clear(), "gi-scene-desk-v1.jpg is missing"),
+        (
+            lambda m: m["scene"]["gi-scene-desk-v1.jpg"].update(stand=[2000, 10]),
+            "outside the scene",
+        ),
+        (lambda m: m["scene"]["gi-scene-desk-v1.jpg"].pop("pot_width"), "pot_width"),
+        (lambda m: m["scene"]["gi-scene-desk-v1.jpg"].update(light_from="above"), "light_from"),
+        (lambda m: m["icon"].pop("gi-app-icon-v2.png"), "icon/gi-app-icon-v2.png is missing"),
     ],
 )
 def test_a_broken_manifest_is_refused(tmp_path: Path, change, says: str) -> None:  # noqa: ANN001
@@ -173,12 +207,14 @@ def test_the_page_gets_the_manifest_and_settings(client: TestClient) -> None:
     assert body["mouth_for_viseme"]["MBP"] == "pressed"
     assert body["art"]["sprout"]["stage_1.png"]["panel"] == [100, 872, 342, 258]
     assert body["art"]["sprout"]["stage_1.png"]["rim_y"] == 745
-    assert "note" not in body["art"]
+    assert body["art"]["sprout"]["stage_1.png"]["pot_x"] == [40, 505]
+    assert body["art"]["scene"] == {"name": "gi-scene-desk-v1.jpg", **SCENE}
+    assert set(body["art"]) == {"sprout", "cloud", "scene"}
 
 
 def test_a_broken_manifest_is_reported(client: TestClient, art: Path) -> None:
     (art / "manifest.json").write_text(
-        json.dumps(_broken(lambda m: m["sprout"].pop("stage_1.png")))
+        json.dumps(_broken(lambda m: m["sprout"]["stages"].pop("stage_1.png")))
     )
     assert client.get("/api/companion").status_code == 422
 
@@ -187,14 +223,38 @@ def test_only_manifest_images_are_served(client: TestClient) -> None:
     r = client.get("/companion-art/sprout/stage_1.png")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
     assert client.get("/companion-art/cloud/cloud.png").status_code == 200
+    scene = client.get("/companion-art/scene/gi-scene-desk-v1.jpg")
+    assert scene.status_code == 200 and scene.headers["content-type"] == "image/jpeg"
+    assert client.get("/companion-art/icon/gi-app-icon-v2.png").status_code == 200
     for bad in (
         "/companion-art/reference/sheet.png",  # for looking only
+        "/companion-art/notebook/gi-notebook-blank-v1.jpg",  # not used by a page yet
+        "/companion-art/topics/maths.png",
         "/companion-art/sprout/stage_9.png",
         "/companion-art/sprout/manifest.json",
         "/companion-art/sprout/..%2Fmanifest.json",
         "/companion-art/cloud/stage_1.png",
     ):
         assert client.get(bad).status_code == 404, bad
+
+
+def test_the_app_icon_is_the_favicon_and_the_install_icon(client: TestClient) -> None:
+    icon = f"/companion-art/icon/{config.APP_ICON}"
+    for page in ("/", "/companion"):
+        html = client.get(page).text
+        assert f'<link rel="icon" type="image/png" href="{icon}">' in html, page
+        assert f'<link rel="apple-touch-icon" href="{icon}">' in html, page
+        assert '<link rel="manifest" href="/app.webmanifest">' in html, page
+    r = client.get("/app.webmanifest")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/manifest+json"
+    body = r.json()
+    assert body["name"] == config.APP_NAME
+    assert [(i["src"], i["sizes"], i["purpose"]) for i in body["icons"]] == [
+        (icon, "512x512", "any"),
+        (f"/companion-art/icon/{config.APP_ICON_ANDROID}", "512x512", "maskable"),
+    ]
+    for i in body["icons"]:
+        assert client.get(i["src"]).status_code == 200
 
 
 def test_pages_load_the_companion_as_modules(client: TestClient) -> None:

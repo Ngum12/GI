@@ -15,11 +15,20 @@ STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "j
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Pip, the companion: a real-looking object (a sprout in a pot, or a cloud) with a glass screen
-# face drawn in code. design/pip-real/manifest.json gives each image's size and screen panel;
-# sprout stages also give the pot rim and the stem's pivot.
+# face drawn in code. design/pip-real/manifest.json (version 2) gives each image's size and
+# screen panel; sprout stages also give the pot rim, the stem's pivot and the pot's width; the
+# scene gives where Pip stands on the desk, how wide the pot looks there and where the light is.
 COMPANION_DIR = PROJECT_ROOT / "design" / "pip-real"
 COMPANION_MANIFEST = "manifest.json"
+COMPANION_MANIFEST_VERSION = 2
 COMPANION_KINDS = ("sprout", "cloud")
+# Manifest sections whose images the pages may load (the rest are for later or for looking).
+COMPANION_SERVED = ("sprout", "cloud", "scene", "icon")
+COMPANION_SCENE = "gi-scene-desk-v1.jpg"  # the stage background on /companion and the playground
+APP_NAME = "Keyoŋe"
+APP_ICON = "gi-app-icon-v2.png"  # favicon and iOS / web app icon
+APP_ICON_ANDROID = "gi-app-icon-v2-android.png"  # Android adaptive (maskable)
+APP_BACKGROUND = "#faf6ef"
 DEFAULT_COMPANION = "sprout"
 SPROUT_STAGES = 6  # sprout/stage_1.png .. stage_6.png
 # The sprout grows with what the child has taught (active memory items): stage n starts at
