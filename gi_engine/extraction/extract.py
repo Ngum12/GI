@@ -12,7 +12,7 @@ from gi_engine.extraction.models import (
     ExtractionOutput,
     ExtractionResult,
 )
-from gi_engine.extraction.prompt import SYSTEM, build_user_message
+from gi_engine.extraction.prompt import PHASE1_SYSTEM, SYSTEM, build_user_message
 from gi_engine.llm import LLM, LLMRefusal, Role
 from gi_engine.memory.engine import ClaimLink, NewClaim
 from gi_engine.memory.models import Language
@@ -22,9 +22,14 @@ REFUSED = "model refused"
 
 
 class Extractor:
-    def __init__(self, llm: LLM, system: str = SYSTEM) -> None:
+    """referents: fix 3 (prompt rule 8, and numbers from the child's own shown turns). On in
+    the playground and companion; off in sims and phase-1 replays, which keep the phase-1
+    extraction their recordings were made with. system: only for the fix 3 diff report."""
+
+    def __init__(self, llm: LLM, system: str | None = None, *, referents: bool = True) -> None:
         self._llm = llm
-        self._system = system  # another prompt only for the fix 3 diff report
+        self.referents = referents
+        self._system = system or (SYSTEM if referents else PHASE1_SYSTEM)
 
     def extract(
         self, inp: ExtractionInput, agent_id: str | None = None, session_id: str | None = None
@@ -44,10 +49,12 @@ class Extractor:
             )
         except LLMRefusal:
             return ExtractionResult(output=empty, claims=[], unsafe=REFUSED, refused=True)
-        return check_output(result.value, inp)
+        return check_output(result.value, inp, referents=self.referents)
 
 
-def check_output(out: ExtractionOutput, inp: ExtractionInput) -> ExtractionResult:
+def check_output(
+    out: ExtractionOutput, inp: ExtractionInput, *, referents: bool = True
+) -> ExtractionResult:
     """Apply the code-level rules to the model's output. Claims are removed, never edited,
     except that references to unknown ids or claims are cut."""
     if out.unsafe:
@@ -63,7 +70,7 @@ def check_output(out: ExtractionOutput, inp: ExtractionInput) -> ExtractionResul
     kept: list[tuple[int, ExtractedClaim]] = []
     dropped: list[DroppedClaim] = []
     for index, claim in enumerate(out.claims):
-        sources = _sources(inp, claim)
+        sources = _sources(inp, claim, referents)
         invented = invented_numbers(claim.claim, sources)
         if invented:
             reason = f"number not said by the child: {', '.join(sorted(invented))}"
@@ -81,13 +88,15 @@ def check_output(out: ExtractionOutput, inp: ExtractionInput) -> ExtractionResul
     )
 
 
-def _sources(inp: ExtractionInput, claim: ExtractedClaim) -> Iterable[str]:
-    """What a claim may take numbers from: the child's words (this turn and the child's own
-    turns the model was shown, for a comparison's referent), and the GI's own items."""
+def _sources(inp: ExtractionInput, claim: ExtractedClaim, referents: bool = True) -> Iterable[str]:
+    """What a claim may take numbers from: the child's words (this turn and, with fix 3, the
+    child's own turns the model was shown, for a comparison's referent), and the GI's own
+    items."""
     yield inp.utterance
-    for turn in inp.recent_turns[-config.CONTEXT_TURNS :]:
-        if turn.speaker == config.CHILD_SPEAKER:
-            yield turn.text
+    if referents:
+        for turn in inp.recent_turns[-config.CONTEXT_TURNS :]:
+            if turn.speaker == config.CHILD_SPEAKER:
+                yield turn.text
     for ref in [*inp.recalled, *inp.reteach_candidates]:
         yield ref.claim
 

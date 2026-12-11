@@ -24,7 +24,7 @@ from gi_engine.extraction.checks import (
 )
 from gi_engine.extraction.config import CONTEXT_TURNS
 from gi_engine.extraction.pipeline import WITHHELD
-from gi_engine.extraction.prompt import SYSTEM
+from gi_engine.extraction.prompt import PHASE1_SYSTEM, SYSTEM
 from gi_engine.llm import LLM, FakeTransport, LLMRequest, Role, refusal
 from gi_engine.locales import Locales
 from gi_engine.memory import Language, MemoryEngine, MemorySession, TeachAction, TeachingQuality
@@ -187,6 +187,32 @@ def test_referent_number_outside_the_shown_turns_is_dropped() -> None:
     inp = _continuation([Turn(speaker="child", text=EARLIER), *later])
     result = check_output(output(teaching=True, claims=[REFERENT]), inp)
     assert result.claims == []
+
+
+def test_referent_number_from_the_childs_earlier_turn_is_dropped_with_fix_3_off() -> None:
+    inp = _continuation([Turn(speaker="child", text=EARLIER), Turn(speaker="gi", text="Ah bon ?")])
+    result = check_output(output(teaching=True, claims=[REFERENT]), inp, referents=False)
+    assert result.claims == []
+    assert "4" in result.dropped[0].reason
+
+
+@pytest.mark.parametrize(("referents", "system"), [(True, SYSTEM), (False, PHASE1_SYSTEM)])
+def test_fix_3_switch_picks_the_prompt(events: EventLog, referents: bool, system: str) -> None:
+    inp = _continuation([Turn(speaker="child", text=EARLIER)])
+    reply = full_output({"teaching": True, "claims": [REFERENT]})
+    transport = FakeTransport({Role.EXTRACT: lambda request: reply})
+    extractor = Extractor(LLM(transport, events, MODELS, sleep=lambda s: None), referents=referents)
+    result = extractor.extract(inp)
+    assert [r.system for r in transport.requests] == [system]
+    assert bool(result.claims) is referents  # the referent's 1/4 counts only with fix 3 on
+
+
+def test_fix_3_is_on_for_children_and_off_in_sims() -> None:
+    from gi_engine.playground import config as playground_config
+    from gi_engine.sim import config as sim_config
+
+    assert playground_config.EXTRACTION_REFERENTS is True
+    assert sim_config.EXTRACTION_REFERENTS is False
 
 
 def test_links_are_remapped_after_a_drop_and_bad_links_cut() -> None:

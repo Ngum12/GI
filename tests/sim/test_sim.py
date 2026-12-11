@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from gi_engine.extraction.prompt import PHASE1_SYSTEM
 from gi_engine.llm import Role
 from gi_engine.locales import Locales
 from gi_engine.memory.retrieval import Ranking
@@ -99,6 +100,14 @@ def test_schedule_quizzes_and_probes(run: Run) -> None:
     per_day = len(pack.probes_untaught) + len(load_generic_probes())
     assert sum(p.source != "untaught_question" for p in r.probes) == per_day * 2
     assert [t.day for t in r.turns if t.kind == "teach"] == [0, 0, 0, 0, 3, 3, 7]
+
+
+def test_sims_extract_with_the_phase1_prompt(run: Run) -> None:
+    """Extraction fix 3 is off in sims: the prompt is the one in the phase-1 recordings."""
+    factory = FakeFactory()
+    run(inner_transport=factory)
+    extract = [r for r in factory.requests if r.role == Role.EXTRACT]
+    assert extract and {r.system for r in extract} == {PHASE1_SYSTEM}
 
 
 def test_fake_extraction_is_scored_against_gold(run: Run) -> None:

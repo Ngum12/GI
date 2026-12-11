@@ -119,7 +119,7 @@ class PlaygroundGI:
         # Timed, for the per-stage timings of each turn (retrieval and query embedding).
         self.search = TimedRetriever(retriever)
         self.memory = MemoryEngine(store, self.events, self.ids, self.clock, self.search, stop)
-        self.extractor = Extractor(self.llm)
+        self.extractor = Extractor(self.llm, referents=config.EXTRACTION_REFERENTS)
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
         self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())

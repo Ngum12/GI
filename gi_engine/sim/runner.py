@@ -255,7 +255,7 @@ class TeacherRun:
         )
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
         self.matcher = Matcher(stop, self.locales.normalization())
-        self.extractor = Extractor(self.llm)
+        self.extractor = Extractor(self.llm, referents=config.EXTRACTION_REFERENTS)
         self.judge = Judge(self.llm)
         self.grader = Grader(self.llm)
         self.leak_judge = LeakJudge(self.llm, questions=self.locales.question_markers())

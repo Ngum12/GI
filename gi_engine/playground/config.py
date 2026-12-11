@@ -12,6 +12,9 @@ PACKS_DIR = PROJECT_ROOT / "content" / "packs"
 STATIC_DIR_NAME = "static"
 # Per-stage timings of a turn: stage -> LLM role (retrieval and embedding is timed apart).
 STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "judge": "judge"}
+# Extraction fix 3 (keeps a continued comparison's referent) is on for children in the
+# playground and companion; sims keep it off (gi_engine/sim/config.py).
+EXTRACTION_REFERENTS = True
 PIP_CUES_FILE = PROJECT_ROOT / "content" / "locales" / "pip_cues.yaml"
 
 # Pip, the companion: a real-looking object (a sprout in a pot, or a cloud) with a glass screen

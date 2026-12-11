@@ -42,6 +42,9 @@ REFERENCE_MINUTES_PER_TEACHER_RUN = 18.1
 DURATION_ESTIMATE_MARGIN = 0.25
 PRICES_FILE = PROJECT_ROOT / "config" / "prices.yaml"
 CASSETTE_DIR = PROJECT_ROOT / "data" / "cassettes"
+# Extraction fix 3 stays off in sims, so phase-1 recordings and reports stay comparable
+# until the fix 3 diff report is approved (models/voice/eval/extraction_diff.py).
+EXTRACTION_REFERENTS = False
 FINAL_CASSETTE_DIR = CASSETTE_DIR / "final"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
