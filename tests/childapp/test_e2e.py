@@ -97,4 +97,7 @@ def test_whole_flow(server: str, tmp_path: Path) -> None:
     assert any("half" in line or "cake" in line for line in after), said
     assert report["frTitle"] == "Qu'est-ce que tu vas m'apprendre aujourd'hui ?"
     assert report["offline"] is True
+    # Pip speaks with Kokoro (our server's /tts); the browser's voice is only the fallback.
+    voice = report["voice"]
+    assert voice["kokoro"] > 10 and voice["browser"] == 0 and voice["mime"] == 0, voice
     assert len(report["shots"]) == 21 * 2

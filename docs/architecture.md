@@ -44,3 +44,6 @@
 3. API, Postgres, streaming voice, minimal child web app.
 4. Board tool kits, animated character, garden.
 5. Parent view, safety, consent, analytics, deployment, first pilot.
+
+## To-do
+- French content pack: the child app's French topic card has no pack yet (`french: null` in content/app/topics.yaml), so Pip never runs a check while a child teaches French. Write a French-language pack, then point the topic at it.

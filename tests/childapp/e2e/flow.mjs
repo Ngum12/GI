@@ -196,12 +196,18 @@ async function teach(text) {
 try {
   await viewport(PORTRAIT);
   await send("Runtime.enable"); await send("Page.enable"); await send("Network.enable");
+  if (process.env.PIP_E2E_THROTTLE) await send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.PIP_E2E_THROTTLE) });
   await send("Page.navigate", { url: `${base}/app` });
   await until("window.pipReady === true", "the app to start");
   // Everything Pip shows as a caption, in order (what Pip said, as a reader sees it).
   await js(`(() => { window.__said = []; const c = document.getElementById('caption');
     new MutationObserver(() => { const t = c.textContent; if (t && window.__said.at(-1) !== t) window.__said.push(t); })
       .observe(c, { childList: true, characterData: true, subtree: true }); })()`);
+  // Which voice speaks: Kokoro through /tts (_play), the browser's voice (speak) or none (mime).
+  await js(`(() => { const sp = window.pipApp.pip.speaker; window.__voice = { kokoro: 0, browser: 0, mime: 0 };
+    for (const [m, k] of [["_play", "kokoro"], ["speak", "browser"], ["mime", "mime"]]) {
+      const f = sp[m].bind(sp); sp[m] = (...a) => { window.__voice[k]++; return f(...a); };
+    } })()`);
   await sleep(800);
 
   step("no children yet");
@@ -329,6 +335,7 @@ try {
   await until(visible("#typeBtn"), "the teaching screen in French");
   await shots("20-teach-fr");
 
+  report.voice = await js("window.__voice");
   step("frames per second on the teaching screen");
   await sleep(2500);
   report.fps = await js("window.pipFps ?? null");
@@ -349,8 +356,10 @@ try {
     writeFileSync(join(out, "failure.png"), Buffer.from(r.result.data, "base64"));
   } catch { /* no picture */ }
 }
-// Offline: the failed engine calls are expected, nothing else.
-report.errors = report.errors.filter((e) => !/Failed to fetch|NetworkError|ERR_INTERNET_DISCONNECTED/.test(e));
+// Offline: the failed engine calls are expected, nothing else. Chrome's own extension messaging
+// sometimes reports "Receiving end does not exist" into the page: not the app's.
+report.errors = report.errors.filter((e) => !/Failed to fetch|NetworkError|ERR_INTERNET_DISCONNECTED/.test(e)
+  && !/^Error: Could not establish connection\. Receiving end does not exist\.$/.test(e));
 ws.close();
 proc.kill();
 await sleep(300);
