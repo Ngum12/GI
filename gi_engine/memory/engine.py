@@ -134,6 +134,14 @@ class MemoryEngine:
     def items(self, agent_id: str) -> list[MemoryItem]:
         return [i for i in self._items.all() if i.agent_id == agent_id]
 
+    def _fresh_id(self) -> str:
+        """A new item id never takes an existing item's place: should a stream repeat (a GI
+        rebuilt on a stream it already used), the next draw is taken, deterministically."""
+        item_id = self._ids.new("mem")
+        while self._items.get(item_id) is not None:
+            item_id = self._ids.new("mem")
+        return item_id
+
     def item(self, item_id: str) -> MemoryItem:
         return self._items.require(item_id)
 
@@ -189,7 +197,7 @@ class MemoryEngine:
             declared_links=sum(k not in (LinkKind.BECAUSE, LinkKind.EXAMPLE_OF) for k in kinds),
         )
         item = MemoryItem(
-            id=self._ids.new("mem"),
+            id=self._fresh_id(),
             agent_id=agent_id,
             created_at=now,
             source_event_id=source_event_id,

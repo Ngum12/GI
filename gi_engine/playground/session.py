@@ -144,6 +144,11 @@ class PlaygroundGI:
         stop = locales.stopwords()
 
         self.clock = FakeClock(meta.clock)
+        # Built from a saved GI (it has events, so its id streams were drawn from): a new load,
+        # counted here so no caller can forget. A rebuild that reused the last stream gave new
+        # memories the ids of old ones and overwrote them (child app language switch, 2026-12-12).
+        if store.events():
+            meta.loads += 1
         # A new id stream per load, so ids never repeat across reloads.
         self.ids = IdFactory(make_rng(seed, f"ids:load{meta.loads}"))
         # Event ids from their own stream, as in the sim.

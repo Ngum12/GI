@@ -23,7 +23,9 @@ const proc = spawn(chrome, [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   ...(process.env.PIP_E2E_ANGLE ? [`--use-angle=${process.env.PIP_E2E_ANGLE}`] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
   "--no-first-run",
-  "--autoplay-policy=no-user-gesture-required", "about:blank",
+  "--autoplay-policy=no-user-gesture-required",
+  "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",  // a fake microphone
+  "about:blank",
 ], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -226,6 +228,7 @@ try {
   await click("[data-edit]");
   await until(visible("#fBy"), "the edit form");
   await js("document.getElementById('fBy').value = 'Parent (team tester)'");
+  await click("#fSpeech");  // talking to Pip, with consent recorded
   await sleep(600);  // sessions list
   await shots("06-grownups-edit");
   await focusOrder("grownups-edit", 10);
@@ -271,8 +274,18 @@ try {
   await js("(() => { const b = document.getElementById('typeBox'); b.value = 'a half is one of two equal parts'; b.dispatchEvent(new InputEvent('input', { data: 's' })); })()");
   await shots("13-teach-keyboard");
   await click("#typeClose");
-  await click("#micBtn");
-  await until(visible("#typeBox"), "the mic routing to the keyboard");
+
+  step("talking to Pip: hold to talk");
+  await until(visible("#micBtn.live"), "the live microphone", 5000);
+  const mic = (type) => js(`document.getElementById('micBtn').dispatchEvent(new PointerEvent('${type}', { bubbles: true }))`);
+  await mic("pointerdown");
+  await until("document.getElementById('micBtn').classList.contains('recording')", "the microphone to open", 10000);
+  await sleep(500);
+  await shots("13b-teach-talking");
+  await mic("pointerup");
+  await until(visible("#typeBox") + " && document.getElementById('typeBox').value === 'the sun is a star'", "the words heard", 20000);
+  await shots("13c-teach-heard");
+  report.heard = await js("document.getElementById('typeBox').value");
   await click("#typeClose");
   await quiet();
   // The pack's first check asks about a whole cake: teach Pip something about one.
@@ -334,6 +347,12 @@ try {
   await click('[data-card="science"]');
   await until(visible("#typeBtn"), "the teaching screen in French");
   await shots("20-teach-fr");
+  // French: the microphone is not on yet; it says "coming soon" and opens the keyboard.
+  report.frMic = await js("({ live: document.getElementById('micBtn').classList.contains('live'), soon: !document.getElementById('micSoon').hidden })");
+  await click("#micBtn");
+  await until(visible("#typeBox"), "the French mic routing to the keyboard");
+  await click("#typeClose");
+  await quiet();
 
   report.voice = await js("window.__voice");
   step("frames per second on the teaching screen");

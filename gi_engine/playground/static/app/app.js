@@ -8,6 +8,7 @@
 import { Companion } from "/static/companion/companion.js";
 import { logReactions } from "/static/companion/reactions.js";
 import { openGate, openGrownups } from "./grownup.js";
+import * as ears from "./ears.js";
 
 const $ = (id) => document.getElementById(id);
 const ICONS = "/app/static/icons/icons.svg";
@@ -137,8 +138,19 @@ function profilesScreen({ speak = true } = {}) {
   }
   $("noChildren").hidden = app.boot.profiles.length > 0;
   show("profiles");
+  checkServers();
   if (app.pip.mood !== "asleep") app.pip.setMood("listening");
   if (speak) sayKey(app.boot.profiles.length ? "say_who_teaching" : "say_no_children");
+}
+
+// A small dot on the grown-ups button when a server a child needs is not answering. Only on this
+// screen, only for grown-ups: Pip and the child see nothing.
+async function checkServers() {
+  let st;
+  try { st = await api("/app/api/grownup/status"); } catch { return; }
+  const trouble = Object.values(st).some((v) => v.needed && !v.up);
+  $("grownBtn").classList.toggle("attention", trouble);
+  $("grownBtn").setAttribute("aria-label", trouble ? `${t("grownups")}: ${t("status_attention")}` : t("grownups"));
 }
 
 async function startSitting(p) {
@@ -152,6 +164,7 @@ async function startSitting(p) {
   app.child = r.profile;
   app.conditions = r.conditions;
   app.pip.setChildReactions(r.conditions.child_reactions);
+  updateMic();
   $("notebookSlot").hidden = !r.conditions.notebook;
   $("childIcon").setAttribute("href", `${ICONS}#${p.animal}`);
   app.stage = 1;
@@ -268,6 +281,65 @@ async function openTopic(id) {
   $("micBtn").focus({ preventScroll: true });
 }
 
+// ---- talking to Pip -----------------------------------------------------------------------
+// Live only for a child whose grown-up turned it on (with consent), in a language whose speech
+// to text has been checked; otherwise the mic says "coming soon" and opens the keyboard.
+const talking = () => !!app.conditions?.speech_input
+  && (app.boot.speech_languages || []).includes(app.lang) && ears.canListen();
+
+function updateMic() {
+  const mic = $("micBtn"), live = talking();
+  mic.classList.toggle("live", live);
+  $("micSoon").hidden = live;
+  mic.querySelector("span").dataset.text = live ? "talk_hold" : "talk";
+  if (live) mic.removeAttribute("aria-describedby"); else mic.setAttribute("aria-describedby", "micSoon");
+  applyText(mic);
+}
+
+let holding = false, stopEars = null;
+async function micDown(e) {
+  if (!talking() || app.busy || holding) return;
+  e.preventDefault();
+  holding = true;
+  $("micBtn").classList.add("recording");
+  app.pip.setMood("listening");
+  let stop;
+  try { stop = await ears.start({ onLimit: micUp }); } catch {
+    holding = false;
+    $("micBtn").classList.remove("recording");
+    openSheet();  // no microphone (or not allowed): the keyboard
+    return;
+  }
+  if (holding) stopEars = stop; else await hearIt(stop);  // let go while it was opening
+}
+
+async function micUp() {
+  if (!holding) return;
+  holding = false;
+  $("micBtn").classList.remove("recording");
+  const stop = stopEars;
+  stopEars = null;
+  if (stop) await hearIt(stop);
+}
+
+async function hearIt(stop) {
+  const audio = await stop();
+  if (!audio) { sayKey("say_hold_to_talk"); return; }  // a tap
+  busy(true);
+  let text = null;
+  try {
+    const r = await fetch("/app/api/listen", { method: "POST", headers: { "content-type": "audio/wav" }, body: audio });
+    if (r.ok) text = (await r.json()).text;
+  } catch { /* our server is not answering */ }
+  busy(false);
+  $("caption").hidden = true;
+  app.pip.setMood("listening");
+  if (!text) { openSheet(); sayKey("say_didnt_hear"); return; }
+  openSheet();  // the words appear for the child to see, change and send
+  $("typeBox").value = text;
+  $("typeSend").disabled = false;
+}
+
 function openSheet() {
   $("typeSheet").hidden = false;
   $("typeBox").value = "";
@@ -370,6 +442,7 @@ async function switchLanguage() {
   app.lang = next;
   app.pip.setLang(next);
   applyText();
+  updateMic();
   if (app.screen === "home") renderCards();
   const again = { profiles: "say_who_teaching", home: "say_what_teach", garden: "say_garden" }[app.screen];
   if (again) sayKey(again);
@@ -403,7 +476,12 @@ async function main() {
   $("childBtn").onclick = () => profilesScreen();
   $("langBtn").onclick = switchLanguage;
   $("typeBtn").onclick = openSheet;
-  $("micBtn").onclick = () => { openSheet(); sayKey("say_talk_soon"); };
+  $("micBtn").onclick = () => { if (!talking()) { openSheet(); sayKey("say_talk_soon"); } };
+  $("micBtn").addEventListener("pointerdown", micDown);
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("micBtn").addEventListener(ev, micUp);
+  $("micBtn").addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) micDown(e); });
+  $("micBtn").addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") micUp(); });
+  $("micBtn").addEventListener("contextmenu", (e) => e.preventDefault());
   $("typeClose").onclick = closeSheet;
   $("typeBox").addEventListener("input", (e) => {
     $("typeSend").disabled = !$("typeBox").value.trim();

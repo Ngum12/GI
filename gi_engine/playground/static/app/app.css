@@ -222,3 +222,22 @@ body.busy .input-row button, body.busy .check-row button { opacity: .55; pointer
 .grown .sessions button { min-height: var(--tap); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- talking to Pip -------------------------------------------------------------------- */
+.mic.live { touch-action: none; user-select: none; -webkit-user-select: none; }
+.mic.recording { background: var(--leaf); box-shadow: 0 0 0 10px rgba(63, 107, 46, .22), 0 0 0 22px rgba(63, 107, 46, .10); }
+@media (prefers-reduced-motion: no-preference) {
+  .mic.recording { animation: pip-listen 1.4s ease-in-out infinite; }
+  @keyframes pip-listen { 50% { box-shadow: 0 0 0 16px rgba(63, 107, 46, .26), 0 0 0 30px rgba(63, 107, 46, .08); } }
+}
+
+/* ---- grown-ups: Pip's servers ---------------------------------------------------------- */
+#grownBtn { position: relative; }
+#grownBtn.attention::after { content: ""; position: absolute; top: 8px; right: 8px; width: 11px; height: 11px;
+  border-radius: 50%; background: #b7791f; box-shadow: 0 0 0 2px var(--card); }
+.server-status { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 4px 0 14px; }
+.server-status .dot-line { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: var(--ink); }
+.server-status .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.server-status .dot.up { background: var(--leaf); }
+.server-status .dot.down { background: #b7791f; }
+.server-status .dot.idle { background: #b9ad9f; }

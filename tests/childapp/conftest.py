@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from gi_engine.playground import config, voices
+from gi_engine.playground import config, listen, voices
 from gi_engine.playground.app import create_app
 
 from ..playground.test_tts import FakeSynth
@@ -44,14 +44,35 @@ def factory() -> FakeFactory:
     return FakeFactory()
 
 
+class FakeEars:
+    """Speech to text without a server: the words it is told to hear, and what it was sent."""
+
+    def __init__(self) -> None:
+        self.text = "plants need water"
+        self.calls: list[tuple[int, str]] = []
+        self.offline = False
+
+    def __call__(self, audio: bytes, lang: str) -> listen.Heard:
+        self.calls.append((len(audio), lang))
+        if self.offline:
+            raise listen.ListenError("our speech server is not answering")
+        return listen.Heard(text=self.text, seconds=1.0, latency_ms=5.0)
+
+
 @pytest.fixture
-def client(tmp_path: Path, factory: FakeFactory, clock: Clock) -> TestClient:
+def ears() -> FakeEars:
+    return FakeEars()
+
+
+@pytest.fixture
+def client(tmp_path: Path, factory: FakeFactory, clock: Clock, ears: FakeEars) -> TestClient:
     app = create_app(
         data_dir=tmp_path / "data",
         transport_factory=factory,
         retriever_kind="bm25",
         clock=clock,
         synth_factory=FakeSynth,
+        transcribe=ears,
     )
     return TestClient(app, client=("127.0.0.1", 50000))
 

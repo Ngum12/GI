@@ -71,6 +71,7 @@ export async function openGrownups(ctx) {
   const kids = await api("/app/api/grownup/profiles");
   root.innerHTML = `<header><h1 id="grownTitle">${esc(t("children"))}</h1>
       <button id="leaveGrown" class="big secondary">${icon("back")}<span>${esc(t("leave_grownups"))}</span></button></header>
+    <div id="serverStatus" class="server-status" role="status"></div>
     <div id="kidList"></div>
     <button id="addKid" class="big primary">${icon("add")}<span>${esc(t("add_child"))}</span></button>
     <div id="kidForm"></div>`;
@@ -93,6 +94,18 @@ export async function openGrownups(ctx) {
   $("leaveGrown").onclick = () => { root.hidden = true; root.innerHTML = ""; onLeave(); };
   $("leaveGrown").focus();
   applyText(root);
+  showStatus();
+
+  // Are Pip's servers answering (the playground starts them; see docs/voice-serving.md).
+  async function showStatus() {
+    let st;
+    try { st = await api("/app/api/grownup/status"); } catch { return; }
+    $("serverStatus").innerHTML = ["voice", "listening"].map((k) => {
+      const v = st[k];
+      const state = v.up ? "up" : v.needed ? "down" : "idle";
+      return `<p class="dot-line"><span class="dot ${state}" aria-hidden="true"></span>${esc(t(`status_${k}_${state}`))}</p>`;
+    }).join("");
+  }
 
   // Add or edit one child.
   async function form(k) {

@@ -102,8 +102,11 @@ class TruthStore:
         now: datetime,
         session_id: str | None = None,
     ) -> TruthAnnotation:
+        annotation_id = self._ids.new("truth")
+        while self._annotations.get(annotation_id) is not None:  # never replace one (see memory)
+            annotation_id = self._ids.new("truth")
         annotation = TruthAnnotation(
-            id=self._ids.new("truth"),
+            id=annotation_id,
             memory_item_id=memory_item_id,
             agent_id=agent_id,
             pack_id=pack.id,

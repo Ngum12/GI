@@ -100,4 +100,7 @@ def test_whole_flow(server: str, tmp_path: Path) -> None:
     # Pip speaks with Kokoro (our server's /tts); the browser's voice is only the fallback.
     voice = report["voice"]
     assert voice["kokoro"] > 10 and voice["browser"] == 0 and voice["mime"] == 0, voice
-    assert len(report["shots"]) == 21 * 2
+    assert len(report["shots"]) == 23 * 2
+    # Talking to Pip: English, switch on with consent; the words appear in the text box.
+    assert report["heard"] == "the sun is a star"
+    assert report["frMic"] == {"live": False, "soon": True}  # French: coming soon

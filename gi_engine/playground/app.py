@@ -26,7 +26,7 @@ from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import companion, config, reactions, voices
+from gi_engine.playground import companion, config, listen, reactions, voices
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.line_audio import LineAudio, fixed_parts
@@ -91,12 +91,16 @@ def create_app(
     voice_up: Callable[[], bool] | None = None,
     default_voice: str | None = None,
     prepare_lines: bool = False,
+    server_status: Callable[[], dict[str, dict[str, Any]]] | None = None,
+    transcribe: Callable[[bytes, str], listen.Heard] | None = None,
 ) -> FastAPI:
     """warm_up: load the local embedding model now (hybrid recall), not on the first turn
     that searches a memory: that load took over 30 s inside a turn.
     voice_transport_factory, voice_up: our voice model's llama.cpp server (GI_LOCAL_LLM_URL)
     and whether it answers; default_voice: the voice of new GIs (GI_PLAYGROUND_VOICE).
-    prepare_lines: make the fixed lines' audio at start, after the warm-up (the server does)."""
+    prepare_lines: make the fixed lines' audio at start, after the warm-up (the server does).
+    server_status: our voice and listening servers' state (servers.Servers.status when the
+    playground started them); transcribe: speech to text (listen.transcribe)."""
     app = FastAPI(title="GI playground", docs_url=None, redoc_url=None, openapi_url=None)
     locales = Locales()
     kind = (retriever_kind or os.environ.get(RETRIEVER_ENV) or DEFAULT_RETRIEVER).lower()
@@ -120,6 +124,15 @@ def create_app(
         voice_transport_factory = lambda: LlamaCppTransport(voice_url)  # noqa: E731
     if voice_up is None:
         voice_up = lambda: voices.health_check(voice_url)  # noqa: E731
+    if server_status is None:
+
+        def server_status() -> dict[str, dict[str, Any]]:
+            urls = {"voice": voice_url, "listening": listen.server_url()}
+            return {
+                name: {"up": voices.health_check(url), "started_here": False, "note": ""}
+                for name, url in urls.items()
+            }
+
     new_voice = default_voice or voices.default_voice()
     synth_lock = threading.Lock()
     speak_lock = threading.Lock()  # Kokoro makes one piece of audio at a time
@@ -341,7 +354,6 @@ def create_app(
         def run() -> dict[str, Any]:
             gi_dir = data_dir / gi_id
             meta = PlaygroundGI.read_meta(gi_dir)
-            meta.loads += 1
             playground = build(meta, PlaygroundGI.read_store(gi_dir))
             playground.save()
             current["gi"] = playground
@@ -435,6 +447,8 @@ def create_app(
             after_reply=after_reply,
             reaction_log=reaction_log,
             pip_cues=pip_cues,
+            server_status=server_status,
+            transcribe=transcribe or listen.transcribe,
         ),
     )
 

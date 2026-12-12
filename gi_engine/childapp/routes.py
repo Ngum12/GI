@@ -19,7 +19,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -31,6 +32,7 @@ from gi_engine.memory.models import Language, Status
 from gi_engine.playground import companion
 from gi_engine.playground import config as pg_config
 from gi_engine.playground.early_speech import EarlySpeech
+from gi_engine.playground.listen import Heard, ListenError, check_wav
 from gi_engine.playground.reactions import ReactionIn, ReactionLog
 from gi_engine.playground.session import Meta, PlaygroundGI, Settings
 from gi_engine.store.memory import InMemoryStore
@@ -72,6 +74,8 @@ class Engine:
     after_reply: Callable[[PlaygroundGI], None]
     reaction_log: ReactionLog
     pip_cues: dict[str, Any]
+    server_status: Callable[[], dict[str, dict[str, Any]]]
+    transcribe: Callable[[bytes, str], Heard]
 
 
 @dataclass
@@ -147,7 +151,6 @@ def mount(app: FastAPI, eng: Engine) -> None:
         gi_dir = root / p.gi_id
         if (gi_dir / pg_config.META_FILE).is_file():
             meta = PlaygroundGI.read_meta(gi_dir)
-            meta.loads += 1
             meta.settings = settings_for(p, meta.settings)
             g = eng.build(meta, PlaygroundGI.read_store(gi_dir), root)
             return g, True
@@ -244,6 +247,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             "cues": cues | {"touch_hint": {k: v["touch_me"] for k, v in strings.items()}},
             "profiles": [p.public() for p in profiles.all()],
             "gate": {"hold_s": config.GATE_HOLD_S, "sum_max": config.GATE_SUM_MAX},
+            "speech_languages": list(config.SPEECH_LANGUAGES),
         }
 
     # ---- a child's sitting ---------------------------------------------------------------
@@ -402,7 +406,48 @@ def mount(app: FastAPI, eng: Engine) -> None:
         with eng.lock:
             return eng.reaction_log.record(body, s.gi if s else None)
 
+    # ---- talking to Pip ------------------------------------------------------------------
+    # One utterance as 16 kHz mono WAV, held in memory for one transcription on our own server
+    # and dropped: never stored, never logged, never sent elsewhere. Only the text comes back,
+    # into the child's text box; it becomes teaching only when the child sends it.
+    @app.post("/app/api/listen")
+    async def hear(request: Request) -> dict[str, Any]:
+        s = sitting()
+        p, lang = s.profile, s.profile.language.value
+        if not (p.conditions.speech_input and p.consent is not None):
+            raise HTTPException(403, "talking to Pip is off for this child")
+        if lang not in config.SPEECH_LANGUAGES:
+            raise HTTPException(403, f"talking to Pip is not on in {lang} yet")
+        audio = await request.body()
+        if len(audio) > config.LISTEN_MAX_BYTES:
+            raise HTTPException(413, "too long")
+        try:
+            check_wav(audio)
+        except ListenError as e:
+            raise HTTPException(422, str(e)) from e
+        try:
+            heard = await run_in_threadpool(eng.transcribe, audio, lang)
+        except ListenError as e:
+            raise HTTPException(503, "listening offline") from e
+        finally:
+            del audio
+        return {"text": heard.text}
+
     # ---- grown-ups -----------------------------------------------------------------------
+    @app.get("/app/api/grownup/status")
+    def status() -> dict[str, Any]:
+        """For grown-ups only: are Pip's voice and listening servers answering, and does any
+        child need them (our voice for Pip's words; listening for talking to Pip)."""
+        kids = profiles.all()
+        needed = {
+            "voice": any(p.conditions.voice == "local" for p in kids),
+            "listening": any(p.conditions.speech_input for p in kids),
+        }
+        return {
+            k: {"up": bool(v["up"]), "needed": needed.get(k, False), "note": v.get("note", "")}
+            for k, v in eng.server_status().items()
+        }
+
     @app.get("/app/api/grownup/profiles")
     def all_profiles() -> list[dict[str, Any]]:
         return [p.model_dump(mode="json") for p in profiles.all()]

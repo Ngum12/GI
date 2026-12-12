@@ -249,3 +249,28 @@ STT_MODEL = "whisper.cpp ggml-base (multilingual)"  # logged with each transcrip
 STT_SAMPLE_RATE = 16_000  # whisper-server without --convert reads 16 kHz mono 16-bit WAV
 STT_MAX_SECONDS = 30.0  # one child utterance; longer audio is refused
 STT_TIMEOUT_S = 30.0
+
+# The playground starts and stops its own model servers (unless one is already answering, or
+# --no-servers). Paths can be overridden by env vars; output goes nowhere (whisper-server prints
+# what it hears; llama-server, timings). Both bind to loopback only.
+LLAMA_SERVER_ENV = "GI_LLAMA_SERVER"
+LLAMA_SERVER_EXE = PROJECT_ROOT.parent / "llama.cpp-b13171" / "bin" / "llama-server.exe"
+VOICE_MODEL_FILE = (
+    PROJECT_ROOT
+    / "models"
+    / "voice"
+    / "checkpoints"
+    / "Qwen3-0.6B-GI-v1.3"
+    / "Qwen3-0.6B-GI-v1.3-Q4_K_M.gguf"
+)
+VOICE_SERVER_ARGS = ("-t", "4", "-c", "2048", "-np", "1", "--jinja", "--cache-ram", "0")
+WHISPER_SERVER_ENV = "GI_WHISPER_SERVER"
+WHISPER_SERVER_EXE = (
+    PROJECT_ROOT.parent / "whisper.cpp-b5907" / "bin" / "Release" / "whisper-server.exe"
+)
+STT_MODEL_FILE = PROJECT_ROOT / "models" / "stt" / "ggml-base.bin"
+STT_SERVER_ARGS = ("-t", "4")
+SERVER_START_TIMEOUT_S = 120.0  # until /health answers
+SERVER_POLL_S = 0.5
+SERVER_WATCH_S = 15.0  # a server we started that stopped is started again
+SERVER_STOP_TIMEOUT_S = 10.0

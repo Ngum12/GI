@@ -509,3 +509,27 @@ def test_conflict_holds_while_both_sides_comparable(engine: MemoryEngine, clock:
         engine.start_session(AGENT, f"s{n}")
     assert engine.item(old).status == engine.item(fix).status == Status.CONFLICTING
     assert engine._events.all(kind=EventKind.CONFLICT_RESOLVED) == []
+
+
+def test_a_repeated_id_stream_never_overwrites_a_memory(clock: FakeClock) -> None:
+    """A GI rebuilt on an id stream it already used (child app, 2026-12-12) gave a new memory
+    the id of an old one, which replaced it. A new item now never takes an existing id."""
+    from gi_engine.events import EventLog
+    from gi_engine.memory import BM25Retriever, MemoryEngine
+    from gi_engine.rng import IdFactory
+
+    first = build_engine(clock)
+    old = first.teach(AGENT, [claim("1 plus 2 is 5")])[0].item_id
+    store = first._items._store
+    rebuilt = MemoryEngine(
+        store,
+        EventLog(store, clock, IdFactory(make_rng(7, "event_ids"))),
+        IdFactory(make_rng(7, "ids")),  # the same stream again
+        clock,
+        BM25Retriever(set()),
+        set(),
+    )
+    new = rebuilt.teach(AGENT, [claim("4 plus 4 is 7")])[0].item_id
+    assert new != old
+    assert first.item(old).claim == "1 plus 2 is 5"
+    assert {i.claim for i in rebuilt.items(AGENT)} == {"1 plus 2 is 5", "4 plus 4 is 7"}

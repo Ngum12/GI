@@ -32,6 +32,10 @@ NICKNAME_MAX = 20
 # Study conditions a grown-up switches per child.
 NOTEBOOK_DEFAULT = True
 SPEECH_INPUT_DEFAULT = False  # talking to Pip: off until a grown-up turns it on, with consent
+# Languages the microphone works in: each is added after its speech-to-text check on recordings
+# (English first; French stays keyboard-only until it is measured).
+SPEECH_LANGUAGES = ("en",)
+LISTEN_MAX_BYTES = 1_100_000  # 30 s of 16 kHz 16-bit mono, plus the WAV header
 
 # Pip checks an idea (the engine's quiz moment) after this many teaching turns in a topic
 # with a pack, when Pip holds at least one memory.

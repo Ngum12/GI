@@ -22,6 +22,10 @@ Use the CPU build from https://github.com/ggml-org/llama.cpp/releases (Windows: 
 
 ## 3. Start the server
 
+`python -m gi_engine.playground` now starts it (and the listening server) itself: each one only if nothing answers at its address yet, waiting until `/health` answers, with its output sent nowhere. It starts a server again if one it started stops, and stops the ones it started when the playground stops. `--no-servers` skips this (for servers started by hand, as below). Paths: `GI_LLAMA_SERVER`, `GI_WHISPER_SERVER`, or the defaults in `gi_engine/playground/config.py`. Grown-ups see both servers' state in the child app's grown-up area, and a small dot on its button when one a child needs is not answering.
+
+By hand:
+
 The same settings as the v1.3 evaluations, plus a small prompt cache:
 
 ```
@@ -45,13 +49,13 @@ The team panel switches a GI between our model and Anthropic (for comparison). I
 
 Sims and the final run keep the Anthropic voice by default (`--voice-backend local` for ours).
 
-## Listening: speech to text (trial, not yet on in the app)
+## Listening: speech to text (English only, per child with consent)
 
 whisper.cpp's `whisper-server` with the multilingual base model, on our server only. Audio is held in memory for one transcription, never written to disk, never sent anywhere else; only the text is kept. The app's client (`gi_engine/playground/listen.py`) refuses any address that is not loopback.
 
 1. Model (once): `models/stt/ggml-base.bin` from huggingface.co/ggerganov/whisper.cpp (147,951,465 bytes, sha256 60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe; git-ignored).
 2. whisper.cpp b5907 CPU build (`whisper-bin-x64.zip`, sha256 ecca07b2…db582b), unpacked outside the repo at `../whisper.cpp-b5907/bin/Release/`.
-3. Start, from that folder:
+3. The playground starts it (see above). By hand, from that folder:
 
 ```
 whisper-server.exe -m <repo>/models/stt/ggml-base.bin --host 127.0.0.1 --port 8081 -t 4 --public <an empty folder>

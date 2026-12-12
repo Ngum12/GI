@@ -15,13 +15,14 @@ from pathlib import Path
 
 import uvicorn
 
-from gi_engine.playground import config, voices
+from gi_engine.playground import config, listen, voices
 from gi_engine.playground.app import create_app
 
 from ...playground.test_tts import FakeSynth
 from ...sim.conftest import FakeFactory
 
 T0 = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+HEARD = "the sun is a star"  # what the fake speech to text hears (Chrome's fake microphone)
 
 
 class Clock:
@@ -42,6 +43,7 @@ def main(port: int, data_dir: Path) -> None:
         retriever_kind="bm25",
         clock=clock,
         synth_factory=FakeSynth,
+        transcribe=lambda audio, lang: listen.Heard(HEARD, len(audio) / 32_000, 5.0),
     )
 
     @app.post("/__e2e/days")

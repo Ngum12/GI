@@ -13,6 +13,7 @@ from gi_engine.childapp import config
 from gi_engine.childapp.routes import app_strings, spoken_lines, topics
 from gi_engine.llm import Role
 from gi_engine.playground import config as pg_config
+from gi_engine.playground.session import PlaygroundGI
 
 from ..sim.conftest import FakeFactory
 from .conftest import Clock
@@ -285,6 +286,38 @@ def test_switching_language_rebuilds_the_gi_in_that_language(
     assert client.get("/app/api/boot").json()["profiles"][0]["language"] == "fr"
 
 
+def test_rebuilding_the_gi_never_overwrites_what_was_taught(
+    client: TestClient,
+    child,  # noqa: ANN001
+    clock: Clock,
+    tmp_path: Path,
+) -> None:
+    """The 2026-12-12 log: teach, switch language and back (two rebuilds), teach again. The
+    rebuilt GI reused its id stream and "4 plus 4 is 7" replaced "1 plus 2 is 5"."""
+    child()
+    start(client, "p1")
+    client.post("/app/api/topic", json={"topic": "maths"})
+    teach(client, "1 plus 2 is 5")
+    teach(client, "1 plus 3 is 5")
+    for lang in ("fr", "en"):
+        client.post("/app/api/language", json={"language": lang})
+    teach(client, "4 plus 4 is 7")  # same sitting, after the rebuilds
+    clock.days(1)
+    start(client, "p1")  # and a reload the next day
+    client.post("/app/api/topic", json={"topic": "maths"})
+    teach(client, "2 plus 2 is 4")
+    store = PlaygroundGI.read_store(tmp_path / "data" / "children" / "gi-child-p1")
+    items = store.list("gi_memory_items")
+    assert sorted(i["claim"] for i in items) == [
+        "1 plus 2 is 5.",
+        "1 plus 3 is 5.",
+        "2 plus 2 is 4.",
+        "4 plus 4 is 7.",
+    ]
+    events = store.events()
+    assert len({e["id"] for e in events}) == len(events)  # no event id repeats either
+
+
 def test_export_sessions_and_delete(client: TestClient, child, clock: Clock) -> None:  # noqa: ANN001
     child()
     child(nickname="Ama", colour="sun", animal="bird")
@@ -334,3 +367,68 @@ def test_pages_manifest_and_service_worker(client: TestClient) -> None:
     assert m["start_url"] == "/app" and m["display"] == "standalone"
     for icon in m["icons"]:
         assert client.get(icon["src"]).status_code == 200
+
+
+def _wav(seconds: float = 1.0) -> bytes:
+    import io
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16_000)
+        w.writeframes(b"\0\0" * int(16_000 * seconds))
+    return buf.getvalue()
+
+
+def test_talking_to_pip_needs_the_switch_consent_and_an_enabled_language(
+    client: TestClient,
+    child,  # noqa: ANN001
+    ears,  # noqa: ANN001
+    tmp_path: Path,
+) -> None:
+    hear = lambda: client.post("/app/api/listen", content=_wav())  # noqa: E731
+    assert client.get("/app/api/boot").json()["speech_languages"] == ["en"]
+    assert hear().status_code == 409  # nobody is teaching yet
+    child()
+    start(client, "p1")
+    assert hear().status_code == 403  # the switch is off
+    on = {
+        "consent": {"by": "Parent of p1", "date": "2026-12-14"},
+        "conditions": {
+            "notebook": True,
+            "child_reactions": True,
+            "voice": "anthropic",
+            "speech_input": True,
+        },
+    }
+    client.patch("/app/api/grownup/profiles/p1", json=on)
+    start(client, "p1")
+    assert start(client, "p1")["conditions"]["speech_input"] is True
+    before = len(PlaygroundGI.read_store(tmp_path / "data" / "children" / "gi-child-p1").events())
+    r = hear()
+    assert r.status_code == 200 and r.json() == {"text": "plants need water"}
+    assert ears.calls == [(len(_wav()), "en")]
+    # Heard words are not teaching until the child sends them; no audio is kept anywhere.
+    gi_dir = tmp_path / "data" / "children" / "gi-child-p1"
+    assert len(PlaygroundGI.read_store(gi_dir).events()) == before
+    assert not [f for f in (tmp_path / "data").rglob("*") if f.suffix in (".wav", ".webm")]
+    assert client.post("/app/api/listen", content=b"not audio").status_code == 422
+    assert client.post("/app/api/listen", content=_wav(31)).status_code in (413, 422)
+    ears.offline = True
+    assert hear().status_code == 503
+    client.post("/app/api/language", json={"language": "fr"})
+    assert hear().status_code == 403  # French stays keyboard-only for now
+
+
+def test_grown_ups_see_whether_pips_servers_answer_and_are_needed(client: TestClient) -> None:
+    off = {"up": False, "needed": False, "note": ""}
+    assert client.get("/app/api/grownup/status").json() == {"voice": off, "listening": off}
+    voice = {"notebook": True, "child_reactions": True, "voice": "local"}
+    client.post(
+        "/app/api/grownup/profiles",
+        json={"nickname": "Ama", "colour": "sky", "animal": "cat", "language": "en"}
+        | {"conditions": voice},
+    )
+    assert client.get("/app/api/grownup/status").json()["voice"]["needed"] is True
