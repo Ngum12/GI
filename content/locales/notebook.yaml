@@ -1,0 +1,120 @@
+# Pip's notebook (gi_engine/childapp/notebook.py): the words it reads in what the child taught,
+# per language. Only the child's own words and numbers are ever drawn; these lists only say
+# which words name a number, an operation or a comparison, and which picture goes with a word.
+# Words are compared folded (lower case, accents removed).
+en:
+  numbers:
+    zero: 0
+    one: 1
+    two: 2
+    three: 3
+    four: 4
+    five: 5
+    six: 6
+    seven: 7
+    eight: 8
+    nine: 9
+    ten: 10
+    eleven: 11
+    twelve: 12
+    thirteen: 13
+    fourteen: 14
+    fifteen: 15
+    sixteen: 16
+    seventeen: 17
+    eighteen: 18
+    nineteen: 19
+    twenty: 20
+  # A fraction word: [numerator, denominator] ("a quarter", "three quarters").
+  fractions:
+    half: [1, 2]
+    halves: [1, 2]
+    third: [1, 3]
+    thirds: [1, 3]
+    quarter: [1, 4]
+    quarters: [1, 4]
+    fifth: [1, 5]
+    fifths: [1, 5]
+    sixth: [1, 6]
+    eighth: [1, 8]
+    tenth: [1, 10]
+  plus: ["+", "plus", "and", "add", "added", "adding"]
+  minus: ["-", "minus", "take away", "takes away", "taken away", "remove", "subtract", "less"]
+  double: ["double", "doubled", "twice"]
+  half_of: ["half of", "half"]
+  # What comes before the child's answer ("2 + 3 = 7", "is 7", "you get 7", "7 left").
+  equals: ["=", "is", "are", "equals", "makes", "make", "gives", "get", "gets", "have", "has", "you have", "you get", "left"]
+  bigger: ["bigger than", "greater than", "more than", "larger than", ">"]
+  smaller: ["smaller than", "less than", "fewer than", "<"]
+  # Words that are not the counted thing ("3 of them").
+  not_things: ["of", "the", "a", "an", "and", "is", "are", "them", "it", "things", "thing", "parts", "part", "more", "times"]
+fr:
+  numbers:
+    zero: 0
+    un: 1
+    une: 1
+    deux: 2
+    trois: 3
+    quatre: 4
+    cinq: 5
+    six: 6
+    sept: 7
+    huit: 8
+    neuf: 9
+    dix: 10
+    onze: 11
+    douze: 12
+    treize: 13
+    quatorze: 14
+    quinze: 15
+    seize: 16
+    dix-sept: 17
+    dix-huit: 18
+    dix-neuf: 19
+    vingt: 20
+  fractions:
+    moitie: [1, 2]
+    demi: [1, 2]
+    demie: [1, 2]
+    tiers: [1, 3]
+    quart: [1, 4]
+    quarts: [1, 4]
+    cinquieme: [1, 5]
+    sixieme: [1, 6]
+    huitieme: [1, 8]
+    dixieme: [1, 10]
+  plus: ["+", "plus", "et", "ajoute", "ajouter", "ajoutes"]
+  minus: ["-", "moins", "enleve", "enlever", "enleves", "retire", "retirer"]
+  double: ["double", "deux fois"]
+  half_of: ["la moitie de", "moitie de", "moitie"]
+  equals: ["=", "egal", "egale", "egalent", "font", "fait", "donne", "donnent", "est", "sont", "on a", "tu as", "il reste", "reste"]
+  bigger: ["plus grand que", "plus grande que", "plus gros que", "plus que", ">"]
+  smaller: ["plus petit que", "plus petite que", "moins que", "<"]
+  not_things: ["de", "des", "la", "le", "les", "un", "une", "et", "est", "sont", "parts", "part", "fois", "plus"]
+# A picture for a word of the child's (Phosphor icons in static/app/icons/icons.svg). The first
+# word found picks the picture; no word found: the topic's picture. A picture adds no fact.
+pictures:
+  plant: [plant, plants, plante, plantes, sprout, pousse]
+  leaf: [leaf, leaves, feuille, feuilles, chlorophyll, chlorophylle]
+  sun: [sun, sunlight, light, soleil, lumiere]
+  drop: [water, rain, drink, drinks, eau, pluie, boire, boivent]
+  tree: [tree, trees, arbre, arbres]
+  flower: [flower, flowers, fleur, fleurs, pollen]
+  bug: [bee, bees, insect, insects, flytrap, abeille, abeilles, insecte, insectes]
+  cloud-rain: [cloud, clouds, nuage, nuages, weather, meteo]
+  orange-slice: [mango, mangoes, orange, oranges, fruit, fruits, mangue, mangues]
+  egg: [egg, eggs, oeuf, oeufs]
+  carrot: [carrot, carrots, carotte, carottes, vegetable, vegetables, legume, legumes]
+  grains: [bean, beans, seed, seeds, rice, haricot, haricots, graine, graines, riz]
+  cookie: [cookie, cookies, biscuit, biscuits]
+  cake: [cake, cakes, gateau, gateaux]
+  pizza: [pizza, pizzas, slice, slices, tranche, tranches]
+  star: [star, stars, etoile, etoiles]
+  moon: [moon, lune]
+  cow: [cow, cows, goat, goats, vache, vaches, chevre, chevres]
+  bird: [bird, birds, oiseau, oiseaux]
+  fish: [fish, poisson, poissons]
+  cat: [cat, cats, chat, chats]
+  dog: [dog, dogs, chien, chiens]
+  rabbit: [rabbit, rabbits, lapin, lapins]
+  butterfly: [butterfly, butterflies, papillon, papillons]

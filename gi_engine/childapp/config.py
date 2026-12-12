@@ -3,6 +3,7 @@ content/app/topics.yaml: no curriculum or country logic here."""
 
 from __future__ import annotations
 
+from gi_engine.memory.config import CLEAR_THRESHOLD
 from gi_engine.sim.config import PROJECT_ROOT
 
 LOCALES_DIR = PROJECT_ROOT / "content" / "locales"
@@ -50,3 +51,10 @@ RETURN_RECALL_ITEMS = 2
 # The grown-up gate (a door for small hands, not security): hold, then a sum.
 GATE_HOLD_S = 3.0
 GATE_SUM_MAX = 9
+
+# Pip's notebook (notebook.py, static/app/notebook.js): its number and picture words per
+# language. Groups of things are drawn up to NOTEBOOK_MAX_OBJECTS; a bigger number is the
+# child's number on a tile. An item recalled below the clear threshold looks faded.
+NOTEBOOK_FILE = LOCALES_DIR / "notebook.yaml"
+NOTEBOOK_MAX_OBJECTS = 20
+NOTEBOOK_FUZZY_BELOW = CLEAR_THRESHOLD

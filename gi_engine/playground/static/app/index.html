@@ -58,10 +58,14 @@
 
   <!-- 4. Teaching -->
   <section id="teach" class="screen" hidden>
-    <aside id="notebookSlot" class="notebook-slot" data-slot="notebook" aria-labelledby="notebookTitle">
-      <svg aria-hidden="true"><use href="/app/static/icons/icons.svg#notebook"/></svg>
-      <div><h2 id="notebookTitle" data-text="notebook_slot"></h2><p data-text="notebook_soon"></p></div>
-    </aside>
+    <section id="notebookSlot" class="notebook" aria-labelledby="notebookTitle">
+      <header><svg aria-hidden="true"><use href="/app/static/icons/icons.svg#notebook"/></svg><h2 id="notebookTitle" data-text="notebook_slot"></h2></header>
+      <div class="sheet-paper" tabindex="0" aria-live="polite">
+        <div class="tryout"></div>
+        <p class="empty" data-text="notebook_empty"></p>
+        <ol class="pages"></ol>
+      </div>
+    </section>
     <div id="checkRow" class="check-row" hidden>
       <p id="checkSaid" class="check-said"></p>
       <button id="yesBtn" class="big answer yes"><svg><use href="/app/static/icons/icons.svg#yes"/></svg><span data-text="check_yes"></span></button>

@@ -151,11 +151,6 @@ body:not([data-screen="loading"]) .loading { display: none; }
 
 /* ---- 4. teaching ----------------------------------------------------------------------- */
 #teach { display: flex; flex-direction: column; gap: 18px; height: 100%; }
-.notebook-slot { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 20px;
-                 border: 3px dashed #c9b597; color: var(--muted); background: rgba(255, 250, 242, .6); }
-.notebook-slot svg { font-size: 36px; }
-.notebook-slot h2 { margin: 0; font-size: 19px; font-weight: 900; color: var(--wood-deep); }
-.notebook-slot p { margin: 0; font-size: 15px; }
 .input-row, .check-row { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; margin-top: auto; }
 .mic { width: 128px; height: 128px; border-radius: 50%; border: 0; background: var(--terracotta); color: #fffaf2;
        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 18px; font-weight: 900;
@@ -241,3 +236,51 @@ body.busy .input-row button, body.busy .check-row button { opacity: .55; pointer
 .server-status .dot.up { background: var(--leaf); }
 .server-status .dot.down { background: #b7791f; }
 .server-status .dot.idle { background: #b9ad9f; }
+
+/* ---- Pip's notebook (notebook.js): what the child taught, drawn ------------------------- */
+body.with-notebook[data-screen="teach"] { --stage: 42dvh; }
+@media (orientation: landscape) { body.with-notebook[data-screen="teach"] { --stage: 46vw; } }
+.notebook { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+.notebook > header { display: flex; align-items: center; gap: 10px; }
+.notebook > header svg { font-size: 34px; color: var(--wood); }
+.notebook h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--wood-deep); }
+.notebook .sheet-paper { flex: 1; min-height: 120px; overflow: auto; border-radius: 20px; padding: 12px;
+  background: repeating-linear-gradient(#fffaf2 0 33px, #eadfcd 33px 34px); box-shadow: inset 0 0 0 2px var(--line);
+  overscroll-behavior: contain; }
+.notebook .empty { margin: 8px 4px; color: var(--muted); font-size: 18px; }
+.notebook .pages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.notebook .page { position: relative; min-height: 64px; padding: 12px 14px; border-radius: 18px; background: var(--card);
+  box-shadow: 0 2px 10px rgba(79, 52, 36, .10); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.notebook .page .words { margin: 0; flex: 1 1 200px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.notebook .page .picture { font-size: 52px; color: var(--leaf); }
+.notebook .page.fuzzy { opacity: .45; filter: saturate(.4); }
+.notebook .page.old .words, .notebook .page.old .drawing { opacity: .55; }
+.notebook .page .strike { position: absolute; left: 10px; right: 10px; top: 38%; height: 5px; border-radius: 3px;
+  background: var(--terracotta); transform: rotate(-3deg); pointer-events: none; }
+.notebook .page .fix { flex-basis: 100%; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; color: var(--terracotta); }
+.notebook .page .fix .who { font-size: 30px; }
+.notebook .tried { background: #eef4e8; box-shadow: inset 0 0 0 3px var(--leaf); }
+.notebook .tried h3 { flex-basis: 100%; margin: 0; font-size: 17px; font-weight: 900; color: var(--leaf); }
+.notebook .tryout:empty { display: none; }
+.drawing .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.drawing .sign { font-size: 34px; font-weight: 900; color: var(--wood-deep); }
+.drawing .sign.word { font-size: 18px; padding: 4px 10px; border-radius: 999px; background: var(--paper); }
+.amount { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.amount .said { font-size: 18px; font-weight: 900; color: var(--wood-deep); }
+.amount.tile { min-width: 56px; min-height: 56px; padding: 6px 12px; border-radius: 14px; background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--line); justify-content: center; }
+.amount.tile .said { font-size: 26px; }
+.amount .group { display: grid; grid-template-columns: repeat(var(--n), 26px); gap: 3px; }
+.amount .thing { width: 26px; height: 26px; color: var(--terracotta); }
+.amount .dot { width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: var(--terracotta); }
+.amount .place { width: 24px; height: 24px; margin: 1px; border-radius: 6px; border: 3px dashed var(--wood); }
+.amount.answer { padding: 6px; border-radius: 14px; box-shadow: inset 0 0 0 3px var(--wood); }
+.amount .bars { display: flex; flex-direction: column; gap: 4px; }
+.amount .bar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 3px var(--wood); }
+.amount .bar span { width: 26px; border-right: 3px solid var(--wood); }
+.amount .bar span:last-child { border-right: 0; }
+.amount .bar span.on { background: var(--leaf); }
+@media (prefers-reduced-motion: no-preference) {
+  .notebook .page.new { animation: nb-pop .5s var(--ease) both; }
+  @keyframes nb-pop { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+}

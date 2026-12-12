@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from gi_engine.childapp import config
+from gi_engine.childapp import notebook as nb
 from gi_engine.childapp.profiles import Profile, ProfileError, ProfileIn, Profiles
 from gi_engine.events import EventKind
 from gi_engine.locales import Locales
@@ -400,6 +401,43 @@ def mount(app: FastAPI, eng: Engine) -> None:
             g = sitting().gi
             g.settle(wait=False)
             return {"growth": companion.growth(g.brain())}
+
+        return eng.act(run)
+
+    notebook_words = nb.NotebookWords.load()
+
+    @app.get("/app/api/notebook")
+    def notebook() -> dict[str, Any]:
+        """Pip's notebook page: from Pip's memory (the child's words, recall strength,
+        corrections) and, after the child's own question, Pip trying the child's rule on it.
+        A check's question comes from a pack, so a check is never drawn."""
+
+        if (s := now.get("s")) is not None:
+            eng.after_reply.settle(s.gi)
+
+        def run() -> dict[str, Any]:
+            s = sitting()
+            if not s.profile.conditions.notebook:
+                return {"notebook": None}
+            g = s.gi
+            g.settle(wait=False)
+            brain = g.brain()
+            last = g.meta.history[-1] if g.meta.history else None
+            tried = None
+            if last is not None and last["kind"] == "teach" and "?" in last["child"]:
+                cited = {
+                    i
+                    for x in last.get("details", {}).get("sentences", [])
+                    if x["type"] == "claim"
+                    for i in x["memory_ids"]
+                }
+                if cited:
+                    said = " ".join(
+                        x["text"] for x in last["details"]["sentences"] if x["type"] == "claim"
+                    )
+                    taught = [b["child_words"] for b in brain if b["id"] in cited]
+                    tried = (last["child"], said, taught)
+            return {"notebook": nb.page(brain, g.lang.value, notebook_words, tried)}
 
         return eng.act(run)
 

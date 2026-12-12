@@ -9,6 +9,7 @@ import { Companion } from "/static/companion/companion.js";
 import { logReactions } from "/static/companion/reactions.js";
 import { openGate, openGrownups } from "./grownup.js";
 import * as ears from "./ears.js";
+import { Notebook } from "./notebook.js";
 
 const $ = (id) => document.getElementById(id);
 const ICONS = "/app/static/icons/icons.svg";
@@ -97,6 +98,16 @@ async function settleGrowth() {
     app.taught = g.growth.taught;
     grow(g.growth);
   } catch { /* the next turn's reply carries it */ }
+  await refreshNotebook();
+}
+
+// Pip's notebook: the page is built on the server from Pip's memory; offline, the last page stays.
+async function refreshNotebook() {
+  if (!app.conditions?.notebook) return;
+  try {
+    const r = await api("/app/api/notebook");
+    if (r.notebook) app.notebook.render(r.notebook);
+  } catch { /* offline: the last page stays */ }
 }
 
 function busy(on) {
@@ -191,6 +202,9 @@ async function startSitting(p) {
   prefetchSounds();
   updateMic();
   $("notebookSlot").hidden = !r.conditions.notebook;
+  document.body.classList.toggle("with-notebook", !!r.conditions.notebook);
+  app.notebook.reset(p.animal);
+  refreshNotebook();
   $("childIcon").setAttribute("href", `${ICONS}#${p.animal}`);
   app.stage = 1;
   app.taught = r.growth.taught;
@@ -416,6 +430,7 @@ async function runCheck() {
   $("checkRow").hidden = !r.has_claims;
   await say(words.filter(Boolean).join(" "));
   if (r.has_claims) $("yesBtn").focus({ preventScroll: true });
+  refreshNotebook();
 }
 
 async function answerCheck(answer) {
@@ -492,6 +507,7 @@ async function main() {
     touch_hint: boot.cues.touch_hint,
     reactions: boot.cues.reactions,
   };
+  app.notebook = new Notebook($("notebookSlot"), t);
   app.pip = await Companion.create($("stage"), { settings, cues, kind: "sprout", lang: app.lang, stage: 1 });
   for (const l of boot.languages) if (boot.tts[l]) app.pip.setVoice(l, boot.tts[l]);
   app.pip.speaker.localOnly = true;  // never an online browser voice: it would send the words away
