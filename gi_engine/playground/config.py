@@ -164,6 +164,9 @@ TTS_JOIN_MIN_CHARS = 12
 # Early speech: the first part's audio is made while the verifier checks the draft. /tts waits
 # at most this long for it before making the audio itself.
 EARLY_SPEECH_WAIT_S = 30.0
+# Pip's last sentences' audio, kept in memory (recent_audio.py): a sentence said again is not
+# made again.
+TTS_RECENT_AUDIO = 32
 TTS_WARM_UP_TEXT = "Pip."  # spoken (not played) once per language at server start
 # Our voice model's warm-up at server start: one hidden request (logged to the console only,
 # never to a GI's log), so the child's first reply is as quick as the rest.

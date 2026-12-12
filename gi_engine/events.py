@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -28,6 +31,22 @@ class EventKind(StrEnum):
     LLM_REFUSAL = "llm_refusal"
     SESSION_START = "session_start"
     REACTION = "reaction"  # a child's reaction button, or Pip's light reaction (playground)
+
+
+# Sets that collect the ids of the events this thread appends (collect_events).
+_collectors: ContextVar[tuple[set[str], ...]] = ContextVar("event_collectors", default=())
+
+
+@contextmanager
+def collect_events(*into: set[str]) -> Iterator[None]:
+    """Inside the block, the ids of the events this thread appends are added to each set as
+    they are appended. Work running alongside a turn (the child app's extraction, the pack
+    judge after the reply) keeps its model calls apart from the turn's this way."""
+    token = _collectors.set(_collectors.get() + into)
+    try:
+        yield
+    finally:
+        _collectors.reset(token)
 
 
 class Event(BaseModel):
@@ -67,6 +86,8 @@ class EventLog:
                 session_id=session_id,
                 payload=payload or {},
             )
+            for ids in _collectors.get():
+                ids.add(event.id)
             self._store.append_event(event.model_dump(mode="json"))
         return event
 

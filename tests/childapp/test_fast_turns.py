@@ -15,14 +15,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from gi_engine.llm import FakeTransport, LLMRequest, Role
+from gi_engine.playground.after_reply import AfterReply
 from gi_engine.playground.app import create_app
-from gi_engine.playground.session import PlaygroundGI
+from gi_engine.playground.session import PlaygroundGI, after_reply_unlocked
 from gi_engine.playground.speak_gate import Activity, SpeakGate
 from gi_engine.voice import config as voice_config
 from gi_engine.voice.fast import FastPaths
 
 from ..playground.test_tts import FakeSynth
-from ..sim.conftest import FakeFactory, extract
+from ..sim.conftest import FakeFactory, extract, judge
 from .test_childapp import VOICE, start, teach
 
 T0 = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
@@ -73,12 +74,11 @@ def test_pip_answers_before_the_extraction_has_finished(
     seen: list[bool] = []
     real_settle = PlaygroundGI.settle
 
-    def settle(self: PlaygroundGI) -> None:
-        p = self._pending_extraction
-        if p is not None:
-            seen.append(p.future.done())  # the reply is out: has the extraction finished?
+    def settle(self: PlaygroundGI, wait: bool = True) -> None:
+        if self._pending and not release.is_set():
+            seen.append(self._pending[0].future.done())  # the reply is out: finished yet?
             release.set()
-        real_settle(self)
+        real_settle(self, wait)
 
     class Slow(FakeFactory):
         def __call__(self) -> FakeTransport:
@@ -239,3 +239,108 @@ def test_background_lines_wait_for_a_quiet_child_and_for_live_audio() -> None:
     t1.join(5)
     t2.join(5)
     assert order == ["live", "background"]
+
+
+def _held(monkeypatch: pytest.MonkeyPatch) -> list[tuple[AfterReply, PlaygroundGI]]:
+    """After-reply work kept back: the test runs it itself, as a slow child's pause would."""
+    held: list[tuple[AfterReply, PlaygroundGI]] = []
+    monkeypatch.setattr(AfterReply, "schedule", lambda self, background, g: held.append((self, g)))
+    return held
+
+
+def _extractions(factory: FakeFactory, word: str) -> list[dict[str, Any]]:
+    out = []
+    for r in factory.requests:
+        if r.role == Role.EXTRACT:
+            body = json.loads(r.messages[0][1])
+            if word in body["child_utterance"]:
+                out.append(body)
+    return out
+
+
+def test_the_next_reply_never_waits_for_the_last_extraction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    release = threading.Event()
+
+    class Slow(FakeFactory):
+        def __call__(self) -> FakeTransport:
+            t = super().__call__()
+
+            def slow(req: LLMRequest) -> dict:
+                if "water" in json.loads(req.messages[0][1])["child_utterance"]:
+                    release.wait(10)
+                return extract(req)
+
+            t.responders[Role.EXTRACT] = slow
+            return t
+
+    held = _held(monkeypatch)
+    factory = Slow()
+    client = _client(tmp_path, factory)
+    _child(client)
+    teach(client, "plants need water")
+    out = teach(client, "no, plants need light")  # made while the first is still running
+    assert out["text"] and not release.is_set()
+    release.set()
+    after, g = held[-1]
+    after.settle(g)
+    claims = [i.claim for i in sorted(g.memory.items(g.agent_id), key=lambda i: i.created_at)]
+    assert claims == ["Plants need water.", "No, plants need light."]
+    # The second was made before the first was stored, so it is made again with it shown
+    # (the child may be correcting it).
+    first = next(i.id for i in g.memory.items(g.agent_id) if "water" in i.claim)
+    light = _extractions(factory, "light")
+    shown = [[m["id"] for m in b["gi_recalled_items"]] for b in light]
+    assert len(light) == 2 and first not in shown[0] and first in shown[1]
+    calls = sum(1 for e in g.store.events() if e["kind"] == "llm_call")
+    assert g.meta.totals.calls == calls  # every call counted once
+
+
+def test_the_pack_judge_runs_without_the_lock_and_stays_with_its_turn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    judging, go = threading.Event(), threading.Event()
+
+    class SlowJudge(FakeFactory):
+        def __call__(self) -> FakeTransport:
+            t = super().__call__()
+
+            def slow(req: LLMRequest) -> dict:
+                judging.set()
+                go.wait(10)
+                return judge(req)
+
+            t.responders[Role.JUDGE] = slow
+            return t
+
+    held = _held(monkeypatch)
+    client = _client(tmp_path, SlowJudge())
+    _child(client)
+    client.post("/app/api/topic", json={"topic": "maths"})
+    teach(client, "half of 6 is 3")
+    after, g = held[-1]
+    worker = threading.Thread(target=after_reply_unlocked, args=(g, after._lock))
+    worker.start()
+    assert judging.wait(10)
+    assert teach(client, "two halves make one")["text"]  # the lock is free while it judges
+    go.set()
+    worker.join(10)
+    assert not worker.is_alive()
+    first, second = g.meta.history[-2:]
+    assert "after_reply" in first["usage"] and "after_reply" not in second["usage"]
+    after_reply_unlocked(g, after._lock)  # the second turn's own work
+    assert "after_reply" in second["usage"]
+    calls = sum(1 for e in g.store.events() if e["kind"] == "llm_call")
+    assert g.meta.totals.calls == calls  # nothing counted twice, nothing missed
+
+
+def test_switching_language_keeps_an_extraction_still_being_stored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _held(monkeypatch)
+    client = _client(tmp_path, FakeFactory())
+    _child(client)
+    teach(client, "plants need water")  # not yet stored: no after-reply work ran
+    assert client.post("/app/api/language", json={"language": "fr"}).status_code == 200
+    assert client.get("/app/api/growth").json()["growth"]["taught"] == 1

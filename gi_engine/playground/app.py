@@ -28,8 +28,10 @@ from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
 from gi_engine.playground import companion, config, listen, reactions, voices, warm
 from gi_engine.playground import tts as pip_tts
+from gi_engine.playground.after_reply import AfterReply
 from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.line_audio import LineAudio, fixed_parts
+from gi_engine.playground.recent_audio import RecentAudio
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
 from gi_engine.playground.speak_gate import SpeakGate
 from gi_engine.sim.metrics import load_prices
@@ -145,10 +147,16 @@ def create_app(
                 synth["s"] = synth_factory()
             return synth["s"]
 
+    recent = RecentAudio()
+
     def synthesize(text: str, lang: str, voice: str) -> dict[str, Any]:
+        if (made := recent.get(text, lang, voice)) is not None:
+            return made
         s = get_synth()
         with gate.live():
-            return pip_tts.speak(s, text, lang, voice).as_json()
+            made = pip_tts.speak(s, text, lang, voice).as_json()
+        recent.keep(text, lang, voice, made)
+        return made
 
     def synthesize_later(text: str, lang: str, voice: str) -> dict[str, Any]:
         s = get_synth()
@@ -160,7 +168,7 @@ def create_app(
         fixed_parts(locales, pip_cues, child_routes.spoken_lines()),
     )
     app.state.line_audio = line_audio
-    early = EarlySpeech(synthesize, kept=line_audio.has)
+    early = EarlySpeech(synthesize, kept=lambda *key: line_audio.has(*key) or recent.has(*key))
 
     @app.middleware("http")
     async def mark_activity(request: Request, call_next):  # noqa: ANN001, ANN202
@@ -340,6 +348,8 @@ def create_app(
         kept = line_audio.get(body.text, lang, body.voice)  # a fixed line, made at start
         if kept is not None:
             return kept
+        if (said := recent.get(body.text, lang, body.voice)) is not None:
+            return said  # said a moment ago
         try:
             return synthesize(body.text, lang, body.voice)
         except ImportError as e:
@@ -403,12 +413,7 @@ def create_app(
 
         return act(run)
 
-    def after_reply(g: PlaygroundGI) -> None:
-        with lock:
-            try:
-                g.after_reply()
-            except Exception as e:  # noqa: BLE001  system side only: never breaks the next turn
-                print(f"after-reply work failed: {type(e).__name__}: {e}")
+    after_reply = AfterReply(lock)
 
     def speak_setting(lang: str, voice: str | None) -> str | None:
         if voice is None:
@@ -439,7 +444,7 @@ def create_app(
             return {"entry": entry, "state": g.state()}
 
         out = act(run)
-        background.add_task(after_reply, current["gi"])  # the pack judge, after the reply
+        after_reply.schedule(background, current["gi"])  # the pack judge, after the reply
         return out
 
     @app.post("/api/sleep")

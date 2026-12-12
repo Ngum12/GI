@@ -3,10 +3,12 @@ in-memory store, saved to data/playground/<gi_id>/ after every action.
 
 The child app (fast=True) answers without waiting for extraction: the extraction call runs on
 its own thread while Pip's reply is made, and its result is logged and encoded (the only memory
-writes, on the caller's thread) when the turn settles: after the reply, or before the next
-action, whichever comes first. A reply that repeats a word of the child's turn that memory does
-not hold waits for the extraction first, so unsafe input is never said back. Quiz grading also
-waits until after the reply.
+writes, on the caller's thread) when the turn settles. The next reply never waits for it: a turn
+settles what has finished and goes on with memory as it is; the rest is stored when it is ready
+(after the reply, or at an action that needs it, such as the recap). A reply that repeats a word
+of the child's turn that memory does not hold waits for the extraction first, so unsafe input is
+never said back. The pack judge and quiz grading run after the reply, their model calls without
+the app's lock (take_system_work, run_system_work, apply_system_work).
 
 The pack reaches only the system side (judge, grader, quiz and probe questions). Nothing from
 it, nor from the history shown in the page, enters a GI prompt: the voice gets only recalled
@@ -19,8 +21,9 @@ import json
 import time
 from collections import defaultdict
 from collections.abc import Callable
-from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -28,16 +31,17 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from gi_engine.clock import FakeClock
-from gi_engine.events import Event, EventKind, EventLog
+from gi_engine.events import Event, EventKind, EventLog, collect_events
 from gi_engine.extraction import Extractor
 from gi_engine.extraction.checks import looks_like_personal_data
 from gi_engine.extraction.config import CONTEXT_TURNS
-from gi_engine.extraction.models import ExtractionInput, ExtractionResult, Turn
+from gi_engine.extraction.models import ExtractionInput, ExtractionResult, MemoryRef, Turn
 from gi_engine.extraction.pipeline import TeachTurn, extraction_input, record_turn
 from gi_engine.fileio import atomic_write
 from gi_engine.llm import LLM, LLMError, Role, RoutedTransport, Transport, models_from_env
 from gi_engine.locales import Locales
 from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallStrength, Retriever
+from gi_engine.memory.engine import TeachAction
 from gi_engine.memory.models import Language, MemoryItem
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
@@ -50,8 +54,8 @@ from gi_engine.sim.runner import VOICE_FACTORIES
 from gi_engine.store.jsonfile import JsonFileStore
 from gi_engine.store.memory import InMemoryStore
 from gi_engine.text import content_tokens
-from gi_engine.truth.grade import Grader, QuizAnswer
-from gi_engine.truth.judge import Judge, TruthStore
+from gi_engine.truth.grade import Grader, ItemGrade, QuizAnswer
+from gi_engine.truth.judge import Judge, Judgement, TruthStore
 from gi_engine.truth.leakage import LeakJudge, SpokenClaim, TaughtMemory
 from gi_engine.voice import (
     GITurn,
@@ -105,6 +109,10 @@ class PlaygroundError(ValueError):
     pass
 
 
+# The teaching outcomes that add an item to memory (a re-teach points at one already there).
+NEW_ITEM_ACTIONS = (TeachAction.ENCODED, TeachAction.SUPERSEDED, TeachAction.CONFLICT)
+
+
 @dataclass
 class _PendingExtraction:
     """A teaching turn's extraction, running while Pip answers (the child app)."""
@@ -115,7 +123,18 @@ class _PendingExtraction:
     session_id: str
     child_index: int  # the child's turn in the conversation (withheld if found unsafe)
     started: float
-    usage_end: int | None = None  # events counted in the turn's usage, once it is recorded
+    mark: int  # the event log's length when it started
+    stored_before: int  # items earlier turns had stored when inp was made
+    events: set[str] = field(default_factory=set)  # ids of the events its calls logged
+
+
+@dataclass
+class _PendingJudge:
+    claims: list[str]
+    item_of_claim: dict[int, str]
+    session_id: str
+    entry: dict[str, Any]
+    pack: Pack
 
 
 @dataclass
@@ -125,6 +144,43 @@ class _PendingGrade:
     n_claims: int
     entry: dict[str, Any]
     session_id: str
+    pack: Pack
+
+
+@dataclass
+class SystemWork:
+    """The system side of finished turns: the pack judge and quiz grading. Taken and applied
+    under the app's lock; run (the model calls) without it."""
+
+    judges: list[_PendingJudge]
+    grades: list[_PendingGrade]
+    lang: str
+    judged: list[tuple[Judgement | None, set[str], float]] = field(default_factory=list)
+    graded: list[tuple[ItemGrade | None, set[str], float]] = field(default_factory=list)
+
+
+def settle_unlocked(g: PlaygroundGI, lock: AbstractContextManager[Any]) -> None:
+    """Waits for g's running extractions without holding the lock, storing each one with it."""
+    while True:
+        with lock:
+            g.settle(wait=False)
+            futures = g.pending_futures()
+        if not futures:
+            return
+        wait(futures)
+
+
+def after_reply_unlocked(g: PlaygroundGI, lock: AbstractContextManager[Any]) -> None:
+    """after_reply for the app: the next turn can run while the model calls are made."""
+    settle_unlocked(g, lock)
+    with lock:
+        work = g.take_system_work()
+        if work is None:
+            g.save()
+            return
+    g.run_system_work(work)
+    with lock:
+        g.apply_system_work(work)
 
 
 class PlaygroundGI:
@@ -197,13 +253,17 @@ class PlaygroundGI:
         # The child app: fast paths, extraction off Pip's reply path, grading after the reply.
         self.fast = False
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="extraction")
-        self._pending_extraction: _PendingExtraction | None = None
-        self._pending_grade: _PendingGrade | None = None
+        self._pending: list[_PendingExtraction] = []  # in the order they were taught
+        self._pending_judges: list[_PendingJudge] = []
+        self._pending_grades: list[_PendingGrade] = []
+        self._stored_items: list[str] = []  # items stored by settled extractions, in order
+        # Events logged by work running alongside the turns (extraction, judge, grading):
+        # counted with that work, never in a turn's own usage.
+        self._alongside: set[str] = set()
         # Early speech: told each sentence the verifier passes, and each draft it turns down.
         self.speech_hooks: tuple[Callable[[str], None], Callable[[list[str]], None]] | None = None
         self.set_voice(meta.settings.voice)
         self.pack: Pack | None = None
-        self._pending_judge: tuple[list[str], dict[int, str], str] | None = None
         self.set_pack(meta.settings.pack_id)
         self.conversation: list[Turn] = []
         self.last_question: str | None = None
@@ -308,7 +368,7 @@ class PlaygroundGI:
         text = text.strip()
         if not text:
             raise PlaygroundError("say something to the GI")
-        self.settle()
+        self.settle(wait=False)
         mark, started = self._start()
         self._tick()
         sid = self.session.session_id
@@ -362,7 +422,7 @@ class PlaygroundGI:
         entry["needs_clarification"] = taught.extraction.needs_clarification
         if self.pack is not None and claims:
             # System side, after Pip has answered: the child never waits for the judge.
-            self._pending_judge = (claims, item_of_claim, sid)
+            self._pending_judges.append(_PendingJudge(claims, item_of_claim, sid, entry, self.pack))
         return item_of_claim
 
     def _teach_alongside(
@@ -378,16 +438,24 @@ class PlaygroundGI:
         with a question mark is answered from memory; any other gets the question after a
         teaching (fast paths). The code's own personal-data check is applied first."""
         sid = self.session.session_id
-        future = self._pool.submit(self.extractor.extract, inp, self.agent_id, sid)
+        p = _PendingExtraction(
+            future=Future(),
+            inp=inp,
+            entry=entry,
+            session_id=sid,
+            child_index=len(self.conversation),
+            started=time.perf_counter(),
+            mark=len(self.store.events()),
+            stored_before=len(self._stored_items),
+        )
+        p.future = self._submit_extraction(p)
+        self._pending.append(p)
         child_turn = WITHHELD if looks_like_personal_data(text) else text
         if child_turn == WITHHELD:
             entry["child"] = WITHHELD
         mode = Mode.ANSWER_QUESTION if "?" in text else Mode.REACT
         pending = mode == Mode.REACT
         gi = self._respond(child_turn, recalled, mode, [], teaching_pending=pending)
-        self._pending_extraction = _PendingExtraction(
-            future, inp, entry, sid, len(self.conversation), time.perf_counter()
-        )
         if child_turn != WITHHELD and self.echoes(gi.text, text, recalled):
             # It says back a word of the child's that memory does not hold: wait for the
             # extraction's safety verdict before it is said.
@@ -397,12 +465,20 @@ class PlaygroundGI:
                 child_turn = WITHHELD
                 gi = self._respond(child_turn, recalled, mode, [], teaching_pending=pending)
         self._commit(child_turn, gi, session_questions=True)
-        pending_now = self._pending_extraction
-        entry["extraction"] = "after the reply" if pending_now else "before the reply"
-        out = self._finish(entry, gi, mark, started)
-        if pending_now is not None:
-            pending_now.usage_end = len(self.store.events())
-        return out
+        entry["extraction"] = "after the reply" if p in self._pending else "before the reply"
+        return self._finish(entry, gi, mark, started)
+
+    def _submit_extraction(self, p: _PendingExtraction) -> Future[ExtractionResult]:
+        inp, sid, ids = p.inp, p.session_id, p.events
+
+        def run() -> ExtractionResult:
+            with collect_events(ids, self._alongside):
+                return self.extractor.extract(inp, self.agent_id, sid)
+
+        return self._pool.submit(run)
+
+    def pending_futures(self) -> list[Future[ExtractionResult]]:
+        return [p.future for p in self._pending]
 
     def echoes(self, reply: str, child: str, recalled: list[RecalledItem]) -> bool:
         """The reply has a word or number of the child's turn that no recalled item holds and
@@ -421,43 +497,75 @@ class PlaygroundGI:
         said = {t[: config.ECHO_PREFIX] for t in content_tokens(reply, self._stop)}
         return bool((own - held) & said)
 
-    def settle(self) -> None:
-        """A teaching turn's extraction, finished: logged and encoded into memory, its record
-        and the chat updated (withheld if unsafe). Nothing when none is running."""
-        p, self._pending_extraction = self._pending_extraction, None
-        if p is None:
-            return
+    def settle(self, wait: bool = True) -> None:
+        """Teaching turns' extractions, finished, in the order they were taught: logged and
+        encoded into memory, their records and the chat updated (withheld if unsafe).
+        wait=False: only those already done; the caller goes on with memory as it is. An
+        extraction made before an earlier turn's items were stored is made again with those
+        items shown, as they would have been (the child may be correcting one of them)."""
+        while self._pending:
+            p = self._pending[0]
+            if not wait and not p.future.done():
+                return
+            if len(self._stored_items) > p.stored_before:
+                p.future.cancel()  # its result, if it comes, is not used
+                p.inp = self._with_items(p.inp, self._stored_items[p.stored_before :])
+                p.stored_before = len(self._stored_items)
+                p.future = self._submit_extraction(p)
+                continue
+            self._pending.pop(0)
+            self._record(p)
+
+    def _with_items(self, inp: ExtractionInput, ids: list[str]) -> ExtractionInput:
+        shown = {r.id for r in inp.recalled}
+        added = [
+            MemoryRef(id=i, claim=self.memory.item(i).claim)
+            for i in dict.fromkeys(ids)
+            if i not in shown
+        ]
+        return inp.model_copy(update={"recalled": [*inp.recalled, *added]})
+
+    def _record(self, p: _PendingExtraction) -> None:
         try:
             result = p.future.result()
         except LLMError as e:
             p.entry["error"] = f"extraction failed: {type(e).__name__}"
-            return
-        taught = record_turn(
-            result=result, inp=p.inp, memory=self.memory, events=self.events, session=self.session
-        )
-        self._taught(p.entry, taught, p.session_id)
-        if p.entry["child"] == WITHHELD and p.child_index < len(self.conversation):
-            self.conversation[p.child_index] = Turn(speaker="child", text=WITHHELD)
-        usage = p.entry.get("usage")
-        if usage is not None and p.usage_end is not None:
-            # The extraction call's cost was not in the turn's usage when it was recorded.
-            late = [
-                e
-                for e in self._events_since(p.usage_end)
-                if e.kind == EventKind.LLM_CALL and e.payload["role"] == Role.EXTRACT.value
+        else:
+            taught = record_turn(
+                result=result,
+                inp=p.inp,
+                memory=self.memory,
+                events=self.events,
+                session=self.session,
+            )
+            self._stored_items += [
+                o.item_id for o in taught.outcomes if o.action in NEW_ITEM_ACTIONS
             ]
-            cost = sum(call_cost(e, self.prices) or 0.0 for e in late)
-            usage["extraction_after_reply"] = {
-                "ms": (time.perf_counter() - p.started) * 1000.0,
-                "latency_ms": sum(e.payload["latency_ms"] for e in late),
-                "calls": len(late),
-                "cost_usd": cost,
-            }
-            t = self.meta.totals
-            t.calls += len(late)
-            t.input_tokens += sum(e.payload["input_tokens"] for e in late)
-            t.output_tokens += sum(e.payload["output_tokens"] for e in late)
-            t.cost_usd += cost
+            self._taught(p.entry, taught, p.session_id)
+            if p.entry["child"] == WITHHELD and p.child_index < len(self.conversation):
+                self.conversation[p.child_index] = Turn(speaker="child", text=WITHHELD)
+        # The extraction's own calls (made again included), counted with its turn.
+        calls = [
+            e
+            for e in self._events_since(p.mark)
+            if e.id in p.events and e.kind == EventKind.LLM_CALL
+        ]
+        cost = sum(call_cost(e, self.prices) or 0.0 for e in calls)
+        extraction = {
+            "ms": (time.perf_counter() - p.started) * 1000.0,
+            "latency_ms": sum(e.payload["latency_ms"] for e in calls),
+            "calls": len(calls),
+            "cost_usd": cost,
+        }
+        if "usage" in p.entry:
+            p.entry["usage"]["extraction_after_reply"] = extraction
+        else:  # stored while its turn was still being made (a reply that waited for it)
+            p.entry["_extraction"] = extraction
+        t = self.meta.totals
+        t.calls += len(calls)
+        t.input_tokens += sum(e.payload["input_tokens"] for e in calls)
+        t.output_tokens += sum(e.payload["output_tokens"] for e in calls)
+        t.cost_usd += cost
 
     def new_session(self) -> None:
         """A new sitting on the same day (the child app's session start): the memory engine's
@@ -545,60 +653,104 @@ class PlaygroundGI:
         return self._finish(entry, gi, mark, started)
 
     def after_reply(self) -> None:
-        """The system side of the last teaching turn (the pack judge's truth annotations), run
-        once the reply has been sent. Its calls are added to that turn's record and the totals."""
+        """The system side of the finished turns (the pack judge's truth annotations, quiz
+        grading), run once the reply has been sent; the caller holds the lock throughout. The
+        app uses after_reply_unlocked, which makes the model calls without it."""
         self.settle()
-        pending, self._pending_judge = self._pending_judge, None
-        grade, self._pending_grade = self._pending_grade, None
-        if pending is None and grade is None:
+        work = self.take_system_work()
+        if work is None:
             self.save()
             return
-        mark, started = len(self.store.events()), time.perf_counter()
-        if pending is not None:
-            self._judge_claims(*pending)
-        if grade is not None:
-            self._grade(grade)
-        cost, unpriced, calls = 0.0, 0, 0
-        for e in self._events_since(mark):
-            if e.kind != EventKind.LLM_CALL:
-                continue
-            calls += 1
-            c = call_cost(e, self.prices)
-            if c is None:
-                unpriced += 1
-            else:
-                cost += c
-        t = self.meta.totals
-        t.calls += calls
-        t.cost_usd += cost
-        t.unpriced_calls += unpriced
-        if self.meta.history:
-            self.meta.history[-1]["usage"]["after_reply"] = {
-                "judge_ms": (time.perf_counter() - started) * 1000.0,
-                "calls": calls,
-                "cost_usd": cost,
-                "unpriced_calls": unpriced,
-            }
+        self.run_system_work(work)
+        self.apply_system_work(work)
+
+    def take_system_work(self) -> SystemWork | None:
+        if not self._pending_judges and not self._pending_grades:
+            return None
+        work = SystemWork(self._pending_judges, self._pending_grades, self.lang.value)
+        self._pending_judges, self._pending_grades = [], []
+        return work
+
+    def run_system_work(self, work: SystemWork) -> None:
+        """The model calls only: no GI state is read or changed (the next turn may be running)."""
+        for j in work.judges:
+            ids: set[str] = set()
+            started = time.perf_counter()
+            with collect_events(ids, self._alongside):
+                try:
+                    judgement: Judgement | None = self.judge.judge(
+                        j.claims, j.pack, work.lang, self.agent_id, j.session_id
+                    )
+                except LLMError:
+                    judgement = None
+            work.judged.append((judgement, ids, time.perf_counter() - started))
+        for g in work.grades:
+            ids = set()
+            started = time.perf_counter()
+            with collect_events(ids, self._alongside):
+                answer = QuizAnswer(g.question_id, g.gi_text, g.n_claims > 0)
+                try:
+                    grade = self.grader.grade(
+                        [answer], g.pack, work.lang, self.agent_id, g.session_id
+                    )[0]
+                except LLMError:
+                    grade = None
+            work.graded.append((grade, ids, time.perf_counter() - started))
+
+    def apply_system_work(self, work: SystemWork) -> None:
+        """The results stored (truth annotations, quiz answers), their calls counted with the
+        turn they belong to, then saved."""
+        spent: dict[int, tuple[dict[str, Any], set[str], float]] = {}
+
+        def count(entry: dict[str, Any], ids: set[str], seconds: float) -> None:
+            _, before, s = spent.get(id(entry), (entry, set(), 0.0))
+            spent[id(entry)] = (entry, before | ids, s + seconds)
+
+        for j, (judgement, ids, seconds) in zip(work.judges, work.judged, strict=True):
+            if judgement is not None:
+                self._annotate(j, judgement)
+            count(j.entry, ids, seconds)
+        for g, (grade, ids, seconds) in zip(work.grades, work.graded, strict=True):
+            self._store_grade(g, grade)
+            count(g.entry, ids, seconds)
+        events = [e for e in self.store.events() if e["id"] in self._alongside]
+        for entry, ids, seconds in spent.values():
+            cost, unpriced, calls = 0.0, 0, 0
+            for raw in events:
+                if raw["id"] not in ids or raw["kind"] != EventKind.LLM_CALL.value:
+                    continue
+                calls += 1
+                c = call_cost(Event.model_validate(raw), self.prices)
+                if c is None:
+                    unpriced += 1
+                else:
+                    cost += c
+            t = self.meta.totals
+            t.calls += calls
+            t.cost_usd += cost
+            t.unpriced_calls += unpriced
+            if "usage" in entry:
+                entry["usage"]["after_reply"] = {
+                    "judge_ms": seconds * 1000.0,
+                    "calls": calls,
+                    "cost_usd": cost,
+                    "unpriced_calls": unpriced,
+                }
         self.save()
 
-    def _judge_claims(self, claims: list[str], item_of_claim: dict[int, str], sid: str) -> None:
+    def _annotate(self, j: _PendingJudge, judgement: Judgement) -> None:
         """System side: truth annotations for the System view. Never shown to the GI."""
-        assert self.pack is not None
-        try:
-            judgement = self.judge.judge(claims, self.pack, self.lang.value, self.agent_id, sid)
-        except LLMError:
-            return
-        for index, item_id in item_of_claim.items():
+        for index, item_id in j.item_of_claim.items():
             verdict = judgement.verdicts[index] if index < len(judgement.verdicts) else None
             if verdict is not None:
                 self.truth.annotate(
                     memory_item_id=item_id,
                     agent_id=self.agent_id,
                     verdict=verdict,
-                    pack=self.pack,
+                    pack=j.pack,
                     model=judgement.model,
                     now=self.clock.now(),
-                    session_id=sid,
+                    session_id=j.session_id,
                 )
 
     def _say(
@@ -686,7 +838,7 @@ class PlaygroundGI:
         else:
             q = self.pack.question(question_id)
         lang = self.lang.value
-        self.settle()
+        self.settle(wait=False)
         mark, started = self._start()
         gi = self._ask(q.prompt[lang])
         n_claims = len(gi.claim_sentences)
@@ -699,29 +851,23 @@ class PlaygroundGI:
             "misconception_id": None,
             "system": {"answer_key": q.answer[lang]},
         }
-        pending = _PendingGrade(q.id, gi.text, n_claims, entry, self.session.session_id)
+        pending = _PendingGrade(q.id, gi.text, n_claims, entry, self.session.session_id, self.pack)
         if self.fast:  # the child app: grading is system side, after Pip has answered
-            self._pending_grade = pending
+            self._pending_grades.append(pending)
         else:
-            self._grade(pending)
+            answer = QuizAnswer(q.id, gi.text, n_claims > 0)
+            grade = self.grader.grade([answer], self.pack, lang, self.agent_id, pending.session_id)
+            self._store_grade(pending, grade[0])
         return self._finish(entry, gi, mark, started)
 
-    def _grade(self, p: _PendingGrade) -> None:
+    def _store_grade(self, p: _PendingGrade, grade: ItemGrade | None) -> None:
         """System side: the grader's verdict on GI's answer, logged and kept in the record."""
-        assert self.pack is not None
-        grade = self.grader.grade(
-            [QuizAnswer(p.question_id, p.gi_text, p.n_claims > 0)],
-            self.pack,
-            self.lang.value,
-            self.agent_id,
-            p.session_id,
-        )[0]
         self.events.append(
             EventKind.QUIZ_ANSWER,
             {
                 "answer_kind": "quiz",
                 "question_id": p.question_id,
-                "pack_id": self.pack.id,
+                "pack_id": p.pack.id,
                 "gi_text": p.gi_text,
                 "n_claims": p.n_claims,
                 "outcome": grade.outcome.value if grade else None,
@@ -833,8 +979,8 @@ class PlaygroundGI:
         cost: float = 0.0
         unpriced = 0
         for e in self._events_since(mark):
-            if e.kind != EventKind.LLM_CALL:
-                continue
+            if e.kind != EventKind.LLM_CALL or e.id in self._alongside:
+                continue  # work running alongside the turn is counted with that work
             p, r = e.payload, roles[e.payload["role"]]
             r["calls"] += 1
             r["input_tokens"] += p["input_tokens"]
@@ -916,6 +1062,8 @@ class PlaygroundGI:
             usage=self._usage(mark, started),
             at=self.clock.now().isoformat(),
         )
+        if (extraction := entry.pop("_extraction", None)) is not None:
+            entry["usage"]["extraction_after_reply"] = extraction
         brain = self.brain()
         face = pip.pose(entry, brain, self.lang.value)
         grew = companion.growth(brain)["stage"] > self._stage_at_start
@@ -923,7 +1071,7 @@ class PlaygroundGI:
         face["turn"] = {"session_id": self.session.session_id, "turn": self.session.turn}
         entry["pip"] = face
         self.meta.history.append(entry)
-        if self._pending_extraction is None and self._pending_grade is None:
+        if not self._pending and not self._pending_grades:
             self.save()  # else after the reply (after_reply), with the work still running
         return entry
 

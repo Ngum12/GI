@@ -32,6 +32,7 @@ from gi_engine.locales import Locales
 from gi_engine.memory.models import Language, Status
 from gi_engine.playground import companion
 from gi_engine.playground import config as pg_config
+from gi_engine.playground.after_reply import AfterReply
 from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.listen import Heard, ListenError, check_wav
 from gi_engine.playground.reactions import ReactionIn, ReactionLog
@@ -91,7 +92,7 @@ class Engine:
     static: Path
     speak_setting: Callable[[str, str | None], str | None]
     early: EarlySpeech
-    after_reply: Callable[[PlaygroundGI], None]
+    after_reply: AfterReply
     reaction_log: ReactionLog
     pip_cues: dict[str, Any]
     server_status: Callable[[], dict[str, dict[str, Any]]]
@@ -286,6 +287,9 @@ def mount(app: FastAPI, eng: Engine) -> None:
     @app.post("/app/api/start")
     def start(body: Start) -> dict[str, Any]:
         p = profile(body.profile_id)
+        if (current := now.get("s")) is not None:
+            eng.after_reply.settle(current.gi)  # an open sitting's teaching is kept
+        eng.after_reply.quiesce()  # an earlier sitting's work saved before the GI is read
 
         def run() -> dict[str, Any]:
             g, existed = open_gi(p)
@@ -364,7 +368,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             return reply(g, entry) | {"check_due": due}
 
         out = eng.act(run)
-        background.add_task(eng.after_reply, now["s"].gi)  # the pack judge, after the reply
+        eng.after_reply.schedule(background, now["s"].gi)  # the pack judge, after the reply
         return out
 
     @app.post("/app/api/check")
@@ -382,16 +386,19 @@ def mount(app: FastAPI, eng: Engine) -> None:
             return reply(g, entry) | {"question": entry["child"], "has_claims": bool(claims)}
 
         out = eng.act(run)
-        background.add_task(eng.after_reply, now["s"].gi)  # grading, after the reply
+        eng.after_reply.schedule(background, now["s"].gi)  # grading, after the reply
         return out
 
     @app.get("/app/api/growth")
     def growth() -> dict[str, Any]:
         """Pip's growth once the last turn has settled (its extraction stored)."""
 
+        if (s := now.get("s")) is not None:
+            eng.after_reply.settle(s.gi)  # without the lock: the next turn need not wait
+
         def run() -> dict[str, Any]:
             g = sitting().gi
-            g.settle()
+            g.settle(wait=False)
             return {"growth": companion.growth(g.brain())}
 
         return eng.act(run)
@@ -414,6 +421,9 @@ def mount(app: FastAPI, eng: Engine) -> None:
 
     @app.post("/app/api/finish")
     def finish(body: Speak) -> dict[str, Any]:
+        if (current := now.get("s")) is not None:
+            eng.after_reply.settle(current.gi)  # today's items, waited for without the lock
+
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
@@ -438,14 +448,19 @@ def mount(app: FastAPI, eng: Engine) -> None:
 
     @app.post("/app/api/language")
     def language(body: LanguageIn) -> dict[str, Any]:
+        # The GI is read back from disk: everything it was still storing is saved first.
+        if (current := now.get("s")) is not None:
+            eng.after_reply.settle(current.gi)
+        eng.after_reply.quiesce()
+
         def run() -> dict[str, Any]:
             s = sitting()
             s.profile = profiles.update(s.profile.id, language=body.language)
+            s.gi.settle()
             s.gi.save()
             gi_dir = root / s.profile.gi_id
             meta = PlaygroundGI.read_meta(gi_dir)
             meta.settings = settings_for(s.profile, meta.settings)
-            s.gi.settle()
             s.gi = build(meta, PlaygroundGI.read_store(gi_dir))
             if s.topic:
                 found = [t for t in topic_list if t["id"] == s.topic]
@@ -579,6 +594,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
         """A child's log for research: the GI's turns and its append-only event log, keyed by
         the profile id and the GI id. The nickname is left out."""
         p = profile(pid)
+        eng.after_reply.quiesce()  # the log complete: work after the last reply included
         with eng.lock:
             meta, events = child_log(p)
         if session is not None:

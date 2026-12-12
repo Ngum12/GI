@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from gi_engine.playground import config, tts
 from gi_engine.playground.app import create_app
+from gi_engine.playground.recent_audio import RecentAudio
 
 from ..sim.conftest import FakeFactory
 
@@ -160,6 +161,25 @@ def test_tts_route_returns_wav_and_track(make_client) -> None:  # noqa: ANN001
     # Every phoneme with its time, stress marks included (the companion's speech mouths).
     assert body["phones"][0] == {"time": 0, "ph": "p"}
     assert "ˈ" in [p["ph"] for p in body["phones"]]
+
+
+def test_a_sentence_pip_said_a_moment_ago_is_not_made_again(make_client) -> None:  # noqa: ANN001
+    synth = FakeSynth()
+    c = make_client(synth=synth)
+    body = {"text": "You said plants need water.", "lang": "en", "voice": _first("en")["id"]}
+    first, again = c.post("/tts", json=body).json(), c.post("/tts", json=body).json()
+    assert first == again
+    assert [t for t, *_ in synth.calls].count("You said plants need water.") == 1
+
+
+def test_recent_audio_keeps_only_the_last_few() -> None:
+    recent = RecentAudio(size=2)
+    for n in range(3):
+        recent.keep(f"line {n}", "en", "v", {"n": n})
+    assert recent.get("line 0", "en", "v") is None
+    assert recent.get("line 1", "en", "v") == {"n": 1}
+    recent.keep("line 3", "en", "v", {"n": 3})  # line 1 was used last, so line 2 goes
+    assert recent.has("line 1", "en", "v") and not recent.has("line 2", "en", "v")
 
 
 def test_tts_route_refuses_bad_input_and_other_hosts(make_client) -> None:  # noqa: ANN001

@@ -153,7 +153,7 @@ def test_reply_audio_is_made_during_verification_and_served_once(tmp_path: Path)
     assert made[0] == first and set(made) <= set(parts(entry["gi"]))  # verified parts only
     assert made.count(first) == 1  # the early audio, not a second synthesis
     client.post("/tts", json={"text": first, "lang": "en", "voice": VOICE})
-    assert [c[0] for c in synth.calls].count(first) == 2  # handed out once; a repeat is fresh
+    assert [c[0] for c in synth.calls].count(first) == 1  # a repeat: Pip's recent audio
 
 
 def test_blocked_first_sentence_is_never_served(tmp_path: Path) -> None:
