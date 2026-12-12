@@ -73,20 +73,30 @@ class LineAudio:
     def __init__(self, folder: Path, wanted: Mapping[str, list[str]]) -> None:
         self.folder = folder
         self.ready = threading.Event()
+        # Each language's first voice setting first: it is the one the child app speaks with.
+        rank = [
+            (rank, lang, s["id"])
+            for lang in wanted
+            for rank, s in enumerate(config.TTS_VOICES.get(lang, ()))
+        ]
         self._files = {
-            (text, lang, s["id"]): folder / f"{file_key(text, lang, s['id'])}.json"
-            for lang, texts in wanted.items()
-            for s in config.TTS_VOICES.get(lang, ())
-            for text in texts
+            (text, lang, voice): folder / f"{file_key(text, lang, voice)}.json"
+            for _, lang, voice in sorted(rank, key=lambda r: r[0])
+            for text in wanted[lang]
         }
 
-    def prepare(self, speak: Speak) -> dict[str, int]:
+    def prepare(
+        self, speak: Speak, before_each: Callable[[], None] = lambda: None
+    ) -> dict[str, int]:
+        """Makes the missing lines in order. before_each: called before each one is made (the
+        speak gate's wait is inside speak itself)."""
         self.folder.mkdir(parents=True, exist_ok=True)
         made = 0
         try:
             for (text, lang, voice), path in self._files.items():
                 if path.is_file():
                     continue
+                before_each()
                 speech = speak(text, lang, voice)
                 tmp = path.with_suffix(".tmp")
                 tmp.write_text(json.dumps(speech), encoding="utf-8")
@@ -101,6 +111,10 @@ class LineAudio:
         finally:
             self.ready.set()
         return {"lines": len(self._files), "made": made, "removed": removed}
+
+    def has(self, text: str, lang: str, voice: str) -> bool:
+        path = self._files.get((text, lang, voice))
+        return path is not None and path.is_file()
 
     def get(self, text: str, lang: str, voice: str) -> dict[str, Any] | None:
         path = self._files.get((text, lang, voice))

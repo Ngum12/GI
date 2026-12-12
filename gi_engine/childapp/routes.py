@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 from gi_engine.childapp import config
 from gi_engine.childapp.profiles import Profile, ProfileError, ProfileIn, Profiles
 from gi_engine.events import EventKind
+from gi_engine.locales import Locales
 from gi_engine.memory.models import Language, Status
 from gi_engine.playground import companion
 from gi_engine.playground import config as pg_config
@@ -35,7 +36,12 @@ from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.listen import Heard, ListenError, check_wav
 from gi_engine.playground.reactions import ReactionIn, ReactionLog
 from gi_engine.playground.session import Meta, PlaygroundGI, Settings
+from gi_engine.playground.speak_gate import Activity
 from gi_engine.store.memory import InMemoryStore
+from gi_engine.voice import config as voice_config
+from gi_engine.voice.config import FAST_BACKEND_PREFIX as FAST_PREFIX
+from gi_engine.voice.fast import FastPaths
+from gi_engine.voice.questions import TurnRules
 
 
 def app_strings(language: str) -> dict[str, str]:
@@ -45,11 +51,25 @@ def app_strings(language: str) -> dict[str, str]:
 
 
 def spoken_lines() -> dict[str, list[str]]:
-    """Per language: the app's fixed lines Pip says (say_ keys), for the kept audio."""
-    return {
-        lang.value: [
-            v for k, v in app_strings(lang.value).items() if k.startswith(config.SPOKEN_PREFIX)
+    """Per language: the app's fixed lines Pip says (say_ keys), the fast lines and thinking
+    sounds, and Pip's question lines, for the kept audio."""
+    locales = Locales()
+    fast = FastPaths(locales).all_lines()
+    rules = TurnRules(locales)
+    out = {}
+    for lang in Language:
+        said = [v for k, v in app_strings(lang.value).items() if k.startswith(config.SPOKEN_PREFIX)]
+        questions = [
+            q for kind in voice_config.QUESTION_KINDS for q in rules.lines(kind, lang.value)
         ]
+        thanks = [locales.text(lang.value, voice_config.REACT_THANKS_KEY)]
+        out[lang.value] = said + fast.get(lang.value, []) + questions + thanks
+    return out
+
+
+def thinking_sounds() -> dict[str, list[str]]:
+    return {
+        lang.value: list(FastPaths().lines(voice_config.FAST_SOUNDS, lang.value))
         for lang in Language
     }
 
@@ -76,6 +96,7 @@ class Engine:
     pip_cues: dict[str, Any]
     server_status: Callable[[], dict[str, dict[str, Any]]]
     transcribe: Callable[[bytes, str], Heard]
+    activity: Activity = field(default_factory=Activity)  # pauses background audio
 
 
 @dataclass
@@ -124,6 +145,12 @@ def mount(app: FastAPI, eng: Engine) -> None:
     now: dict[str, Sitting] = {}
     strings = {lang.value: app_strings(lang.value) for lang in Language}
     topic_list = topics()
+    sounds = thinking_sounds()
+
+    def build(meta: Meta, store: InMemoryStore) -> PlaygroundGI:
+        g = eng.build(meta, store, root)
+        g.fast = config.FAST_TURNS
+        return g
 
     def sitting() -> Sitting:
         if "s" not in now:
@@ -152,11 +179,11 @@ def mount(app: FastAPI, eng: Engine) -> None:
         if (gi_dir / pg_config.META_FILE).is_file():
             meta = PlaygroundGI.read_meta(gi_dir)
             meta.settings = settings_for(p, meta.settings)
-            g = eng.build(meta, PlaygroundGI.read_store(gi_dir), root)
+            g = build(meta, PlaygroundGI.read_store(gi_dir))
             return g, True
         t = eng.clock()
         meta = Meta(gi_id=p.gi_id, created_at=t, settings=settings_for(p), clock=t)
-        g = eng.build(meta, InMemoryStore(), root)
+        g = build(meta, InMemoryStore())
         g.save()
         return g, False
 
@@ -180,15 +207,19 @@ def mount(app: FastAPI, eng: Engine) -> None:
     def spoken(
         g: PlaygroundGI, voice: str | None, run: Callable[[], dict[str, Any]]
     ) -> dict[str, Any]:
-        """A turn whose reply's first part gets early audio, verified text only."""
+        """A turn whose reply gets early audio: verified sentences only, a rejected draft's
+        waiting audio cancelled at once, then the reply's parts queued in order."""
         lang = g.lang.value
         voice = eng.speak_setting(lang, voice)
         if voice is not None:
-            g.on_draft = lambda draft: eng.early.start(draft, lang, voice)
+            g.speech_hooks = (
+                lambda text: eng.early.start(text, lang, voice),
+                lambda texts: eng.early.reject(texts, lang, voice),
+            )
         try:
             entry = run()
         finally:
-            g.on_draft = None
+            g.speech_hooks = None
         if voice is not None:
             eng.early.keep_only(entry["gi"], lang, voice)
         return entry
@@ -247,6 +278,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             "cues": cues | {"touch_hint": {k: v["touch_me"] for k, v in strings.items()}},
             "profiles": [p.public() for p in profiles.all()],
             "gate": {"hold_s": config.GATE_HOLD_S, "sum_max": config.GATE_SUM_MAX},
+            "sounds": sounds,
             "speech_languages": list(config.SPEECH_LANGUAGES),
         }
 
@@ -260,6 +292,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             if existed:
                 g.catch_up(eng.clock())
             items = live_items(g)
+            eng.activity.sitting = True
             now["s"] = Sitting(
                 profile=p,
                 gi=g,
@@ -318,7 +351,10 @@ def mount(app: FastAPI, eng: Engine) -> None:
             s = sitting()
             g = s.gi
             entry = spoken(g, body.speak_voice, lambda: g.teach(body.text))
-            if any(c.get("item_id") for c in entry["extracted"]):
+            # A teaching turn: items stored, or Pip's question after a teaching whose
+            # extraction is still running.
+            asked = entry["details"].get("backend") == f"{FAST_PREFIX}{voice_config.FAST_QUESTION}"
+            if asked or any(c.get("item_id") for c in entry["extracted"]):
                 s.teach_turns += 1
             due = (
                 g.pack is not None
@@ -332,7 +368,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
         return out
 
     @app.post("/app/api/check")
-    def check(body: Speak) -> dict[str, Any]:
+    def check(body: Speak, background: BackgroundTasks) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
@@ -344,6 +380,19 @@ def mount(app: FastAPI, eng: Engine) -> None:
             # The question and Pip's own answer only: the grade and the answer key stay in
             # the log (system side) and never reach the child's screen.
             return reply(g, entry) | {"question": entry["child"], "has_claims": bool(claims)}
+
+        out = eng.act(run)
+        background.add_task(eng.after_reply, now["s"].gi)  # grading, after the reply
+        return out
+
+    @app.get("/app/api/growth")
+    def growth() -> dict[str, Any]:
+        """Pip's growth once the last turn has settled (its extraction stored)."""
+
+        def run() -> dict[str, Any]:
+            g = sitting().gi
+            g.settle()
+            return {"growth": companion.growth(g.brain())}
 
         return eng.act(run)
 
@@ -368,6 +417,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
+            g.settle()  # the last teaching's items are today's too
             # Today's items in the order they were taught; the recap is built from them word
             # for word, no model (voice/recap.py).
             today = [
@@ -381,6 +431,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
             out = reply(g, entry)
             out["grew"] = out["growth"]["stage"] > s.stage_at_start
             now.pop("s", None)
+            eng.activity.sitting = False
             return out
 
         return eng.act(run)
@@ -394,7 +445,8 @@ def mount(app: FastAPI, eng: Engine) -> None:
             gi_dir = root / s.profile.gi_id
             meta = PlaygroundGI.read_meta(gi_dir)
             meta.settings = settings_for(s.profile, meta.settings)
-            s.gi = eng.build(meta, PlaygroundGI.read_store(gi_dir), root)
+            s.gi.settle()
+            s.gi = build(meta, PlaygroundGI.read_store(gi_dir))
             if s.topic:
                 found = [t for t in topic_list if t["id"] == s.topic]
                 s.gi.set_pack(found[0].get("pack") if found else None)

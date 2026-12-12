@@ -74,9 +74,11 @@ def test_teaching_fills_the_brain_and_reports_each_turn(client: TestClient) -> N
     assert details["sentences"] and details["sentences"][0]["memory_ids"] == [item["id"]]
     assert details["blocked"] == []
     usage = entry["usage"]
-    assert usage["calls"] >= 3 and usage["cost_usd"] > 0 and usage["latency_ms"] >= 0
-    # The pack judge runs after the reply: not in the turn's own calls or stages.
-    assert set(usage["roles"]) >= {"extract", "voice", "verify"} and "judge" not in usage["roles"]
+    assert usage["calls"] >= 2 and usage["cost_usd"] > 0 and usage["latency_ms"] >= 0
+    # The pack judge runs after the reply: not in the turn's own calls or stages. The reply
+    # says the item back word for word, so it passes in code (code first): no verify call.
+    assert set(usage["roles"]) >= {"extract", "voice"} and "judge" not in usage["roles"]
+    assert "verify" not in usage["roles"]
     assert usage["stages_ms"]["judge"] == 0
     assert state["system"] == []  # the reply was sent before the judge ran
     state = client.get("/api/state").json()

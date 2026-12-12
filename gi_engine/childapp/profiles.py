@@ -35,6 +35,8 @@ class Conditions(BaseModel):
     voice: str = pg_config.DEFAULT_VOICE
     # The child may talk to Pip (speech to text on our server). Needs a consent record.
     speech_input: bool = config.SPEECH_INPUT_DEFAULT
+    # A short neutral sound ("Hmm,") the moment the child sends, while Pip's reply is made.
+    thinking_sounds: bool = config.THINKING_SOUNDS_DEFAULT
 
     @field_validator("voice")
     @classmethod

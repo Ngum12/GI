@@ -1,0 +1,43 @@
+# Pip's fast lines (gi_engine/voice/fast.py): said with no model, their audio made at start.
+# Each line claims nothing: no topic word, no fact, no number. match: what the whole child
+# turn must be (folded, punctuation and Pip's own name removed) for a greeting or a thanks.
+# A line is picked in turn, never the one said last.
+greeting:
+  match:
+    en: [hi, hello, hey, hiya, hey there, hi there, hello there, hello again, hi again,
+      good morning, good afternoon, good evening]
+    fr: [salut, bonjour, coucou, bonsoir, rebonjour, re, salut toi, coucou toi, bonjour toi]
+  lines:
+    en: ["Hi! What will you teach me today?", "Hello! I'm ready to learn.",
+      "Hi there! What should we learn?"]
+    fr: ["Salut ! Qu'est-ce que tu vas m'apprendre ?", "Bonjour ! J'ai hâte d'apprendre.",
+      "Coucou ! On apprend quoi aujourd'hui ?"]
+thanks:
+  match:
+    en: [thanks, thank you, thank you so much, thanks a lot, ta, cheers]
+    fr: [merci, merci beaucoup, merci bien, merci a toi]
+  lines:
+    en: ["You're welcome! What else can you teach me?", "Happy to help! What's next?"]
+    fr: ["De rien ! Qu'est-ce que tu peux m'apprendre d'autre ?", "Avec plaisir ! On continue ?"]
+# A question with nothing in memory about it.
+not_taught:
+  lines:
+    en: ["I don't think you taught me that yet. Can you teach me?",
+      "Hmm, I don't know that one yet. Can you teach me?",
+      "Nobody has taught me that yet. Will you teach me?"]
+    fr: ["Je crois que tu ne m'as pas encore appris ça. Tu peux me l'apprendre ?",
+      "Hmm, je ne connais pas encore ça. Tu peux me l'apprendre ?",
+      "Personne ne m'a encore appris ça. Tu veux bien me l'apprendre ?"]
+# A question whose memory is there but only fuzzy (nothing clear about it).
+fuzzy:
+  lines:
+    en: ["I remember a little bit, but it's fuzzy in my memory. Can you teach me again?",
+      "Hmm, it's a bit fuzzy in my memory. Can you tell me again?"]
+    fr: ["Je m'en souviens un peu, mais c'est flou dans ma mémoire. Tu peux me le réapprendre ?",
+      "Hmm, c'est un peu flou dans ma mémoire. Tu peux me le redire ?"]
+# Played the moment the child sends (the child app), while Pip's reply is made. Neutral sounds
+# only: they claim nothing. Never the same one twice in a row; a grown-up can turn them off.
+thinking_sounds:
+  lines:
+    en: ["Ooh,", "Hmm,", "Oh!", "Let me think..."]
+    fr: ["Ooh,", "Hmm,", "Oh !", "Voyons voir..."]

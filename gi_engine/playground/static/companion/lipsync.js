@@ -159,6 +159,30 @@ export class Speaker {
     // The sentence playing now with Pip's own voice: its timed phonemes ({ time ms, ph }, stress
     // marks and word gaps included) and length, for the planned speech mouths (speech.js).
     this.phones = null; this.partMs = 0;
+    // Decoded audio of short fixed lines (thinking sounds), fetched ahead so they start at once.
+    this.kept = new Map();
+  }
+
+  _fetchPart(part, lang, voice) {
+    const ctx = audioContext();
+    return fetch("/tts", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: part, lang, voice }),
+    }).then(async (r) => {
+      if (!r.ok) throw new Error(`/tts ${r.status}`);
+      const data = await r.json();
+      const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+      return { buffer: await ctx.decodeAudioData(bytes.buffer), track: fromPhonemes(data.track), phones: data.phones || null };
+    });
+  }
+
+  // Fetches and decodes a fixed line now, so speaking it later starts with no wait.
+  prefetch(text, lang = this.lang, voice = this.voices[lang]) {
+    const key = `${lang}|${voice}|${text}`;
+    if (!audioContext() || !voice || this.kept.has(key)) return;
+    const p = this._fetchPart(text, lang, voice);
+    p.catch(() => this.kept.delete(key));
+    this.kept.set(key, p);
   }
 
   // Milliseconds since the current sentence (or browser utterance) started.
@@ -193,16 +217,7 @@ export class Speaker {
     const serial = this.serial;
     const parts = sentences(text);
     const ctx = audioContext();
-    const fetchPart = async (part) => {
-      const r = await fetch("/tts", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: part, lang, voice }),
-      });
-      if (!r.ok) throw new Error(`/tts ${r.status}`);
-      const data = await r.json();
-      const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
-      return { buffer: await ctx.decodeAudioData(bytes.buffer), track: fromPhonemes(data.track), phones: data.phones || null };
-    };
+    const fetchPart = (part) => this.kept.get(`${lang}|${voice}|${part}`) || this._fetchPart(part, lang, voice);
     let i = 0;
     try {
       if (!ctx || !voice || !parts.length) throw new Error("no audio");

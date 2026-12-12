@@ -54,6 +54,11 @@ class VoiceRequest(BaseModel):
     # The frame of the last recalled item said back this session (config.RECALL_FRAMES): the
     # next one says it another way.
     last_frame: int | None = None
+    # The child app: fixed lines with no model where they fit (gi_engine/voice/fast.py), and
+    # teaching_pending: the child's turn is being extracted while Pip answers (its items are
+    # not in taught_ids yet), so the question after it comes from the locale lines.
+    fast_paths: bool = False
+    teaching_pending: bool = False
 
     def recalled_ids(self) -> set[str]:
         return {r.item.id for r in self.recalled}

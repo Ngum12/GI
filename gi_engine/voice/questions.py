@@ -52,7 +52,9 @@ def is_question(text: str) -> bool:
 
 def question_kind(req: VoiceRequest) -> str | None:
     """The question type of a turn right after a teaching, in turn; None for any other turn."""
-    if not req.turn_rules or req.mode != Mode.REACT or not req.taught_ids:
+    if not req.turn_rules or req.mode != Mode.REACT:
+        return None
+    if not (req.taught_ids or req.teaching_pending):
         return None
     return config.QUESTION_KINDS[len(req.asked) % len(config.QUESTION_KINDS)]
 

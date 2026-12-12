@@ -12,6 +12,12 @@ PACKS_DIR = PROJECT_ROOT / "content" / "packs"
 STATIC_DIR_NAME = "static"
 # Per-stage timings of a turn: stage -> LLM role (retrieval and embedding is timed apart).
 STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "judge": "judge"}
+# Code-first verification (gi_engine/voice/verify.py): the switch. A word-for-word restatement
+# of a cited, clear item passes in code; everything else goes to the verify model as before.
+CODE_FIRST_VERIFY = True
+# The child app's reply waits for the extraction only when it says back a word of the child's
+# turn that memory does not hold (session.echoes); words compared by their first letters.
+ECHO_PREFIX = 4
 # Extraction fix 3 (keeps a continued comparison's referent) is on for children in the
 # playground and companion; sims keep it off (gi_engine/sim/config.py).
 EXTRACTION_REFERENTS = True
@@ -178,6 +184,13 @@ LINE_AUDIO_LOCALE_KEYS = (
     "celebrate",
 )
 LINE_AUDIO_CUE_KEYS = ("wake", "tap", "goodbye")
+# Background lines wait until no child has been active for this long, and are made one at a
+# time (speak_gate.py); the child's own voice setting (the first per language) is made first.
+LINE_AUDIO_IDLE_S = 4.0
+LINE_AUDIO_SITTING_IDLE_S = 120.0
+LINE_AUDIO_POLL_S = 0.5
+# Requests that mark a child (or the team) as active: background lines pause for them.
+ACTIVE_PATH_PREFIXES = ("/app/api/", "/api/", "/tts")
 LINE_AUDIO_FORMAT = 1  # raise when the stored audio's format changes: every line is made again
 # English bases were picked by measured median pitch in the gender-neutral band (about 145-180 Hz):
 # af_sky 155, am_eric 159, af_aoede 168, af_alloy 145. Kokoro has one French voice, ff_siwis

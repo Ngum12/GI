@@ -40,6 +40,12 @@ to what the child said (no answer, no fact). Stating that situation as GI's own 
 ("Je sais, un champ ...") stays a claim that needs memory.
 A sentence where GI talks about itself in stop words and voice words only ("Je serai là quand tu
 reviendras") states no fact: it is settled as meta in code.
+The app's own name (voice_guards.yaml app_name) fails any sentence unless the child said it
+this turn: our voice model picked it up in training, and no child taught it.
+Code first (code_first, the playground's switch): a claim that says one cited, clear, active
+memory item back word for word, bare or in a recall frame ("You said X."), with every code step
+passed, nothing needing derivation, no comparison and no correction phrase, passes in code;
+the verify model sees only the other sentences. Anything less certain goes to the model.
 """
 
 from __future__ import annotations
@@ -47,7 +53,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -55,7 +61,7 @@ from pydantic import BaseModel
 
 from gi_engine.llm import LLM, LLMError, Role
 from gi_engine.locales import Locales, QuestionMarkers, Vocabulary
-from gi_engine.memory.models import RecalledItem
+from gi_engine.memory.models import RecalledItem, Status
 from gi_engine.reasoning import REASONING_RULE, Support, premises_ok
 from gi_engine.text import content_tokens, fold, stem, words
 from gi_engine.voice import config as voice_config
@@ -209,13 +215,21 @@ class Verifier:
         questions: QuestionMarkers | None = None,
         locales: Locales | None = None,
         compact: bool = voice_config.VERIFY_COMPACT,
+        code_first: bool = voice_config.CODE_FIRST_VERIFY,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
         treated as a statement and nothing needing derivation can pass. compact: the verify
-        model answers without explanations (an experiment, off by default)."""
+        model answers without explanations (an experiment, off by default). code_first: word
+        for word restatements of a cited item pass in code (see the module docstring)."""
         locales = locales or Locales()
         self._llm = llm
         self._compact = compact
+        self.code_first = code_first
+        self._app_name = locales.guard_patterns("app_name")
+        self._correction = locales.guard_patterns("correction")
+        from gi_engine.voice.questions import TurnRules  # questions imports align, not verify
+
+        self._turn_rules = TurnRules(locales)
         self._stopwords = (*stopwords, *hedge_words)
         self._names = locales.character_names()
         self._number_words = locales.number_words()
@@ -274,6 +288,7 @@ class Verifier:
         swapped = self.subject_swap(s.text, [r.item.claim for r in cited])
         if swapped:
             hard.append(f"subject changed to the child: {swapped}")
+        hard += self._app_named(s, req)
         new_numbers = sorted(sentence_numbers - allowed_numbers - fuzzy_only)
 
         sources = [t for r in cited for t in (r.item.claim, r.item.child_words)]
@@ -352,7 +367,41 @@ class Verifier:
         invented = self._num(s.text) - self._context_numbers(req)
         if invented:
             reasons.append(f"numbers not in context: {', '.join(sorted(invented))}")
-        return reasons + self._new_names(s, req)
+        return reasons + self._new_names(s, req) + self._app_named(s, req)
+
+    def _app_named(self, s: Sentence, req: VoiceRequest) -> list[str]:
+        """The app's own name, which the child did not say this turn."""
+        found = [p for p in self._app_name if p.search(fold(s.text))]
+        if not found or any(p.search(fold(req.child_turn)) for p in found):
+            return []
+        return [f"{voice_config.APP_NAME}: the child did not say it"]
+
+    def corrects(self, text: str) -> bool:
+        folded = fold(text).replace("\u2019", "'")
+        return any(p.search(folded) for p in self._correction)
+
+    def says_back(self, s: Sentence, req: VoiceRequest) -> str | None:
+        """The id of the cited, clear, active item this claim says back word for word, bare or
+        in a recall frame. None when it is anything else."""
+        cited = [r for r in req.recalled if r.item.id in s.memory_ids]
+        if not cited or any(r.fuzzy or r.item.status != Status.ACTIVE for r in cited):
+            return None
+        if self.corrects(s.text):
+            return None
+        framed = self._turn_rules.frame_of(s.text, req.language.value)
+        core = words(framed[1] if framed else s.text)
+        for r in cited:
+            if core and core in (words(r.item.claim), words(r.item.child_words)):
+                return r.item.id
+        return None
+
+    def settled_in_code(self, c: _Candidate, req: VoiceRequest) -> str | None:
+        """Code first: the item a candidate says back with certainty, else None."""
+        if not self.code_first or c.question or c.situation or c.note:
+            return None
+        if c.structure or c.hard or c.needs_derivation or c.comparison:
+            return None
+        return self.says_back(c.sentence, req)
 
     def _context_numbers(self, req: VoiceRequest) -> set[str]:
         return with_fraction_parts(set().union(*(self._num(c) for c in self._context(req))))
@@ -566,7 +615,14 @@ class Verifier:
 
     # ---------------------------------------------------------------- all steps
 
-    def check(self, draft: Draft, req: VoiceRequest) -> list[SentenceCheck]:
+    def check(
+        self,
+        draft: Draft,
+        req: VoiceRequest,
+        on_first_passed: Callable[[str], None] | None = None,
+    ) -> list[SentenceCheck]:
+        """on_first_passed: told the first sentence's text as soon as code alone has passed it,
+        before the verify model is called on the others (early speech)."""
         # the backend's own line asking for a fuzzy number again is meta, word for word
         asks = tuple(p for line in self._fuzzy_ask.lines(req) for p in split_sentences(line))
         sentences = normalize(
@@ -589,7 +645,7 @@ class Verifier:
                 check.type, check.memory_ids = SentenceType.CLAIM, ids
             if s.type == SentenceType.CLAIM and not question and self.refers_to_situation(s, req):
                 # no memory needed; the verify model checks it adds nothing to the child's words
-                hard = self._new_names(s, req)
+                hard = self._new_names(s, req) + self._app_named(s, req)
                 candidates.append(
                     _Candidate(i, s, [], hard, [], note=SITUATION_NOTE, situation=True)
                 )
@@ -622,7 +678,8 @@ class Verifier:
                         )
                         self._fail(check, LEXICAL, [detail])
                         continue
-                    if not self._new_names(s, req) + self._topic_words(s, req):
+                    extra = self._new_names(s, req) + self._topic_words(s, req)
+                    if not extra + self._app_named(s, req):
                         check.reasons.append(
                             f"derived in code from the child's rule {rule_id}: "
                             f"{', '.join(sorted(new))}"
@@ -639,7 +696,16 @@ class Verifier:
             else:
                 self._fail(check, LEXICAL, self._lexical_other(s, req))
 
-        judged = self._judge(candidates, req)
+        settled = {
+            c.index: item for c in candidates if (item := self.settled_in_code(c, req)) is not None
+        }
+        pending = {c.index for c in candidates} - set(settled)
+        if on_first_passed is not None and checks and checks[0].passed and 0 not in pending:
+            on_first_passed(checks[0].text)
+        judged = self._judge([c for c in candidates if c.index in pending], req)
+        for index, item in settled.items():
+            reason = f"{voice_config.CODE_FIRST}: says memory {item} back word for word"
+            judged[index] = _Judged(SentenceKind.STATEMENT, True, reason)
         again = [
             dataclasses.replace(c, note=ATTRIBUTION_NOTE)
             for c in candidates

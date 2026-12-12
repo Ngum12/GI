@@ -1,5 +1,6 @@
-"""Early speech: the first part's audio is made while the verifier checks the draft, and is only
-ever handed out for the reply that passed verification. A fake synthesiser and fake models."""
+"""Early speech: audio is made only of sentences the verifier passed, a rejected draft's waiting
+audio is cancelled at once, the reply's parts are queued in order, and audio is handed out only
+for the verified reply's exact text. A fake synthesiser and fake models."""
 
 from __future__ import annotations
 
@@ -65,14 +66,52 @@ def test_parts_agree_with_lipsync_js() -> None:
 def test_early_audio_only_for_the_exact_verified_text() -> None:
     made: list[str] = []
     early = EarlySpeech(lambda text, lang, voice: made.append(text) or {"audio": text})
-    early.start("Plants need music. Plants need water.", "en", VOICE)
-    early.keep_only("Plants need water.", "en", VOICE)  # the first sentence was blocked
-    assert early.pending() == []
+    early.start("Plants need music.", "en", VOICE)  # passed, then the reply changed
+    early.keep_only("Plants need water.", "en", VOICE)
     assert early.take("Plants need music.", "en", VOICE) is None
-    early.start("Plants need water.", "en", VOICE)
     assert early.take("Plants need water.", "en", "other-voice") is None
     assert early.take("Plants need water.", "en", VOICE) == {"audio": "Plants need water."}
     assert early.take("Plants need water.", "en", VOICE) is None  # handed out once
+
+
+def test_a_short_sentence_waits_for_the_reply_that_joins_it() -> None:
+    early = EarlySpeech(lambda text, lang, voice: {"audio": text})
+    early.start("Oh!", "en", VOICE)  # the page joins it to the next sentence
+    assert early.pending() == []
+
+
+def test_a_rejected_draft_cancels_its_waiting_audio_at_once() -> None:
+    release = threading.Event()
+    made: list[str] = []
+
+    def speak(text: str, lang: str, voice: str) -> dict:
+        release.wait(5)
+        made.append(text)
+        return {"audio": text}
+
+    early = EarlySpeech(speak)
+    early.start("Plants need water.", "en", VOICE)  # being made
+    early.start("Plants need music.", "en", VOICE)  # waiting behind it
+    early.reject(["Plants need music.", "Why?"], "en", VOICE)
+    assert ("Plants need music.", "en", VOICE) not in early.pending()
+    release.set()
+    assert early.take("Plants need water.", "en", VOICE) == {"audio": "Plants need water."}
+    assert made == ["Plants need water."]
+
+
+def test_the_reply_parts_are_queued_in_order_and_kept_lines_are_not_made() -> None:
+    made: list[str] = []
+    kept = {"Why is that?"}
+    early = EarlySpeech(
+        lambda text, lang, voice: made.append(text) or {"audio": text},
+        kept=lambda text, lang, voice: text in kept,
+    )
+    early.keep_only("You said plants need water. Why is that?", "en", VOICE)
+    assert early.take("You said plants need water.", "en", VOICE) == {
+        "audio": "You said plants need water."
+    }
+    assert early.take("Why is that?", "en", VOICE) is None  # served from the kept lines
+    assert made == ["You said plants need water."]
 
 
 def _client(tmp_path: Path, synth: FakeSynth, factory: FakeFactory) -> TestClient:
@@ -108,12 +147,13 @@ def test_reply_audio_is_made_during_verification_and_served_once(tmp_path: Path)
     ).json()["entry"]
     first = parts(entry["gi"])[0]
     assert started.wait(5)
-    assert [c[0] for c in synth.calls] == [first]
     r = client.post("/tts", json={"text": first, "lang": "en", "voice": VOICE})
     assert r.status_code == 200 and r.json()["audio"]
-    assert len(synth.calls) == 1  # the early audio, not a second synthesis
+    made = [c[0] for c in synth.calls]
+    assert made[0] == first and set(made) <= set(parts(entry["gi"]))  # verified parts only
+    assert made.count(first) == 1  # the early audio, not a second synthesis
     client.post("/tts", json={"text": first, "lang": "en", "voice": VOICE})
-    assert len(synth.calls) == 2  # handed out once; a repeat is made fresh
+    assert [c[0] for c in synth.calls].count(first) == 2  # handed out once; a repeat is fresh
 
 
 def test_blocked_first_sentence_is_never_served(tmp_path: Path) -> None:
@@ -149,8 +189,8 @@ def test_blocked_first_sentence_is_never_served(tmp_path: Path) -> None:
         "/api/teach", json={"text": "plants need water", "speak_voice": VOICE}
     ).json()["entry"]
     assert "music" not in entry["gi"]
+    assert all("music" not in c[0] for c in synth.calls)  # a blocked sentence is never made early
     made_early = len(synth.calls)
-    assert made_early >= 1 and synth.calls[0][0] == "Plants need music."
     r = client.post("/tts", json={"text": "Plants need music.", "lang": "en", "voice": VOICE})
     assert r.status_code == 200
     assert len(synth.calls) == made_early + 1  # made on request, never the early audio

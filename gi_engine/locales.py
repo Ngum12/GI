@@ -161,6 +161,12 @@ class Locales:
         data = _load_yaml(self.root / VOICE_WORDS_FILE)
         return frozenset(fold(str(w)) for lang in data.values() for w in lang.get("words") or [])
 
+    def fast_lines(self) -> dict:
+        """Pip's fast lines and what a greeting or a thanks must be (fast_lines.yaml)."""
+        from gi_engine.voice.config import FAST_LINES_FILE
+
+        return _load_yaml(self.root / FAST_LINES_FILE) or {}
+
     def character_names(self) -> frozenset[str]:
         """Names a GI may have, folded; a reply may say its own name."""
         data = _load_yaml(self.root / VOICE_WORDS_FILE)

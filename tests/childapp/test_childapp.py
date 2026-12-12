@@ -135,6 +135,7 @@ def test_grownup_creates_edits_and_validates_profiles(client: TestClient, child)
         "child_reactions": True,
         "voice": "anthropic",
         "speech_input": False,
+        "thinking_sounds": True,
     }
     bad = {"nickname": "x" * 21, "colour": "leaf", "animal": "rabbit", "language": "en"}
     assert client.post("/app/api/grownup/profiles", json=bad).status_code == 422
@@ -322,8 +323,9 @@ def test_switching_language_rebuilds_the_gi_in_that_language(
     child()
     start(client, "p1")
     assert client.post("/app/api/language", json={"language": "fr"}).json() == {"language": "fr"}
+    teach(client, "les plantes ont besoin d'eau")  # a fixed French question, no model
     before = len(factory.requests)
-    teach(client, "les plantes ont besoin d'eau")
+    teach(client, "De quoi les plantes ont besoin ?")  # answered from memory by the voice
     voice = [r for r in factory.requests[before:] if r.role == Role.VOICE][0]
     assert '"language": "fr"' in voice.messages[0][1] or "fr" in voice.system
     assert client.get("/app/api/boot").json()["profiles"][0]["language"] == "fr"

@@ -109,7 +109,8 @@ def test_our_model_speaks_and_its_claims_cite_memory(
     assert request.model == config.LOCAL_VOICE_MODEL
     assert "plants need water" in request.messages[0][1]
     roles = {r.role for r in factory.requests}
-    assert Role.VOICE not in roles and {Role.EXTRACT, Role.VERIFY} <= roles
+    assert Role.VOICE not in roles and Role.EXTRACT in roles
+    assert Role.VERIFY not in roles  # said back word for word: passed in code (code first)
     # Logged like every call, and priced at zero (our own computer).
     assert entry["usage"]["roles"]["voice"]["calls"] == 1
     assert entry["usage"]["unpriced_calls"] == 0

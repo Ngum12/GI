@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -39,12 +40,15 @@ class Event(BaseModel):
 
 
 class EventLog:
-    """Append-only log. There is deliberately no way to change or remove an event."""
+    """Append-only log. There is deliberately no way to change or remove an event.
+    Appends are serialised: the child app's extraction call logs from its own thread while the
+    reply is made (the id and the append happen together, so ids never repeat)."""
 
     def __init__(self, store: Store, clock: Clock, ids: IdFactory) -> None:
         self._store = store
         self._clock = clock
         self._ids = ids
+        self._lock = threading.Lock()
 
     def append(
         self,
@@ -54,15 +58,16 @@ class EventLog:
         agent_id: str | None = None,
         session_id: str | None = None,
     ) -> Event:
-        event = Event(
-            id=self._ids.new("ev"),
-            ts=self._clock.now(),
-            kind=kind,
-            agent_id=agent_id,
-            session_id=session_id,
-            payload=payload or {},
-        )
-        self._store.append_event(event.model_dump(mode="json"))
+        with self._lock:
+            event = Event(
+                id=self._ids.new("ev"),
+                ts=self._clock.now(),
+                kind=kind,
+                agent_id=agent_id,
+                session_id=session_id,
+                payload=payload or {},
+            )
+            self._store.append_event(event.model_dump(mode="json"))
         return event
 
     def all(self, kind: EventKind | None = None, agent_id: str | None = None) -> list[Event]:

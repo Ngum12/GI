@@ -1,4 +1,8 @@
-"""generate -> verify -> regenerate once -> drop failing sentences -> fallback. Logs everything."""
+"""generate -> verify -> regenerate once -> drop failing sentences -> fallback. Logs everything.
+
+Fast paths (fast.py) come first: a fixed line, no model. on_passed / on_rejected (set by the
+child app) hear about each sentence as the verifier passes it or a draft is turned down, so
+early speech makes audio only of passed sentences and drops a rejected draft's at once."""
 
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ from gi_engine.locales import Locales
 from gi_engine.text import fold
 from gi_engine.voice import config
 from gi_engine.voice.backends import VoiceBackend
+from gi_engine.voice.fast import FastPaths
 from gi_engine.voice.models import (
     Draft,
     GITurn,
@@ -75,13 +80,19 @@ class Voice:
         self._events = events
         self._locales = locales or Locales()
         self._rules = TurnRules(self._locales)
+        self._fast = FastPaths(self._locales)
         self._timer = timer
+        self.on_passed: Callable[[str], None] | None = None
+        self.on_rejected: Callable[[list[str]], None] | None = None
 
     def _text(self, req: VoiceRequest, key: str) -> str:
         return self._locales.text(req.language.value, key)
 
     def respond(self, req: VoiceRequest) -> GITurn:
         start = self._timer()
+        fast = self._fast.reply(req)
+        if fast is not None:
+            return self._fast_turn(req, *fast, start)
         generated = blocked = attempts = 0
         checks: list[SentenceCheck] = []
         draft: Draft | None = None
@@ -99,14 +110,18 @@ class Voice:
                 break
             draft = self._rules.vary(draft, req)
             attempts += 1
-            checks = self._verifier.check(draft, req)
+            checks = self._verifier.check(draft, req, self.on_passed)
             claims = [c for c in checks if c.type == SentenceType.CLAIM]
             generated += len(claims)
             blocked += sum(not c.passed for c in claims)
             not_taught = self._rules.apply(checks, req)
             self._log_checks(req, draft, checks, attempts)
             if all(c.passed for c in checks):
+                if checks and self.on_passed is not None:
+                    self.on_passed(checks[0].text)
                 break
+            if self.on_rejected is not None:
+                self.on_rejected([c.text for c in checks])
             feedback = feedback_for(checks)
 
         passed, orphans = (
@@ -161,6 +176,43 @@ class Voice:
                 RULE_REPAIRS: [
                     {"from": c.repaired_from, "to": c.text} for c in passed if c.repaired_from
                 ],
+                "latency_ms": round(turn.latency_ms, 3),
+            },
+            agent_id=req.agent_id,
+            session_id=req.session_id,
+        )
+        return turn
+
+    def _fast_turn(self, req: VoiceRequest, kind: str, sentence: Sentence, start: float) -> GITurn:
+        """A fixed line (fast.py): no model, no verify call; logged like any turn."""
+        backend = f"{config.FAST_BACKEND_PREFIX}{kind}"
+        turn = GITurn(
+            sentences=[sentence],
+            text=sentence.text,
+            mode=req.mode,
+            language=req.language,
+            backend=backend,
+            fallback_used=False,
+            attempts=0,
+            claims_generated=0,
+            claims_blocked=0,
+            latency_ms=(self._timer() - start) * 1000.0,
+        )
+        self._events.append(
+            EventKind.VOICE_TURN,
+            {
+                "mode": req.mode.value,
+                "language": req.language.value,
+                "backend": backend,
+                "model": None,
+                "recalled": [{"id": r.item.id, "strength": r.strength.value} for r in req.recalled],
+                "sentences": [sentence.model_dump(mode="json")],
+                "fallback_used": False,
+                "attempts": 0,
+                "claims_generated": 0,
+                "claims_blocked": 0,
+                "dropped_dependent": [],
+                RULE_REPAIRS: [],
                 "latency_ms": round(turn.latency_ms, 3),
             },
             agent_id=req.agent_id,

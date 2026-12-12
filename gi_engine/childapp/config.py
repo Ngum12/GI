@@ -32,6 +32,10 @@ NICKNAME_MAX = 20
 # Study conditions a grown-up switches per child.
 NOTEBOOK_DEFAULT = True
 SPEECH_INPUT_DEFAULT = False  # talking to Pip: off until a grown-up turns it on, with consent
+THINKING_SOUNDS_DEFAULT = True  # a short "hmm" the moment the child sends (fast_lines.yaml)
+# Fast turns (gi_engine/voice/fast.py, session.py): fixed lines where they fit, extraction off
+# Pip's reply path, grading after the reply.
+FAST_TURNS = True
 # Languages the microphone works in: each is added after its speech-to-text check on recordings
 # (English first; French stays keyboard-only until it is measured).
 SPEECH_LANGUAGES = ("en",)

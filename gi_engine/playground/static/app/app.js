@@ -75,6 +75,30 @@ async function say(text) {
 }
 const sayKey = (key, vars) => say(t(key, vars));
 
+// A short neutral sound the moment the child sends ("Hmm,"), while Pip's reply is made: never
+// the same one twice in a row; a grown-up can turn them off. Its audio was fetched ahead.
+function thinkingSound() {
+  const list = (app.boot.sounds || {})[app.lang] || [];
+  if (!list.length || !voice() || (app.conditions && app.conditions.thinking_sounds === false)) return null;
+  const choices = list.filter((s) => s !== app.lastSound);
+  const sound = choices[Math.floor(Math.random() * choices.length)] || list[0];
+  app.lastSound = sound;
+  try { return app.pip.say(sound, app.lang); } catch { return null; }
+}
+
+function prefetchSounds() {
+  for (const s of (app.boot.sounds || {})[app.lang] || []) app.pip.speaker.prefetch(s, app.lang, voice());
+}
+
+// After a teaching turn the server stores what was taught once the reply is out: Pip grows then.
+async function settleGrowth() {
+  try {
+    const g = await api("/app/api/growth");
+    app.taught = g.growth.taught;
+    grow(g.growth);
+  } catch { /* the next turn's reply carries it */ }
+}
+
 function busy(on) {
   app.busy = on;
   document.body.classList.toggle("busy", on);
@@ -164,6 +188,7 @@ async function startSitting(p) {
   app.child = r.profile;
   app.conditions = r.conditions;
   app.pip.setChildReactions(r.conditions.child_reactions);
+  prefetchSounds();
   updateMic();
   $("notebookSlot").hidden = !r.conditions.notebook;
   $("childIcon").setAttribute("href", `${ICONS}#${p.animal}`);
@@ -357,6 +382,7 @@ async function sendText(text) {
   closeSheet();
   if (app.checking) { app.checking = false; $("checkRow").hidden = true; }
   busy(true);
+  const sound = thinkingSound();
   let r;
   try { r = await api("/app/api/teach", { text, speak_voice: voice() }); } catch {
     busy(false);
@@ -364,11 +390,13 @@ async function sendText(text) {
     $("caption").hidden = true;
     return;
   }
+  if (sound) await sound;
   busy(false);
   app.taught = r.growth.taught;
   grow(r.growth);
   app.pip.show(r.pip);
   await say(r.text);
+  await settleGrowth();
   if (r.check_due) await runCheck();
 }
 
@@ -376,8 +404,10 @@ async function sendText(text) {
 // child says yes or no, or teaches by talking or typing. No marks, ever.
 async function runCheck() {
   busy(true);
+  const sound = thinkingSound();
   let r;
   try { r = await api("/app/api/check", { speak_voice: voice() }); } catch { busy(false); $("caption").hidden = true; return; }
+  if (sound) await sound;
   busy(false);
   app.pip.show(r.pip);
   app.checking = r.has_claims;
@@ -443,6 +473,7 @@ async function switchLanguage() {
   app.pip.setLang(next);
   applyText();
   updateMic();
+  if (app.child) prefetchSounds();
   if (app.screen === "home") renderCards();
   const again = { profiles: "say_who_teaching", home: "say_what_teach", garden: "say_garden" }[app.screen];
   if (again) sayKey(again);

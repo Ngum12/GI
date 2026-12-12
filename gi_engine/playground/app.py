@@ -31,6 +31,7 @@ from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.line_audio import LineAudio, fixed_parts
 from gi_engine.playground.session import Meta, PlaygroundError, PlaygroundGI, Settings
+from gi_engine.playground.speak_gate import SpeakGate
 from gi_engine.sim.metrics import load_prices
 from gi_engine.sim.scripts import load_generic_probes
 
@@ -135,7 +136,8 @@ def create_app(
 
     new_voice = default_voice or voices.default_voice()
     synth_lock = threading.Lock()
-    speak_lock = threading.Lock()  # Kokoro makes one piece of audio at a time
+    gate = SpeakGate()  # Kokoro makes one piece of audio at a time; live audio goes first
+    app.state.speak_gate = gate
 
     def get_synth() -> pip_tts.Synth:
         with synth_lock:
@@ -145,19 +147,30 @@ def create_app(
 
     def synthesize(text: str, lang: str, voice: str) -> dict[str, Any]:
         s = get_synth()
-        with speak_lock:
+        with gate.live():
             return pip_tts.speak(s, text, lang, voice).as_json()
 
-    early = EarlySpeech(synthesize)
+    def synthesize_later(text: str, lang: str, voice: str) -> dict[str, Any]:
+        s = get_synth()
+        with gate.background():
+            return pip_tts.speak(s, text, lang, voice).as_json()
+
     line_audio = LineAudio(
         data_dir / config.LINE_AUDIO_DIR_NAME,
         fixed_parts(locales, pip_cues, child_routes.spoken_lines()),
     )
     app.state.line_audio = line_audio
+    early = EarlySpeech(synthesize, kept=line_audio.has)
+
+    @app.middleware("http")
+    async def mark_activity(request: Request, call_next):  # noqa: ANN001, ANN202
+        if request.url.path.startswith(config.ACTIVE_PATH_PREFIXES):
+            gate.activity.touch()
+        return await call_next(request)
 
     def prepare_line_audio() -> None:
         try:
-            done = line_audio.prepare(synthesize)
+            done = line_audio.prepare(synthesize_later)
             print(f"Pip's fixed lines: {done['lines']} kept, {done['made']} made now.")
         except Exception as e:  # noqa: BLE001  /tts makes these lines itself instead
             print(f"Pip's fixed lines not prepared ({type(e).__name__}).")
@@ -413,11 +426,14 @@ def create_app(
             lang = g.lang.value
             voice = speak_setting(lang, body.speak_voice)
             if voice is not None:
-                g.on_draft = lambda draft: early.start(draft, lang, voice)
+                g.speech_hooks = (
+                    lambda text: early.start(text, lang, voice),
+                    lambda texts: early.reject(texts, lang, voice),
+                )
             try:
                 entry = g.teach(body.text)
             finally:
-                g.on_draft = None
+                g.speech_hooks = None
             if voice is not None:
                 early.keep_only(entry["gi"], lang, voice)  # only the verified reply's audio
             return {"entry": entry, "state": g.state()}
@@ -455,6 +471,7 @@ def create_app(
             pip_cues=pip_cues,
             server_status=server_status,
             transcribe=transcribe or listen.transcribe,
+            activity=gate.activity,
         ),
     )
 

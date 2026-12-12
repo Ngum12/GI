@@ -89,6 +89,32 @@ RECAP_JOIN_VOWEL_KEY = "recap_join_vowel"
 # decisions in code are the same. Turned on only by a decision after the gold-set comparison.
 VERIFY_COMPACT = False
 
+# Code-first verification: a claim that says a cited, clear, active memory item back word for
+# word (bare or in a recall frame), with no number or word from elsewhere, no comparison and
+# no correction phrase, passes in code with no verify-model call; every other sentence goes to
+# the verify model as before. Off here (the sim and its recordings); the playground's switch
+# is gi_engine/playground/config.py CODE_FIRST_VERIFY. Before it was switched on there, it was
+# run on every recorded verify decision and the leakage sets: it passed no sentence the verify
+# model blocked.
+CODE_FIRST_VERIFY = False
+CODE_FIRST = "code-first"  # the reason a sentence passed in code (verify log)
+APP_NAME = "app name"  # the lexical failure for the app's own name (voice_guards app_name)
+
+# Fast paths (gi_engine/voice/fast.py): fixed lines with no model and pre-made audio, for the
+# child app's greetings, thanks, a question with nothing (or only fuzzy items) in memory about
+# it, and the question after a teaching whose extraction is still running. The lines are
+# locale data (FAST_LINES_FILE).
+FAST_LINES_FILE = "fast_lines.yaml"
+FAST_BACKEND_PREFIX = "fast:"
+FAST_GREETING, FAST_THANKS, FAST_NOT_TAUGHT, FAST_FUZZY, FAST_QUESTION = (
+    "greeting",
+    "thanks",
+    "not_taught",
+    "fuzzy",
+    "question",
+)
+FAST_SOUNDS = "thinking_sounds"
+
 
 def sentence_limit(child_age: int) -> int:
     for max_age, limit in SENTENCE_LIMITS:

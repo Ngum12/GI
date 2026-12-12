@@ -204,3 +204,15 @@ situation:
     '\byour question is about\b']
   fr: ['\btu me demandes?\b', '\btu demandes?\b', '\bdans ta question\b',
     '\bta question parle d', '\btu me parles? d']
+# The app's own name: Pip never says it unless the child said it this turn (our voice model
+# picked it up in training). Spellings with and without the eng.
+app_name:
+  all: ['\bkeyo(ŋ|ng|nn|n|ñ)e\b']
+# Correction phrases: a sentence with one is never passed by the verifier's code alone (Pip
+# must never correct the child). It still goes to the verify model.
+correction:
+  en: ['\bactually\b', '\bin fact\b', '\b(that|this|it)( i|\x27)s (not right|wrong|not true|incorrect)\b',
+    '\bnot quite\b', '\bthe (right|correct) answer\b', '\breally,? it\b', '\bno,? (it|that)\b']
+  fr: ['\ben fait\b', '\ben realite\b', '\bc\x27est (faux|pas vrai|pas juste)\b',
+    '\bce n\x27est pas (vrai|juste|ca)\b', '\bpas tout a fait\b', '\bla bonne reponse\b',
+    '\bnon,? (c\x27est|ce)\b']

@@ -137,6 +137,7 @@ export async function openGrownups(ctx) {
       <div class="row" role="group" aria-labelledby="condTitle">
         <button class="toggle" id="fNotebook" aria-pressed="${v.conditions.notebook}">${esc(t("cond_notebook"))}</button>
         <button class="toggle" id="fReact" aria-pressed="${v.conditions.child_reactions}">${esc(t("cond_reactions"))}</button>
+        <button class="toggle" id="fSounds" aria-pressed="${v.conditions.thinking_sounds}">${esc(t("cond_sounds"))}</button>
         <button class="toggle" id="fSpeech" aria-pressed="${v.conditions.speech_input}" aria-describedby="fSpeechNote">${esc(t("cond_speech"))}</button>
         <label>${esc(t("cond_voice"))}<select id="fVoice">${app.boot.voices.map((x) => `<option value="${x}">${esc(t(`voice_${x}`))}</option>`).join("")}</select></label>
       </div>
@@ -183,6 +184,7 @@ export async function openGrownups(ctx) {
         body.conditions = {
           notebook: $("fNotebook").getAttribute("aria-pressed") === "true",
           child_reactions: $("fReact").getAttribute("aria-pressed") === "true",
+          thinking_sounds: $("fSounds").getAttribute("aria-pressed") === "true",
           voice: $("fVoice").value,
           speech_input: $("fSpeech").getAttribute("aria-pressed") === "true",
         };
