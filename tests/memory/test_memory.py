@@ -67,6 +67,52 @@ def test_child_stability_scale_halves_fsrs_stability(clock: FakeClock) -> None:
     assert item.card.stability == raw.stability * mc.CHILD_STABILITY_SCALE
 
 
+def _stabilities(clock: FakeClock, minutes: list[int], **options: object) -> list[float]:
+    """Encoded (shallow: Hard) at the clock's time, then a clear recall (Good) at each minute."""
+    engine = build_engine(FakeClock(clock.now()), **options)
+    item = engine.item(engine.teach(AGENT, [claim("4 plus 4 is 7")])[0].item_id)
+    out = [item.card.stability]
+    for m in minutes:
+        item = engine._review(item, Grade.GOOD, clock.now() + timedelta(minutes=m), "test")
+        out.append(item.card.stability)
+    return [round(s, 4) for s in out]  # type: ignore[arg-type]
+
+
+def test_successful_same_day_recalls_never_lower_stability(clock: FakeClock) -> None:
+    """The playground of 2026-12-12: seven clear recalls within minutes took "4 plus 4 is 7"
+    from 0.65 to 0.02 while the child scale compounded. Applied once, FSRS's short-term gain
+    (a factor of at least 1 for a successful review) holds."""
+    seven = [40 + i for i in range(7)]
+    fixed = _stabilities(clock, seven)
+    assert all(b >= a for a, b in zip(fixed, fixed[1:], strict=False))
+    assert fixed == [0.6465, 0.6679, 0.6886, 0.7084, 0.7275, 0.7458, 0.7632, 0.7799]
+    # The old behaviour, kept to replay runs recorded with it: the logged values exactly.
+    old = _stabilities(clock, seven, stability_scale="compound")
+    assert old == [0.6465, 0.3496, 0.1968, 0.1151, 0.0697, 0.0436, 0.0282, 0.0187]
+
+
+def test_spaced_recalls_match_the_scale_applied_once(clock: FakeClock) -> None:
+    """Days 0, 1, 3, 7: FSRS on the unscaled stability, its result halved once per review."""
+    from fsrs import Card, Rating, Scheduler, State
+
+    scheduler = Scheduler(learning_steps=(), relearning_steps=(), enable_fuzzing=False)
+    card = Card(card_id=1, state=State.Learning, step=0, due=clock.now())
+    expected = []
+    for day, rating in ((0, Rating.Hard), (1, Rating.Good), (3, Rating.Good), (7, Rating.Good)):
+        card, _ = scheduler.review_card(
+            card, rating, review_datetime=clock.now() + timedelta(days=day)
+        )
+        expected.append(round(card.stability * mc.CHILD_STABILITY_SCALE, 4))
+    days = [d * 24 * 60 for d in (1, 3, 7)]
+    assert _stabilities(clock, days) == expected == [0.6465, 2.273, 5.2363, 10.5179]
+    assert _stabilities(clock, days, stability_scale="compound") == [0.6465, 1.8053, 3.697, 6.8517]
+
+
+def test_an_unknown_stability_scale_mode_is_an_error(clock: FakeClock) -> None:
+    with pytest.raises(ValueError):
+        build_engine(clock, stability_scale="twice")
+
+
 def test_claim_links_are_stored_on_both_items(engine: MemoryEngine) -> None:
     main, reason = engine.teach(
         AGENT,

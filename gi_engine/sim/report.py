@@ -31,6 +31,7 @@ class RunInfo:
     started_at: str
     cassettes: list[str]
     notes: list[str]
+    stability_scale: str = mem_config.STABILITY_SCALE_MODE
 
 
 def load_findings(path: Path = config.FINDINGS_FILE) -> list[dict[str, str]]:
@@ -565,6 +566,7 @@ def render(
         f"- Recall search: {info.retriever}",
         "- Link following: "
         + (f"on, {mem_config.RECALL_FOLLOW_LINKS_REASON}" if info.follow_links else "off"),
+        f"- Stability scale: {info.stability_scale}",
         "- Models: " + ", ".join(f"{r} = {mod}" for r, mod in sorted(info.models.items())),
     ]
     if info.cassettes:

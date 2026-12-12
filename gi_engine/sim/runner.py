@@ -227,6 +227,7 @@ class TeacherRun:
         retriever: Retriever | None = None,
         follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
         leak_v1: bool = True,
+        stability_scale: str = memory_config.STABILITY_SCALE_MODE,
     ) -> None:
         self.name = name
         self.script = script
@@ -251,7 +252,14 @@ class TeacherRun:
         # Captures each search (cue and candidates) for retrieval diagnosis; results unchanged.
         self.search = CapturingRetriever(retriever or BM25Retriever(stop))
         self.memory = MemoryEngine(
-            store, self.events, self.ids, self.clock, self.search, stop, follow_links=follow_links
+            store,
+            self.events,
+            self.ids,
+            self.clock,
+            self.search,
+            stop,
+            follow_links=follow_links,
+            stability_scale=stability_scale,
         )
         self.rng = make_rng(seed, f"recall:{script.teacher_id}")
         self.matcher = Matcher(stop, self.locales.normalization())

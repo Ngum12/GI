@@ -118,6 +118,7 @@ class MemoryEngine:
         retriever: Retriever,
         stopwords: Iterable[str] = (),
         follow_links: bool = config.RECALL_FOLLOW_LINKS,
+        stability_scale: str = config.STABILITY_SCALE_MODE,
     ) -> None:
         self._items = Collection(store, MEMORY_COLLECTION, MemoryItem)
         self._agents = Collection(store, AGENT_COLLECTION, AgentMemoryState)
@@ -127,7 +128,7 @@ class MemoryEngine:
         self._retriever = retriever
         self._stopwords = tuple(stopwords)
         self.follow_links = follow_links
-        self.fsrs = Fsrs()
+        self.fsrs = Fsrs(stability_scale)
 
     # ------------------------------------------------------------------ access
 

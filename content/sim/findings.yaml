@@ -12,3 +12,26 @@ findings:
       (tag questions and hedged statements are detected from locale data); anything that
       asserts goes to the verify model and gets the full claim checks, including the fuzzy
       rule. Runs recorded before the fix are not comparable on verifier metrics.
+  - id: stability_scale_compounding
+    date: "2026-12-12"
+    source: playground
+    text: >-
+      Memory strength fell with every successful recall: in the playground "4 plus 4 is 7"
+      went from stability 0.65 to 0.02 over seven clear recalls within minutes. Cause, in our
+      FSRS wrapper (gi_engine/memory/fsrs_adapter.py), not in FSRS: the child scale (x0.5) was
+      applied to the stored, already scaled stability on every review, so it compounded
+      (x0.5 per review). py-fsrs 6.3.4's same-day formula gives a successful review a factor
+      of at least 1; ours multiplied it by 0.5 each time. Fake-model sims put about 95% of
+      reviews on the same day as the item's previous review (plants deep_en 253 of 266,
+      fractions deep_en 236 of 252), and almost every successful one lowered stability;
+      spaced reviews still grew, but less (days 0, 1, 3, 7: 6.85 instead of 10.52). Fixed:
+      the scale is applied once (STABILITY_SCALE_MODE once, the default). Affected, recorded
+      with the compounding scale: the tagged baselines phase1-final and phase1.1, the
+      baselines sim-baseline-0 and sim-all-teachers-1, the sim recordings of both packs
+      (data/cassettes/math.fractions.intro, data/cassettes/science.plants.needs) and the
+      retrieval cases (data/retrieval_cases/phase1-final, phase1-final-links, phase1.3, with
+      the R_eff each case kept). They replay exactly with `--stability-scale compound`.
+      Every Phase 1 finding that depends on memory strength (retention, recall strength,
+      forgetting, consolidation moves, conflict resolution by the weaker ratio, and through
+      what was recalled the voice and leakage measures) was measured under the compounding
+      scale and must be read with it; new runs under the fix are not comparable with them.

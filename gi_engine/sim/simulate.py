@@ -102,6 +102,7 @@ def run_sim(
     retriever: str = "bm25",
     embedder: Embedder | None = None,
     follow_links: bool = memory_config.RECALL_FOLLOW_LINKS,
+    stability_scale: str = memory_config.STABILITY_SCALE_MODE,
     final_run: bool = False,
     leak_v1: bool = True,
 ) -> SimOutcome:
@@ -149,6 +150,7 @@ def run_sim(
                 retriever=search,
                 follow_links=follow_links,
                 leak_v1=leak_v1,
+                stability_scale=stability_scale,
             )
             results.append(run.run())
             if isinstance(transport, ExtendTransport):
@@ -190,6 +192,7 @@ def run_sim(
         voice_backend=voice_backend,
         retriever=retriever,
         follow_links=follow_links,
+        stability_scale=stability_scale,
         leak_v1=leak_v1,
         models={r.value: m for r, m in models.items()},
         started_at=started_at or datetime.now(UTC).isoformat(timespec="seconds"),

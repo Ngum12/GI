@@ -36,6 +36,7 @@
    Set a monthly spend limit in the Anthropic Console before running simulations. The wrapper records tokens per call so sim-eval can report cost per child turn.
 3. Voice (phase 3): open-source first. Listening: faster-whisper (English and French, self-hostable). Speaking: Piper TTS with one English and one French child-friendly voice. Re-evaluate against paid services in phase 3 on two measures only: word error rate on child speech and end-to-end latency.
 4. Content: first packs are `math.fractions.intro` and `science.plants.needs`, both bilingual. Curriculum and grade mappings (Rwanda CBC first) are data fields in each pack.
+5. The child's memory scale (2026-12-12): a child's memory is treated as an adult's at half strength (`CHILD_STABILITY_SCALE = 0.5` until per-child calibration in phase 2). FSRS reviews the unscaled strength (stored stability / scale), so it judges each review's gain as it would for an adult, and its result is scaled once. Same-day successful recalls then give FSRS's small short-term gain (never a loss), and spaced recalls the full gain. Before this, the scale was applied again on every review, compounding (`STABILITY_SCALE_MODE = "compound"`, kept only to replay runs recorded before it; see `content/sim/findings.yaml`, `stability_scale_compounding`).
 
 ## Phases
 1. Engine and simulation, no UI. Exit: sim-eval targets met (see sim-eval skill).

@@ -9,7 +9,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from gi_engine.env import api_key_present, key_status
-from gi_engine.memory.config import DEFAULT_RETRIEVER, RECALL_FOLLOW_LINKS, RETRIEVER_ENV
+from gi_engine.memory.config import (
+    DEFAULT_RETRIEVER,
+    RECALL_FOLLOW_LINKS,
+    RETRIEVER_ENV,
+    STABILITY_SCALE_MODE,
+    STABILITY_SCALE_MODES,
+)
 from gi_engine.sim import config
 from gi_engine.sim.final import estimate, run_final
 from gi_engine.sim.simulate import SimError, run_sim
@@ -47,6 +53,13 @@ def main(argv: list[str] | None = None) -> int:
         choices=("on", "off"),
         default="on" if RECALL_FOLLOW_LINKS else "off",
         help="link-following recall (off replays recordings made before Phase 1.3)",
+    )
+    run.add_argument(
+        "--stability-scale",
+        choices=STABILITY_SCALE_MODES,
+        default=STABILITY_SCALE_MODE,
+        help="the child scale applied once (default) or compounded on every review (replays "
+        "recordings made before 2026-12-12: phase1-final, phase1.1)",
     )
     run.add_argument(
         "--leak-judge",
@@ -99,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             retriever=args.retriever or os.environ.get(RETRIEVER_ENV, DEFAULT_RETRIEVER),
             started_at=started.isoformat(timespec="seconds"),
             follow_links=args.links == "on",
+            stability_scale=args.stability_scale,
             leak_v1=args.leak_judge == "both",
         )
     except SimError as e:

@@ -4,6 +4,15 @@ from __future__ import annotations
 
 # FSRS defaults were fitted on adult flashcard users. Phase 2 replaces this with k_child.
 CHILD_STABILITY_SCALE = 0.5
+# How the scale meets FSRS (docs/architecture.md, decision on the child scale):
+# - once (default): a child's memory is an adult's at half strength. FSRS reviews the
+#   unscaled stability (stored / scale) and judges the gain on it; its result is scaled once.
+# - compound: the stored, already scaled stability went back into FSRS and was scaled again
+#   on every review (x0.5 per review: seven clear same-day recalls took an item from 0.65 to
+#   0.02). The behaviour of every run before 2026-12-12; kept only to replay them
+#   (phase1-final, phase1.1: `python -m gi_engine.sim run --stability-scale compound`).
+STABILITY_SCALE_MODES = ("once", "compound")
+STABILITY_SCALE_MODE = "once"
 
 # Link support: L = 1 - prod(1 - w_kind * R_j); R_eff = R + (1 - R) * ALPHA * L
 LINK_WEIGHTS = {"because": 0.35, "example_of": 0.30, "related": 0.20, "contrasts": 0.15}

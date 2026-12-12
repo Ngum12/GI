@@ -33,13 +33,13 @@ class FixedRng:
         return self._values.pop(0)
 
 
-def build_engine(clock: FakeClock, seed: int = 7) -> MemoryEngine:
+def build_engine(clock: FakeClock, seed: int = 7, **options: object) -> MemoryEngine:
     store = InMemoryStore()
     events = EventLog(store, clock, IdFactory(make_rng(seed, "event_ids")))
     stopwords = Locales().stopwords()
-    return MemoryEngine(
-        store, events, IdFactory(make_rng(seed, "ids")), clock, BM25Retriever(stopwords), stopwords
-    )
+    ids = IdFactory(make_rng(seed, "ids"))
+    retriever = BM25Retriever(stopwords)
+    return MemoryEngine(store, events, ids, clock, retriever, stopwords, **options)  # type: ignore[arg-type]
 
 
 @pytest.fixture

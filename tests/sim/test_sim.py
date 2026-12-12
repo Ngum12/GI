@@ -588,6 +588,26 @@ def test_cli_links_switch(monkeypatch: pytest.MonkeyPatch) -> None:
     assert seen == [True, False]
 
 
+def test_cli_stability_scale_switch_replays_older_recordings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """phase1-final and phase1.1 were recorded with the child scale compounding per review."""
+    from types import SimpleNamespace
+
+    seen = []
+
+    def fake_run_sim(**kwargs):  # noqa: ANN003, ANN202
+        seen.append(kwargs["stability_scale"])
+        metrics = SimpleNamespace(cost_per_child_turn=0.0)
+        return SimpleNamespace(report=kwargs["out"] / "report.md", metrics=metrics)
+
+    monkeypatch.setattr(cli, "run_sim", fake_run_sim)
+    assert cli.main(["run", "--pack", PACKS[0], "--replay"]) == 0
+    args = ["run", "--pack", PACKS[0], "--replay", "--stability-scale", "compound"]
+    assert cli.main(args) == 0
+    assert seen == ["once", "compound"]
+
+
 def test_correction_rate_counts_correct_answers_to_misconception_probes() -> None:
     from gi_engine.sim.runner import TeacherResult
 
