@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -385,3 +386,73 @@ def test_one_worker_does_a_gis_after_reply_work(monkeypatch: pytest.MonkeyPatch)
     threads[0].join(5)
     assert most[0] == 1 and runs[0] == 2  # one more pass for the turns that came meanwhile
     after.quiesce()  # nothing left running
+
+
+class _Late(FakeFactory):
+    """Extraction of a turn holding `word` waits for `go` (a slow model call)."""
+
+    def __init__(self, word: str) -> None:
+        super().__init__()
+        self.word = word
+        self.go = threading.Event()
+
+    def __call__(self) -> FakeTransport:
+        t = super().__call__()
+
+        def late(req: LLMRequest) -> dict:
+            if self.word in json.loads(req.messages[0][1])["child_utterance"].lower():
+                self.go.wait(10)
+            return extract(req)
+
+        t.responders[Role.EXTRACT] = late
+        return t
+
+
+def _not_taught(text: str) -> bool:
+    return text in FastPaths().lines(voice_config.FAST_NOT_TAUGHT, "en")
+
+
+def test_a_question_about_what_was_just_taught_waits_for_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _held(monkeypatch)
+    factory = _Late("bees")
+    client = _client(tmp_path, factory)
+    _child(client)
+    teach(client, "Bees carry pollen from one flower to another.")
+    threading.Timer(0.3, factory.go.set).start()  # stored a moment after the question comes
+    out = teach(client, "What do bees carry?")
+    assert not _not_taught(out["text"]) and "pollen" in out["text"].lower()
+    [answer] = [r for r in factory.requests if r.role == Role.VOICE]
+    assert "pollen" in json.dumps(json.loads(answer.messages[0][1])["memory_items"])
+
+
+def test_an_unrelated_question_does_not_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _held(monkeypatch)
+    factory = _Late("bees")
+    client = _client(tmp_path, factory)
+    _child(client)
+    teach(client, "Bees carry pollen from one flower to another.")
+    started = time.perf_counter()
+    out = teach(client, "What is the biggest planet?")
+    assert time.perf_counter() - started < 2 and _not_taught(out["text"])
+    factory.go.set()
+
+
+def test_the_wait_for_a_teaching_has_a_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gi_engine.playground import config as pg_config
+
+    monkeypatch.setattr(pg_config, "RELATED_WAIT_S", 0.2)
+    _held(monkeypatch)
+    factory = _Late("bees")
+    client = _client(tmp_path, factory)
+    _child(client)
+    teach(client, "Bees carry pollen from one flower to another.")
+    started = time.perf_counter()
+    out = teach(client, "What do bees carry?")  # still not stored: Pip answers anyway
+    assert 0.2 <= time.perf_counter() - started < 3 and _not_taught(out["text"])
+    factory.go.set()

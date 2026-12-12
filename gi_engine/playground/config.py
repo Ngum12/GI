@@ -18,6 +18,9 @@ CODE_FIRST_VERIFY = True
 # The child app's reply waits for the extraction only when it says back a word of the child's
 # turn that memory does not hold (session.echoes); words compared by their first letters.
 ECHO_PREFIX = 4
+# A question sharing a word with a teaching still being stored waits this long at most for it
+# (the child app: "I just told you"); words compared on their first ECHO_PREFIX letters.
+RELATED_WAIT_S = 3.0
 # Extraction fix 3 (keeps a continued comparison's referent) is on for children in the
 # playground and companion; sims keep it off (gi_engine/sim/config.py).
 EXTRACTION_REFERENTS = True

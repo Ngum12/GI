@@ -371,10 +371,13 @@ class PlaygroundGI:
             raise PlaygroundError("say something to the GI")
         self.settle(wait=False)
         mark, started = self._start()
+        waited = self._wait_for_related(text) if self.fast and "?" in text else None
         self._tick()
         sid = self.session.session_id
         recalled = self.memory.recall(self.agent_id, text, rng=self._rng(), session=self.session)
         entry: dict[str, Any] = {"kind": "teach", "child": text, "extracted": []}
+        if waited is not None:
+            entry["waited_for_teaching_ms"] = waited
         inp = extraction_input(
             memory=self.memory,
             session=self.session,
@@ -478,6 +481,30 @@ class PlaygroundGI:
                 return self.extractor.extract(inp, self.agent_id, sid)
 
         return self._pool.submit(run)
+
+    def _wait_for_related(self, question: str) -> float | None:
+        """ "I just told you": a question that shares a word with a teaching still being stored
+        waits for it (at most RELATED_WAIT_S; the page's thinking sound plays meanwhile), so
+        Pip answers from it. Returns the ms waited, None when nothing was related."""
+        asked = self._content_prefixes(question)
+        related = [p for p in self._pending if asked & self._content_prefixes(p.inp.utterance)]
+        if not related:
+            return None
+        started = time.perf_counter()
+        deadline = started + config.RELATED_WAIT_S
+        while related[-1] in self._pending:
+            front = self._pending[0]
+            if front.future is None:
+                self._start_extraction(front)
+            assert front.future is not None
+            left = deadline - time.perf_counter()
+            if left <= 0 or not wait([front.future], timeout=left).done:
+                break
+            self.settle(wait=False)
+        return (time.perf_counter() - started) * 1000.0
+
+    def _content_prefixes(self, text: str) -> set[str]:
+        return {t[: config.ECHO_PREFIX] for t in content_tokens(text, self._stop)}
 
     def pending_futures(self) -> list[Future[ExtractionResult]]:
         """The extraction running now (they run one at a time, in order)."""
