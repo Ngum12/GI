@@ -2,7 +2,7 @@
 // Never cached: anything that is not a GET, speech audio (/tts), and the app's and playground's
 // APIs (except the boot data and the companion settings, kept so the screens can open offline).
 
-const VERSION = "pip-app-v5";
+const VERSION = "pip-app-v6";
 const SHELL = [
   "/app",
   "/app/manifest.webmanifest",
@@ -11,6 +11,8 @@ const SHELL = [
   "/app/static/grownup.js",
   "/app/static/ears.js",
   "/app/static/notebook.js",
+  "/app/static/mat.js",
+  "/app/static/mat_model.js",
   "/app/static/icons/icons.svg",
   "/app/static/fonts/Nunito.ttf",
   "/static/companion/companion.js",

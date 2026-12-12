@@ -51,7 +51,7 @@ svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 body[data-screen="loading"] { --stage: 62dvh; }
 body[data-screen="profiles"] { --stage: 34dvh; }
 body[data-screen="home"], body[data-screen="garden"] { --stage: 42dvh; }
-body[data-screen="teach"] { --stage: 60dvh; }
+body[data-screen="teach"] { --stage: 36dvh; }
 body[data-screen="meet"], body[data-screen="end"] { --stage: 100dvh; }
 body[data-screen="meet"] #panel, body[data-screen="end"] #panel {
   position: fixed; left: 0; right: 0; bottom: 0; background: none; box-shadow: none; overflow: visible;
@@ -71,7 +71,7 @@ body[data-screen="meet"] .pip-react, body[data-screen="end"] .pip-react { displa
   body[data-screen="loading"] { --stage: 60vw; }
   body[data-screen="profiles"] { --stage: 40vw; }
   body[data-screen="home"], body[data-screen="garden"] { --stage: 44vw; }
-  body[data-screen="teach"] { --stage: 58vw; }
+  body[data-screen="teach"] { --stage: 36vw; }
   body[data-screen="meet"], body[data-screen="end"] { --stage: 100vw; }
 }
 
@@ -237,29 +237,131 @@ body.busy .input-row button, body.busy .check-row button { opacity: .55; pointer
 .server-status .dot.down { background: #b7791f; }
 .server-status .dot.idle { background: #b9ad9f; }
 
-/* ---- Pip's notebook (notebook.js): what the child taught, drawn ------------------------- */
-body.with-notebook[data-screen="teach"] { --stage: 42dvh; }
-@media (orientation: landscape) { body.with-notebook[data-screen="teach"] { --stage: 46vw; } }
-.notebook { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+/* ---- 4. teaching: the mat (mat.js) ------------------------------------------------------ */
+body[data-screen="teach"] #panel { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); overflow: hidden; }
+body[data-screen="teach"] .caption { display: none; }  /* the bubble by Pip holds Pip's line here */
+#teach { gap: 10px; }
+.input-row { gap: 12px; flex-wrap: nowrap; justify-content: space-between; margin-top: 0; }
+.input-row .icon-only { padding: 0; width: 76px; }
+.input-row #showBtn { flex: 1; max-width: 340px; }
+.input-row .mic { width: 96px; height: 96px; }
+.input-row .mic svg { font-size: 40px; }
+
+/* Pip's last line and the child's last message, by Pip. */
+.talk { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.talk p { margin: 0; display: flex; align-items: center; gap: 10px; }
+.pip-says { position: relative; padding: 12px 18px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow);
+  font-size: 21px; font-weight: 800; min-height: 52px; }
+.pip-says::before { content: ""; position: absolute; left: 50%; top: -12px; margin-left: -12px; border: 12px solid transparent;
+  border-top: 0; border-bottom-color: var(--card); }
+.pip-says .line:empty { display: none; }
+.child-says { align-self: flex-end; max-width: 88%; padding: 8px 14px; border-radius: 18px; background: #e3eedb; color: var(--ink);
+  font-size: 18px; font-weight: 700; }
+.child-says svg { font-size: 26px; color: var(--leaf); }
+@media (orientation: landscape) {
+  body[data-screen="teach"] #panel { padding-top: calc(80px + env(safe-area-inset-top)); }
+  /* Over Pip's room, just below the top bar: the bubble points down at Pip. */
+  .talk { position: fixed; z-index: 12; left: 14px; width: calc(var(--stage) - 28px); top: calc(84px + env(safe-area-inset-top)); }
+  .pip-says::before { top: auto; bottom: -12px; border-bottom: 0; border-top: 12px solid var(--card); }
+}
+
+.mat { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+/* Every tool always in full view (no scrolling a tool half out of reach): the rows wrap. */
+.tray, .choices { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; flex: none; }
+.tool { flex: none; min-width: 64px; height: 64px; border: 0; border-radius: 18px; background: var(--card); color: var(--wood-deep);
+  box-shadow: inset 0 0 0 2px var(--line), 0 2px 6px rgba(79, 52, 36, .08); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; padding: 4px 8px; font-size: 13px; font-weight: 800; }
+.tool svg { font-size: 32px; }
+.tool span { max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool[aria-expanded="true"] { box-shadow: inset 0 0 0 4px var(--leaf); }
+.tool:active { transform: scale(.95); }
+.choices { background: #efe6d6; border-radius: 18px; padding: 6px; }
+.choices .tool.pic svg { color: var(--leaf); }
+.board-wrap { position: relative; flex: 1; min-height: 0; }
+.board { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mat-empty { position: absolute; inset: 0; margin: auto; height: fit-content; max-width: 80%; text-align: center; color: var(--muted);
+  font-size: 20px; pointer-events: none; }
+
+/* What is on the mat (SVG). Never red; nothing marks right or wrong. */
+.board text { font: 800 26px "Nunito", system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
+.board .felt { fill: #f3e7d3; stroke: var(--line); stroke-width: 3; }
+.board .item { cursor: grab; }
+.board .item.held { cursor: grabbing; filter: drop-shadow(0 8px 10px rgba(79, 52, 36, .25)); }
+.board .hit { fill: transparent; }
+.board .badge circle { fill: var(--leaf); }
+.board .badge text { fill: #fffaf2; font-size: 24px; }
+.board .ring { fill: rgba(111, 74, 51, .06); stroke: var(--wood); stroke-width: 5; stroke-dasharray: 18 12; }
+.board .frame-back { fill: var(--card); stroke: var(--wood); stroke-width: 4; }
+.board .cell { fill: var(--paper); stroke: #c9b49a; stroke-width: 3; }
+.board .line-back { fill: rgba(255, 250, 242, .6); }
+.board .rule, .board .tick line { stroke: var(--wood-deep); stroke-width: 6; stroke-linecap: round; }
+.board .tick { cursor: pointer; }
+.board .hop { fill: none; stroke: var(--leaf); stroke-width: 5; stroke-dasharray: 10 8; }
+.board .hopper { fill: var(--leaf); }
+.board .chapati-base { fill: #e9c27a; }
+.board .part { fill: #e9c27a; stroke: #8a5a2b; stroke-width: 4; cursor: pointer; }
+.board .part.on { fill: #7fa860; }
+.board .knife { cursor: pointer; }
+.board .knife circle { fill: var(--card); stroke: var(--wood); stroke-width: 4; }
+.board .blade { stroke: var(--wood-deep); stroke-width: 7; stroke-linecap: round; }
+.board .hoop-ring { fill: rgba(63, 107, 46, .06); stroke: var(--leaf); stroke-width: 7; }
+.board .card-back { fill: var(--card); stroke: var(--line); stroke-width: 4; }
+.board .item.card, .board .item.tagpic { color: var(--leaf); }
+.board .tag-picture { color: var(--leaf); }
+.board .word-box rect, .board .label-box rect, .board .tag-box rect, .board .word-card rect, .board .tile-box rect {
+  fill: var(--card); stroke: var(--wood); stroke-width: 4; }
+.board .blank rect { stroke-dasharray: 10 8; fill: rgba(255, 250, 242, .7); }
+.board .blank text { fill: var(--muted); }
+.board .arrow-line { fill: none; stroke: var(--wood-deep); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .board .badge { animation: mat-pop .3s var(--ease) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes mat-pop { from { opacity: 0; } }
+}
+
+/* "Show Pip": the mat's sentence, with its snapshot, for the child to check and change. */
+.show-what { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+.show-what img { width: 180px; height: auto; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line), var(--shadow); }
+.show-what p { margin: 0; color: var(--muted); font-size: 18px; }
+#wordBox { width: 100%; min-height: 76px; border: 3px solid var(--line); border-radius: 22px; padding: 0 18px; font-size: 28px;
+  font-weight: 800; background: #fff; color: var(--ink); }
+#wordBox:focus { outline: none; border-color: var(--leaf); }
+
+/* ---- Pip's notebook (notebook.js): a book of pages --------------------------------------- */
+.book { position: fixed; inset: 0; z-index: 44; background: rgba(59, 42, 30, .45); display: grid; place-items: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); }
+.notebook { display: flex; flex-direction: column; gap: 10px; width: min(860px, 100%); height: min(92dvh, 100%);
+  background: var(--paper); border-radius: 28px; padding: 16px; box-shadow: var(--shadow); }
 .notebook > header { display: flex; align-items: center; gap: 10px; }
 .notebook > header svg { font-size: 34px; color: var(--wood); }
-.notebook h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--wood-deep); }
-.notebook .sheet-paper { flex: 1; min-height: 120px; overflow: auto; border-radius: 20px; padding: 12px;
+.notebook h2 { margin: 0; flex: 1; font-size: 24px; font-weight: 900; color: var(--wood-deep); }
+.notebook .page-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 20px; font-weight: 900; color: var(--wood-deep); padding: 0 6px; }
+.notebook .page-head .day { color: var(--muted); font-weight: 800; }
+.notebook .sheet-paper { flex: 1; min-height: 0; overflow: auto; border-radius: 20px; padding: 12px;
   background: repeating-linear-gradient(#fffaf2 0 33px, #eadfcd 33px 34px); box-shadow: inset 0 0 0 2px var(--line);
   overscroll-behavior: contain; }
 .notebook .empty { margin: 8px 4px; color: var(--muted); font-size: 18px; }
 .notebook .pages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.notebook .page { position: relative; min-height: 64px; padding: 12px 14px; border-radius: 18px; background: var(--card);
+.notebook .turns { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notebook .turns .icon-only { width: 76px; padding: 0; }
+.notebook .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.notebook .dots .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.notebook .dots .dot.on { background: var(--wood); }
+.page-item { position: relative; min-height: 64px; padding: 12px 14px; border-radius: 18px; background: var(--card);
   box-shadow: 0 2px 10px rgba(79, 52, 36, .10); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.notebook .page .words { margin: 0; flex: 1 1 200px; font-size: 20px; font-weight: 800; color: var(--ink); }
-.notebook .page .picture { font-size: 52px; color: var(--leaf); }
-.notebook .page.fuzzy { opacity: .45; filter: saturate(.4); }
-.notebook .page.old .words, .notebook .page.old .drawing { opacity: .55; }
-.notebook .page .strike { position: absolute; left: 10px; right: 10px; top: 38%; height: 5px; border-radius: 3px;
-  background: var(--terracotta); transform: rotate(-3deg); pointer-events: none; }
-.notebook .page .fix { flex-basis: 100%; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; color: var(--terracotta); }
-.notebook .page .fix .who { font-size: 30px; }
-.notebook .tried { background: #eef4e8; box-shadow: inset 0 0 0 3px var(--leaf); }
+.page-item .words { margin: 0; flex: 1 1 200px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.page-item .picture { font-size: 52px; color: var(--leaf); }
+.page-item .snapshot { width: 220px; max-width: 100%; height: auto; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--line); background: #f3e7d3; }
+.page-item .how { flex-basis: 100%; margin: 0; display: flex; gap: 8px; font-size: 18px; color: var(--ink); }
+.page-item .how-label { color: var(--muted); font-weight: 900; }
+.page-item.fuzzy { opacity: .45; filter: saturate(.4); }
+/* Changed my mind: the old idea fades softly, with the child's animal and a small eraser. */
+.page-item.changed > :not(.fix) { opacity: .4; filter: saturate(.3); }
+.page-item .fix { flex-basis: 100%; margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 18px;
+  font-weight: 800; color: var(--muted); }
+.page-item .fix .who { font-size: 30px; color: var(--leaf); }
+.page-item .fix .eraser { font-size: 24px; color: var(--wood); }
+.page-item .fix .new-words { flex-basis: 100%; font-size: 20px; font-weight: 900; color: var(--ink); }
+.notebook .tried { background: #eef4e8; box-shadow: inset 0 0 0 3px var(--leaf); margin-bottom: 12px; }
 .notebook .tried h3 { flex-basis: 100%; margin: 0; font-size: 17px; font-weight: 900; color: var(--leaf); }
 .notebook .tryout:empty { display: none; }
 .drawing .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -281,6 +383,6 @@ body.with-notebook[data-screen="teach"] { --stage: 42dvh; }
 .amount .bar span:last-child { border-right: 0; }
 .amount .bar span.on { background: var(--leaf); }
 @media (prefers-reduced-motion: no-preference) {
-  .notebook .page.new { animation: nb-pop .5s var(--ease) both; }
+  .page-item.new { animation: nb-pop .5s var(--ease) both; }
   @keyframes nb-pop { from { opacity: 0; transform: translateY(10px) scale(.94); } }
 }

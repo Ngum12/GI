@@ -1,17 +1,22 @@
 # The child app's topic cards (home screen). image: a file in the companion art (topics
 # section of design/pip-real/manifest.json). pack: the content pack the system judges this
-# topic's teaching against, and Pip's check moments come from (null: none yet). Labels are
-# locale strings (content/locales/app_<lang>.yaml, topic_<id>).
+# topic's teaching against, and Pip's check moments come from (null: none yet). mat: the
+# teaching mat's toolbox (content/app/mat.yaml). Labels are locale strings
+# (content/locales/app_<lang>.yaml, topic_<id>).
 topics:
   - id: maths
     image: maths.png
     pack: math.fractions.intro
+    mat: maths
   - id: science
     image: science.png
     pack: science.plants.needs
+    mat: science
   - id: english
     image: english.png
     pack: english.reading.story
+    mat: language
   - id: french
     image: french.png
     pack: null
+    mat: language

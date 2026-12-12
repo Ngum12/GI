@@ -9,7 +9,10 @@ stays in the log; the child never sees a mark."""
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
+import re
 import shutil
 import threading
 from collections.abc import Callable
@@ -81,6 +84,27 @@ def topics() -> list[dict[str, Any]]:
     return list(data.get("topics") or [])
 
 
+def toolboxes() -> dict[str, dict[str, Any]]:
+    data = yaml.safe_load(config.MAT_FILE.read_text(encoding="utf-8")) or {}
+    return {k: {"id": k, **v} for k, v in (data.get("toolboxes") or {}).items()}
+
+
+MAT_NAME = re.compile(r"^\d{1,6}\.png$")
+
+
+def snapshot_png(data_url: str) -> bytes:
+    """The mat's snapshot as PNG bytes; ValueError when it is not a small PNG."""
+    if not data_url.startswith(config.MAT_SNAPSHOT_PREFIX):
+        raise ValueError("not a PNG data URL")
+    try:
+        raw = base64.b64decode(data_url[len(config.MAT_SNAPSHOT_PREFIX) :], validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise ValueError("not base64") from e
+    if not raw.startswith(config.PNG_MAGIC) or len(raw) > config.MAT_SNAPSHOT_MAX_BYTES:
+        raise ValueError("not a small PNG")
+    return raw
+
+
 @dataclass
 class Engine:
     """What the child app uses from the playground's server."""
@@ -123,8 +147,15 @@ class Speak(BaseModel):
     speak_voice: str | None = Field(default=None, max_length=40)
 
 
+class MatIn(BaseModel):
+    """What the child showed on the teaching mat: its snapshot (the sentence is the text)."""
+
+    snapshot: str | None = Field(default=None, max_length=config.MAT_SNAPSHOT_MAX_CHARS)
+
+
 class TeachIn(Speak):
     text: str = Field(min_length=1, max_length=2000)
+    mat: MatIn | None = None
 
 
 class TopicIn(BaseModel):
@@ -147,6 +178,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
     now: dict[str, Sitting] = {}
     strings = {lang.value: app_strings(lang.value) for lang in Language}
     topic_list = topics()
+    mats = toolboxes()
     sounds = thinking_sounds()
 
     def build(meta: Meta, store: InMemoryStore) -> PlaygroundGI:
@@ -271,7 +303,10 @@ def mount(app: FastAPI, eng: Engine) -> None:
         return {
             "languages": [lang.value for lang in Language],
             "strings": strings,
-            "topics": [{"id": t["id"], "image": t["image"]} for t in topic_list],
+            "topics": [
+                {"id": t["id"], "image": t["image"], "mat": t.get("mat")} for t in topic_list
+            ],
+            "mats": mats,
             "colours": config.COLOURS,
             "animals": list(config.ANIMALS),
             "age_bands": list(pg_config.AGE_BANDS),
@@ -350,12 +385,29 @@ def mount(app: FastAPI, eng: Engine) -> None:
 
         return eng.act(run)
 
+    def keep_snapshot(s: Sitting, data_url: str | None) -> str | None:
+        if not data_url:
+            return None
+        try:
+            png = snapshot_png(data_url)
+        except ValueError as e:
+            raise HTTPException(422, f"mat snapshot: {e}") from e
+        folder = root / s.profile.gi_id / config.MAT_DIR_NAME
+        folder.mkdir(parents=True, exist_ok=True)
+        name = f"{len(s.gi.meta.history)}.png"
+        (folder / name).write_bytes(png)
+        return name
+
     @app.post("/app/api/teach")
     def teach(body: TeachIn, background: BackgroundTasks) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
+            shown = keep_snapshot(s, body.mat.snapshot if body.mat else None)
             entry = spoken(g, body.speak_voice, lambda: g.teach(body.text))
+            # The app's own notes on the turn: its topic, and the mat the child showed.
+            entry["app"] = {"topic": s.topic} | ({"mat": shown} if shown else {})
+            g.save()
             # A teaching turn: items stored, or Pip's question after a teaching whose
             # extraction is still running.
             asked = entry["details"].get("backend") == f"{FAST_PREFIX}{voice_config.FAST_QUESTION}"
@@ -404,7 +456,34 @@ def mount(app: FastAPI, eng: Engine) -> None:
 
         return eng.act(run)
 
+    @app.get("/app/api/mat/{name}")
+    def mat_snapshot(name: str) -> FileResponse:
+        """A snapshot of the current child's mat (only that child's, only on this computer)."""
+        s = sitting()
+        if not MAT_NAME.match(name):
+            raise HTTPException(404, "no such snapshot")
+        path = root / s.profile.gi_id / config.MAT_DIR_NAME / name
+        if not path.is_file():
+            raise HTTPException(404, "no such snapshot")
+        return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-store"})
+
     notebook_words = nb.NotebookWords.load()
+
+    def origins(g: PlaygroundGI) -> dict[str, dict[str, Any]]:
+        """Each memory item's topic and mat snapshot, from the app's notes on its turn."""
+        out: dict[str, dict[str, Any]] = {}
+        for h in g.meta.history:
+            note = h.get("app")
+            if not note:
+                continue
+            mat = note.get("mat")
+            for x in h.get("extracted") or []:
+                if x.get("item_id"):
+                    out[x["item_id"]] = {
+                        "topic": note.get("topic"),
+                        "snapshot": f"/app/api/mat/{mat}" if mat else None,
+                    }
+        return out
 
     @app.get("/app/api/notebook")
     def notebook() -> dict[str, Any]:
@@ -437,7 +516,8 @@ def mount(app: FastAPI, eng: Engine) -> None:
                     )
                     taught = [b["child_words"] for b in brain if b["id"] in cited]
                     tried = (last["child"], said, taught)
-            return {"notebook": nb.page(brain, g.lang.value, notebook_words, tried)}
+            page = nb.page(brain, g.lang.value, notebook_words, tried, origins(g))
+            return {"notebook": page}
 
         return eng.act(run)
 

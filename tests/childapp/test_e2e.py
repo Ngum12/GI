@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -100,7 +101,19 @@ def test_whole_flow(server: str, tmp_path: Path) -> None:
     # Pip speaks with Kokoro (our server's /tts); the browser's voice is only the fallback.
     voice = report["voice"]
     assert voice["kokoro"] > 10 and voice["browser"] == 0 and voice["mime"] == 0, voice
-    assert len(report["shots"]) == 23 * 2
+    assert len(report["shots"]) == 24 * 2
     # Talking to Pip: English, switch on with consent; the words appear in the text box.
     assert report["heard"] == "the sun is a star"
-    assert report["frMic"] == {"live": False, "soon": True}  # French: coming soon
+    assert report["frMic"] == {"live": False, "shown": False}  # French: no microphone yet
+    # The teaching mat: no number appears that the child did not make by building and tapping,
+    # on the mat or in Pip's words.
+    mat = report["mat"]
+    assert mat["before"] == [] and mat["inCircle"] == [], mat
+    assert mat["half"] == ["1"], mat  # one bean counted; the circle waits for the child
+    assert mat["reset"] == [], mat  # a counted bean tapped again: the counting starts over
+    assert sorted(mat["counted"]) == ["1", "2", "2"], mat  # beans 1 and 2, the circle's 2
+    assert mat["sentence"] == "2 beans, I counted 2", mat
+    assert mat["snapshot"] == "data:image/png;base64,", mat
+    made = set(mat["made"])
+    for line in [*mat["pip"], mat["bubble"]]:
+        assert set(re.findall(r"\d+", line)) <= made, (line, mat)

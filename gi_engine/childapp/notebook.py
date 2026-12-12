@@ -305,15 +305,52 @@ def tryout(
     return {"words": question, "drawing": d}
 
 
+def _fragment(e: dict[str, Any], item: dict[str, Any]) -> bool:
+    """Only says how, for the idea it is linked to ("by adding them")."""
+    return (
+        e["drawing"] is None
+        and e["picture"] is None
+        and e["status"] != "superseded"
+        and bool(item.get("links"))
+        and len(e["words"].split()) <= config.NOTEBOOK_FRAGMENT_MAX_WORDS
+    )
+
+
 def page(
     brain: list[dict[str, Any]],
     lang: str,
     words: NotebookWords,
     tried: tuple[str, str, list[str]] | None = None,
+    origins: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """brain: PlaygroundGI.brain(). tried: the child's question, Pip's verified claim sentences
-    and the child's words of the items they cite."""
+    and the child's words of the items they cite. origins: per item, the topic it was taught in
+    and the snapshot of the mat the child showed (the app's notes on the turn).
+
+    Every entry is an item in Pip's memory. An item that only says how ("by adding them") is
+    shown under the idea it is linked to, not on a card of its own."""
+    origins = origins or {}
+    entries = []
+    for item in brain:
+        e = entry(item, lang, words)
+        o = origins.get(item["id"], {})
+        e.update(
+            topic=o.get("topic"),
+            snapshot=o.get("snapshot"),
+            day=str(item.get("created_at", ""))[:10] or None,
+            how=[],
+        )
+        entries.append((e, item))
+    ids = {e["id"]: e for e, _ in entries}
+    shown = []
+    for e, item in entries:
+        linked = [ids[k["target_id"]] for k in item.get("links") or [] if k["target_id"] in ids]
+        target = linked[0] if linked else None
+        if target is not None and target is not e and _fragment(e, item):
+            target["how"].append(e["words"])
+            continue
+        shown.append(e)
     return {
-        "entries": [entry(i, lang, words) for i in brain],
+        "entries": shown,
         "tryout": tryout(*tried, lang, words) if tried else None,
     }

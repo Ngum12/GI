@@ -9,6 +9,7 @@ from gi_engine.sim.config import PROJECT_ROOT
 LOCALES_DIR = PROJECT_ROOT / "content" / "locales"
 APP_LOCALE_PREFIX = "app_"  # app_en.yaml, app_fr.yaml
 TOPICS_FILE = PROJECT_ROOT / "content" / "app" / "topics.yaml"
+MAT_FILE = PROJECT_ROOT / "content" / "app" / "mat.yaml"  # the teaching mat's toolboxes
 STATIC_DIR_NAME = "app"  # gi_engine/playground/static/app
 SPOKEN_PREFIX = "say_"  # locale keys Pip says aloud (their audio is made once and kept)
 
@@ -58,3 +59,14 @@ GATE_SUM_MAX = 9
 NOTEBOOK_FILE = LOCALES_DIR / "notebook.yaml"
 NOTEBOOK_MAX_OBJECTS = 20
 NOTEBOOK_FUZZY_BELOW = CLEAR_THRESHOLD
+# A fragment that only says how ("by adding them"): at most this many words, no drawing, and
+# linked to the idea it explains. It is shown under that idea, not on a card of its own.
+NOTEBOOK_FRAGMENT_MAX_WORDS = 4
+
+# The teaching mat: the small snapshot (PNG) of what the child showed Pip, kept with the GI on
+# this computer and shown on the notebook's pages.
+MAT_DIR_NAME = "mat"
+MAT_SNAPSHOT_MAX_BYTES = 400_000
+MAT_SNAPSHOT_MAX_CHARS = MAT_SNAPSHOT_MAX_BYTES * 4 // 3 + 64  # as a base64 data URL
+MAT_SNAPSHOT_PREFIX = "data:image/png;base64,"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"

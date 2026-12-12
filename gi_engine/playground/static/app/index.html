@@ -56,14 +56,20 @@
     <p id="gardenCount" class="count"></p>
   </section>
 
-  <!-- 4. Teaching -->
+  <!-- 4. Teaching: the mat. The child builds, counts by tapping, and shows Pip. -->
   <section id="teach" class="screen" hidden>
-    <section id="notebookSlot" class="notebook" aria-labelledby="notebookTitle">
-      <header><svg aria-hidden="true"><use href="/app/static/icons/icons.svg#notebook"/></svg><h2 id="notebookTitle" data-text="notebook_slot"></h2></header>
-      <div class="sheet-paper" tabindex="0" aria-live="polite">
-        <div class="tryout"></div>
-        <p class="empty" data-text="notebook_empty"></p>
-        <ol class="pages"></ol>
+    <!-- By Pip on the teaching screen: Pip's last line, and the child's last message. -->
+    <div id="talk" class="talk" aria-live="polite" hidden>
+      <p id="pipSays" class="pip-says"><span class="sr-only" data-text="pip_said"></span><span class="line"></span></p>
+      <p id="childSays" class="child-says" hidden><svg aria-hidden="true"><use id="childSaysIcon" href="/app/static/icons/icons.svg#rabbit"/></svg><span class="sr-only" data-text="you_said"></span><span class="line"></span></p>
+    </div>
+    <section id="mat" class="mat" aria-labelledby="matTitle">
+      <h2 id="matTitle" class="sr-only" data-text="mat"></h2>
+      <div class="tray" role="toolbar" data-label="mat"></div>
+      <div class="choices" role="toolbar" hidden></div>
+      <div class="board-wrap">
+        <svg class="board" role="img" aria-labelledby="matTitle" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="mat-empty" data-text="mat_empty"></p>
       </div>
     </section>
     <div id="checkRow" class="check-row" hidden>
@@ -73,8 +79,12 @@
       <p class="or" data-text="check_or"></p>
     </div>
     <div id="inputRow" class="input-row">
+      <button id="undoBtn" class="big secondary icon-only" data-label="undo"><svg><use href="/app/static/icons/icons.svg#undo"/></svg></button>
+      <button id="clearBtn" class="big secondary icon-only" data-label="clear"><svg><use href="/app/static/icons/icons.svg#trash"/></svg></button>
+      <button id="bookBtn" class="big secondary icon-only" data-label="open_notebook"><svg><use href="/app/static/icons/icons.svg#notebook"/></svg></button>
       <button id="typeBtn" class="big secondary"><svg><use href="/app/static/icons/icons.svg#keyboard"/></svg><span data-text="type"></span></button>
-      <button id="micBtn" class="mic" aria-describedby="micSoon"><svg><use href="/app/static/icons/icons.svg#mic"/></svg><span data-text="talk"></span><small id="micSoon" data-text="talk_soon"></small></button>
+      <button id="micBtn" class="mic" hidden><svg><use href="/app/static/icons/icons.svg#mic"/></svg><span data-text="talk_hold"></span></button>
+      <button id="showBtn" class="big primary"><svg><use href="/app/static/icons/icons.svg#show"/></svg><span data-text="show_pip"></span></button>
     </div>
   </section>
 
@@ -88,14 +98,49 @@
      panel in the page, so the keyboard reaches the top bar and the screen before Pip's buttons. -->
 <div id="stage"></div>
 
-<!-- The keyboard: a big friendly text box. -->
+
+<!-- The keyboard: a big friendly text box. After "Show Pip" it holds the mat's sentence, with
+     the mat's snapshot, for the child to see and change before sending. -->
 <div id="typeSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="typeLabel" hidden>
   <label id="typeLabel" for="typeBox" class="sr-only" data-text="type_here"></label>
+  <div id="showWhat" class="show-what" hidden><img id="showSnap" alt=""><p data-text="mat_check"></p></div>
   <textarea id="typeBox" rows="3" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" data-placeholder="type_here"></textarea>
   <div class="sheet-row">
     <button id="typeClose" class="big secondary"><svg><use href="/app/static/icons/icons.svg#back"/></svg><span data-text="close"></span></button>
     <button id="typeSend" class="big primary" disabled><svg><use href="/app/static/icons/icons.svg#send"/></svg><span data-text="send"></span></button>
   </div>
+</div>
+
+<!-- A word for the mat (a hoop's name, a tag, a card, a tile). -->
+<div id="wordSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="wordLabel" hidden>
+  <label id="wordLabel" for="wordBox" class="sr-only" data-text="word_here"></label>
+  <input id="wordBox" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" data-placeholder="word_here">
+  <div class="sheet-row">
+    <button id="wordClose" class="big secondary"><svg><use href="/app/static/icons/icons.svg#back"/></svg><span data-text="close"></span></button>
+    <button id="wordOk" class="big primary"><svg><use href="/app/static/icons/icons.svg#yes"/></svg><span data-text="put_word"></span></button>
+  </div>
+</div>
+
+<!-- Pip's notebook: a book of pages, one per day and topic. -->
+<div id="book" class="book" role="dialog" aria-modal="true" aria-labelledby="notebookTitle" hidden>
+  <section id="notebookSlot" class="notebook">
+    <header>
+      <svg aria-hidden="true"><use href="/app/static/icons/icons.svg#notebook"/></svg>
+      <h2 id="notebookTitle" data-text="notebook_slot"></h2>
+      <button id="bookClose" class="round" data-label="close"><svg><use href="/app/static/icons/icons.svg#back"/></svg></button>
+    </header>
+    <div class="page-head"><span class="topic"></span><span class="day"></span></div>
+    <div class="sheet-paper" tabindex="0" aria-live="polite">
+      <div class="tryout"></div>
+      <p class="empty" data-text="notebook_empty"></p>
+      <ol class="pages"></ol>
+    </div>
+    <nav class="turns">
+      <button class="prev big secondary icon-only" data-label="notebook_prev"><svg><use href="/app/static/icons/icons.svg#caret-left"/></svg></button>
+      <span class="dots" aria-hidden="true"></span>
+      <button class="next big secondary icon-only" data-label="notebook_next"><svg><use href="/app/static/icons/icons.svg#caret-right"/></svg></button>
+    </nav>
+  </section>
 </div>
 
 <!-- Finish, with a gentle confirm. -->

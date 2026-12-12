@@ -1,6 +1,7 @@
-// Pip's child app (/app): who is teaching, the first meeting, home, Pip's garden, teaching,
-// Pip checking an idea, the end of a session, and the grown-up area (grownup.js). One Pip for
-// every screen: the companion renderer of /companion, on the desk scene.
+// Pip's child app (/app): who is teaching, the first meeting, home, Pip's garden, teaching on the
+// mat (mat.js), Pip checking an idea, Pip's notebook (a book of pages), the end of a session, and
+// the grown-up area (grownup.js). One Pip for every screen: the companion renderer of
+// /companion, on the desk scene.
 // Pip speaks every instruction (Kokoro through /tts); short text sits under every icon.
 // Nothing here marks an answer right or wrong. A nickname is only shown and spoken on this
 // device (a local template): it is never sent to a model.
@@ -10,11 +11,13 @@ import { logReactions } from "/static/companion/reactions.js";
 import { openGate, openGrownups } from "./grownup.js";
 import * as ears from "./ears.js";
 import { Notebook } from "./notebook.js";
+import { Mat } from "./mat.js";
 
 const $ = (id) => document.getElementById(id);
 const ICONS = "/app/static/icons/icons.svg";
 const LANG_KEY = "pip-app-lang";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const OOH_EVERY_MS = 9000;  // Pip's "ooh!" while the child builds: at most this often
 
 const app = {
   boot: null, lang: "en", pip: null, child: null, conditions: null, stage: 1,
@@ -65,16 +68,68 @@ const voice = () => app.boot.tts[app.lang] || null;
 
 // ---- Pip speaking -------------------------------------------------------------------------
 let sayingId = 0;
-async function say(text) {
+// keep: the line stays in the bubble by Pip (not a topic card's name read out).
+async function say(text, { keep = true } = {}) {
   if (!text) return;
   const id = ++sayingId;
   $("caption").textContent = text;
   $("caption").hidden = false;
+  if (keep) app.lastLine = text;
+  if (keep && app.screen === "teach") pipSays(text);
+  app.saying = true;
   try { await app.pip.say(text, app.lang); } catch { /* speech failed: the caption stays */ }
+  app.saying = false;
   await sleep(250);
   if (id === sayingId) $("caption").hidden = true;
 }
 const sayKey = (key, vars) => say(t(key, vars));
+
+// By Pip on the teaching screen: Pip's last line stays until Pip says another; the child's last
+// message stays under it, so the child always sees what Pip asked.
+function pipSays(text) {
+  $("talk").hidden = false;
+  $("pipSays").querySelector(".line").textContent = text;
+}
+function childSays(text) {
+  $("childSays").hidden = !text;
+  $("childSays").querySelector(".line").textContent = text || "";
+}
+
+// Pip reacts while the child builds: its eyes follow the finger (the companion follows every
+// pointer), and now and then a short cached "ooh!" that never replaces Pip's last line.
+let oohAt = 0;
+function matActivity(kind) {
+  if (kind !== "snap" && kind !== "add") return;
+  const now = performance.now();
+  if (app.busy || now - oohAt < OOH_EVERY_MS) return;
+  oohAt = now;
+  app.pip.setMood("happy", { hold: 1.2, energy: 0.7 });
+  const lines = oohLines();
+  if (!lines.length || !voice() || app.saying) return;
+  try { app.pip.say(lines[Math.floor(Math.random() * lines.length)], app.lang); } catch { /* quiet */ }
+}
+const oohLines = () => Object.keys(app.boot.strings[app.lang] || {}).filter((k) => k.startsWith("say_mat_ooh")).map((k) => t(k));
+
+// A word for the mat (a hoop's name, a tag, a card, a tile): typed by the child.
+function askWord(current) {
+  return new Promise((done) => {
+    const box = $("wordBox");
+    $("wordSheet").hidden = false;
+    box.value = current || "";
+    box.focus();
+    const finish = (v) => {
+      $("wordSheet").hidden = true;
+      $("wordOk").onclick = $("wordClose").onclick = box.onkeydown = null;
+      done(v === null ? null : v.trim().slice(0, 40));
+    };
+    $("wordOk").onclick = () => finish(box.value);
+    $("wordClose").onclick = () => finish(null);
+    box.onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); finish(box.value); }
+      if (e.key === "Escape") finish(null);
+    };
+  });
+}
 
 // A short neutral sound the moment the child sends ("Hmm,"), while Pip's reply is made: never
 // the same one twice in a row; a grown-up can turn them off. Its audio was fetched ahead.
@@ -88,7 +143,7 @@ function thinkingSound() {
 }
 
 function prefetchSounds() {
-  for (const s of (app.boot.sounds || {})[app.lang] || []) app.pip.speaker.prefetch(s, app.lang, voice());
+  for (const s of [...((app.boot.sounds || {})[app.lang] || []), ...oohLines()]) app.pip.speaker.prefetch(s, app.lang, voice());
 }
 
 // After a teaching turn the server stores what was taught once the reply is out: Pip grows then.
@@ -142,6 +197,7 @@ const BAR = {  // which top-bar buttons each screen shows
 function show(screen) {
   app.screen = screen;
   document.body.dataset.screen = screen;
+  if (screen !== "teach") $("talk").hidden = true;
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== screen;
   for (const id of ["homeBtn", "backBtn", "childBtn", "langBtn", "finishBtn", "grownBtn"]) {
     $(id).hidden = !(BAR[screen] || []).includes(id);
@@ -201,11 +257,11 @@ async function startSitting(p) {
   app.pip.setChildReactions(r.conditions.child_reactions);
   prefetchSounds();
   updateMic();
-  $("notebookSlot").hidden = !r.conditions.notebook;
-  document.body.classList.toggle("with-notebook", !!r.conditions.notebook);
+  $("bookBtn").hidden = !r.conditions.notebook;
   app.notebook.reset(p.animal);
   refreshNotebook();
   $("childIcon").setAttribute("href", `${ICONS}#${p.animal}`);
+  $("childSaysIcon").setAttribute("href", `${ICONS}#${p.animal}`);
   app.stage = 1;
   app.taught = r.growth.taught;
   grow(r.growth, false);
@@ -286,7 +342,7 @@ function chooseCard(id, label) {
     b.classList.toggle("chosen", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
-  say(label);
+  say(label, { keep: false });
 }
 
 // Pip's garden: how much Pip has grown.
@@ -309,15 +365,30 @@ function gardenScreen() {
   sayKey("say_garden");
 }
 
-// 4. Teaching.
+// 4. Teaching, on the mat of the topic's toolbox.
 async function openTopic(id) {
   busy(true);
   try { await api("/app/api/topic", { topic: id }); } finally { busy(false); $("caption").hidden = true; }
   app.checking = false;
   $("checkRow").hidden = true;
+  const topic = app.boot.topics.find((x) => x.id === id);
+  const box = app.boot.mats?.[topic?.mat] || app.boot.mats?.maths;
+  childSays("");
   show("teach");
+  app.mat.open(box);
+  if (app.lastLine) pipSays(app.lastLine); else $("talk").hidden = true;
   app.pip.setMood("listening");
-  $("micBtn").focus({ preventScroll: true });
+  (talking() ? $("micBtn") : $("showBtn")).focus({ preventScroll: true });
+}
+
+// "Show Pip": the mat becomes a teaching turn. The sentence is made only of what the child built,
+// counted and typed; the child sees it (with the mat's snapshot) and can change it first.
+async function showPip() {
+  if (app.busy) return;
+  const text = app.mat.sentence();
+  const snap = await app.mat.snapshot();
+  app.shown = { snapshot: snap, reached: app.mat.reached() };
+  openSheet({ value: text, snapshot: snap });
 }
 
 // ---- talking to Pip -----------------------------------------------------------------------
@@ -326,13 +397,11 @@ async function openTopic(id) {
 const talking = () => !!app.conditions?.speech_input
   && (app.boot.speech_languages || []).includes(app.lang) && ears.canListen();
 
+// The microphone is only there when talking to Pip is on for this child and language.
 function updateMic() {
   const mic = $("micBtn"), live = talking();
   mic.classList.toggle("live", live);
-  $("micSoon").hidden = live;
-  mic.querySelector("span").dataset.text = live ? "talk_hold" : "talk";
-  if (live) mic.removeAttribute("aria-describedby"); else mic.setAttribute("aria-describedby", "micSoon");
-  applyText(mic);
+  mic.hidden = !live;
 }
 
 let holding = false, stopEars = null;
@@ -379,10 +448,14 @@ async function hearIt(stop) {
   $("typeSend").disabled = false;
 }
 
-function openSheet() {
+function openSheet({ value = "", snapshot = null } = {}) {
+  if (value === "" && snapshot === null) app.shown = null;  // plain typing: no mat with it
   $("typeSheet").hidden = false;
-  $("typeBox").value = "";
-  $("typeSend").disabled = true;
+  $("typeBox").value = value;
+  $("typeSend").disabled = !value.trim();
+  $("showWhat").hidden = !app.shown;
+  if (app.shown) $("showSnap").src = snapshot || "";
+  $("showSnap").hidden = !snapshot;
   $("typeBox").focus();
 }
 function closeSheet() {
@@ -390,15 +463,30 @@ function closeSheet() {
   if (app.screen === "teach") $("typeBtn").focus({ preventScroll: true });
 }
 
+// Pip may echo the child's own count ("You counted 5!"): only the number the child reached by
+// tapping, and only when it is still in the words the child sends. Pip never counts.
+function echoLine(text, shown) {
+  const n = shown?.reached;
+  if (!n || !(text.match(/\d+/g) || []).includes(String(n))) return null;
+  return t("mat_echo", { n });
+}
+
 async function sendText(text) {
   text = text.trim();
   if (!text || app.busy) return;
+  const shown = $("typeSheet").hidden ? null : app.shown;
+  app.shown = null;
   closeSheet();
   if (app.checking) { app.checking = false; $("checkRow").hidden = true; }
+  childSays(text);
   busy(true);
-  const sound = thinkingSound();
+  const echo = echoLine(text, shown);
+  if (echo) pipSays(echo);
+  const sound = echo && voice() ? app.pip.say(echo, app.lang).catch(() => null) : thinkingSound();
+  const body = { text, speak_voice: voice() };
+  if (shown?.snapshot) body.mat = { snapshot: shown.snapshot };
   let r;
-  try { r = await api("/app/api/teach", { text, speak_voice: voice() }); } catch {
+  try { r = await api("/app/api/teach", body); } catch {
     busy(false);
     app.pip.show({ mood: "confused", energy: "calm" });
     $("caption").hidden = true;
@@ -470,7 +558,7 @@ async function endSession() {
 
 // ---- dialogs ------------------------------------------------------------------------------
 // While a dialog is open, everything behind it is inert: no touch or keyboard reaches it.
-const MODALS = ["gate", "finishAsk", "grown", "typeSheet"];  // topmost first
+const MODALS = ["gate", "finishAsk", "grown", "wordSheet", "typeSheet", "book"];  // topmost first
 function syncInert() {
   const open = MODALS.filter((id) => !$(id).hidden);
   for (const el of [$("panel"), $("stage"), document.querySelector(".topbar")]) el.inert = open.length > 0;
@@ -490,6 +578,7 @@ async function switchLanguage() {
   updateMic();
   if (app.child) prefetchSounds();
   if (app.screen === "home") renderCards();
+  if (app.screen === "teach" && app.mat.toolbox) { app.mat.buildTray(); app.mat.render(); }
   const again = { profiles: "say_who_teaching", home: "say_what_teach", garden: "say_garden" }[app.screen];
   if (again) sayKey(again);
 }
@@ -507,7 +596,8 @@ async function main() {
     touch_hint: boot.cues.touch_hint,
     reactions: boot.cues.reactions,
   };
-  app.notebook = new Notebook($("notebookSlot"), t);
+  app.notebook = new Notebook($("notebookSlot"), t, () => app.lang);
+  app.mat = new Mat($("mat"), { t, lang: () => app.lang, askWord, onActivity: matActivity });
   app.pip = await Companion.create($("stage"), { settings, cues, kind: "sprout", lang: app.lang, stage: 1 });
   for (const l of boot.languages) if (boot.tts[l]) app.pip.setVoice(l, boot.tts[l]);
   app.pip.speaker.localOnly = true;  // never an online browser voice: it would send the words away
@@ -522,8 +612,13 @@ async function main() {
   $("backBtn").onclick = () => homeScreen();
   $("childBtn").onclick = () => profilesScreen();
   $("langBtn").onclick = switchLanguage;
-  $("typeBtn").onclick = openSheet;
-  $("micBtn").onclick = () => { if (!talking()) { openSheet(); sayKey("say_talk_soon"); } };
+  $("typeBtn").onclick = () => openSheet();
+  $("showBtn").onclick = showPip;
+  $("undoBtn").onclick = () => app.mat.undo();
+  $("clearBtn").onclick = () => app.mat.clear();
+  $("bookBtn").onclick = async () => { $("book").hidden = false; $("bookClose").focus(); await refreshNotebook(); };
+  $("bookClose").onclick = () => { $("book").hidden = true; $("bookBtn").focus(); };
+  $("book").addEventListener("keydown", (e) => { if (e.key === "Escape") $("bookClose").click(); });
   $("micBtn").addEventListener("pointerdown", micDown);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("micBtn").addEventListener(ev, micUp);
   $("micBtn").addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) micDown(e); });

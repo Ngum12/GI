@@ -67,6 +67,18 @@ async function until(expr, what, ms = 45000) {
 }
 const visible = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && !e.closest("[hidden]") && e.getClientRects().length > 0; })()`;
 const click = (sel) => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
+// A finger on the screen (touch events: the page sees pointer events, as on a tablet).
+const touch = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+const centre = (sel, k = 0) => js(`(() => { const r = document.querySelectorAll(${JSON.stringify(sel)})[${k}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+async function tapAt([x, y]) { await touch("touchStart", x, y); await sleep(60); await touch("touchEnd", x, y); await sleep(250); }
+async function dragTo([x0, y0], [x1, y1]) {
+  await touch("touchStart", x0, y0);
+  for (let k = 1; k <= 10; k++) { await touch("touchMove", x0 + ((x1 - x0) * k) / 10, y0 + ((y1 - y0) * k) / 10); await sleep(20); }
+  await touch("touchEnd", x1, y1);
+  await sleep(300);
+}
+// Every number shown on the mat (its text), as strings.
+const matNumbers = () => js("[...document.querySelectorAll('#mat svg text')].flatMap((t) => t.textContent.match(/\\d+/g) || [])");
 const quiet = () => until("!window.pipApp.busy && document.getElementById('caption').hidden", "Pip to finish speaking");
 const step = (s) => { report.steps.push(s); console.error(`step: ${s}`); };
 
@@ -268,7 +280,7 @@ try {
   await until(visible("#typeBtn"), "the teaching screen");
   await sleep(500);
   await shots("12-teach");
-  await focusOrder("teach", 8);
+  await focusOrder("teach", 26);
   await click("#typeBtn");
   await until(visible("#typeBox"), "the text box");
   await js("(() => { const b = document.getElementById('typeBox'); b.value = 'a half is one of two equal parts'; b.dispatchEvent(new InputEvent('input', { data: 's' })); })()");
@@ -288,6 +300,48 @@ try {
   report.heard = await js("document.getElementById('typeBox').value");
   await click("#typeClose");
   await quiet();
+
+  step("the teaching mat: build, count by tapping, show Pip");
+  // Two beans and a circle from the toolbox, dragged into the circle with a finger, then counted
+  // by tapping. Every number on the mat and in Pip's words must be one the child made.
+  const mat = { made: [] };
+  await click('#mat [data-tool="tool-circle"]');
+  await click('#mat [data-tool="bean"]');
+  await click('#mat [data-tool="bean"]');
+  await sleep(300);
+  mat.before = await matNumbers();  // nothing counted yet: no number anywhere
+  const ring = await centre("#mat [data-kind=circle] .ring");
+  await dragTo(await centre("#mat [data-kind=counter]", 0), [ring[0] - 30, ring[1]]);
+  await dragTo(await centre("#mat [data-kind=counter]", 1), [ring[0] + 30, ring[1] + 10]);
+  mat.inCircle = await matNumbers();  // built, not counted: still no number
+  await tapAt(await centre("#mat [data-kind=counter]", 0));
+  mat.made.push("1");
+  mat.half = await matNumbers();  // one counted: the circle shows nothing yet
+  await tapAt(await centre("#mat [data-kind=counter]", 0));  // a counted bean again: start over
+  mat.reset = await matNumbers();
+  for (const k of [0, 1]) { await tapAt(await centre("#mat [data-kind=counter]", k)); }
+  mat.made.push("2");
+  mat.counted = await matNumbers();
+  await shots("12b-teach-mat");
+  await click("#showBtn");
+  await until(visible("#typeBox"), "the mat's sentence");
+  mat.sentence = await js("document.getElementById('typeBox').value");
+  mat.snapshot = await js("document.getElementById('showSnap').src.slice(0, 22)");
+  const saidBefore = await js("window.__said.length");
+  await click("#typeSend");
+  await until("window.pipApp.busy", "Pip to think", 5000).catch(() => {});
+  await quiet();
+  mat.pip = await js(`window.__said.slice(${saidBefore})`);
+  mat.bubble = await js("document.querySelector('#pipSays .line').textContent");
+  report.mat = mat;
+  // A new start on the topic: the mat's turn does not count towards Pip's check below.
+  await click("#homeBtn");
+  await until(visible("#cards .card-topic"), "home again");
+  await quiet();
+  await click('[data-card="maths"]');
+  await quiet();
+  await click('[data-card="maths"]');
+  await until(visible("#showBtn"), "the teaching screen again");
   // The pack's first check asks about a whole cake: teach Pip something about one.
   const lines = ["a half is one of two equal parts", "a quarter is smaller than a half",
     "two quarters make a half", "we can cut a whole cake into equal parts to share it"];
@@ -345,12 +399,12 @@ try {
   await click('[data-card="science"]');
   await quiet();
   await click('[data-card="science"]');
-  await until(visible("#typeBtn"), "the teaching screen in French");
+  await until(visible("#typeBtn") + " && window.pipApp.screen === 'teach'", "the teaching screen in French");
   await shots("20-teach-fr");
-  // French: the microphone is not on yet; it says "coming soon" and opens the keyboard.
-  report.frMic = await js("({ live: document.getElementById('micBtn').classList.contains('live'), soon: !document.getElementById('micSoon').hidden })");
-  await click("#micBtn");
-  await until(visible("#typeBox"), "the French mic routing to the keyboard");
+  // French: talking to Pip is not on yet, so there is no microphone; the keyboard is there.
+  report.frMic = await js("({ live: document.getElementById('micBtn').classList.contains('live'), shown: !document.getElementById('micBtn').hidden })");
+  await click("#typeBtn");
+  await until(visible("#typeBox"), "the French keyboard");
   await click("#typeClose");
   await quiet();
 

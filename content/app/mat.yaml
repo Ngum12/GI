@@ -1,0 +1,18 @@
+# The teaching mat's toolboxes (static/app/mat.js): which tools a topic's mat offers, and the
+# things on them. Data only: a topic names its toolbox in topics.yaml (mat: <id>). Labels are
+# locale strings in content/locales/app_<lang>.yaml: tool_<tool>, obj_<thing>_one/_other,
+# pic_<picture>. Pictures are icon ids in static/app/icons/icons.svg.
+#
+# Nothing on a mat is a number until the child makes it: things are counted only by the child's
+# taps, a circle shows what the child counted in it, and lines and frames have no numbers.
+toolboxes:
+  maths:
+    tools: [counters, circle, tenframe, numberline, chapati, sticks]
+    counters: [bean, mango, bottletop, stone]
+  science:
+    tools: [hoops, tags, arrows]
+    sort: [sun, drop, leaf, plant, flower, tree, bug, cow, fish, bird, stone, egg]
+    tag_pictures: [plant, body, cow]
+  language:
+    tools: [match, tiles]
+    match: [cat, dog, fish, bird, cow, sun, tree, flower, egg, mango]
