@@ -10,6 +10,10 @@ locale line of the turn's type takes its place (content/locales/pip_questions.ya
 A reply that only says GI was not taught something fails the same way after a teaching, and
 when a clear recalled item shares a word with the child's question: GI then says that item
 back ("You said ..."), checked by the verifier like any claim.
+
+A recalled item said back takes the frames in turn (config.RECALL_FRAMES: "You said ...",
+"You taught me that ...", ...), so the same frame never comes twice in a row; the model's own
+"You said ..." is put in the turn's frame before the verifier checks it.
 """
 
 from __future__ import annotations
@@ -24,7 +28,14 @@ from gi_engine.memory.models import RecalledItem, RecallStrength
 from gi_engine.text import content_tokens, fold
 from gi_engine.voice import config
 from gi_engine.voice.align import _covered, says_not_taught, split_sentences
-from gi_engine.voice.models import Mode, Sentence, SentenceCheck, SentenceType, VoiceRequest
+from gi_engine.voice.models import (
+    Draft,
+    Mode,
+    Sentence,
+    SentenceCheck,
+    SentenceType,
+    VoiceRequest,
+)
 from gi_engine.voice.restate import framed
 
 REPEATED = "already asked this session"
@@ -58,6 +69,13 @@ class TurnRules:
             for kind, by_lang in data.items()
         }
         self._not_taught = locales.not_taught_patterns()
+        self._frames = {
+            lang: [
+                [_frame_pattern(locales.text(lang, k)) for k in keys]
+                for keys in config.RECALL_FRAMES
+            ]
+            for lang in ("en", "fr")
+        }
         self._not_taught_lines = tuple(
             fold(p)
             for lang in ("en", "fr")
@@ -137,15 +155,48 @@ class TurnRules:
     def recall_line(self, req: VoiceRequest, names: frozenset[str] = frozenset()) -> Sentence:
         r = self.answer_item(req)
         assert r is not None
-        text = framed(
-            self._locales,
-            req.language.value,
-            config.RECALL_LINE_KEY,
-            config.RECALL_LINE_VOWEL_KEY,
-            r.item.claim,
-            names,
-        )
+        key, vowel = config.RECALL_FRAMES[next_frame(req.last_frame)]
+        text = framed(self._locales, req.language.value, key, vowel, r.item.claim, names)
         return Sentence(text=text, type=SentenceType.CLAIM, memory_ids=[r.item.id])
+
+    # ------------------------------------------------------------------ recall frames
+
+    def frame_of(self, text: str, language: str) -> tuple[int, str] | None:
+        """Which recall frame a sentence is in, and the claim it frames."""
+        for index, patterns in enumerate(self._frames.get(language, [])):
+            for p in patterns:
+                m = p.match(text.strip())
+                if m:
+                    return index, m.group("claim")
+        return None
+
+    def framed_turn(self, sentences: Sequence[Sentence], language: str) -> int | None:
+        for s in sentences:
+            found = self.frame_of(s.text, language)
+            if found:
+                return found[0]
+        return None
+
+    def vary(self, draft: Draft, req: VoiceRequest) -> Draft:
+        """The first sentence saying a recalled item back, put in the next frame: never the
+        frame of the last one said this session."""
+        if not req.turn_rules or req.last_frame is None:
+            return draft
+        lang = req.language.value
+        want = next_frame(req.last_frame)
+        sentences = list(draft.sentences)
+        for i, s in enumerate(sentences):
+            found = self.frame_of(s.text, lang)
+            if not found:
+                continue
+            index, claim = found
+            if index != want:
+                key, vowel = config.RECALL_FRAMES[want]
+                vowel_first = fold(claim[:1]) in config.VOWEL_LETTERS
+                text = self._locales.text(lang, vowel if vowel_first else key).format(claim=claim)
+                sentences[i] = s.model_copy(update={"text": text})
+            break
+        return draft.model_copy(update={"sentences": sentences})
 
     # ------------------------------------------------------------------ the rules
 
@@ -183,6 +234,16 @@ class TurnRules:
         limit = config.sentence_limit(req.child_age)
         question = Sentence(text=line, type=SentenceType.QUESTION, memory_ids=[])
         return [*sentences[: limit - 1], question]
+
+
+def next_frame(last: int | None) -> int:
+    return 0 if last is None else (last + 1) % len(config.RECALL_FRAMES)
+
+
+def _frame_pattern(template: str) -> re.Pattern[str]:
+    head, _, tail = template.partition("{claim}")
+    tail = tail.rstrip(" .!?")
+    return re.compile(rf"^{re.escape(head)}(?P<claim>.+?){re.escape(tail)}\s*[.!?]?$", re.I)
 
 
 def _fail(check: SentenceCheck, reason: str) -> None:

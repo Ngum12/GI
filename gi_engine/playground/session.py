@@ -185,6 +185,7 @@ class PlaygroundGI:
         self.conversation: list[Turn] = []
         self.last_question: str | None = None
         self.asked: list[str] = []  # Pip's questions this session: never asked twice
+        self.last_frame: int | None = None  # the last recall frame (never twice in a row)
         self.session = self._new_session()
 
     # ------------------------------------------------------------------ lifecycle
@@ -233,6 +234,7 @@ class PlaygroundGI:
         self.conversation = []
         self.last_question = None
         self.asked = []
+        self.last_frame = None
         sid = f"{config.SESSION_PREFIX}{self.meta.sessions}"
         return self.memory.start_session(self.agent_id, sid)
 
@@ -481,8 +483,11 @@ class PlaygroundGI:
                 turn_rules=True,
                 taught_ids=taught or [],
                 asked=list(self.asked) if session_questions else [],
+                last_frame=self.last_frame if session_questions else None,
             )
         )
+        if session_questions and gi.recall_frame is not None:
+            self.last_frame = gi.recall_frame
         if session_questions:
             self.asked += [
                 s.text for s in gi.sentences if s.type != SentenceType.META and is_question(s.text)

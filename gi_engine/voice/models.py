@@ -51,6 +51,9 @@ class VoiceRequest(BaseModel):
     turn_rules: bool = False
     taught_ids: list[str] = Field(default_factory=list)
     asked: list[str] = Field(default_factory=list)
+    # The frame of the last recalled item said back this session (config.RECALL_FRAMES): the
+    # next one says it another way.
+    last_frame: int | None = None
 
     def recalled_ids(self) -> set[str]:
         return {r.item.id for r in self.recalled}
@@ -93,6 +96,7 @@ class GITurn(BaseModel):
     # Sentences that passed verification but were dropped because they leaned on a dropped one.
     dropped_dependent: list[str] = Field(default_factory=list)
     checks: list[SentenceCheck] = Field(default_factory=list)  # final attempt's checks
+    recall_frame: int | None = None  # the frame a recalled item was said back in, if any
 
     @property
     def claim_sentences(self) -> list[Sentence]:

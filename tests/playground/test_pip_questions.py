@@ -189,3 +189,20 @@ def test_dont_know_stays_when_memory_has_nothing_on_it(client: TestClient, model
     model.dont_know = True
     entry = _say(client, "What do cats eat?")
     assert entry["gi"] == NOT_TAUGHT_DRAFT
+
+
+def test_answers_in_a_row_say_back_in_a_new_frame_each_time(client: TestClient) -> None:
+    for fact in (A, B, C):
+        _say(client, fact)
+    answers = [
+        _say(client, q)["gi"]
+        for q in (
+            "What do plants need to grow?",
+            "Why do plants need the sun?",
+            "What do roots do?",
+            "What do plants need?",
+        )
+    ]
+    # The fake says the first recalled item back; the frames take turns around it.
+    frames = ("You said ", "You taught me that ", "I remember, you said ", "Ooh, I know this one: ")
+    assert [a.startswith(f) for a, f in zip(answers, frames, strict=True)] == [True] * 4

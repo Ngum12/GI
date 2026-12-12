@@ -97,6 +97,7 @@ class Voice:
             if draft.engine_question:  # no model call: the question comes from the locale lines
                 checks = []
                 break
+            draft = self._rules.vary(draft, req)
             attempts += 1
             checks = self._verifier.check(draft, req)
             claims = [c for c in checks if c.type == SentenceType.CLAIM]
@@ -139,6 +140,9 @@ class Voice:
             latency_ms=(self._timer() - start) * 1000.0,
             dropped_dependent=orphans,
             checks=checks,
+            recall_frame=self._rules.framed_turn(sentences, req.language.value)
+            if req.turn_rules
+            else None,
         )
         self._events.append(
             EventKind.VOICE_TURN,

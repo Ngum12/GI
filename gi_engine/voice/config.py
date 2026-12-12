@@ -61,16 +61,28 @@ REACT_THANKS_KEY = "react_thanks"
 # was not taught something its memory holds, twice. _vowel: French elision ("qu'il").
 RECALL_LINE_KEY = "recall_said"
 RECALL_LINE_VOWEL_KEY = "recall_said_vowel"
+# The frames a recalled item is said back in, taking turns so one never comes twice in a row
+# (questions.py): (key, French-elision key). The first is the model's own ("You said ...").
+RECALL_FRAMES = (
+    (RECALL_LINE_KEY, RECALL_LINE_VOWEL_KEY),
+    ("recall_taught", "recall_taught_vowel"),
+    ("recall_remember", "recall_remember_vowel"),
+    ("recall_know", "recall_know_vowel"),
+)
 RECALL_LINE_BACKEND = "recall_line"  # the verify log's backend for that line
 
-# The goodbye recap (gi_engine/voice/recap.py): today's taught items, newest first, word for
-# word, built without a model.
-RECAP_MAX_ITEMS = 3
+# The goodbye recap (gi_engine/voice/recap.py): today's teaching turns, newest first, word
+# for word, built without a model.
+RECAP_MAX_TURNS = 3
 RECAP_FIRST_KEY = "recap_first"
 RECAP_FIRST_VOWEL_KEY = "recap_first_vowel"
 RECAP_MORE_KEY = "recap_more"
 RECAP_MORE_VOWEL_KEY = "recap_more_vowel"
 RECAP_NONE_KEY = "recap_none"
+# One recap line per teaching turn; a turn that became several items joins them ("... that A
+# and that B").
+RECAP_JOIN_KEY = "recap_join"
+RECAP_JOIN_VOWEL_KEY = "recap_join_vowel"
 
 # Experiment, off: the verify model answers in the compact format (kind, support and premises
 # per sentence, no explanation), to cut its output tokens and time. The checks and the

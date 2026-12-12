@@ -29,11 +29,19 @@ T0 = datetime(2026, 12, 12, 9, 0, tzinfo=UTC)
 LOCALES = Locales()
 
 
-def item(n: int, claim: str, lang: Language = Language.EN, words: str | None = None) -> MemoryItem:
+def item(
+    n: int,
+    claim: str,
+    lang: Language = Language.EN,
+    words: str | None = None,
+    turn: int | None = None,
+) -> MemoryItem:
+    """turn: the teaching turn (its event and minute); default: a turn of its own."""
     return MemoryItem(
         id=f"mem_{n}",
         agent_id="gi",
-        created_at=T0 + timedelta(minutes=n),
+        created_at=T0 + timedelta(minutes=n if turn is None else turn),
+        source_event_id=None if turn is None else f"ev_turn{turn}",
         claim=claim,
         child_words=words or claim,
         language=lang,
@@ -229,3 +237,77 @@ def test_a_claim_said_back_keeps_names_and_i() -> None:
     assert clause("Plants need water.", names) == "plants need water"
     assert clause("I like cats.", names) == "I like cats"
     assert clause("NASA sends rockets!", names) == "NASA sends rockets"
+
+
+def test_recap_counts_teaching_turns_the_live_session() -> None:
+    """The live session of 2026-12-12: the second teaching became two items. All three
+    teachings appear, one line each, the two items of one turn joined in teaching order."""
+    items = [
+        item(1, "Plants need water to grow.", turn=1),
+        item(2, "The sun gives plants light.", turn=2),
+        item(3, "Plants use light to make their food.", turn=2),
+        item(4, "Roots drink the water from the soil.", turn=3),
+    ]
+    sentences = recap(items, "en", LOCALES)
+    assert [s.text for s in sentences] == [
+        "Today you taught me that roots drink the water from the soil.",
+        "You also taught me that the sun gives plants light and that plants use light to make "
+        "their food.",
+        "You also taught me that plants need water to grow.",
+    ]
+    assert [s.memory_ids for s in sentences] == [["mem_4"], ["mem_2", "mem_3"], ["mem_1"]]
+    more = [*items, item(5, "Leaves are green.", turn=4)]
+    assert len(recap(more, "en", LOCALES)) == 3  # three turns, newest first
+    assert "plants need water" not in " ".join(s.text for s in recap(more, "en", LOCALES))
+
+
+def test_recap_joins_one_turn_in_french_with_elision() -> None:
+    items = [
+        item(1, "Le soleil donne de la lumière.", Language.FR, turn=1),
+        item(2, "Elles fabriquent leur nourriture.", Language.FR, turn=1),
+    ]
+    [line] = recap(items, "fr", LOCALES)
+    assert line.text == (
+        "Aujourd'hui, tu m'as appris que le soleil donne de la lumière et qu'elles fabriquent "
+        "leur nourriture."
+    )
+
+
+def test_recall_frames_take_turns_and_never_repeat_in_a_row() -> None:
+    from gi_engine.voice.models import Draft, Sentence
+
+    rules = TurnRules(LOCALES)
+    a = item(1, "Plants need water to grow.")
+    said = Sentence(
+        text="You said plants need water to grow.", type=SentenceType.CLAIM, memory_ids=[a.id]
+    )
+    draft = Draft(sentences=[said], backend="local")
+    texts = []
+    last = None
+    for _ in range(5):
+        r = req(mode=Mode.ANSWER_QUESTION, recalled=recalled(a), last_frame=last)
+        [s] = rules.vary(draft, r).sentences
+        texts.append(s.text)
+        last = rules.framed_turn([s], "en")
+    assert texts == [
+        "You said plants need water to grow.",  # the first one: the model's own frame
+        "You taught me that plants need water to grow.",
+        "I remember, you said plants need water to grow.",
+        "Ooh, I know this one: plants need water to grow.",
+        "You said plants need water to grow.",
+    ]
+    fr = item(2, "Il faut de l'eau aux plantes.", Language.FR)
+    r = req(
+        mode=Mode.ANSWER_QUESTION,
+        language=Language.FR,
+        child_turn="De quoi ont besoin les plantes ?",
+        recalled=recalled(fr),
+        last_frame=1,
+    )
+    assert (
+        rules.recall_line(r).text
+        == "Je m'en souviens, tu m'as dit qu'il faut de l'eau aux plantes."
+    )
+    for keys in __import__("gi_engine.voice.config", fromlist=["x"]).RECALL_FRAMES:
+        for k in keys:
+            assert "{claim}" in LOCALES.text("en", k) and "{claim}" in LOCALES.text("fr", k)
