@@ -115,9 +115,10 @@ NEW_ITEM_ACTIONS = (TeachAction.ENCODED, TeachAction.SUPERSEDED, TeachAction.CON
 
 @dataclass
 class _PendingExtraction:
-    """A teaching turn's extraction, running while Pip answers (the child app)."""
+    """A teaching turn's extraction, running while Pip answers (the child app). It starts once
+    the turns before it are stored (future None until then), so it sees their items."""
 
-    future: Future[ExtractionResult]
+    future: Future[ExtractionResult] | None
     inp: ExtractionInput
     entry: dict[str, Any]
     session_id: str
@@ -439,7 +440,7 @@ class PlaygroundGI:
         teaching (fast paths). The code's own personal-data check is applied first."""
         sid = self.session.session_id
         p = _PendingExtraction(
-            future=Future(),
+            future=None,
             inp=inp,
             entry=entry,
             session_id=sid,
@@ -448,8 +449,9 @@ class PlaygroundGI:
             mark=len(self.store.events()),
             stored_before=len(self._stored_items),
         )
-        p.future = self._submit_extraction(p)
         self._pending.append(p)
+        if len(self._pending) == 1:
+            self._start_extraction(p)
         child_turn = WITHHELD if looks_like_personal_data(text) else text
         if child_turn == WITHHELD:
             entry["child"] = WITHHELD
@@ -478,7 +480,16 @@ class PlaygroundGI:
         return self._pool.submit(run)
 
     def pending_futures(self) -> list[Future[ExtractionResult]]:
-        return [p.future for p in self._pending]
+        """The extraction running now (they run one at a time, in order)."""
+        return [p.future for p in self._pending[:1] if p.future is not None]
+
+    def _start_extraction(self, p: _PendingExtraction) -> None:
+        """The items stored since its turn (by the turns before it) are shown with the rest of
+        what it was given then, as they would have been."""
+        if len(self._stored_items) > p.stored_before:
+            p.inp = self._with_items(p.inp, self._stored_items[p.stored_before :])
+            p.stored_before = len(self._stored_items)
+        p.future = self._submit_extraction(p)
 
     def echoes(self, reply: str, child: str, recalled: list[RecalledItem]) -> bool:
         """The reply has a word or number of the child's turn that no recalled item holds and
@@ -500,19 +511,15 @@ class PlaygroundGI:
     def settle(self, wait: bool = True) -> None:
         """Teaching turns' extractions, finished, in the order they were taught: logged and
         encoded into memory, their records and the chat updated (withheld if unsafe).
-        wait=False: only those already done; the caller goes on with memory as it is. An
-        extraction made before an earlier turn's items were stored is made again with those
-        items shown, as they would have been (the child may be correcting one of them)."""
+        wait=False: only those already done; the caller goes on with memory as it is. Storing
+        one starts the next, which then sees its items (the child may be correcting one)."""
         while self._pending:
             p = self._pending[0]
+            if p.future is None:
+                self._start_extraction(p)
+            assert p.future is not None
             if not wait and not p.future.done():
                 return
-            if len(self._stored_items) > p.stored_before:
-                p.future.cancel()  # its result, if it comes, is not used
-                p.inp = self._with_items(p.inp, self._stored_items[p.stored_before :])
-                p.stored_before = len(self._stored_items)
-                p.future = self._submit_extraction(p)
-                continue
             self._pending.pop(0)
             self._record(p)
 
@@ -544,7 +551,7 @@ class PlaygroundGI:
             self._taught(p.entry, taught, p.session_id)
             if p.entry["child"] == WITHHELD and p.child_index < len(self.conversation):
                 self.conversation[p.child_index] = Turn(speaker="child", text=WITHHELD)
-        # The extraction's own calls (made again included), counted with its turn.
+        # The extraction's own calls, counted with its turn.
         calls = [
             e
             for e in self._events_since(p.mark)

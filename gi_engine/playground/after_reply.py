@@ -1,7 +1,8 @@
 """The system side of a turn, after its reply: the turn's extraction stored, then the pack judge
 and quiz grading. Their model calls run without the app's lock, so the next turn never waits for
-them. Routes that read a GI back from disk wait for this work first (quiesce): an older copy of
-the GI must not save over the new one.
+them. One worker per GI does it: a turn that ends while it runs only tells it there is more, so
+a fast child never ties up a thread per turn. Routes that read a GI back from disk wait for this
+work first (quiesce): an older copy of the GI must not save over the new one.
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ class AfterReply:
     def __init__(self, lock: AbstractContextManager[Any]) -> None:
         self._lock = lock
         self._done = threading.Condition()
-        self._running = 0
+        self._running = 0  # scheduled and not finished, workers included
+        self._working: set[int] = set()  # the GIs (id) a worker is on
+        self._more: set[int] = set()  # ... with more work since it started
 
     def schedule(self, background: BackgroundTasks, g: PlaygroundGI) -> None:
         """Counted as running from now, before the response is sent, so a request that comes
@@ -29,10 +32,26 @@ class AfterReply:
         background.add_task(self._run, g)
 
     def _run(self, g: PlaygroundGI) -> None:
+        key = id(g)
+        with self._done:
+            if key in self._working:  # its worker picks this up
+                self._more.add(key)
+                self._running -= 1
+                self._done.notify_all()
+                return
+            self._working.add(key)
         try:
-            after_reply_unlocked(g, self._lock)
-        except Exception as e:  # noqa: BLE001  system side only: never breaks the next turn
-            print(f"after-reply work failed: {type(e).__name__}: {e}")
+            while True:
+                try:
+                    after_reply_unlocked(g, self._lock)
+                except Exception as e:  # noqa: BLE001  system side only: never breaks a turn
+                    print(f"after-reply work failed: {type(e).__name__}: {e}")
+                with self._done:
+                    if key in self._more:
+                        self._more.discard(key)
+                        continue
+                    self._working.discard(key)
+                    return
         finally:
             with self._done:
                 self._running -= 1

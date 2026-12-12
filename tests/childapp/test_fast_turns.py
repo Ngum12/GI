@@ -287,12 +287,11 @@ def test_the_next_reply_never_waits_for_the_last_extraction(
     after.settle(g)
     claims = [i.claim for i in sorted(g.memory.items(g.agent_id), key=lambda i: i.created_at)]
     assert claims == ["Plants need water.", "No, plants need light."]
-    # The second was made before the first was stored, so it is made again with it shown
-    # (the child may be correcting it).
+    # The second starts once the first is stored, and sees it (the child may be correcting it):
+    # one call each, none made again.
     first = next(i.id for i in g.memory.items(g.agent_id) if "water" in i.claim)
-    light = _extractions(factory, "light")
-    shown = [[m["id"] for m in b["gi_recalled_items"]] for b in light]
-    assert len(light) == 2 and first not in shown[0] and first in shown[1]
+    [light] = _extractions(factory, "light")
+    assert first in [m["id"] for m in light["gi_recalled_items"]]
     calls = sum(1 for e in g.store.events() if e["kind"] == "llm_call")
     assert g.meta.totals.calls == calls  # every call counted once
 
@@ -344,3 +343,45 @@ def test_switching_language_keeps_an_extraction_still_being_stored(
     teach(client, "plants need water")  # not yet stored: no after-reply work ran
     assert client.post("/app/api/language", json={"language": "fr"}).status_code == 200
     assert client.get("/app/api/growth").json()["growth"]["taught"] == 1
+
+
+def test_one_worker_does_a_gis_after_reply_work(monkeypatch: pytest.MonkeyPatch) -> None:
+    from gi_engine.playground import after_reply as module
+
+    runs, busy, most = [0], [0], [0]
+    go = threading.Event()
+
+    def work(g: object, lock: object) -> None:
+        runs[0] += 1
+        busy[0] += 1
+        most[0] = max(most[0], busy[0])
+        go.wait(5)
+        busy[0] -= 1
+
+    class Tasks:
+        def __init__(self) -> None:
+            self.tasks: list = []
+
+        def add_task(self, fn, *args) -> None:  # noqa: ANN001
+            self.tasks.append((fn, args))
+
+    monkeypatch.setattr(module, "after_reply_unlocked", work)
+    after = module.AfterReply(threading.Lock())
+    g = object()
+    turns = [Tasks() for _ in range(3)]
+    for t in turns:
+        after.schedule(t, g)  # type: ignore[arg-type]
+    threads = [threading.Thread(target=fn, args=a) for t in turns for fn, a in t.tasks]
+    threads[0].start()
+    for _ in range(500):
+        if runs[0]:
+            break
+        threading.Event().wait(0.01)
+    for th in threads[1:]:  # turns that ended while the worker runs: told, not started
+        th.start()
+        th.join(5)
+    assert runs[0] == 1
+    go.set()
+    threads[0].join(5)
+    assert most[0] == 1 and runs[0] == 2  # one more pass for the turns that came meanwhile
+    after.quiesce()  # nothing left running
