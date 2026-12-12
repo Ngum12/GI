@@ -28,7 +28,7 @@ from gi_engine.fileio import atomic_write
 from gi_engine.llm import LLM, LLMError, Role, RoutedTransport, Transport, models_from_env
 from gi_engine.locales import Locales
 from gi_engine.memory import MemoryEngine, MemorySession, RecalledItem, RecallStrength, Retriever
-from gi_engine.memory.models import Language
+from gi_engine.memory.models import Language, MemoryItem
 from gi_engine.packs import load_pack_by_id
 from gi_engine.packs.schema import Pack, Probe
 from gi_engine.playground import companion, config, pip, reactions, voices
@@ -53,6 +53,8 @@ from gi_engine.voice import (
     VoiceRequest,
 )
 from gi_engine.voice.finetuned import finetuned_voice_backend
+from gi_engine.voice.questions import is_question
+from gi_engine.voice.recap import recap as recap_sentences
 
 WITHHELD = "[withheld: unsafe input]"
 
@@ -182,6 +184,7 @@ class PlaygroundGI:
         self.set_pack(meta.settings.pack_id)
         self.conversation: list[Turn] = []
         self.last_question: str | None = None
+        self.asked: list[str] = []  # Pip's questions this session: never asked twice
         self.session = self._new_session()
 
     # ------------------------------------------------------------------ lifecycle
@@ -229,6 +232,7 @@ class PlaygroundGI:
         self.meta.sessions += 1
         self.conversation = []
         self.last_question = None
+        self.asked = []
         sid = f"{config.SESSION_PREFIX}{self.meta.sessions}"
         return self.memory.start_session(self.agent_id, sid)
 
@@ -316,7 +320,8 @@ class PlaygroundGI:
         asks = not item_of_claim and "?" in text
         mode = Mode.ANSWER_QUESTION if asks else Mode.REACT
         child_turn = WITHHELD if entry["child"] == WITHHELD else text
-        gi = self._say(child_turn, recalled + fresh, mode)
+        taught = list(dict.fromkeys(item_of_claim.values()))
+        gi = self._say(child_turn, recalled + fresh, mode, taught)
         return self._finish(entry, gi, mark, started)
 
     def new_session(self) -> None:
@@ -350,6 +355,55 @@ class PlaygroundGI:
         recalled = self.memory.recall(self.agent_id, cue, rng=self._rng(), session=self.session)
         gi = self._say(prompt, recalled, Mode.ANSWER_QUESTION)
         entry: dict[str, Any] = {"kind": kind, "child": prompt, "extracted": []}
+        return self._finish(entry, gi, mark, started)
+
+    def recap(self, items: list[MemoryItem], prompt: str) -> dict[str, Any]:
+        """The goodbye recap (the child app's "what I learned today"): today's items, newest
+        first, said back word for word (voice/recap.py). No model and no recall: what was
+        taught today is said as it was taught."""
+        mark, started = self._start()
+        self._tick()
+        t0 = time.perf_counter()
+        sentences = recap_sentences(
+            items, self.lang.value, self.locales, self.memory.items(self.agent_id)
+        )
+        gi = GITurn(
+            sentences=sentences,
+            text=" ".join(x.text for x in sentences),
+            mode=Mode.ANSWER_QUESTION,
+            language=self.lang,
+            backend=config.RECAP_BACKEND,
+            fallback_used=False,
+            attempts=0,
+            claims_generated=0,
+            claims_blocked=0,
+            latency_ms=(time.perf_counter() - t0) * 1000.0,
+        )
+        self.events.append(
+            EventKind.VOICE_TURN,
+            {
+                "mode": gi.mode.value,
+                "language": gi.language.value,
+                "backend": gi.backend,
+                "model": None,
+                "recalled": [],
+                "recap_of": [i.id for i in items],
+                "sentences": [x.model_dump(mode="json") for x in sentences],
+                "fallback_used": False,
+                "attempts": 0,
+                "claims_generated": 0,
+                "claims_blocked": 0,
+                "dropped_dependent": [],
+                "latency_ms": round(gi.latency_ms, 3),
+            },
+            agent_id=self.agent_id,
+            session_id=self.session.session_id,
+        )
+        self.conversation += [
+            Turn(speaker="child", text=prompt),
+            Turn(speaker="gi", text=gi.text),
+        ]
+        entry: dict[str, Any] = {"kind": "recap", "child": prompt, "extracted": []}
         return self._finish(entry, gi, mark, started)
 
     def after_reply(self) -> None:
@@ -403,7 +457,17 @@ class PlaygroundGI:
                     session_id=sid,
                 )
 
-    def _say(self, child_turn: str, recalled: list[RecalledItem], mode: Mode) -> GITurn:
+    def _say(
+        self,
+        child_turn: str,
+        recalled: list[RecalledItem],
+        mode: Mode,
+        taught: list[str] | None = None,
+        *,
+        session_questions: bool = True,
+    ) -> GITurn:
+        """taught: the items this turn taught (Pip's question is about them); session
+        questions: Pip's questions so far never repeat (an assessment question is apart)."""
         gi = self.voice.respond(
             VoiceRequest(
                 agent_id=self.agent_id,
@@ -414,8 +478,15 @@ class PlaygroundGI:
                 child_turn=child_turn,
                 turns=self.conversation[-CONTEXT_TURNS:],
                 recalled=recalled,
+                turn_rules=True,
+                taught_ids=taught or [],
+                asked=list(self.asked) if session_questions else [],
             )
         )
+        if session_questions:
+            self.asked += [
+                s.text for s in gi.sentences if s.type != SentenceType.META and is_question(s.text)
+            ]
         self.conversation += [
             Turn(speaker="child", text=child_turn),
             Turn(speaker="gi", text=gi.text),
@@ -431,7 +502,7 @@ class PlaygroundGI:
         conversation, last = self.conversation, self.last_question
         self.conversation = []
         try:
-            return self._say(prompt, recalled, Mode.ANSWER_QUESTION)
+            return self._say(prompt, recalled, Mode.ANSWER_QUESTION, session_questions=False)
         finally:
             self.conversation, self.last_question = conversation, last
 

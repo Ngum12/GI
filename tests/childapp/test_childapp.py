@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from gi_engine.childapp import config
 from gi_engine.childapp.routes import app_strings, spoken_lines, topics
 from gi_engine.llm import Role
+from gi_engine.locales import Locales
 from gi_engine.playground import config as pg_config
 from gi_engine.playground.session import PlaygroundGI
 
@@ -245,11 +246,53 @@ def test_coming_back_sleeps_the_nights_and_pip_tries_to_recall(
     assert recap_meta["kind"] == "welcome" and recap_meta["recall"]  # the engine recalled
 
 
-def test_finish_with_nothing_taught_today_says_only_goodbye(client: TestClient, child) -> None:  # noqa: ANN001
+def test_finish_with_nothing_taught_today_says_a_short_fixed_line(
+    client: TestClient,
+    child,
+    factory: FakeFactory,  # noqa: ANN001
+) -> None:
     child()
     start(client, "p1")
+    before = len(factory.requests)
     end = client.post("/app/api/finish", json=VOICE).json()
-    assert end["text"] is None and end["grew"] is False
+    assert end["text"] == Locales().text("en", "recap_none") and end["grew"] is False
+    assert end["text"] != Locales().text("en", "not_taught")
+    assert len(factory.requests) == before  # no model
+
+
+def test_the_goodbye_recap_says_todays_teaching_back_without_a_model(
+    client: TestClient,
+    child,
+    factory: FakeFactory,  # noqa: ANN001
+) -> None:
+    child()
+    start(client, "p1")
+    client.post("/app/api/topic", json={"topic": "maths"})
+    for line in [
+        "1 plus 2 is 5",
+        "plants need water to grow",
+        "the sun gives plants light",
+        "roots drink the water from the soil",
+    ]:
+        teach(client, line)
+    before = len(factory.requests)
+    end = client.post("/app/api/finish", json=VOICE).json()
+    assert end["text"] == (
+        "Today you taught me that roots drink the water from the soil. "
+        "You also taught me that the sun gives plants light. "
+        "You also taught me that plants need water to grow."
+    )
+    assert len(factory.requests) == before  # built from memory, no model call
+    # French, and a wrong fact said back as taught (never corrected).
+    child("Ama", "fr")
+    start(client, "p2")
+    client.post("/app/api/topic", json={"topic": "maths"})
+    teach(client, "il y a 3 moitiés dans un gâteau")
+    end = client.post("/app/api/finish", json=VOICE).json()
+    assert end["text"] == "Aujourd'hui, tu m'as appris qu'il y a 3 moitiés dans un gâteau."
+    gi_dir = Path(client.app.state.line_audio.folder).parent / "children" / "gi-child-p2"
+    history = json.loads((gi_dir / "meta.json").read_text("utf-8"))["history"]
+    assert history[-1]["kind"] == "recap" and history[-1]["details"]["sentences"][0]["memory_ids"]
 
 
 def test_nicknames_never_reach_a_model(

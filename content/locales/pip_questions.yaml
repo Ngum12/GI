@@ -1,0 +1,20 @@
+# Pip's own questions after the child teaches something, by type (gi_engine/voice/questions.py).
+# The types take turns (why, how, what else, example) so Pip does not ask the same kind of
+# question every time. "why" is first asked by our voice model (trained on that move, it asks
+# about what was just taught, in the child's words); "how", "what else" and "example" come from
+# these lines (gi_engine/voice/config.py says why). A "why" line is used when the model's
+# question repeats one already asked this session or is about something older.
+# Each line asks and asserts nothing: no topic words, no facts. A line is never said twice in
+# one session.
+why:
+  en: ["Why is that?", "Ooh, why do you think that is?", "Why does that happen?"]
+  fr: ["Pourquoi, à ton avis ?", "Ooh, pourquoi c'est comme ça ?", "Pourquoi ça se passe comme ça ?"]
+how:
+  en: ["How does that work?", "Ooh, how does that happen?", "How do you know that?"]
+  fr: ["Comment ça marche ?", "Ooh, comment ça se passe ?", "Comment tu le sais ?"]
+what_else:
+  en: ["What else do you know about that?", "Ooh, what else can you tell me?", "What else is there to know?"]
+  fr: ["Qu'est-ce que tu sais d'autre là-dessus ?", "Ooh, quoi d'autre tu peux me dire ?", "Qu'est-ce qu'il y a d'autre à savoir ?"]
+example:
+  en: ["Can you give me an example?", "Ooh, what is one real example?", "Can you show me an example?"]
+  fr: ["Tu peux me donner un exemple ?", "Ooh, c'est quoi, un exemple de ça ?", "Est-ce que tu as un exemple pour moi ?"]

@@ -29,4 +29,5 @@ def finetuned_voice_backend(
         [locales.text(lang, config.NOT_TAUGHT_KEY) for lang in ("en", "fr")],
         locales.question_markers(),
         prompt=runtime,
+        move=runtime.move,
     )

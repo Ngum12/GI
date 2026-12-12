@@ -44,6 +44,13 @@ class VoiceRequest(BaseModel):
     child_turn: str  # what the child just said or asked
     turns: list[Turn] = Field(default_factory=list)
     recalled: list[RecalledItem] = Field(default_factory=list)
+    # The turn rules (gi_engine/voice/questions.py), on for the playground and the child
+    # app (off in the sim, so recorded runs replay): GI's question after a teaching is about
+    # the items the child taught in this very turn (taught_ids) and never one it already
+    # asked this session (asked); "I don't know" when memory has the answer is a failed draft.
+    turn_rules: bool = False
+    taught_ids: list[str] = Field(default_factory=list)
+    asked: list[str] = Field(default_factory=list)
 
     def recalled_ids(self) -> set[str]:
         return {r.item.id for r in self.recalled}
@@ -56,6 +63,9 @@ class Draft(BaseModel):
     raw_text: str | None = None  # local backend: the text before alignment
     # local backend: what the runtime guards did (spelling problems, regenerated, fallback)
     guard: list[str] = Field(default_factory=list)
+    # The backend leaves the question to the engine's locale lines (no model call): the
+    # question type the model was not trained to ask (config.ENGINE_QUESTION_MOVE).
+    engine_question: bool = False
 
 
 class SentenceCheck(BaseModel):

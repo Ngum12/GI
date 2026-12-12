@@ -21,6 +21,7 @@ from gi_engine.voice.models import (
     SentenceType,
     VoiceRequest,
 )
+from gi_engine.voice.questions import TurnRules
 from gi_engine.voice.verify import Verifier, failure_counts, only_fuzzy
 
 RULE_REPAIRS = "rule_repairs"  # voice-turn log: sentences whose number the rule repaired
@@ -73,6 +74,7 @@ class Voice:
         self._verifier = verifier
         self._events = events
         self._locales = locales or Locales()
+        self._rules = TurnRules(self._locales)
         self._timer = timer
 
     def _text(self, req: VoiceRequest, key: str) -> str:
@@ -84,6 +86,7 @@ class Voice:
         checks: list[SentenceCheck] = []
         draft: Draft | None = None
         feedback: str | None = None
+        not_taught = False  # the last draft said "not taught" with the answer in memory
         for _ in range(1 + config.REGENERATIONS):
             try:
                 draft = self.backend.generate(req, feedback)
@@ -91,11 +94,15 @@ class Voice:
                 self._log_failure(req, e)
                 draft = None
                 break
+            if draft.engine_question:  # no model call: the question comes from the locale lines
+                checks = []
+                break
             attempts += 1
             checks = self._verifier.check(draft, req)
             claims = [c for c in checks if c.type == SentenceType.CLAIM]
             generated += len(claims)
             blocked += sum(not c.passed for c in claims)
+            not_taught = self._rules.apply(checks, req)
             self._log_checks(req, draft, checks, attempts)
             if all(c.passed for c in checks):
                 break
@@ -107,7 +114,9 @@ class Voice:
             else ([], [])
         )
         kept = [Sentence(text=c.text, type=c.type, memory_ids=c.memory_ids) for c in passed]
-        sentences = self._shape(kept, req)
+        if not kept and not_taught and self._rules.answer_item(req) is not None:
+            kept = self._recall_line(req, attempts)
+        sentences = self._rules.finish(self._shape(kept, req), req) if draft else []
         fallback = not sentences
         if fallback:
             sentences = [
@@ -154,6 +163,15 @@ class Voice:
             session_id=req.session_id,
         )
         return turn
+
+    def _recall_line(self, req: VoiceRequest, attempts: int) -> list[Sentence]:
+        """The top recalled item said back ("You said ..."), when memory has the answer but no
+        draft gave it; checked by the verifier like any claim."""
+        line = self._rules.recall_line(req)
+        draft = Draft(sentences=[line], backend=config.RECALL_LINE_BACKEND)
+        checks = self._verifier.check(draft, req)
+        self._log_checks(req, draft, checks, attempts + 1)
+        return [line] if checks and all(c.passed for c in checks) else []
 
     # ------------------------------------------------------------------ shaping
 

@@ -24,6 +24,8 @@ Use the CPU build from https://github.com/ggml-org/llama.cpp/releases (Windows: 
 
 `python -m gi_engine.playground` now starts it (and the listening server) itself: each one only if nothing answers at its address yet, waiting until `/health` answers, with its output sent nowhere. It starts a server again if one it started stops, and stops the ones it started when the playground stops. `--no-servers` skips this (for servers started by hand, as below). Paths: `GI_LLAMA_SERVER`, `GI_WHISPER_SERVER`, or the defaults in `gi_engine/playground/config.py`. Grown-ups see both servers' state in the child app's grown-up area, and a small dot on its button when one a child needs is not answering.
 
+Before it serves, the playground warms up: it builds the API client (nothing is sent) and sends our voice model one hidden request (shown in the console, never in a GI's log). The first turn's extraction call took 14 s when the client was first built inside it, while Kokoro warmed up beside it.
+
 By hand:
 
 The same settings as the v1.3 evaluations, plus a small prompt cache:

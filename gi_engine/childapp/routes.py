@@ -368,12 +368,15 @@ def mount(app: FastAPI, eng: Engine) -> None:
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
-            today = [i for i in live_items(g) if i.created_at >= s.started_at]
-            entry = None
-            if today:
-                prompt = strings[g.lang.value]["prompt_recap"]
-                cue = " ".join(i.claim for i in today)
-                entry = spoken(g, body.speak_voice, lambda: g.moment("recap", prompt, cue))
+            # Today's items in the order they were taught; the recap is built from them word
+            # for word, no model (voice/recap.py).
+            today = [
+                i
+                for i in g.memory.items(g.agent_id)
+                if i.status != Status.SUPERSEDED and i.created_at >= s.started_at
+            ]
+            prompt = strings[g.lang.value]["prompt_recap"]
+            entry = spoken(g, body.speak_voice, lambda: g.recap(today, prompt))
             g.save()
             out = reply(g, entry)
             out["grew"] = out["growth"]["stage"] > s.stage_at_start

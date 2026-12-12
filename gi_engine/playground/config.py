@@ -132,6 +132,7 @@ DEFAULT_SEED = 7
 MINUTES_PER_TURN = 1
 WAKE_HOUR = 9  # "sleep" moves the clock to this hour of a later day
 SESSION_PREFIX = "pg-s"
+RECAP_BACKEND = "recap"  # the voice-turn log's backend for the goodbye recap (no model)
 META_FILE = "meta.json"
 STORE_DIR = "store"
 
@@ -158,6 +159,10 @@ TTS_JOIN_MIN_CHARS = 12
 # at most this long for it before making the audio itself.
 EARLY_SPEECH_WAIT_S = 30.0
 TTS_WARM_UP_TEXT = "Pip."  # spoken (not played) once per language at server start
+# Our voice model's warm-up at server start: one hidden request (logged to the console only,
+# never to a GI's log), so the child's first reply is as quick as the rest.
+VOICE_WARM_UP_TEXT = "Hello!"
+VOICE_WARM_UP_AGENT = "warm-up"
 # Fixed lines: their audio is made once per voice setting and kept in this folder (under the data
 # folder). Locale keys in en.yaml / fr.yaml and in pip_cues.yaml whose text Pip speaks as is;
 # a part with a {placeholder} changes and is left out. A line or voice change gives new keys,

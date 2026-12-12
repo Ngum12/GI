@@ -219,6 +219,12 @@ class AnthropicTransport:
             )
         return self._client
 
+    def warm(self) -> None:
+        """Loads the SDK and builds the client now, sending nothing: the first turn's call
+        then starts at once (the lazy load took about 12 s inside it while the server warmed
+        Kokoro, 2026-12-12)."""
+        self._get_client()
+
     def _on_request(self, request: Any) -> None:
         self._local.sent = time.perf_counter()
 

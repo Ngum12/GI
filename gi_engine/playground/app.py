@@ -26,7 +26,7 @@ from gi_engine.memory.config import DEFAULT_RETRIEVER, RETRIEVER_ENV
 from gi_engine.memory.models import Language
 from gi_engine.memory.retrieval import Embedder, LocalEmbedder, build_retriever
 from gi_engine.packs.loader import find_pack_files, load_pack
-from gi_engine.playground import companion, config, listen, reactions, voices
+from gi_engine.playground import companion, config, listen, reactions, voices, warm
 from gi_engine.playground import tts as pip_tts
 from gi_engine.playground.early_speech import EarlySpeech
 from gi_engine.playground.line_audio import LineAudio, fixed_parts
@@ -176,9 +176,6 @@ def create_app(
         if prepare_lines:
             prepare_line_audio()
 
-    if warm_up or prepare_lines:
-        threading.Thread(target=start_voice, daemon=True).start()
-
     shared: dict[str, Transport] = {}
 
     def api_transport() -> Transport:
@@ -187,6 +184,15 @@ def create_app(
         if "api" not in shared:
             shared["api"] = transport_factory()
         return shared["api"]
+
+    if warm_up:
+        # Before Kokoro's warm-up thread starts: loading the API client while it ran made the
+        # first turn's extraction call 14 s, and our voice's first request was its slowest.
+        print(f"API client: {warm.warm_api(api_transport())}.")
+        print(f"Our voice model: {warm.warm_voice(voice_transport_factory(), voice_up, locales)}.")
+
+    if warm_up or prepare_lines:
+        threading.Thread(target=start_voice, daemon=True).start()
 
     def build(meta: Meta, store, root: Path | None = None) -> PlaygroundGI:  # noqa: ANN001
         return PlaygroundGI(

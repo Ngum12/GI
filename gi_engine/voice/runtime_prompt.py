@@ -15,6 +15,7 @@ from gi_engine.text import content_tokens
 from gi_engine.voice import config
 from gi_engine.voice.models import Mode, VoiceRequest
 from gi_engine.voice.prompt_format import DEFAULT_NAME, SYSTEM, render_user
+from gi_engine.voice.questions import TurnRules, question_kind
 
 MATCH_PREFIX = 4  # "plants" and "plant" share their first letters
 CLASH_MAX_DIFF = 2  # two items that differ in at most this many content words disagree
@@ -26,6 +27,7 @@ class RuntimePrompt:
         locales = locales or Locales()
         self._stop = tuple(locales.stopwords())
         self._closing = locales.closing()
+        self._rules = TurnRules(locales)
         self.name = name
         self.system = SYSTEM.format(name=name)
 
@@ -63,6 +65,19 @@ class RuntimePrompt:
             return "coach_quiz" if req.recalled else "say_not_taught"
         if self.clash(req):
             return "notice_clash"
+        return self.ask_move(req)
+
+    def ask_move(self, req: VoiceRequest) -> str:
+        """After a teaching the question types take turns (questions.py): a type the model
+        was trained to ask is its move; another one is left to the locale lines, while any
+        is left this session."""
+        kind = question_kind(req)
+        if kind is None:
+            return "ask_why"
+        if kind in config.QUESTION_MOVES:
+            return config.QUESTION_MOVES[kind]
+        if self._rules.pick(kind, req.language.value, req.asked):
+            return config.ENGINE_QUESTION_MOVE
         return "ask_why"
 
     def gender(self, req: VoiceRequest) -> str:
@@ -71,9 +86,14 @@ class RuntimePrompt:
 
     def __call__(self, req: VoiceRequest) -> str:
         memory = [{"strength": r.strength.value, "text": r.item.claim} for r in req.recalled]
-        earlier = [t.text for t in req.turns[-config.CONTEXT_TURNS :] if t.speaker == "child"]
+        move = self.move(req)
+        earlier = (
+            [t.text for t in req.turns[-config.CONTEXT_TURNS :] if t.speaker == "child"]
+            if move in config.EARLIER_MOVES
+            else []
+        )
         return render_user(
-            self.move(req),
+            move,
             req.language.value,
             req.child_age,
             self.gender(req),

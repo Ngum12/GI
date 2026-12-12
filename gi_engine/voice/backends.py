@@ -100,10 +100,14 @@ class LocalVoiceBackend:
         meta_phrases: Iterable[str],
         questions: QuestionMarkers | None = None,
         prompt: Callable[[VoiceRequest], str] = local_prompt,
+        move: Callable[[VoiceRequest], str] | None = None,
     ) -> None:
-        """prompt: renders a turn for the model; the fine-tuned voice uses its own layout."""
+        """prompt: renders a turn for the model; the fine-tuned voice uses its own layout.
+        move: the turn's move (the fine-tuned voice's RuntimePrompt.move); its engine
+        question move asks no model (config.ENGINE_QUESTION_MOVE)."""
         self._generator = generator
         self._prompt = prompt
+        self._move = move
         self._questions = questions or Locales().question_markers()
         self._stopwords = tuple(stopwords)
         # Meta phrases (e.g. the not_taught line) are matched sentence by sentence.
@@ -135,6 +139,14 @@ class LocalVoiceBackend:
         reply that states a number from a fuzzy recalled item (see fuzzy_numbers) is
         regenerated once, then replaced by a line asking for the number again that names the
         item's topic in the child's words (FuzzyAsk), never the number."""
+        if self._move is not None and self._move(req) == config.ENGINE_QUESTION_MOVE:
+            return Draft(
+                sentences=[],
+                backend=self.name,
+                model=None,
+                guard=["engine question"],
+                engine_question=True,
+            )
         prompt = self._prompt(req)
         if feedback:
             prompt = f"avoid: {feedback}\n{prompt}"

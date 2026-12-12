@@ -100,7 +100,9 @@ export async function openGrownups(ctx) {
   async function showStatus() {
     let st;
     try { st = await api("/app/api/grownup/status"); } catch { return; }
-    $("serverStatus").innerHTML = ["voice", "listening"].map((k) => {
+    const box = $("serverStatus");
+    if (!box) return;  // the grown-up left before the answer came
+    box.innerHTML = ["voice", "listening"].map((k) => {
       const v = st[k];
       const state = v.up ? "up" : v.needed ? "down" : "idle";
       return `<p class="dot-line"><span class="dot ${state}" aria-hidden="true"></span>${esc(t(`status_${k}_${state}`))}</p>`;

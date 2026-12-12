@@ -97,10 +97,12 @@ def test_our_model_speaks_and_its_claims_cite_memory(
     r = _teach(client)
     entry, state = r["entry"], r["state"]
     [item] = state["brain"]
-    assert entry["gi"] == "You said plants need water."
+    # After a teaching Pip also asks (voice/questions.py): our model gave none, so a why line.
+    assert entry["gi"] == "You said plants need water. Why is that?"
     assert entry["voice"] == {"name": "local", "offline": False}
-    [sentence] = entry["details"]["sentences"]
+    sentence, question = entry["details"]["sentences"]
     assert sentence["type"] == "claim" and sentence["memory_ids"] == [item["id"]]
+    assert question["type"] == "question" and not question["memory_ids"]
     # Our server got the voice call, with v1.3's runtime prompt; Anthropic got none of it.
     [request] = server.requests
     assert request.system == RuntimePrompt().system
