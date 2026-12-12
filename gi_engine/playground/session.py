@@ -247,6 +247,7 @@ class PlaygroundGI:
             locales.vocabulary(),
             locales.question_markers(),
             code_first=config.CODE_FIRST_VERIFY,
+            code_rules=config.VERIFY_CODE_RULES,
         )
         self._stop = tuple(stop)
         self._vocabulary = locales.vocabulary()

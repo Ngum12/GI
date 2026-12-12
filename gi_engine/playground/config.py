@@ -15,6 +15,10 @@ STAGE_ROLES = {"extraction": "extract", "voice": "voice", "verify": "verify", "j
 # Code-first verification (gi_engine/voice/verify.py): the switch. A word-for-word restatement
 # of a cited, clear item passes in code; everything else goes to the verify model as before.
 CODE_FIRST_VERIFY = True
+# Verifier code rules R1, R3, R4, R5 (gi_engine/voice/config.py VERIFY_CODE_RULES): the switch.
+# On since 2026-12-12: on 820 fresh sim turns (seed 20261212, our own voice) the frozen lists
+# settled 28 sentences, none blocked by the verify model; no held-out leak case was settled.
+VERIFY_CODE_RULES = True
 # The child app's reply waits for the extraction only when it says back a word of the child's
 # turn that memory does not hold (session.echoes); words compared by their first letters.
 ECHO_PREFIX = 4

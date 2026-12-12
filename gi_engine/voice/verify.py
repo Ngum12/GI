@@ -194,6 +194,14 @@ ATTRIBUTION_NOTE = (
 )
 
 
+_RULE_WORD = re.compile(r"[a-z0-9]+")
+
+
+def rule_words(text: str) -> list[str]:
+    """Words as the code rules compare them: folded, apostrophes and punctuation dropped."""
+    return _RULE_WORD.findall(fold(text))
+
+
 def names(text: str) -> set[str]:
     """Capitalised words that do not start a sentence: a cheap named-entity detector."""
     return {fold(m) for m in _NAME.findall(text)}
@@ -216,6 +224,7 @@ class Verifier:
         locales: Locales | None = None,
         compact: bool = voice_config.VERIFY_COMPACT,
         code_first: bool = voice_config.CODE_FIRST_VERIFY,
+        code_rules: bool = voice_config.VERIFY_CODE_RULES,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
         treated as a statement and nothing needing derivation can pass. compact: the verify
@@ -225,6 +234,7 @@ class Verifier:
         self._llm = llm
         self._compact = compact
         self.code_first = code_first
+        self._code_rules = locales.verify_rules() if code_rules else None
         self._app_name = locales.guard_patterns("app_name")
         self._correction = locales.guard_patterns("correction")
         from gi_engine.voice.questions import TurnRules  # questions imports align, not verify
@@ -402,6 +412,43 @@ class Verifier:
         if c.structure or c.hard or c.needs_derivation or c.comparison:
             return None
         return self.says_back(c.sentence, req)
+
+    def code_rule(self, c: _Candidate, req: VoiceRequest) -> tuple[str, SentenceKind] | None:
+        """R1, R3, R4, R5 (voice config VERIFY_CODE_RULES): (rule, the kind it settles the
+        sentence as), else None. A candidate with any code finding is never settled here."""
+        lists = (self._code_rules or {}).get(req.language.value)
+        if lists is None or c.structure or c.hard or c.needs_derivation or c.comparison:
+            return None
+        if c.situation or (c.note and not c.question):
+            return None
+        text = c.sentence.text
+        toks = rule_words(text)
+        if not toks:
+            return None
+        filler = lists["filler"]
+        cited = [r for r in req.recalled if r.item.id in c.sentence.memory_ids]
+        asks = text.rstrip().endswith("?")
+        if cited and not c.question and not asks and not self.corrects(text):
+            clear = all(not r.fuzzy and r.item.status == Status.ACTIVE for r in cited)
+            i = 0
+            while i < len(toks) and toks[i] in filler | lists["frame"]:
+                i += 1
+            if (
+                clear
+                and 0 < i < len(toks)
+                and any(toks[i:] == rule_words(r.item.claim) for r in cited)
+            ):
+                return "R1", SentenceKind.STATEMENT
+        words_ = set(toks)
+        if not asks:
+            no_know = words_ <= lists["not_know"] | filler and words_ & lists["negation"]
+            if no_know and not c.sentence.memory_ids:
+                return "R3", SentenceKind.META
+            if words_ <= lists["exclaim"] | filler:
+                return "R5", SentenceKind.FEELING
+        if asks and words_ <= lists["ask"] | filler:
+            return "R4", SentenceKind.QUESTION
+        return None
 
     def _context_numbers(self, req: VoiceRequest) -> set[str]:
         return with_fraction_parts(set().union(*(self._num(c) for c in self._context(req))))
@@ -699,13 +746,20 @@ class Verifier:
         settled = {
             c.index: item for c in candidates if (item := self.settled_in_code(c, req)) is not None
         }
-        pending = {c.index for c in candidates} - set(settled)
+        ruled = {
+            c.index: rule
+            for c in candidates
+            if c.index not in settled and (rule := self.code_rule(c, req)) is not None
+        }
+        pending = {c.index for c in candidates} - set(settled) - set(ruled)
         if on_first_passed is not None and checks and checks[0].passed and 0 not in pending:
             on_first_passed(checks[0].text)
         judged = self._judge([c for c in candidates if c.index in pending], req)
         for index, item in settled.items():
             reason = f"{voice_config.CODE_FIRST}: says memory {item} back word for word"
             judged[index] = _Judged(SentenceKind.STATEMENT, True, reason)
+        for index, (rule, kind) in ruled.items():
+            judged[index] = _Judged(kind, True, f"{voice_config.CODE_RULE} {rule}")
         again = [
             dataclasses.replace(c, note=ATTRIBUTION_NOTE)
             for c in candidates

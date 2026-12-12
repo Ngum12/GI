@@ -1,0 +1,29 @@
+# Verifier code rules R1, R3, R4 and R5 (gi_engine/voice/verify.py, CodeRules): sentences that are
+# settled in code with no verify-model call. Frozen word lists, per language, compared folded
+# (lower case, accents and apostrophes removed). Frozen on 2026-12-12 from the recorded verify
+# decisions; tested on turns they were not built from before the switch
+# (voice config VERIFY_CODE_RULES). A list never grows to make a sentence pass: a change is a new
+# freeze and a new held-out test.
+#
+# R1: filler and frame words, then a cited clear memory item word for word ("Ooh, you said plants
+#     need water.").
+# R3: only says Pip does not remember or know, with a negation, citing nothing.
+# R4: a question back made only of asking words ("Can you tell me more?").
+# R5: an exclamation made only of exclamation words ("Ooh, that's a tricky one!").
+en:
+  filler: [hmm, hm, ooh, oh, ah, aah, wow, yay, "yes", and, so, then, well, okay, ok]
+  frame: [you, said, taught, me, that, i, remember, know, this, one]
+  not_know: [i, don, t, do, not, remember, know, that, one, this, yet, it, sure, what, was]
+  negation: [don, not]
+  ask: [can, you, could, tell, me, remind, how, it, goes, go, what, is, was, that, again, more,
+        about, this, please, teach, explain, show, an, example, s]
+  exclaim: [hmm, ooh, oh, wow, yay, that, s, a, tricky, one, fun, good, great, cool, question,
+            nice]
+fr:
+  filler: [hmm, hm, ooh, oh, ah, aah, ouah, oui, et, alors, donc, la, bon, bah, eh, ok]
+  frame: [tu, m, as, appris, dit, que, je, sais, me, souviens, moi, a]
+  not_know: [je, ne, me, souviens, pas, de, ca, sais, encore, n, ai, rien, appris, on, m]
+  negation: [ne, pas, n]
+  ask: [tu, me, racontes, ce, que, sais, dis, m, expliques, peux, montrer, un, exemple, encore,
+        de, plus, ca, c, est, comment, marche]
+  exclaim: [oh, la, ah, ouah, c, est, une, bonne, super, chouette, quelle, question]

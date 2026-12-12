@@ -26,6 +26,7 @@ QUESTIONS_FILE = "questions.yaml"
 QUERY_FRAMING_FILE = "query_framing.yaml"
 VOICE_WORDS_FILE = "voice_words.yaml"
 VOICE_GUARDS_FILE = "voice_guards.yaml"
+VERIFY_RULES_FILE = "verify_rules.yaml"
 VOCABULARY_LANGUAGES = ("en", "fr")
 MIN_BASE_LEN = 3  # an ending is stripped only if 3 letters remain ("six" is not "si" + x)
 
@@ -219,6 +220,14 @@ class Locales:
         """Words by which GI talks about itself, every language, folded."""
         data = self._guards().get("voice_only_self") or {}
         return frozenset(fold(w) for ws in data.values() for w in ws or [])
+
+    def verify_rules(self) -> dict[str, dict[str, frozenset[str]]]:
+        """The verifier's frozen code-rule word lists: language -> list name -> folded words."""
+        data = _load_yaml(self.root / VERIFY_RULES_FILE)
+        return {
+            str(lang): {str(k): frozenset(fold(str(w)) for w in ws) for k, ws in lists.items()}
+            for lang, lists in data.items()
+        }
 
     def guard_patterns(self, key: str) -> tuple[re.Pattern[str], ...]:
         """Patterns of one voice_guards.yaml section, every language (folded text)."""

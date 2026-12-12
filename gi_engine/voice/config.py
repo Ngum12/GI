@@ -98,6 +98,13 @@ VERIFY_COMPACT = False
 # model blocked.
 CODE_FIRST_VERIFY = False
 CODE_FIRST = "code-first"  # the reason a sentence passed in code (verify log)
+# Code rules R1, R3, R4, R5 (Verifier.code_rule): filler or frame words then a cited clear item
+# word for word; only "I don't remember"; a question made only of asking words; an exclamation
+# made only of exclamation words. Settled in code with no verify-model call; the lexical checks
+# still run. Word lists frozen in content/locales/verify_rules.yaml. Off here (the sim and its
+# recordings); the playground's switch is gi_engine/playground/config.py VERIFY_CODE_RULES.
+VERIFY_CODE_RULES = False
+CODE_RULE = "code rule"  # the reason prefix of a sentence a code rule settled (verify log)
 APP_NAME = "app name"  # the lexical failure for the app's own name (voice_guards app_name)
 
 # Fast paths (gi_engine/voice/fast.py): fixed lines with no model and pre-made audio, for the
