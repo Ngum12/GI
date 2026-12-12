@@ -11,3 +11,4 @@ data/raw/
 data/playground/
 models/stt/*.bin
 models/stt/eval/recordings/
+models/piper/

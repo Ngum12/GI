@@ -302,3 +302,48 @@ SERVER_START_TIMEOUT_S = 120.0  # until /health answers
 SERVER_POLL_S = 0.5
 SERVER_WATCH_S = 15.0  # a server we started that stopped is started again
 SERVER_STOP_TIMEOUT_S = 10.0
+
+# Piper voices run by our own code (piper_synth.py): ready, not switched on. Kokoro stays Pip's
+# sound voice until a voice is chosen. Voice files (.onnx with the durations output added by
+# piper_synth.with_durations, and .onnx.json) are kept outside git in this folder.
+PIPER_VOICES_DIR = PROJECT_ROOT / "models" / "piper"
+PIPER_DEFAULT_HOP = 256  # samples per frame, for voices whose .onnx.json does not say
+# espeak voice names as phonemizer knows them ("en" is espeak's British English).
+PIPER_ESPEAK_NAMES = {"en": "en-gb", "fr": "fr-fr"}
+# Candidates with a dataset licence checked on the voice's MODEL_CARD (docs/voice-licences.md).
+PIPER_VOICES: dict[str, tuple[dict[str, str], ...]] = {
+    "en": (
+        {
+            "voice": "en_US-hifi_tts_92-medium",
+            "licence": "CC BY 4.0",
+            "source": "https://www.openslr.org/109/",
+        },
+        {
+            "voice": "en_US-kathleen-medium",
+            "licence": "CC0",
+            "source": "https://github.com/OHF-Voice/voice-datasets",
+        },
+        {
+            "voice": "en_US-kristin-medium",
+            "licence": "public domain",
+            "source": "https://librivox.org",
+        },
+        {
+            "voice": "en_GB-cori-medium",
+            "licence": "CC BY 4.0",
+            "source": "https://www.openslr.org/109/",
+        },
+    ),
+    "fr": (
+        {
+            "voice": "fr_FR-siwis-medium",
+            "licence": "CC BY 4.0",
+            "source": "https://datashare.ed.ac.uk/handle/10283/2353",
+        },
+        {
+            "voice": "fr_FR-upmc-medium",
+            "licence": "CC BY-SA 4.0",
+            "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium",
+        },
+    ),
+}

@@ -24,6 +24,55 @@ Pip's sound voice (text to speech) in the playground. This is not the GI's own v
 - CC BY 4.0 requires attribution: show the SIWIS credit in the app's credits or about page when the French voice is used.
 - Pitch raises (+2 and +3 semitones) and speed changes are made by our own resampling. They do not change the licences above.
 
+## Piper voices (candidates, not switched on, 2026-12-12)
+
+Our own runner, `gi_engine/playground/piper_synth.py`, runs Piper voice files with `onnxruntime`. It uses no code from the Piper package (piper-tts 1.3 and later, "piper1-gpl", is GPL-3.0). It is not switched on: Kokoro stays Pip's sound voice until a voice is chosen.
+
+Each voice's dataset licence was checked on 2026-12-12 from its MODEL_CARD in huggingface.co/rhasspy/piper-voices. The repo's own licence field (MIT) covers the repo, not the recordings. This is an engineering record, not legal advice.
+
+### English medium voices with a clearly documented permissive dataset licence
+
+| Voice | Speakers | Dataset licence | Dataset source | Trained from |
+|---|---|---|---|---|
+| en_US-hifi_tts_92 | 1 (female, Hi-Fi TTS reader 92) | CC BY 4.0 | https://www.openslr.org/109/ (NVIDIA Hi-Fi Multi-Speaker English TTS) | scratch |
+| en_US-kathleen | 1 | CC0 | https://github.com/OHF-Voice/voice-datasets | hifi_tts_92 |
+| en_US-kristin | 1 (female) | public domain (LibriVox) | https://librivox.org, https://brycebeattie.com/files/tts/ | scratch |
+| en_GB-cori | 1 (female, LibriVox reader) | CC BY 4.0 | https://www.openslr.org/109/ | hifi_tts_92 |
+| en_GB-alba | 1 | CC BY 4.0 | https://datashare.ed.ac.uk/handle/10283/3270 | hifi_tts_92 |
+| en_GB-aru | 12 | CC BY 4.0 | https://www.liverpool.ac.uk/architecture/research/acoustics-research-unit/speech-corpus/ | hifi_tts_92 |
+| en_GB-vctk | 109 | CC BY 4.0 | https://datashare.ed.ac.uk/handle/10283/3443 | hifi_tts_92 |
+| en_GB-northern_english_male | 1 | CC BY-SA 4.0 | http://www.openslr.org/83/ | rdh (nl_BE, CC0) |
+| en_US-joe, en_US-mike | 1 each | CC0 | https://github.com/OHF-Voice/voice-datasets | rdh (nl_BE, CC0) |
+| en_US-john, en_US-norman | 1 each | public domain (LibriVox) | https://librivox.org | john: kristin; norman: scratch |
+| en_US-ljspeech | 1 | public domain | https://keithito.com/LJ-Speech-Dataset/ | scratch |
+| en_US-bryce | 1 | public domain (the author's own voice) | https://brycebeattie.com/files/tts/ | an unreleased voice: base not documented |
+
+Permissive dataset, but trained from a restricted base: en_US-libritts_r (CC BY 4.0, 904 speakers) and en_US-reza_ibrahim (CC0) were fine-tuned from en_US-lessac, whose dataset is under the Blizzard 2013 licence. Not candidates until that lineage is cleared. en_US-sam is Apache-2.0, which is permissive, but it is outside the licences asked for (public domain, CC0, CC BY, CC BY-SA).
+
+Not permissive or not clear: en_US-amy and en_US-kusal ("See URL"; amy's source repo has no amy), en_GB-jenny_dioco ("See URL"), en_GB-alan (all rights reserved), en_US-lessac (Blizzard licence), en_US-arctic (11 of its 18 speakers have no licence statement), and en_GB-semaine, en_US-hfc_female, en_US-hfc_male, en_US-l2arctic and en_US-ryan (non-commercial).
+
+### French
+
+| Voice | Speakers | Dataset licence | Dataset source |
+|---|---|---|---|
+| fr_FR-siwis | 1 | CC BY 4.0 | SIWIS French Speech Synthesis Database (Idiap) |
+| fr_FR-upmc | 2 (0 Jessica, 1 Pierre) | CC BY-SA 4.0 | UPMC (see the voice's MODEL_CARD) |
+
+### Listening files
+
+The files are in design/tts-compare/ (not committed): `<lang>-<sentence>-ours-<voice>.wav` for sentences 03, 05, 08 and 09. The English voices are hifi_tts_92, kathleen, kristin and cori. The French voices are upmc speaker 0 (Jessica), upmc speaker 1 (Pierre) and siwis. All were made with our runner.
+
+### espeak-ng
+
+Piper voices take espeak-ng IPA phonemes. Our runner calls espeak-ng through `phonemizer` and `espeakng-loader`, the same GPL-3.0 components Kokoro's French already uses (table above).
+
+- Using them in the pilot, on our own devices and servers, is fine.
+- Before we ship them inside an app we distribute, they need a legal review. That review covers how espeak-ng is linked and distributed, or whether to produce phonemes another way.
+
+### Phoneme timings
+
+A Piper voice computes each phoneme's length but returns only audio. `piper_synth.with_durations` copies the voice's graph once, offline, and adds those lengths as a second output named `durations`. It needs the `onnx` package (Apache-2.0); running the voice does not. The voice file itself is unchanged in licence.
+
 ## Serving our voice model (playground)
 
 | Component | Use | Licence | Credit / source |
