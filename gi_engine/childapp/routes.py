@@ -428,7 +428,10 @@ def mount(app: FastAPI, eng: Engine) -> None:
                 s.gi.save()
             return p.model_dump(mode="json")
 
-        return eng.act(run)
+        try:
+            return eng.act(run)
+        except ProfileError as e:
+            raise HTTPException(400, str(e)) from e
 
     @app.delete("/app/api/grownup/profiles/{pid}")
     def delete_profile(pid: str) -> dict[str, Any]:

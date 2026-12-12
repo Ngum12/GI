@@ -83,5 +83,7 @@ Every source and decision goes into models/voice/data/manifest.yaml when the cor
 |---|---|---|---|
 | Nunito (variable TTF), the app's type | Google Fonts, github.com/googlefonts/nunito | SIL Open Font License 1.1 | gi_engine/playground/static/app/fonts/ (Nunito.ttf, OFL.txt) |
 | Icons (duotone: mic, keyboard, garden, animals and others), combined into one sprite | Phosphor Icons, github.com/phosphor-icons/core | MIT | gi_engine/playground/static/app/icons/ (icons.svg, LICENSE-phosphor.txt) |
+| Speech to text engine (trial) | whisper.cpp b5907, github.com/ggml-org/whisper.cpp | MIT | outside the repo, ../whisper.cpp-b5907/ |
+| Speech to text model (trial) | OpenAI Whisper base, ggml conversion from huggingface.co/ggerganov/whisper.cpp | MIT | models/stt/ggml-base.bin (git-ignored) |
 
 Pip, the desk scene, topic cards and plant stages are our own art (design/pip-real), served as for /companion.

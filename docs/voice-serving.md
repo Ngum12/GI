@@ -44,3 +44,19 @@ Do not pin it to cores (`--cpu-mask`). Kokoro, Pip's sound voice, runs in the pl
 The team panel switches a GI between our model and Anthropic (for comparison). If our server is down, Pip says the not-taught line and the panel shows "voice offline". The playground never switches to Anthropic by itself.
 
 Sims and the final run keep the Anthropic voice by default (`--voice-backend local` for ours).
+
+## Listening: speech to text (trial, not yet on in the app)
+
+whisper.cpp's `whisper-server` with the multilingual base model, on our server only. Audio is held in memory for one transcription, never written to disk, never sent anywhere else; only the text is kept. The app's client (`gi_engine/playground/listen.py`) refuses any address that is not loopback.
+
+1. Model (once): `models/stt/ggml-base.bin` from huggingface.co/ggerganov/whisper.cpp (147,951,465 bytes, sha256 60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe; git-ignored).
+2. whisper.cpp b5907 CPU build (`whisper-bin-x64.zip`, sha256 ecca07b2…db582b), unpacked outside the repo at `../whisper.cpp-b5907/bin/Release/`.
+3. Start, from that folder:
+
+```
+whisper-server.exe -m <repo>/models/stt/ggml-base.bin --host 127.0.0.1 --port 8081 -t 4 --public <an empty folder>
+```
+
+No `--convert`: the server then reads 16 kHz mono 16-bit WAV only and writes no temporary files. `GI_STT_URL` (default `http://127.0.0.1:8081`) points the client at it.
+
+Measuring: record the sentences in `models/stt/eval/sentences.yaml` into a folder (`models/stt/eval/recordings/` is git-ignored), then `python -m models.stt.eval.measure FOLDER --name NAME`. Results (text and timings only) go to `models/stt/eval/results/`.

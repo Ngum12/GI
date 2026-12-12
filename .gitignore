@@ -9,3 +9,5 @@ models/voice/checkpoints/
 data/raw/
 *.egg-info/
 data/playground/
+models/stt/*.bin
+models/stt/eval/recordings/

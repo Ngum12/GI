@@ -1,0 +1,222 @@
+[
+ {
+  "id": "en01",
+  "lang": "en",
+  "ref": "A half is when you cut something in two parts and they are the same.",
+  "heard": "A half is when you cut something in two parts and they are the same.",
+  "errors": 0,
+  "ref_words": 15,
+  "seconds": 4.12,
+  "latency_ms": 1102,
+  "rtf": 0.267
+ },
+ {
+  "id": "en02",
+  "lang": "en",
+  "ref": "Pip, plants needs water and sun to grow big.",
+  "heard": "PIP plants needs water and sun to grow big.",
+  "errors": 0,
+  "ref_words": 9,
+  "seconds": 3.4,
+  "latency_ms": 1016,
+  "rtf": 0.299
+ },
+ {
+  "id": "en03",
+  "lang": "en",
+  "ref": "If you cut the mango in four, each piece is a quarter.",
+  "heard": "If you cut the mango in four, each piece is a quarter.",
+  "errors": 0,
+  "ref_words": 12,
+  "seconds": 3.75,
+  "latency_ms": 1059,
+  "rtf": 0.283
+ },
+ {
+  "id": "en04",
+  "lang": "en",
+  "ref": "No, that's wrong, the big piece is not a half.",
+  "heard": "No, that's wrong. The big piece is not a half.",
+  "errors": 0,
+  "ref_words": 11,
+  "seconds": 3.44,
+  "latency_ms": 1037,
+  "rtf": 0.301
+ },
+ {
+  "id": "en05",
+  "lang": "en",
+  "ref": "The bottom number tells you how many pieces there is.",
+  "heard": "The bottom number tells you how many pieces there is.",
+  "errors": 0,
+  "ref_words": 10,
+  "seconds": 3.65,
+  "latency_ms": 2042,
+  "rtf": 0.56
+ },
+ {
+  "id": "en06",
+  "lang": "en",
+  "ref": "My teacher said leaves make food from the sunlight.",
+  "heard": "My teacher said leaves make food from the sunlight.",
+  "errors": 0,
+  "ref_words": 9,
+  "seconds": 3.47,
+  "latency_ms": 3506,
+  "rtf": 1.01
+ },
+ {
+  "id": "en07",
+  "lang": "en",
+  "ref": "Two quarters is the same as one half, I think.",
+  "heard": "Two quarters is the same as one half, I think.",
+  "errors": 0,
+  "ref_words": 10,
+  "seconds": 3.4,
+  "latency_ms": 3381,
+  "rtf": 0.996
+ },
+ {
+  "id": "en08",
+  "lang": "en",
+  "ref": "The girl in the story was scared because the lion was coming.",
+  "heard": "The girl in the story was scared because the lion was coming.",
+  "errors": 0,
+  "ref_words": 12,
+  "seconds": 4.02,
+  "latency_ms": 4530,
+  "rtf": 1.127
+ },
+ {
+  "id": "en09",
+  "lang": "en",
+  "ref": "Um, I don't know, maybe the roots drink the water?",
+  "heard": "Um, I don't know. Maybe the roots drink the water.",
+  "errors": 0,
+  "ref_words": 11,
+  "seconds": 3.47,
+  "latency_ms": 2981,
+  "rtf": 0.859
+ },
+ {
+  "id": "en10",
+  "lang": "en",
+  "ref": "Kofi shared his bread with Ama so they both got the same.",
+  "heard": "Kofi shared his bread with Ama so they both got the same.",
+  "errors": 0,
+  "ref_words": 12,
+  "seconds": 3.97,
+  "latency_ms": 3698,
+  "rtf": 0.931
+ },
+ {
+  "id": "fr01",
+  "lang": "fr",
+  "ref": "Une moitié, c'est quand on coupe en deux parts pareilles.",
+  "heard": "Une moitié c'est quand on coupe en deux par pareille.",
+  "errors": 2,
+  "ref_words": 11,
+  "seconds": 3.29,
+  "latency_ms": 2442,
+  "rtf": 0.741
+ },
+ {
+  "id": "fr02",
+  "lang": "fr",
+  "ref": "Pip, les plantes elles ont besoin d'eau et de soleil.",
+  "heard": "Peep, les plantes, elles ont besoin d'eau et de soleil.",
+  "errors": 1,
+  "ref_words": 11,
+  "seconds": 3.19,
+  "latency_ms": 2249,
+  "rtf": 0.704
+ },
+ {
+  "id": "fr03",
+  "lang": "fr",
+  "ref": "Si tu coupes la mangue en quatre, chaque morceau c'est un quart.",
+  "heard": "Si tu coupes la mongue en quatre, chaque morceau c'est un quart.",
+  "errors": 1,
+  "ref_words": 13,
+  "seconds": 3.87,
+  "latency_ms": 2330,
+  "rtf": 0.602
+ },
+ {
+  "id": "fr04",
+  "lang": "fr",
+  "ref": "Non, c'est pas ça, le gros morceau c'est pas une moitié.",
+  "heard": "Non, c'est pas ça. Le gros morceau, c'est pas une moitié.",
+  "errors": 0,
+  "ref_words": 13,
+  "seconds": 3.62,
+  "latency_ms": 2585,
+  "rtf": 0.714
+ },
+ {
+  "id": "fr05",
+  "lang": "fr",
+  "ref": "Le nombre en bas, il dit combien de morceaux il y a.",
+  "heard": "Le nom Brand-Bah, il dit combien de morceaux il y a.",
+  "errors": 3,
+  "ref_words": 12,
+  "seconds": 3.52,
+  "latency_ms": 2265,
+  "rtf": 0.643
+ },
+ {
+  "id": "fr06",
+  "lang": "fr",
+  "ref": "Ma maîtresse a dit que les feuilles fabriquent la nourriture avec le soleil.",
+  "heard": "Ma maîtresse a dit que les feuilles fabriquent la nourriture avec le soleil.",
+  "errors": 0,
+  "ref_words": 13,
+  "seconds": 4.54,
+  "latency_ms": 2367,
+  "rtf": 0.521
+ },
+ {
+  "id": "fr07",
+  "lang": "fr",
+  "ref": "Deux quarts, c'est pareil qu'une moitié, je crois.",
+  "heard": "Deux cas, c'est pareil qu'une moitié je crois.",
+  "errors": 1,
+  "ref_words": 10,
+  "seconds": 3.07,
+  "latency_ms": 2572,
+  "rtf": 0.838
+ },
+ {
+  "id": "fr08",
+  "lang": "fr",
+  "ref": "La fille dans l'histoire avait peur parce que le lion arrivait.",
+  "heard": "La fille dans l'histoire avait peur parce que le lion arrivait.",
+  "errors": 0,
+  "ref_words": 12,
+  "seconds": 3.62,
+  "latency_ms": 2406,
+  "rtf": 0.665
+ },
+ {
+  "id": "fr09",
+  "lang": "fr",
+  "ref": "Euh, je sais pas, peut-être que les racines boivent l'eau ?",
+  "heard": "Je sais pas peut-être que les racines boivent l'eau.",
+  "errors": 1,
+  "ref_words": 12,
+  "seconds": 3.4,
+  "latency_ms": 3735,
+  "rtf": 1.1
+ },
+ {
+  "id": "fr10",
+  "lang": "fr",
+  "ref": "Kofi a partagé son pain avec Ama pour qu'ils aient pareil.",
+  "heard": "Coffee à partager son pain avec amat pour qu'il est pareil.",
+  "errors": 6,
+  "ref_words": 12,
+  "seconds": 3.92,
+  "latency_ms": 5693,
+  "rtf": 1.452
+ }
+]

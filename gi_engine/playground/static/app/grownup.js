@@ -122,8 +122,10 @@ export async function openGrownups(ctx) {
       <div class="row" role="group" aria-labelledby="condTitle">
         <button class="toggle" id="fNotebook" aria-pressed="${v.conditions.notebook}">${esc(t("cond_notebook"))}</button>
         <button class="toggle" id="fReact" aria-pressed="${v.conditions.child_reactions}">${esc(t("cond_reactions"))}</button>
+        <button class="toggle" id="fSpeech" aria-pressed="${v.conditions.speech_input}" aria-describedby="fSpeechNote">${esc(t("cond_speech"))}</button>
         <label>${esc(t("cond_voice"))}<select id="fVoice">${app.boot.voices.map((x) => `<option value="${x}">${esc(t(`voice_${x}`))}</option>`).join("")}</select></label>
       </div>
+      <p class="note" id="fSpeechNote">${esc(t("cond_speech_note"))}</p>
       <h2>${esc(t("export"))}</h2><div class="row sessions" id="fSessions"></div>` : ""}
       <div class="row">
         <button class="big secondary" id="fCancel">${icon("back")}<span>${esc(t("cancel"))}</span></button>
@@ -143,7 +145,7 @@ export async function openGrownups(ctx) {
       $("fBy").value = v.consent?.by || "";
       $("fDate").value = v.consent?.date || new Date().toISOString().slice(0, 10);
       $("fVoice").value = v.conditions.voice;
-      for (const id of ["fNotebook", "fReact"]) {
+      for (const id of ["fNotebook", "fReact", "fSpeech"]) {
         $(id).onclick = (e) => e.currentTarget.setAttribute("aria-pressed", String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
       }
       const sessions = await api(`/app/api/grownup/profiles/${k.id}/sessions`);
@@ -167,7 +169,10 @@ export async function openGrownups(ctx) {
           notebook: $("fNotebook").getAttribute("aria-pressed") === "true",
           child_reactions: $("fReact").getAttribute("aria-pressed") === "true",
           voice: $("fVoice").value,
+          speech_input: $("fSpeech").getAttribute("aria-pressed") === "true",
         };
+        // Talking to Pip needs a consent record: without one the switch stays off.
+        if (body.conditions.speech_input && !by) { $("fSpeechNote").classList.add("warn"); $("fBy").focus(); return; }
         await api(`/app/api/grownup/profiles/${k.id}`, body, "PATCH");
       } else await api("/app/api/grownup/profiles", body);
       openGrownups(ctx);

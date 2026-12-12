@@ -31,6 +31,7 @@ NICKNAME_MAX = 20
 
 # Study conditions a grown-up switches per child.
 NOTEBOOK_DEFAULT = True
+SPEECH_INPUT_DEFAULT = False  # talking to Pip: off until a grown-up turns it on, with consent
 
 # Pip checks an idea (the engine's quiz moment) after this many teaching turns in a topic
 # with a pack, when Pip holds at least one memory.

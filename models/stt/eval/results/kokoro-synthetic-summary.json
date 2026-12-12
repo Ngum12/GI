@@ -1,0 +1,24 @@
+{
+ "model": "whisper.cpp ggml-base (multilingual)",
+ "missing": [],
+ "by_language": {
+  "en": {
+   "sentences": 10,
+   "wer": 0.0,
+   "exact": 10,
+   "latency_ms_median": 2512,
+   "latency_ms_max": 4530,
+   "audio_s_median": 3.56,
+   "real_time_factor_median": 0.71
+  },
+  "fr": {
+   "sentences": 10,
+   "wer": 0.126,
+   "exact": 3,
+   "latency_ms_median": 2424,
+   "latency_ms_max": 5693,
+   "audio_s_median": 3.57,
+   "real_time_factor_median": 0.71
+  }
+ }
+}

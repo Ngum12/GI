@@ -1,0 +1,27 @@
+# Sentences to read aloud for the speech-to-text check (whisper.cpp base, our server).
+# Child-like teaching, as a 6 to 11 year old might say it to Pip, small slips included.
+# Record each as <id>.wav (or .m4a, .mp3, .ogg, .flac, .webm) in one folder, then run:
+#   python -m models.stt.eval.measure FOLDER
+# Recordings stay out of git (models/stt/eval/recordings/ is ignored); only text results are kept.
+en:
+  en01: "A half is when you cut something in two parts and they are the same."
+  en02: "Pip, plants needs water and sun to grow big."
+  en03: "If you cut the mango in four, each piece is a quarter."
+  en04: "No, that's wrong, the big piece is not a half."
+  en05: "The bottom number tells you how many pieces there is."
+  en06: "My teacher said leaves make food from the sunlight."
+  en07: "Two quarters is the same as one half, I think."
+  en08: "The girl in the story was scared because the lion was coming."
+  en09: "Um, I don't know, maybe the roots drink the water?"
+  en10: "Kofi shared his bread with Ama so they both got the same."
+fr:
+  fr01: "Une moitié, c'est quand on coupe en deux parts pareilles."
+  fr02: "Pip, les plantes elles ont besoin d'eau et de soleil."
+  fr03: "Si tu coupes la mangue en quatre, chaque morceau c'est un quart."
+  fr04: "Non, c'est pas ça, le gros morceau c'est pas une moitié."
+  fr05: "Le nombre en bas, il dit combien de morceaux il y a."
+  fr06: "Ma maîtresse a dit que les feuilles fabriquent la nourriture avec le soleil."
+  fr07: "Deux quarts, c'est pareil qu'une moitié, je crois."
+  fr08: "La fille dans l'histoire avait peur parce que le lion arrivait."
+  fr09: "Euh, je sais pas, peut-être que les racines boivent l'eau ?"
+  fr10: "Kofi a partagé son pain avec Ama pour qu'ils aient pareil."

@@ -239,3 +239,13 @@ TTS_VOICES: dict[str, tuple[dict, ...]] = {
         },
     ),
 }
+
+# Listening: speech to text by whisper.cpp's whisper-server, on our own server only (loopback).
+# Audio is held in memory for one transcription, never stored, never sent anywhere else; only
+# the text is kept. Start: docs/voice-serving.md.
+STT_URL_ENV = "GI_STT_URL"
+STT_URL = "http://127.0.0.1:8081"
+STT_MODEL = "whisper.cpp ggml-base (multilingual)"  # logged with each transcription's text
+STT_SAMPLE_RATE = 16_000  # whisper-server without --convert reads 16 kHz mono 16-bit WAV
+STT_MAX_SECONDS = 30.0  # one child utterance; longer audio is refused
+STT_TIMEOUT_S = 30.0

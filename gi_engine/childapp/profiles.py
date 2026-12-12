@@ -33,6 +33,8 @@ class Conditions(BaseModel):
     notebook: bool = config.NOTEBOOK_DEFAULT
     child_reactions: bool = pg_config.CHILD_REACTIONS_DEFAULT
     voice: str = pg_config.DEFAULT_VOICE
+    # The child may talk to Pip (speech to text on our server). Needs a consent record.
+    speech_input: bool = config.SPEECH_INPUT_DEFAULT
 
     @field_validator("voice")
     @classmethod
@@ -116,6 +118,19 @@ class ProfileError(ValueError):
     pass
 
 
+NEEDS_CONSENT = "speech input needs a consent record first"
+
+
+def _consented(profile: dict[str, Any], asked: bool) -> dict[str, Any]:
+    """Speech input only with a consent record: asking for it without one is refused, and
+    clearing the consent turns it off."""
+    if profile.get("consent") is None and profile["conditions"].get("speech_input"):
+        if asked:
+            raise ProfileError(NEEDS_CONSENT)
+        profile = {**profile, "conditions": {**profile["conditions"], "speech_input": False}}
+    return profile
+
+
 class Profiles:
     """The profiles file. Ids are p1, p2, ... in creation order and never reused."""
 
@@ -144,6 +159,8 @@ class Profiles:
         raise ProfileError(f"no profile {profile_id!r}")
 
     def create(self, body: ProfileIn, now: datetime) -> Profile:
+        if body.conditions is not None and body.conditions.speech_input and body.consent is None:
+            raise ProfileError(NEEDS_CONSENT)
         missing = [
             f for f in ("nickname", "colour", "animal", "language") if getattr(body, f) is None
         ]
@@ -184,6 +201,8 @@ class Profiles:
                     }
                     if body is not None and body.clear_consent:
                         merged["consent"] = None
+                    asked = bool(body and body.conditions and body.conditions.speech_input)
+                    merged = _consented(merged, asked)
                     data["profiles"][i] = merged
                     self._write(data)
                     return Profile.model_validate(merged)

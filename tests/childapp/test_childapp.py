@@ -79,6 +79,27 @@ def test_topic_cards_art_is_served(client: TestClient) -> None:
         assert r.status_code == 200 and r.headers["content-type"] == "image/png"
 
 
+def test_speech_input_is_off_until_a_grown_up_turns_it_on_with_consent(
+    client: TestClient,
+    child,  # noqa: ANN001
+) -> None:
+    speech = {"notebook": True, "child_reactions": True, "voice": "anthropic", "speech_input": True}
+    consent = {"by": "Parent of p1", "date": "2026-12-14"}
+    url = "/app/api/grownup/profiles/p1"
+    body = {"nickname": "Ama", "colour": "sky", "animal": "cat", "language": "fr"}
+    r = client.post("/app/api/grownup/profiles", json=body | {"conditions": speech})
+    assert r.status_code == 400 and "consent" in r.json()["detail"]
+    child()
+    r = client.patch(url, json={"conditions": speech})
+    assert r.status_code == 400 and "consent" in r.json()["detail"]
+    assert client.get(url.rsplit("/", 1)[0]).json()[0]["conditions"]["speech_input"] is False
+    got = client.patch(url, json={"consent": consent, "conditions": speech}).json()
+    assert got["conditions"]["speech_input"] is True
+    # Clearing the consent turns speech input off again.
+    got = client.patch(url, json={"clear_consent": True}).json()
+    assert got["consent"] is None and got["conditions"]["speech_input"] is False
+
+
 def test_pips_app_lines_get_kept_audio_but_not_the_nickname_line() -> None:
     lines = spoken_lines()
     assert "What will you teach me today?" in lines["en"]
@@ -107,7 +128,12 @@ def test_grownup_creates_edits_and_validates_profiles(client: TestClient, child)
     p = child()
     assert p["id"] == "p1" and p["gi_id"] == "gi-child-p1" and p["met"] is False
     # The server's voice for new GIs (GI_PLAYGROUND_VOICE; the fake Anthropic one here).
-    assert p["conditions"] == {"notebook": True, "child_reactions": True, "voice": "anthropic"}
+    assert p["conditions"] == {
+        "notebook": True,
+        "child_reactions": True,
+        "voice": "anthropic",
+        "speech_input": False,
+    }
     bad = {"nickname": "x" * 21, "colour": "leaf", "animal": "rabbit", "language": "en"}
     assert client.post("/app/api/grownup/profiles", json=bad).status_code == 422
     bad = {"nickname": "Ama", "colour": "neon", "animal": "rabbit", "language": "en"}
