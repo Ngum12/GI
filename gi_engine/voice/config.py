@@ -105,6 +105,18 @@ CODE_FIRST = "code-first"  # the reason a sentence passed in code (verify log)
 # recordings); the playground's switch is gi_engine/playground/config.py VERIFY_CODE_RULES.
 VERIFY_CODE_RULES = False
 CODE_RULE = "code rule"  # the reason prefix of a sentence a code rule settled (verify log)
+# Pip's own questions (Verifier.asserts_in_question): a question may use the content words of the
+# child's turns (this one and earlier ones) and of the recalled items, and the frozen asking
+# words (verify_rules.yaml ask), and stays a question. A relation word (verify_rules.yaml
+# question_relation: negations, comparisons, quantifiers) still needs the child's turn this
+# time, since it can turn a taught idea around. Off here (the sim and its recordings: only the
+# child's turn this time counts); the playground's switch is QUESTION_CONTEXT_WORDS there.
+QUESTION_CONTEXT_WORDS = False
+# A sentence that already fails in code with a hard lexical failure or an unmade comparison is not
+# sent to the verify model: it fails as a claim, closed (the model's type could have passed it).
+# A claim citing nothing is still sent: the model's type (feeling, meta, question) decides it.
+# Off here (the sim and its recordings); the playground's switch is VERIFY_SKIP_CODE_FAILED.
+VERIFY_SKIP_CODE_FAILED = False
 APP_NAME = "app name"  # the lexical failure for the app's own name (voice_guards app_name)
 
 # Fast paths (gi_engine/voice/fast.py): fixed lines with no model and pre-made audio, for the

@@ -252,6 +252,13 @@ def names(text: str) -> set[str]:
     return {fold(m) for m in _NAME.findall(text)}
 
 
+def _has(stems: set[str], token: str) -> bool:
+    """The token is among the stems, or shares its first letters with one of them."""
+    if stem(token) in stems:
+        return True
+    return len(token) >= _PREFIX and any(s[:_PREFIX] == token[:_PREFIX] for s in stems)
+
+
 def with_fraction_parts(found: set[str]) -> set[str]:
     """3/5 also allows 3 and 5: "what does the 5 tell us?" about the question's 3/5."""
     return found | {p for n in found if "/" in n for p in n.split("/") if p}
@@ -270,6 +277,8 @@ class Verifier:
         compact: bool = voice_config.VERIFY_COMPACT,
         code_first: bool = voice_config.CODE_FIRST_VERIFY,
         code_rules: bool = voice_config.VERIFY_CODE_RULES,
+        question_context: bool = voice_config.QUESTION_CONTEXT_WORDS,
+        skip_code_failed: bool = voice_config.VERIFY_SKIP_CODE_FAILED,
     ) -> None:
         """llm=None: no verify model (tests of the code steps only). Then every candidate is
         treated as a statement and nothing needing derivation can pass. compact: the verify
@@ -279,7 +288,10 @@ class Verifier:
         self._llm = llm
         self._compact = compact
         self.code_first = code_first
-        self._code_rules = locales.verify_rules() if code_rules else None
+        rule_lists = locales.verify_rules()
+        self._code_rules = rule_lists if code_rules else None
+        self._question_lists = rule_lists if question_context else None
+        self.skip_code_failed = skip_code_failed
         self._app_name = locales.guard_patterns("app_name")
         self._correction = locales.guard_patterns("correction")
         from gi_engine.voice.questions import TurnRules  # questions imports align, not verify
@@ -390,19 +402,34 @@ class Verifier:
         return None
 
     def asserts_in_question(self, s: Sentence, req: VoiceRequest) -> bool:
-        """A pure question with a word the child did not just say, or a number from nowhere in
-        the context, may take a fact for granted, so it is checked like a claim. Stop words,
-        hedges, question words and GI's voice words do not count."""
+        """A pure question with a word from nowhere it may come from, or a number from nowhere
+        in the context, may take a fact for granted, so it is checked like a claim. Stop words,
+        hedges, question words and GI's voice words do not count. A word may come from the
+        child's turn; with question_context also from the child's earlier turns, the recalled
+        items and the frozen asking words, except a relation word, which only the child's turn
+        this time can give."""
         said = {stem(t) for t in words(req.child_turn)}
-        prefixes = {t[:_PREFIX] for t in said if len(t) >= _PREFIX}
         # a number from nowhere in the context may be a proposed answer ("So half of 8 is 4?")
         context_numbers = set().union(*(self._num(c) for c in self._context(req)))
         if self._num(s.text) - with_fraction_parts(context_numbers):
             return True
+        lists = (self._question_lists or {}).get(req.language.value)
+        allowed, ask, relation = said, frozenset[str](), frozenset[str]()
+        if lists is not None:
+            ask, relation = lists["ask"], lists["question_relation"]
+            earlier = [t.text for t in req.turns if t.speaker == "child"]
+            earlier += [x for r in req.recalled for x in (r.item.claim, r.item.child_words)]
+            allowed = said | {stem(t) for c in earlier for t in words(c)}
         for t in words(s.text):
-            if _DIGIT.search(t) or t in self._known or t in self._question_words:
+            if _DIGIT.search(t):
                 continue
-            if stem(t) not in said and not (len(t) >= _PREFIX and t[:_PREFIX] in prefixes):
+            if t in relation:
+                if not _has(said, t):
+                    return True
+                continue
+            if t in self._known or t in self._question_words or t in ask:
+                continue
+            if not _has(allowed, t):
                 return True
         return False
 
@@ -799,9 +826,24 @@ class Verifier:
             if c.index not in settled and (rule := self.code_rule(c, req)) is not None
         }
         pending = {c.index for c in candidates} - set(settled) - set(ruled)
-        if on_first_passed is not None and checks and checks[0].passed and 0 not in pending:
+        failed: set[int] = set()
+        if self.skip_code_failed:
+            # A hard lexical failure or an unmade comparison fails closed with no verify call:
+            # typed a feeling, question or meta by the model, it would have passed. A claim that
+            # only cites nothing still goes: most are feelings and meta lines the voice typed as
+            # claims (3,479 of 8,710 recorded verify sentences), and the model's type keeps them.
+            failed = {c.index for c in candidates if c.hard or c.comparison}
+            pending -= failed
+        if (
+            on_first_passed is not None
+            and checks
+            and checks[0].passed
+            and 0 not in pending | failed
+        ):
             on_first_passed(checks[0].text)
         judged = self._judge([c for c in candidates if c.index in pending], req)
+        for index in failed:
+            judged[index] = _Judged(SentenceKind.STATEMENT, False, "failed in code")
         for index, item in settled.items():
             reason = f"{voice_config.CODE_FIRST}: says memory {item} back word for word"
             judged[index] = _Judged(SentenceKind.STATEMENT, True, reason)

@@ -19,6 +19,12 @@ CODE_FIRST_VERIFY = True
 # On since 2026-12-12: on 820 fresh sim turns (seed 20261212, our own voice) the frozen lists
 # settled 28 sentences, none blocked by the verify model; no held-out leak case was settled.
 VERIFY_CODE_RULES = True
+# Pip's questions may use words from the child's earlier turns and the recalled items (voice
+# config QUESTION_CONTEXT_WORDS), and a sentence failing in code is not sent to the verify model
+# (VERIFY_SKIP_CODE_FAILED). On since 2026-12-13: the held-out leakage cases and the recorded
+# verify decisions showed no new leak (tests/voice/test_question_context.py).
+QUESTION_CONTEXT_WORDS = True
+VERIFY_SKIP_CODE_FAILED = True
 # The child app's reply waits for the extraction only when it says back a word of the child's
 # turn that memory does not hold (session.echoes); words compared by their first letters.
 ECHO_PREFIX = 4
