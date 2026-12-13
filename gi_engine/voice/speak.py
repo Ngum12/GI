@@ -27,7 +27,7 @@ from gi_engine.voice.models import (
     VoiceRequest,
 )
 from gi_engine.voice.questions import TurnRules
-from gi_engine.voice.verify import Verifier, failure_counts, only_fuzzy
+from gi_engine.voice.verify import Settled, Verifier, failure_counts, only_fuzzy
 
 RULE_REPAIRS = "rule_repairs"  # voice-turn log: sentences whose number the rule repaired
 
@@ -84,6 +84,9 @@ class Voice:
         self._timer = timer
         self.on_passed: Callable[[str], None] | None = None
         self.on_rejected: Callable[[list[str]], None] | None = None
+        # Told, after a turn, the sentences it said that code settled with no verify-model
+        # call (the child app's shadow check runs on them after the reply).
+        self.on_settled: Callable[[VoiceRequest, list[Settled]], None] | None = None
 
     def _text(self, req: VoiceRequest, key: str) -> str:
         return self._locales.text(req.language.value, key)
@@ -98,6 +101,7 @@ class Voice:
         draft: Draft | None = None
         feedback: str | None = None
         not_taught = False  # the last draft said "not taught" with the answer in memory
+        settled: list[Settled] = []  # the last checked draft's sentences settled in code
         for _ in range(1 + config.REGENERATIONS):
             try:
                 draft = self.backend.generate(req, feedback)
@@ -110,7 +114,8 @@ class Voice:
                 break
             draft = self._rules.vary(draft, req)
             attempts += 1
-            checks = self._verifier.check(draft, req, self.on_passed)
+            settled = []
+            checks = self._verifier.check(draft, req, self.on_passed, settled)
             claims = [c for c in checks if c.type == SentenceType.CLAIM]
             generated += len(claims)
             blocked += sum(not c.passed for c in claims)
@@ -159,6 +164,10 @@ class Voice:
             if req.turn_rules
             else None,
         )
+        said = set() if fallback else {s.text for s in sentences}
+        settled = [c for c in settled if c.sentence.text in said]
+        if settled and self.on_settled is not None:
+            self.on_settled(req, settled)
         self._events.append(
             EventKind.VOICE_TURN,
             {

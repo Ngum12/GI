@@ -184,6 +184,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
     def build(meta: Meta, store: InMemoryStore) -> PlaygroundGI:
         g = eng.build(meta, store, root)
         g.fast = config.FAST_TURNS
+        g.shadow = config.SHADOW_VERIFY
         return g
 
     def sitting() -> Sitting:
@@ -356,7 +357,7 @@ def mount(app: FastAPI, eng: Engine) -> None:
         return {"met": True}
 
     @app.post("/app/api/welcome")
-    def welcome(body: Speak) -> dict[str, Any]:
+    def welcome(body: Speak, background: BackgroundTasks) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             s = sitting()
             g = s.gi
@@ -368,7 +369,10 @@ def mount(app: FastAPI, eng: Engine) -> None:
             cue = " ".join(i.claim for i in last)
             return reply(g, spoken(g, body.speak_voice, lambda: g.moment("welcome", prompt, cue)))
 
-        return eng.act(run)
+        out = eng.act(run)
+        if (s := now.get("s")) is not None:
+            eng.after_reply.schedule(background, s.gi)  # the shadow check, after the reply
+        return out
 
     @app.post("/app/api/topic")
     def topic(body: TopicIn) -> dict[str, Any]:
@@ -690,6 +694,22 @@ def mount(app: FastAPI, eng: Engine) -> None:
         events = [dict(e) for e in PlaygroundGI.read_store(gi_dir).events()]
         return meta, events
 
+    def shadow_rows(p: Profile) -> list[dict[str, Any]]:
+        return PlaygroundGI.read_shadow_report(root / p.gi_id)
+
+    @app.get("/app/api/grownup/shadow")
+    def shadow_report() -> dict[str, Any]:
+        """The team's report (pilot): every sentence code settled that the verify model,
+        re-checking it after the reply, would have typed otherwise or blocked."""
+        eng.after_reply.quiesce()  # every reply's shadow check done
+        with eng.lock:
+            rows = [{"profile_id": p.id} | r for p in profiles.all() for r in shadow_rows(p)]
+        return {
+            "disagreements": rows,
+            "would_block": sum(bool(r["would_block"]) for r in rows),
+            "kind_differs": sum(bool(r["kind_differs"]) for r in rows),
+        }
+
     @app.get("/app/api/grownup/profiles/{pid}/sessions")
     def sessions(pid: str) -> list[dict[str, Any]]:
         p = profile(pid)
@@ -729,6 +749,9 @@ def mount(app: FastAPI, eng: Engine) -> None:
             "settings": meta.settings.model_dump(mode="json"),
             "history": meta.history if session is None else [],
             "events": events,
+            "shadow_disagreements": [
+                r for r in shadow_rows(p) if session is None or r["session_id"] == session
+            ],
         }
         name = f"{p.gi_id}{'-' + session if session else ''}-log.json"
         return Response(

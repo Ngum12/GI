@@ -147,6 +147,8 @@ WAKE_HOUR = 9  # "sleep" moves the clock to this hour of a later day
 SESSION_PREFIX = "pg-s"
 RECAP_BACKEND = "recap"  # the voice-turn log's backend for the goodbye recap (no model)
 META_FILE = "meta.json"
+# The shadow verifier's disagreements, one JSON line each, for the team (session.py)
+SHADOW_REPORT_FILE = "shadow_verify.jsonl"
 STORE_DIR = "store"
 
 # Pip's sound voice (/tts): Kokoro-82M on this machine's CPU (Apache-2.0; licences in

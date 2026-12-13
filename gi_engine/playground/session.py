@@ -69,6 +69,7 @@ from gi_engine.voice import (
 from gi_engine.voice.finetuned import finetuned_voice_backend
 from gi_engine.voice.questions import is_question
 from gi_engine.voice.recap import recap as recap_sentences
+from gi_engine.voice.verify import Settled, ShadowResult
 
 WITHHELD = "[withheld: unsafe input]"
 
@@ -149,6 +150,12 @@ class _PendingGrade:
 
 
 @dataclass
+class _PendingShadow:
+    req: VoiceRequest
+    cases: list[Settled]
+
+
+@dataclass
 class SystemWork:
     """The system side of finished turns: the pack judge and quiz grading. Taken and applied
     under the app's lock; run (the model calls) without it."""
@@ -156,8 +163,10 @@ class SystemWork:
     judges: list[_PendingJudge]
     grades: list[_PendingGrade]
     lang: str
+    shadows: list[_PendingShadow] = field(default_factory=list)
     judged: list[tuple[Judgement | None, set[str], float]] = field(default_factory=list)
     graded: list[tuple[ItemGrade | None, set[str], float]] = field(default_factory=list)
+    shadowed: list[tuple[list[ShadowResult], set[str]]] = field(default_factory=list)
 
 
 def settle_unlocked(g: PlaygroundGI, lock: AbstractContextManager[Any]) -> None:
@@ -254,6 +263,10 @@ class PlaygroundGI:
         self._voice_words = locales.voice_words() | locales.character_names()
         # The child app: fast paths, extraction off Pip's reply path, grading after the reply.
         self.fast = False
+        # The shadow verifier (the child app): sentences settled in code are re-checked by the
+        # verify model after the reply.
+        self.shadow = False
+        self._pending_shadows: list[_PendingShadow] = []
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="extraction")
         self._pending: list[_PendingExtraction] = []  # in the order they were taught
         self._pending_judges: list[_PendingJudge] = []
@@ -297,6 +310,7 @@ class PlaygroundGI:
         self.voice = Voice(backend, self.verifier, self.events, self.locales)
         self.voice.on_passed = self._passed
         self.voice.on_rejected = self._rejected
+        self.voice.on_settled = self._settled
         self.meta.settings.voice = name
 
     def _passed(self, text: str) -> None:
@@ -306,6 +320,10 @@ class PlaygroundGI:
     def _rejected(self, texts: list[str]) -> None:
         if self.speech_hooks is not None:
             self.speech_hooks[1](texts)
+
+    def _settled(self, req: VoiceRequest, cases: list[Settled]) -> None:
+        if self.shadow:
+            self._pending_shadows.append(_PendingShadow(req, cases))
 
     def voice_status(self) -> dict[str, Any]:
         backend = self.voice.backend
@@ -700,10 +718,12 @@ class PlaygroundGI:
         self.apply_system_work(work)
 
     def take_system_work(self) -> SystemWork | None:
-        if not self._pending_judges and not self._pending_grades:
+        if not self._pending_judges and not self._pending_grades and not self._pending_shadows:
             return None
-        work = SystemWork(self._pending_judges, self._pending_grades, self.lang.value)
-        self._pending_judges, self._pending_grades = [], []
+        work = SystemWork(
+            self._pending_judges, self._pending_grades, self.lang.value, self._pending_shadows
+        )
+        self._pending_judges, self._pending_grades, self._pending_shadows = [], [], []
         return work
 
     def run_system_work(self, work: SystemWork) -> None:
@@ -731,6 +751,15 @@ class PlaygroundGI:
                 except LLMError:
                     grade = None
             work.graded.append((grade, ids, time.perf_counter() - started))
+        for sh in work.shadows:
+            ids = set()
+            with collect_events(ids, self._alongside):
+                try:
+                    results = self.verifier.shadow(sh.cases, sh.req)
+                except Exception as e:  # noqa: BLE001  a report only: never loses the judge's work
+                    print(f"shadow verify failed: {type(e).__name__}: {e}")
+                    results = []
+            work.shadowed.append((results, ids))
 
     def apply_system_work(self, work: SystemWork) -> None:
         """The results stored (truth annotations, quiz answers), their calls counted with the
@@ -749,6 +778,8 @@ class PlaygroundGI:
             self._store_grade(g, grade)
             count(g.entry, ids, seconds)
         events = [e for e in self.store.events() if e["id"] in self._alongside]
+        for sh, (results, ids) in zip(work.shadows, work.shadowed, strict=True):
+            self._log_shadow(sh, results, ids, events)
         for entry, ids, seconds in spent.values():
             cost, unpriced, calls = 0.0, 0, 0
             for raw in events:
@@ -772,6 +803,60 @@ class PlaygroundGI:
                     "unpriced_calls": unpriced,
                 }
         self.save()
+
+    def _log_shadow(
+        self,
+        sh: _PendingShadow,
+        results: list[ShadowResult],
+        ids: set[str],
+        events: list[dict[str, Any]],
+    ) -> None:
+        """The shadow check logged (append-only), its calls counted in the totals, and each
+        disagreement added to the team's report. System side only: nothing reaches the GI."""
+        calls = [e for e in events if e["id"] in ids and e["kind"] == EventKind.LLM_CALL.value]
+        priced = [call_cost(Event.model_validate(e), self.prices) for e in calls]
+        cost = sum(c or 0.0 for c in priced)
+        t = self.meta.totals
+        t.calls += len(calls)
+        t.cost_usd += cost
+        t.unpriced_calls += sum(c is None for c in priced)
+        rows = [r.as_json() for r in results]
+        disagreements = [r for r in rows if r["disagrees"]]
+        event = self.events.append(
+            EventKind.SHADOW_VERIFY,
+            {
+                "child_turn": sh.req.child_turn,
+                "mode": sh.req.mode.value,
+                "sentences": rows,
+                "disagreements": len(disagreements),
+                "unanswered": sum(r["model_kind"] is None for r in rows),
+                "llm_calls": sorted(ids),
+                "cost_usd": cost,
+            },
+            agent_id=self.agent_id,
+            session_id=sh.req.session_id,
+        )
+        if disagreements:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with (self.dir / config.SHADOW_REPORT_FILE).open("a", encoding="utf-8") as f:
+                for r in disagreements:
+                    line = {
+                        "ts": event.ts.isoformat(),
+                        "event_id": event.id,
+                        "session_id": sh.req.session_id,
+                        "child_turn": sh.req.child_turn,
+                        "recalled": [x.item.id for x in sh.req.recalled],
+                    } | r
+                    f.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+    @staticmethod
+    def read_shadow_report(gi_dir: Path) -> list[dict[str, Any]]:
+        """The shadow verifier's disagreements for a GI, oldest first."""
+        path = gi_dir / config.SHADOW_REPORT_FILE
+        if not path.is_file():
+            return []
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return [json.loads(x) for x in lines if x.strip()]
 
     def _annotate(self, j: _PendingJudge, judgement: Judgement) -> None:
         """System side: truth annotations for the System view. Never shown to the GI."""

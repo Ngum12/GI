@@ -157,6 +157,51 @@ class _Judged:
 
 
 @dataclass(frozen=True)
+class Settled:
+    """A sentence passed in code with no verify-model call (code first, or a code rule). The
+    child app re-checks it with the verify model after the reply (the shadow check)."""
+
+    sentence: Sentence  # as the verifier checked it (type, cited ids)
+    by: str  # voice config CODE_FIRST, or CODE_RULE and the rule
+    kind: SentenceKind  # what code settled it as
+    question: bool = False  # a question checked like a claim
+
+
+@dataclass(frozen=True)
+class ShadowResult:
+    """The verify model's verdict on a sentence settled in code. would_block: the model calls it
+    a statement its memory does not support (it would have been dropped); kind_differs: the
+    model types it otherwise. Either is a disagreement; an unanswered call is neither."""
+
+    text: str
+    by: str
+    code_kind: str
+    model_kind: str | None
+    follows: bool
+    reason: str
+    memory_ids: list[str]
+
+    @property
+    def would_block(self) -> bool:
+        return self.model_kind == SentenceKind.STATEMENT and not self.follows
+
+    @property
+    def kind_differs(self) -> bool:
+        return self.model_kind is not None and self.model_kind != self.code_kind
+
+    @property
+    def disagrees(self) -> bool:
+        return self.would_block or self.kind_differs
+
+    def as_json(self) -> dict[str, object]:
+        return dataclasses.asdict(self) | {
+            "would_block": self.would_block,
+            "kind_differs": self.kind_differs,
+            "disagrees": self.disagrees,
+        }
+
+
+@dataclass(frozen=True)
 class _Candidate:
     index: int
     sentence: Sentence
@@ -667,9 +712,11 @@ class Verifier:
         draft: Draft,
         req: VoiceRequest,
         on_first_passed: Callable[[str], None] | None = None,
+        settled_out: list[Settled] | None = None,
     ) -> list[SentenceCheck]:
         """on_first_passed: told the first sentence's text as soon as code alone has passed it,
-        before the verify model is called on the others (early speech)."""
+        before the verify model is called on the others (early speech). settled_out: given the
+        passed sentences settled in code with no verify-model call (the shadow check's cases)."""
         # the backend's own line asking for a fuzzy number again is meta, word for word
         asks = tuple(p for line in self._fuzzy_ask.lines(req) for p in split_sentences(line))
         sentences = normalize(
@@ -822,7 +869,43 @@ class Verifier:
                 if c.needs_derivation:
                     check.reasons.append(f"derived: {', '.join(c.needs_derivation)}")
                 check.reasons.append(verdict.reason)
+        if settled_out is not None:
+            by_index = {c.index: c for c in candidates}
+            asked = {c.index for c in again}  # the verify model decided these after all
+            for index in sorted(set(settled) - asked):
+                if checks[index].passed:
+                    c = by_index[index]
+                    by = voice_config.CODE_FIRST
+                    settled_out.append(Settled(c.sentence, by, SentenceKind.STATEMENT))
+            for index, (rule, kind) in ruled.items():
+                if checks[index].passed and index not in asked:
+                    c = by_index[index]
+                    by = f"{voice_config.CODE_RULE} {rule}"
+                    settled_out.append(Settled(c.sentence, by, kind, c.question))
         return checks
+
+    def shadow(self, cases: list[Settled], req: VoiceRequest) -> list[ShadowResult]:
+        """The verify model on sentences already settled in code, asked as it would have been
+        (same payload), for the team's report. Changes nothing the child heard."""
+        candidates = [
+            _Candidate(i, c.sentence, [], [], [], question=c.question) for i, c in enumerate(cases)
+        ]
+        judged = self._judge(candidates, req) if self._llm is not None else {}
+        out = []
+        for i, c in enumerate(cases):
+            v = judged.get(i, _Judged(None, False, "no verify model"))
+            out.append(
+                ShadowResult(
+                    text=c.sentence.text,
+                    by=c.by,
+                    code_kind=c.kind.value,
+                    model_kind=v.kind.value if v.kind is not None else None,
+                    follows=v.follows,
+                    reason=v.reason,
+                    memory_ids=list(c.sentence.memory_ids),
+                )
+            )
+        return out
 
     @staticmethod
     def _fail(check: SentenceCheck, failure: str, reasons: list[str]) -> None:

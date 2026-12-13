@@ -31,6 +31,8 @@ class EventKind(StrEnum):
     LLM_REFUSAL = "llm_refusal"
     SESSION_START = "session_start"
     REACTION = "reaction"  # a child's reaction button, or Pip's light reaction (playground)
+    # The verify model's re-check, after the reply, of sentences code settled (child app)
+    SHADOW_VERIFY = "shadow_verify"
 
 
 # Sets that collect the ids of the events this thread appends (collect_events).

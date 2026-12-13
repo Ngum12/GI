@@ -38,6 +38,10 @@ THINKING_SOUNDS_DEFAULT = True  # a short "hmm" the moment the child sends (fast
 # Fast turns (gi_engine/voice/fast.py, session.py): fixed lines where they fit, extraction off
 # Pip's reply path, grading after the reply.
 FAST_TURNS = True
+# Shadow verifier (pilot): every sentence Pip said that code settled (code first, rules R1-R5) is
+# re-checked by the verify model after the reply; disagreements go to the team's report. The
+# child never waits for it and nothing the child heard changes.
+SHADOW_VERIFY = True
 # Languages the microphone works in: each is added after its speech-to-text check on recordings
 # (English first; French stays keyboard-only until it is measured).
 SPEECH_LANGUAGES = ("en",)
